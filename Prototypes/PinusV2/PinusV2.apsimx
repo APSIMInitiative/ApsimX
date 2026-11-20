@@ -5067,7 +5067,7 @@
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "Overbark stem density of new growth, used to convert stem growth to volume. It rises from Juvenile to Mature as the tree grows taller (half-way at HeightParameter), following the idea that juvenile wood is formed within the live crown and density increases as the crown lifts. Replaces an earlier age-based form. Radiata values give model/observed stand density 0.89 (BFG, Tower Hill, Puruki). NEffect lowers density when N is plentiful.",
+                      "Text": "Overbark stem density of new growth, used to convert stem growth to volume. It rises from Juvenile to Mature as the tree grows taller (half-way at HeightParameter), following the idea that juvenile wood is formed within the live crown and density increases as the crown lifts. Replaces an earlier age-based form. Radiata values give model/observed stand density 0.89 (BFG, Tower Hill, Puruki). NEffect lowers density when N is plentiful. Subtropical pines (cultivars): slash Juvenile/Mature 46/62.5, hybrid 46/56, Caribbean 46/50, following Rockwood, Harding & Nikles (1991, Queensland trials): all taxa have virtually the same density in the first five rings, and the hybrid is nearly intermediate between slash and Caribbean pine by 19 rings (slash > hybrid > Caribbean at every location).",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
@@ -6389,7 +6389,7 @@
                     "[Leaf].Photosynthesis.RUE.FixedValue = 1.25",
                     "[Leaf].FLAI.XYPairs.X = 0, 3, 4.5",
                     "",
-                    "[Pinus].Stem.WoodDensityOfGrowth.Juvenile.FixedValue = 37.0",
+                    "[Pinus].Stem.WoodDensityOfGrowth.Juvenile.FixedValue = 46",
                     "[Pinus].Stem.WoodDensityOfGrowth.Mature.FixedValue = 50.0",
                     "[Pinus].Stem.WoodDensityOfGrowth.HeightParameter.FixedValue = 8.0",
                     "",
@@ -6528,8 +6528,8 @@
                     "[Leaf].Photosynthesis.RUE.FixedValue = 1.25",
                     "[Leaf].FLAI.XYPairs.X = 0, 3, 4.5",
                     "",
-                    "[Pinus].Stem.WoodDensityOfGrowth.Juvenile.FixedValue = 37.0",
-                    "[Pinus].Stem.WoodDensityOfGrowth.Mature.FixedValue = 50.0",
+                    "[Pinus].Stem.WoodDensityOfGrowth.Juvenile.FixedValue = 46",
+                    "[Pinus].Stem.WoodDensityOfGrowth.Mature.FixedValue = 56",
                     "[Pinus].Stem.WoodDensityOfGrowth.HeightParameter.FixedValue = 8.0",
                     "",
                     "[Leaf].LeafResidenceTime.HeightBased.XYPairs.Y = 350, 380, 450, 500, 550, 650, 650, 650",
