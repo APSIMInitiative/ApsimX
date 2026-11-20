@@ -71343,7 +71343,7 @@
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "These data are from a genetics experiment in south-east Queensland described by [#dieters2007productivity]. Four genotypes are compared: _P. elliottii_ var. elliottii (PEE), _P. caribaea_ var. hondurensis (PCH), the F1 hybrid, and the F2 hybrid. As only stem metrics were provided in the paper, genotypes were not calibrated for biomass components and other physiological attributes. \n\n\n",
+                      "Text": "These data are from a genetics experiment in south-east Queensland described by [#dieters2007productivity]. Four genotypes are compared: _P. elliottii_ var. elliottii (PEE), _P. caribaea_ var. hondurensis (PCH), the F1 hybrid, and the F2 hybrid. As only stem metrics were provided in the paper, genotypes were not calibrated for biomass components and other physiological attributes. \n\nSoil FInert in the top three layers is set to the mean of the Toolara and Tuan soils (0.21, 0.32, 0.52). The earlier hand-set values (0.35, 0.45, 0.60, not from SLGA) gave Beerwah about 30% less active soil organic matter than its sister sites and made it strongly N-limited from age 5 (Fn about 0.3 by 2000), whereas Dieters & Brawner (2007) found Beerwah the most productive of the three sites. Thompson (1958) reports low N in all the sandy coastal-lowland soils of the area, not at Beerwah in particular.\n\n\n",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
@@ -72261,9 +72261,9 @@
                                         0.01
                                       ],
                                       "FInert": [
-                                        0.35,
-                                        0.45,
-                                        0.6,
+                                        0.21,
+                                        0.32,
+                                        0.52,
                                         0.829978726125555,
                                         0.995144885079994,
                                         1.0,
