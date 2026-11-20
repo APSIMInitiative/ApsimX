@@ -83757,7 +83757,7 @@
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "These data are from a genetics experiment in south-east Queensland described by [#dieters2007productivity]. Four genotypes are compared: _P. elliottii_ var. elliottii (PEE), _P. caribaea_ var. hondurensis (PCH), the F1 hybrid, and the F2 hybrid. As only stem metrics were provided in the paper, genotypes were not calibrated for biomass components and other physiological attributes. \n\n\n",
+                      "Text": "These data are from a genetics experiment in south-east Queensland described by [#dieters2007productivity]. Four genotypes are compared: _P. elliottii_ var. elliottii (PEE), _P. caribaea_ var. hondurensis (PCH), the F1 hybrid, and the F2 hybrid. As only stem metrics were provided in the paper, genotypes were not calibrated for biomass components and other physiological attributes. \n\nPine rooting (PinusSoil XF) is limited to the top 0.6 m. The site is poorly drained lateritic gleyed podzolic soil established on very high mounds, which Dieters & Brawner (2007) believed induced periodic water stress in low-rainfall periods. At north Tuan State Forest a perched water table forms on a deep lateritic weathering profile and rises to within 0.5 m of the surface in the wet season, under sandy topsoil mostly less than 2 m deep (Wang, Cox, Hammond & Preda, QUT). The generic SLGA profile is free-draining to 1.4 m, so without the limit Tuan volume was 4-27% over-predicted at 10 and 15 years.\n\n\n",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
@@ -84577,10 +84577,10 @@
                                             1.0,
                                             1.0,
                                             1.0,
-                                            1.0,
-                                            1.0,
-                                            1.0,
-                                            1.0
+                                            0.0,
+                                            0.0,
+                                            0.0,
+                                            0.0
                                           ],
                                           "LLMetadata": null,
                                           "KLMetadata": null,
