@@ -4249,7 +4249,7 @@
                       "Children": [
                         {
                           "$type": "Models.Memo, Models",
-                          "Text": "DBH from per-tree stem volume v (m3) and height H (m), no Age: DBH = Coefficient x v^VolumeExponent x max(1.4, H)^HeightExponent x ((max(1.4, H) - 1.3)/max(1.4, H))^TaperExponent. Radiata 104.89 v^0.459 H^-0.31 ((H-1.3)/H)^0.292 fitted to 12,561 SwYG PSP measurements excluding OFO (quadratic mean DBH, residual SD 2.6%) (2026-11-16). The taper term makes DBH fall towards zero as trees approach breast height, as a cone-like stem requires; without it the equation over-predicted DBH of trees under 7 m tall by 7-14% in the PSP data and by 30-45% at Tarpeena and SETRES at age 4-7. OFO plots are excluded because their volumes are basal area x height / 3 scaled by a plot constant (a constant form factor of 0.32), not tree volumes; the earlier fit (103.39 v^0.459 H^-0.310) included them. Taeda 49.52 v^0.444 H^-0.057 and slash 74.26 v^0.436 H^-0.216 fitted to validation DBH; caribaea and hybrids 200 x sqrt(v/H) (constant form factor ~0.31; a steeper fitted form inflated FPQ DBH, pushed stands over MaximumSDI and cut volume); these set TaperExponent = 0.",
+                          "Text": "DBH from per-tree stem volume v (m3) and height H (m), no Age: DBH = Coefficient x v^VolumeExponent x max(1.4, H)^HeightExponent x ((max(1.4, H) - 1.3)/max(1.4, H))^TaperExponent. Radiata 104.89 v^0.459 H^-0.31 ((H-1.3)/H)^0.292 fitted to 12,561 SwYG PSP measurements excluding OFO (quadratic mean DBH, residual SD 2.6%) (2026-11-16). The taper term makes DBH fall towards zero as trees approach breast height, as a cone-like stem requires; without it the equation over-predicted DBH of trees under 7 m tall by 7-14% in the PSP data and by 30-45% at Tarpeena and SETRES at age 4-7. OFO plots are excluded because their volumes are basal area x height / 3 scaled by a plot constant (a constant form factor of 0.32), not tree volumes; the earlier fit (103.39 v^0.459 H^-0.310) included them. Taeda 49.52 v^0.444 H^-0.057 and slash 74.26 v^0.436 H^-0.216 fitted to validation DBH; caribaea 200 x sqrt(v/H) and hybrids 163 x sqrt(v/H) (constant form factors ~0.32 and ~0.48; a steeper fitted form inflated FPQ DBH, pushed stands over MaximumSDI and cut volume); these set TaperExponent = 0. The hybrid coefficient gives the DBH implied at 15 y by the taxon volume equations of Dieters & Brawner (2007; VIB = b D2H, b = 0.30 F1, 0.29 F2, 0.23 Pch), and matches the Pch/hybrid ratio sqrt(0.23/0.295) = 0.88.",
                           "Name": "Memo",
                           "ResourceName": null,
                           "Children": [],
@@ -6544,7 +6544,7 @@
                     "[Pinus].Stem.HeightGrowth.Shape.FixedValue = 0.5213",
                     "[Pinus].Stem.HeightGrowth.ModifierExponent.FixedValue = 0.6517",
                     "[Pinus].Stem.HeightGrowth.CoverExponent.FixedValue = 0.6517",
-                    "[Pinus].Stem.DBH.DBHEquation.Coefficient.FixedValue = 200",
+                    "[Pinus].Stem.DBH.DBHEquation.Coefficient.FixedValue = 163",
                     "[Pinus].Stem.DBH.DBHEquation.VolumeExponent.FixedValue = 0.5",
                     "[Pinus].Stem.DBH.DBHEquation.HeightExponent.FixedValue = -0.5",
                     "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0",
