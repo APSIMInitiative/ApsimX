@@ -6408,7 +6408,8 @@
                     "[Pinus].Stem.DBH.DBHEquation.Coefficient.FixedValue = 200",
                     "[Pinus].Stem.DBH.DBHEquation.VolumeExponent.FixedValue = 0.5",
                     "[Pinus].Stem.DBH.DBHEquation.HeightExponent.FixedValue = -0.5",
-                    "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0"
+                    "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0",
+                    "[Pinus].Stem.BarkThickness.BarkThickness.XYPairs.Y = 0, 0.26, 0.65, 1.04, 1.3, 1.56, 1.82, 2.08, 2.34"
                   ],
                   "Name": "caribaea",
                   "ResourceName": null,
@@ -6468,7 +6469,8 @@
                     "[Pinus].Stem.DBH.DBHEquation.Coefficient.FixedValue = 74.26",
                     "[Pinus].Stem.DBH.DBHEquation.VolumeExponent.FixedValue = 0.436",
                     "[Pinus].Stem.DBH.DBHEquation.HeightExponent.FixedValue = -0.216",
-                    "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0"
+                    "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0",
+                    "[Pinus].Stem.BarkThickness.BarkThickness.XYPairs.Y = 0, 0.26, 0.65, 1.04, 1.3, 1.56, 1.82, 2.08, 2.34"
                   ],
                   "Name": "elliottii",
                   "ResourceName": null,
@@ -6545,7 +6547,8 @@
                     "[Pinus].Stem.DBH.DBHEquation.Coefficient.FixedValue = 200",
                     "[Pinus].Stem.DBH.DBHEquation.VolumeExponent.FixedValue = 0.5",
                     "[Pinus].Stem.DBH.DBHEquation.HeightExponent.FixedValue = -0.5",
-                    "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0"
+                    "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0",
+                    "[Pinus].Stem.BarkThickness.BarkThickness.XYPairs.Y = 0, 0.26, 0.65, 1.04, 1.3, 1.56, 1.82, 2.08, 2.34"
                   ],
                   "Name": "hybrid",
                   "ResourceName": null,
