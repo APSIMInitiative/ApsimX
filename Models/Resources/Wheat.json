@@ -569,7 +569,7 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.7344158465,
+                  "FixedValue": 0.73,
                   "Units": "d",
                   "Name": "DaysToGerminationAtOptimum",
                   "ResourceName": null,
@@ -579,9 +579,9 @@
                 },
                 {
                   "$type": "Models.Functions.WangEngelTempFunction, Models",
-                  "MinTemp": -4.54318125758749,
+                  "MinTemp": -4.5,
                   "OptTemp": 27.5,
-                  "MaxTemp": 38.3125484756731,
+                  "MaxTemp": 38.3,
                   "RefTemp": 27.5,
                   "Beta": 1.0,
                   "MaximumTemperatureWeighting": 0.5,
@@ -594,7 +594,7 @@
                 },
                 {
                   "$type": "Models.Functions.GerminatingWaterPotentialResponse, Models",
-                  "Curvature": 1.80845439962828,
+                  "Curvature": 1.81,
                   "Name": "GerminatingWaterPotentialResponse",
                   "ResourceName": null,
                   "Children": [
@@ -610,8 +610,8 @@
                             30.0
                           ],
                           "Y": [
-                            -5.74189813,
-                            -1.21740303
+                            -5.74,
+                            -1.22
                           ],
                           "Name": "XYPairs",
                           "ResourceName": null,

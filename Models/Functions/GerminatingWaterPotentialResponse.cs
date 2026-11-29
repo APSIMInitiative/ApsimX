@@ -45,7 +45,7 @@ namespace Models.Functions
 
         /// <summary>Curvature of the water stress factor (q).</summary>
         [Description("Curvature of the water stress factor (q)")]
-        public double Curvature { get; set; } = 1.80845439962828;
+        public double Curvature { get; set; } = 1.81;
 
         /// <summary>Volumetric soil water content of the seed layer.</summary>
         [JsonIgnore]
