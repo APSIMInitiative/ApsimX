@@ -15,8 +15,11 @@ using APSIM.Core;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This activity specifies individual ruminants to be added to the herd as purchase requests
+    /// Provides ruminants to be purchased.
     /// </summary>
+    /// <remarks>
+    /// That actual purchases are undertaken in <see cref="RuminantActivityBuySell"/>.
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -40,36 +43,32 @@ namespace Models.CLEM.Activities
         private RuminantType rumTypeToUse;
 
         /// <summary>
-        /// Name of pasture where to place purchased individuals
+        /// Gets or sets name of pasture where to place purchased individuals.
         /// </summary>
-        /// <remarks>
-        /// A required field. A list of available paddocks (<c>GrazeFoodStore</c>) is provided in a dropdown
-        /// list in the UI.
-        /// </remarks>
         [Description("GrazeFoodStore (paddock) to place purchases in")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Not specified - general yards", typeof(GrazeFoodStore) } })]
         [System.ComponentModel.DefaultValue("Not specified - general yards")]
         public string GrazeFoodStoreName { get; set; }
 
         /// <summary>
-        /// Tag label to assign to these purchases
+        /// Gets or sets tag label to assign to these purchases.
         /// </summary>
         [Description("Label of tag to assign")]
         public string TagLabel { get; set; }
 
         /// <summary>
-        /// The number of individuals to purchase
+        /// Gets or sets the number of individuals to purchase.
         /// </summary>
         [Description("Number to purchase")]
         [Required, GreaterThanEqualValue(0)]
         public int NumberToPurchase { get; set; }
 
-        // TODO: decide how many to stock.
+        // TODO: automatically decide how many to stock with a relationship.
         // stocking rate for paddock
         // fixed number
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityPurchase"/> class.
         /// </summary>
         public RuminantActivityPurchase()
         {
@@ -77,6 +76,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -100,12 +101,9 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -113,7 +111,6 @@ namespace Models.CLEM.Activities
 
             rumTypeToUse = Resources.FindResourceType<RuminantHerd, RuminantType>(this, PredictedHerdName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop);
 
-            // check GrazeFoodStoreExists
             grazeStore = "";
             if (GrazeFoodStoreName != null && !GrazeFoodStoreName.StartsWith("Not specified"))
                 grazeStore = GrazeFoodStoreName.Split('.').Last();
@@ -135,12 +132,11 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler allowing for arrangement of purchase requests</summary>
+        /// <summary>
+        /// An event handler responding to <c>CLEMAnimalManage</c> for arrange purchase requests.
+        /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAnimalManage</c> event
-        /// </remarks>
         [EventSubscribe("CLEMAnimalManage")]
         protected override void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
@@ -148,6 +144,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             numberToSkip = 0;
@@ -177,7 +175,6 @@ namespace Models.CLEM.Activities
             IEnumerable<ResourceRequest> shortfalls = MinimumShortfallProportion();
             if (shortfalls.Any())
             {
-                // find shortfall by identifiers as these may have different influence on outcome
                 var purchaseShort = shortfalls.Where(a => a.CompanionModelDetails.identifier == "Number to purchase").FirstOrDefault();
                 if (purchaseShort != null)
                 {
@@ -193,6 +190,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (numberToDo - numberToSkip > 0)
@@ -227,6 +225,8 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // check that a RuminantTypeCohort is supplied to identify trade individuals.

@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Limiters;
 using Models.CLEM.Resources;
@@ -11,7 +11,7 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>This activity performs the collection of all manure identified as being on any pasture</summary>
+    /// <summary>Performs the collection of all manure identified as being on any pasture.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -33,23 +33,19 @@ namespace Models.CLEM.Activities
         private double amountToSkip;
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="ManureActivityCollectAll"/> class.
         /// </summary>
         public ManureActivityCollectAll()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
-            // activity is performed in CLEMCollectManure not CLEMGetResources
             AllocationStyle = ResourceAllocationStyle.Manual;
 
             manureStore = Resources.FindResourceType<ProductStore, ProductStoreTypeManure>(this, "Manure", OnMissingResourceActionTypes.Ignore, OnMissingResourceActionTypes.ReportErrorAndStop);
@@ -57,6 +53,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -72,12 +70,11 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler to allow us to perform manure collection</summary>
+        /// <summary>
+        /// An event handler responding to <c>CLEMCollectManure</c> for allow us to perform manure collection.
+        /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the CLEMCollectManure event
-        /// </remarks>
         [EventSubscribe("CLEMCollectManure")]
         private void OnCLEMCollectManure(object sender, EventArgs e)
         {
@@ -85,6 +82,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             amountToSkip = 0;
@@ -134,6 +133,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             double amountTaken = 0;

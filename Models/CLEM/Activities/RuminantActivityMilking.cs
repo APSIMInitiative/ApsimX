@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
@@ -13,7 +13,7 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Activity to undertake milking of lactating individuals</summary>
+    /// <summary>Performs milking of lactating individuals.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -36,18 +36,16 @@ namespace Models.CLEM.Activities
         private IEnumerable<RuminantGroup> filterGroups;
 
         /// <summary>
-        /// The name of the resource store where to place milk
+        /// Gets or sets the name of the resource store where to place milk.
         /// </summary>
-        /// <remarks>
-        /// This is a required field and must be specified. The values provided in the drop down list in the UI
-        /// represent the suitable resource stores available
-        /// </remarks>
         [Description("Store to place milk")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore), typeof(HumanFoodStore), typeof(ProductStore) } })]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Name of milk store required")]
         public string ResourceTypeName { get; set; }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -72,19 +70,16 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityMilking"/> class.
         /// </summary>
         public RuminantActivityMilking()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -94,12 +89,11 @@ namespace Models.CLEM.Activities
             milkStore = Resources.FindResourceType<ResourceBaseWithTransactions, IResourceType>(this, ResourceTypeName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop);
         }
 
-        /// <summary>An event handler allowing for calculating milk production</summary>
+        /// <summary>
+        /// An event handler responding to <c>CLEMAnimalMilkProduction</c> for calculation of milk producton.
+        /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAnimalMilkProduction</c> event
-        /// </remarks>
         [EventSubscribe("CLEMAnimalMilkProduction")]
         private void OnCLEMMilkProduction(object sender, EventArgs e)
         {
@@ -111,7 +105,11 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// An event handler responding to <c>CLEMAnimalMilking</c> for performing milking activities.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalMilking")]
         protected override void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
@@ -119,6 +117,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             amountToSkip = 0;
@@ -129,7 +129,6 @@ namespace Models.CLEM.Activities
             numberToDo = uniqueIndividuals?.Count() ?? 0;
             amountToDo = uniqueIndividuals.Sum(a => a.Milk.Available);
 
-            // provide updated measure for companion models
             foreach (var valueToSupply in valuesForCompanionModels)
             {
                 int number = numberToDo;
@@ -159,7 +158,6 @@ namespace Models.CLEM.Activities
             IEnumerable<ResourceRequest> shortfalls = MinimumShortfallProportion();
             if (shortfalls.Any())
             {
-                // find shortfall by identifiers as these may have different influence on outcome
                 var numberShort = shortfalls.Where(a => a.CompanionModelDetails.identifier == "Number milked").FirstOrDefault();
                 if (numberShort != null)
                 {
@@ -185,6 +183,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (numberToDo - numberToSkip > 0)
@@ -201,7 +200,6 @@ namespace Models.CLEM.Activities
                     if (amountToDo <= 0)
                         break;
                 }
-                // add clip to stores
                 (milkStore as IResourceType).AddToResource(amountDone, this, PredictedHerdNameToDisplay, TransactionCategory);
 
                 SetStatusSuccessOrPartial((number == numberToDo && amountToDo <= 0) == false);

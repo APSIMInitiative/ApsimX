@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Wordprocessing;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -10,7 +10,7 @@ using Newtonsoft.Json;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This activity manages the purchase of other animals (<c>OtherAnimalsType</c>)
+    /// Performs the purchase of other animals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -27,17 +27,14 @@ namespace Models.CLEM.Activities
         private double purchaseValue = 0;
 
         /// <summary>
-        /// The name of the animal type.
+        /// Gets or sets the name of the animal type.
         /// </summary>
         [JsonIgnore]
         public string PredictedAnimalType { get; set; } = "";
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -64,6 +61,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -93,7 +92,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="OtherAnimalsActivityBuy"/> class.
         /// </summary>
         public OtherAnimalsActivityBuy()
         {
@@ -113,6 +112,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NotNeeded;
@@ -162,12 +163,9 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler allowing for purchases to be performed</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalBuy</c> for purchases to be performed.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAnimalBuy</c> event
-        /// </remarks>
         [EventSubscribe("CLEMAnimalBuy")]
         private void OnCLEMAnimalBuyPerformActivity(object sender, EventArgs e)
         {

@@ -11,7 +11,7 @@ using Models.CLEM.Interfaces;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// An activity to manage labour allocation and funds received from off-farm work.
+    /// Perform off-farm work.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -28,17 +28,15 @@ namespace Models.CLEM.Activities
         private FinanceType bankType;
 
         /// <summary>
-        /// The account to pay into
+        /// Gets or sets the account to pay into.
         /// </summary>
-        /// <remarks>
-        /// This is a required field and must be specified. The values provided in the drop down list in the UI
-        /// represent the <c>FinanceType</c> accounts available
-        /// </remarks>
         [Description("Bank account to pay to")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(Finance) } })]
         public string BankAccountName { get; set; }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -53,12 +51,9 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -66,6 +61,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             // provide updated measure for companion models
@@ -81,6 +78,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             // days provided from labour set in the requests in the resourceRequestList
@@ -94,6 +92,8 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (bankType == null && Resources.FindResource<Finance>() != null)

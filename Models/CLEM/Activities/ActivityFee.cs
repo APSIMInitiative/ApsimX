@@ -1,4 +1,4 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using APSIM.Shared.Utilities;
 using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
@@ -13,7 +13,7 @@ using System.IO;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Activity fee component will arrange payment of a fee based on a metric value provided by the parent activity
+    /// Performs payment of a fee based on a metric value provided by the parent activity.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -31,73 +31,55 @@ namespace Models.CLEM.Activities
         private ResourceRequest resourceRequest;
 
         /// <summary>
-        /// An identifier for this Fee based on metrics reported by the parent activity
+        /// Gets or sets an identifier for this Fee based on metrics reported by the parent activity.
         /// </summary>
-        /// <remarks>
-        /// The values provided in the drop down list in the UI are supplied by the parent activity. If the parent
-        /// does not supply any identifiers then this property will not be visible in the UI.
-        /// </remarks>
         [Description("Fee identifier")]
         [Core.Display(Type = DisplayType.DropDown, Values = "ParentSuppliedIdentifiers", VisibleCallback = "ParentSuppliedIdentifiersPresent")]
         public string Identifier { get; set; }
 
         /// <summary>
-        /// The bank account (FinanceResourceType) to use for payment of the fee. This is a required field and must be
-        /// specified.
+        /// Gets or sets the bank account (FinanceResourceType) to use for payment of the fee.
         /// </summary>
-        /// <remarks>
-        /// The values provided in the drop down list in the UI are supplied by the <c>FinanceType</c> resource
-        /// component
-        /// </remarks>
         [Description("Resource for payment")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(Finance), typeof(AnimalFoodStore), typeof(Equipment), typeof(HumanFoodStore), typeof(ProductStore) } })]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Resource type required")]
         public string BankAccountName { get; set; }
 
         /// <summary>
-        /// An identifier for the measure to use to calculate the fee.
+        /// Gets or sets an identifier for the measure to use to calculate the fee.
         /// </summary>
-        /// <remarks>
-        /// The values provided in the drop down list in the UI are supplied by the parent activity.
-        /// </remarks>
         [Core.Display(Type = DisplayType.DropDown, Values = "ParentSuppliedMeasures", VisibleCallback = "ParentSuppliedMeasuresPresent")]
         [Description("Measure to use")]
         public string Measure { get; set; }
 
         /// <summary>
-        /// The amount to charge per unit of measure.
+        /// Gets or sets the amount to charge per unit of measure.
         /// </summary>
-        /// <remarks>
-        /// This is a required field and must be specified
-        /// </remarks>
         [Description("Rate per measure")]
         [Required, GreaterThanEqualValue(0)]
         public double Amount { get; set; }
 
         /// <summary>
-        /// The resource type being used by the Fee
+        /// The resource type being used by the Fee.
         /// </summary>
         public IResourceType BankAccount;
 
         /// <summary>
-        /// The resource component to be used to pay for this expense
+        /// The resource component to be used to pay for this expense.
         /// </summary>
         public ResourceBaseWithTransactions ResourceStore;
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="ActivityFee"/> class.
         /// </summary>
         public ActivityFee()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {

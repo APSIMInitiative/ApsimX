@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.CLEM.Limiters;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
@@ -13,7 +13,7 @@ using System.IO;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>An activity to perform manual cut and carry from a pasture</summary>
+    /// <summary>Provides a manual cut and carry from a pasture.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -35,29 +35,23 @@ namespace Models.CLEM.Activities
         private double amountToSkip;
 
         /// <summary>
-        /// Name of paddock (<c>GrazeFoodStoreType</c>) to cut and carry from
+        /// Gets or sets the name of paddock (<c>GrazeFoodStoreType</c>) to cut and carry from.
         /// </summary>
-        /// <remarks>
-        /// This is required. A list of available paddocks is provided in a dropdown list in the UI.
-        /// </remarks>
         [Description("Graze food store/paddock")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Graze food store where pasture is located required")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(GrazeFoodStore) } })]
         public string PaddockName { get; set; }
 
         /// <summary>
-        /// Animal food store (<c>AnimalFoodStoreType</c>) to receive pasture
+        /// Gets or sets the animal food store (<c>AnimalFoodStoreType</c>) to receive pasture.
         /// </summary>
-        /// <remarks>
-        /// This is required. A list of available animal food stores is provided in a dropdown list in the UI.
-        /// </remarks>
         [Description("Animal food store to receive pasture")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Animal food store to receive pasture is required")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore) } })]
         public string AnimalFoodStoreName { get; set; }
 
         /// <summary>
-        /// Defines the style to determine amount to cut and carry
+        /// Gets or sets a value indicating the style to determine amount to cut and carry.
         /// </summary>
         [System.ComponentModel.DefaultValueAttribute(RuminantFeedActivityTypes.SpecifiedDailyAmount)]
         [Description("Cut and carry amount type")]
@@ -65,38 +59,35 @@ namespace Models.CLEM.Activities
         public RuminantFeedActivityTypes CutStyle { get; set; }
 
         /// <summary>
-        /// Defines a amount of materilal to supply per day
+        /// Gets or sets the amount of materilal to supply per day.
         /// </summary>
         [Description("Daily value to supply")]
         [GreaterThanValue("0")]
         public double Supply { get; set; }
 
         /// <summary>
-        /// Tracks the amount harvested this time step after limiter accounted for
+        /// Gets or sets the amount harvested after limiter accounted for.
         /// </summary>
         [JsonIgnore]
         public double AmountHarvested { get; set; }
 
         /// <summary>
-        /// Tracks the amount available for harvest from crop file
+        /// Gets or sets the amount available for harvest from crop file.
         /// </summary>
         [JsonIgnore]
         public double AmountAvailableForHarvest { get; set; }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="PastureActivityCutAndCarry"/> class.
         /// </summary>
         public PastureActivityCutAndCarry()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -121,6 +112,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -137,13 +130,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler allowing for the actions of performing cut and carry
+        /// An event handler responding to <c>CLEMDoCutAndCarry</c> for the actions of performing cut and carry.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMDoCutAndCarry</c> event
-        /// </remarks>
         [EventSubscribe("CLEMDoCutAndCarry")]
         protected override void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
@@ -151,6 +141,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             amountToSkip = 0;
@@ -225,6 +217,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (amountToDo > 0)

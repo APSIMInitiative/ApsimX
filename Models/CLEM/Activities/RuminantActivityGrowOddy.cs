@@ -1,4 +1,4 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
@@ -14,34 +14,37 @@ using System.Text.Json.Serialization;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This activity manages the intake, growth, and aging of ruminants
+    /// Determines the intake, growth, and aging of ruminants using the Oddy et al. approach.
     /// </summary>
     /// <remarks>
-    ///
-    /// <para>This version represent the ruminant growth functionaility provided in Oddy _et al_, 2023 model phase
-    /// ver RAAN</para>
-    ///
-    /// <para>This version is not currently available for users but is used by the development team for
-    /// validation</para>
-    ///
-    /// <para>This activity determines potential intake of individuals for the feeding activities and feeding arbitrator
-    /// for all ruminants</para>
-    ///
-    /// <para>Growth will depend upon the individuals energy relations and the quality and quantity of feed provided in
-    /// the time step</para>
-    ///
-    /// <para>This activity is for actively growing juveniles and does not support breeding.</para>
+    /// <para>
+    /// This version represent the ruminant growth functionaility provided in Oddy _et al_, 2024 model phase. Ver RAAN
+    /// </para>
+    /// <para>
+    /// This version currently used for developmentis and is not publicly available for users.
+    /// </para>
+    /// <para>
+    /// This version only considers actively growing individuals and does not support breeding.
+    /// </para>
     /// </remarks>
-    /// <authors>Animal physiology and equations for this methodology based on Oddy V.H., Dougherty, J.C.H., Evered, M., Clayton, E.H. and Oltjen, J.W. (2024) A revised model of energy transactions and body composition in sheep. Journal of Animal Science, Volume 102, https://doi.org/10.1093/jas/skad403</authors>
-    /// <authors>CLEM implementation to include R script based equations and approach, Adam Liedloff, CSIRO</authors>
-    /// <authors>Quality control, Thomas Keogh, CSIRO</authors>
-    /// <acknowledgements>This animal production component is based upon the equations developed by V.H. Oddy and J.W. Oltjen</acknowledgements>
+    /// <authors>
+    /// Animal physiology and equations for this methodology based on Oddy V.H., Dougherty, J.C.H., Evered, M., Clayton,
+    /// E.H. and Oltjen, J.W. (2024) A revised model of energy transactions and body composition in sheep. Journal of
+    /// Animal Science, Volume 102, https://doi.org/10.1093/jas/skad403
+    /// </authors>
+    /// <authors>
+    /// CLEM implementation to include R script based equations and approach, Adam Liedloff, CSIRO
+    /// </authors>
+    /// <acknowledgements>
+    /// This animal production component is based upon the equations developed by V.H. Oddy and J.W. Oltjen
+    /// </acknowledgements>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
     [ValidParent(ParentType = typeof(CLEMActivityBase))]
     [ValidParent(ParentType = typeof(ActivitiesHolder))]
     [ValidParent(ParentType = typeof(ActivityFolder))]
+    // Disabled to remove from Add Model in UI
     //[Description("Performs growth and aging of all ruminants based on Oddy et al (2024) ruminant energetics model.")] // disable to remove from Add Model in UI
     [HelpUri(@"Content/Features/Activities/Ruminant/RuminantGrowOddy.htm")]
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
@@ -63,17 +66,14 @@ namespace Models.CLEM.Activities
         #region Common ruminant grow templating
 
         /// <summary>
-        /// Perform Activity with partial resources available.
+        /// Gets or sets perform Activity with partial resources available.
         /// </summary>
         [JsonIgnore]
         public new OnPartialResourcesAvailableActionTypes OnPartialResourcesAvailableAction { get; set; }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -100,12 +100,9 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler allowing for any natural weaning of individuals at start of time step</summary>
+        /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for any natural weaning of individuals at start of time step.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMStartOfTimeStep</c> event
-        /// </remarks>
         [EventSubscribe("CLEMStartOfTimeStep")]
         private void OnCLEMStartOfTimeStep(object sender, EventArgs e)
         {
@@ -119,14 +116,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler allowing for the any naturally calculation of potential intake and and suckling intake
-        /// after milk consumption from the mother needed for other activities
+        /// An event handler responding to <c>CLEMPotentialIntake</c> for the any naturally calculation of potential intake and and suckling intake
+/// after milk consumption from the mother needed for other activities.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMPotentialIntake</c> event
-        /// </remarks>
         [EventSubscribe("CLEMPotentialIntake")]
         private void OnCLEMPotentialIntake(object sender, EventArgs e)
         {
@@ -134,14 +128,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler allowing for the calculation of application of weight gain for each individual in the time
-        /// step
+        /// An event handler responding to <c>CLEMAnimalWeightGain</c> for the calculation of application of weight gain for each individual in the time
+/// step.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAnimalWeightGain</c> event
-        /// </remarks>
         [EventSubscribe("CLEMAnimalWeightGain")]
         private void OnCLEMAnimalWeightGain(object sender, EventArgs e)
         {
@@ -173,7 +164,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Method to calculate energy for individuals
+        /// Calculate energy for individuals.
         /// </summary>
         /// <param name="ind"></param>
         private void GetReadyAndCalculateEnergy(Ruminant ind)
@@ -190,14 +181,14 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler allowing for the calculation manure production and place dung in uncollected manure pools
-        /// of the "manure" resource in ProductResources step
+        /// An event handler responding to <c>CLEMPostRuminantConsumption</c> for the calculation manure production and place dung in uncollected manure pools
+/// of the "manure" resource in ProductResources step.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         /// <remarks>
         /// This is performed during the <c>CLEMEvents.CLEMPostRuminantConsumption</c> event to ensure final intake dry
-        /// matter is known
+/// matter is known.
         /// </remarks>
         [EventSubscribe("CLEMPostRuminantConsumption")]
         private void OnCLEMCalculateManure(object sender, EventArgs e)
@@ -208,21 +199,19 @@ namespace Models.CLEM.Activities
         #endregion
 
         /// <summary>
-        /// The method to calculate energy from intake e and subsequent growth using Oddy ruminant energy, fat
-        /// and protein model.
+        /// Determines energy relations and subsequent growth using Oddy ruminant energy, fat and protein model.
         /// </summary>
         /// <remarks>
         /// B model with combined data file now used for MODNUT and ISEP phase simulations Based on version as of Dec 1,
-        /// new kp and kf, new v*, new pv, new lp and lf
+        /// new kp and kf, new v*, new pv, new lp and lf.
         /// </remarks>
         /// <param name="ind">Individual ruminant for calculation.</param>
         /// <param name="performSetupOnly">
-        /// Allows the calculations to fill the change in fat, protein energy from timestep before simulation.
+        /// A value indicating whether to fill the change in fat, protein energy from time step before simulation.
         /// </param>
         public virtual void CalculateEnergy(Ruminant ind, bool performSetupOnly = false)
         {
             // eulerStep function in R code.
-
             double alphaM = ind.Weight.StandardReferenceWeight * ind.Parameters.GrowOddy.Shrink * ind.Parameters.GrowOddy.LeanM * ind.Parameters.GrowOddy.PPrpM * ind.Parameters.GrowOddy.PMusc * ind.Parameters.General.MJEnergyPerKgProtein;
             double alphaV = ind.Parameters.GrowOddy.Cs1 * ind.Intake.ME + ind.Parameters.GrowOddy.Cs2 * Math.Pow(ind.Energy.Protein.Amount, 0.41) - ind.Parameters.GrowOddy.Cs3 * ind.Intake.MDSolid;
             double NEG = CalculateNEG(ind);
@@ -269,10 +258,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The Oddy Ruminant model method to calculate net energy gain.
+        /// Provides the Oddy Ruminant model method to calculate net energy gain.
         /// </summary>
-        /// <param name="ind">The individual being acted upon</param>
-        /// <returns>Net energy gain</returns>
+        /// <param name="ind">The individual being acted upon.</param>
+        /// <returns>Net energy gain.</returns>
         private double CalculateNEG(Ruminant ind)
         {
             // for conceptus when added
@@ -313,10 +302,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The Oddy Ruminant model method to calculate empty body weight.
+        /// Provides the Oddy Ruminant model method to calculate empty body weight.
         /// </summary>
-        /// <param name="ind">The individual being acted upon</param>
-        /// <returns>EmptyBodyWeight</returns>
+        /// <param name="ind">The individual being acted upon.</param>
+        /// <returns>EmptyBodyWeight.</returns>
         private static double CalculateEBW(Ruminant ind)
         {
             // uses wet protein 
@@ -324,9 +313,9 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The Oddy Ruminant model method to calculate wool.
+        /// Provides the Oddy Ruminant model method to calculate wool.
         /// </summary>
-        /// <param name="ind">The individual being acted upon</param>
+        /// <param name="ind">The individual being acted upon.</param>
         /// <returns>Determine the energy required for wool growth.</returns>
         private static double CalculateWool(Ruminant ind)
         {
@@ -339,12 +328,17 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="newborn">Provides the newborn value.</param>
+        /// <param name="birthWeight">Provides the birthWeight value.</param>
         public void SetProteinAndFatAtBirth(Ruminant newborn, double birthWeight = 0)
         {
             throw new NotImplementedException("Birth fat and protein not currently calculated!");
         }
 
         /// <inheritdoc/>
+        /// <param name="individual">Provides the individual value.</param>
+        /// <param name="cohort">Provides the cohort value.</param>
+        /// <param name="initialWeight">Provides the initialWeight value.</param>
         public void SetInitialFatProtein(Ruminant individual, RuminantTypeCohort cohort, double initialWeight)
         {
             throw new NotImplementedException("Initial fat and protein not currently calculated!");
@@ -354,6 +348,8 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // check parameters are available for all ruminants.

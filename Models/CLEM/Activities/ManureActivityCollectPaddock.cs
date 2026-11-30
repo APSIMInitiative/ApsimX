@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Limiters;
 using Models.CLEM.Resources;
 using Models.CLEM.Interfaces;
@@ -14,7 +14,7 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>This activity performs the collection of manure from a specified paddock</summary>
+    /// <summary>Performs the collection of manure from a specified paddock.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -35,31 +35,24 @@ namespace Models.CLEM.Activities
         private double amountToSkip;
 
         /// <summary>
-        /// Name of paddock or pasture (<c>GrazeFoodStoreType</c>) to collect from
+        /// Gets or sets the name of paddock or pasture (<c>GrazeFoodStoreType</c>) to collect from.
         /// </summary>
-        /// <remarks>
-        /// The values provided in the drop down
-        /// list in the UI represent the <c>GrazeFoodStoreType</c> components available as well as "Not specified - general yards".
-        /// </remarks>
         [Description("Name of paddock (GrazeFoodStoreType) to collect from (blank is yards)")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Not specified - general yards", typeof(GrazeFoodStore) } })]
         [Required]
         public string GrazeFoodStoreTypeName { get; set; }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="ManureActivityCollectPaddock"/> class.
         /// </summary>
         public ManureActivityCollectPaddock()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -68,6 +61,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -83,12 +78,9 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler to allow us to collect manure</summary>
+        /// <summary>An event handler responding to <c>CLEMCollectManure</c> for allow us to collect manure.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the CLEMCollectManure event
-        /// </remarks>
         [EventSubscribe("CLEMCollectManure")]
         private void OnCLEMCollectManure(object sender, EventArgs e)
         {
@@ -96,6 +88,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             amountToSkip = 0;
@@ -146,6 +140,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             double amountTaken = 0;

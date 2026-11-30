@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Extras;
@@ -14,17 +14,9 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>An activity to manage the ruminant herd based on predictive stocking</summary>
-    /// <remarks>
-    ///
-    /// <para>This activity ensures the total herd size is acceptable to graze the predicted, available dry season
-    /// pasture</para>
-    ///
-    /// <para>It is designed to consider individuals already marked for sale and add additional individuals before
-    /// transport and sale.</para>
-    ///
-    /// <para>It will check all paddocks that the specified herd are grazing</para>
-    /// </remarks>
+    /// <summary>
+    /// Performs herd destocking using forecast pasture availability.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -53,49 +45,49 @@ namespace Models.CLEM.Activities
         private IEnumerable<GrazeFoodStoreType> paddocks;
 
         /// <summary>
-        /// This property specifies the last month for assessing dry season feed requirements
+        /// Gets or sets the last month for assessing dry season feed requirements.
         /// </summary>
         [Description("Last month for assessing dry season feed requirements")]
         [Required, Month]
         public MonthsOfYear LastAssessmentMonth { get; set; }
 
         /// <summary>
-        /// This property specifies the minimum estimated feed (kg/ha) allowed at end of period
+        /// Gets or sets the minimum estimated feed (kg/ha) allowed at end of period.
         /// </summary>
         [Description("Minimum estimated feed (kg/ha) allowed at end of period")]
         [Required, GreaterThanEqualValue(0)]
         public double FeedLowLimit { get; set; }
 
         /// <summary>
-        /// This property specifies the predicted pasture biomass at end of assessment period
+        /// Gets the predicted pasture biomass at end of assessment period.
         /// </summary>
         [JsonIgnore]
         public double PasturePredicted { get; private set; }
 
         /// <summary>
-        /// This property specifies the predicted pasture shortfall at end of assessment period
+        /// Gets the predicted pasture shortfall at end of assessment period.
         /// </summary>
         public double PastureShortfall { get {return Math.Max(0, FeedLowLimit - PasturePredicted); } }
 
         /// <summary>
-        /// This property provides the AE to destock
+        /// Gets the AE to destock.
         /// </summary>
         [JsonIgnore]
         public double AeToDestock { get; private set; }
 
         /// <summary>
-        /// This property provides the AE destocked
+        /// Gets the AE destocked.
         /// </summary>
         [JsonIgnore]
         public double AeDestocked { get; private set; }
 
         /// <summary>
-        /// This property providAE destock shortfall
+        /// Gets destock shortfall.
         /// </summary>
         public double AeShortfall { get {return AeToDestock - AeDestocked; } }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityPredictiveStocking"/> class.
         /// </summary>
         public RuminantActivityPredictiveStocking()
         {
@@ -103,6 +95,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -123,12 +117,9 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -145,12 +136,9 @@ namespace Models.CLEM.Activities
             paddockShortfalls = [];
         }
 
-        /// <summary>An event handler allowing for any stock changes</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalStock</c> for any stock changes.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAnimalStock</c> event
-        /// </remarks>
         [EventSubscribe("CLEMAnimalStock")]
         protected override void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
@@ -158,6 +146,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             paddockShortfalls.Clear();
@@ -289,6 +279,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             double amountDone = amountToDo - amountToSkip;
@@ -336,6 +327,7 @@ namespace Models.CLEM.Activities
         public event EventHandler ReportStatus;
 
         /// <inheritdoc/>
+        /// <param name="e">Provides the e value.</param>
         protected void OnReportStatus(EventArgs e)
         {
             ReportStatus?.Invoke(this, e);

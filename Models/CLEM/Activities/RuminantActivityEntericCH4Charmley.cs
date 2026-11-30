@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
@@ -10,8 +10,7 @@ using System.Linq;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Ruminant enteric methane calculator (Charmley equation)</summary>
-    /// <version>1.0</version>
+    /// <summary>Provides the production of ruminant enteric methane using the Charmley equation.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -28,19 +27,16 @@ namespace Models.CLEM.Activities
         private GreenhouseGasesType methaneEmissions;
 
         /// <summary>
-        /// Transaction grouping style
+        /// Gets or sets a value indicating the transaction grouping style.
         /// </summary>
         [Description("Herd emissions grouping style")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Herd emissions grouping style required")]
         [System.ComponentModel.DefaultValue(RuminantEmissionsGroupingStyle.Combined)]
         public RuminantEmissionsGroupingStyle GroupingStyle { get; set; }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -50,13 +46,13 @@ namespace Models.CLEM.Activities
                 InitialiseHerd(false, true);
         }
 
-        /// <summary>Function to calculate enteric methane from values saved to each individual by Grow activities</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalWeightGain</c> for calculate enteric methane emissions.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalWeightGain")]
         private void OnCLEMAnimalWeightGain(object sender, EventArgs e)
         {
-            // As this model is a child of RuminantActivityGrow and will be performed after CLEMAnimalWeightGain in growth.
+            // As this model is a child of RuminantActivityGrowPF and will be performed after CLEMAnimalWeightGain in growth.
             if (methaneEmissions is null)
                 return;
             Status = ActivityStatus.NotNeeded;

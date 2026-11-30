@@ -16,7 +16,7 @@ using System.Linq;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Activity to manage external resources from a resource reader
+    /// Provide external resources from a resource reader.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -46,40 +46,34 @@ namespace Models.CLEM.Activities
         readonly Dictionary<string, (IResourceType, double)> allResources = [];
 
         /// <summary>
-        /// Name of the resource data reader to use
+        /// Gets or sets the name of the resource data reader to use.
         /// </summary>
-        /// <remarks>
-        /// This is a required field and must be specified. The values provided in the drop down list in the UI
-        /// represent the <c>FileResource</c> data readers available
-        /// </remarks>
         [Description("Name of resource data reader")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Resource data reader required")]
         [Models.Core.Display(Type = DisplayType.DropDown, Values = "GetNameOfModelsByType", ValuesArgs = new object[] { new Type[] { typeof(FileResource) } })]
         public string ResourceDataReader { get; set; }
 
         /// <summary>
-        /// Name of the bank account to use
+        /// Gets or sets the name of the bank account to use.
         /// </summary>
-        /// <remarks>
-        /// This is a required field and must be specified. The values provided in the drop down list in the UI
-        /// represent the <c>FinanceType</c> accounts available
-        /// </remarks>
         [Description("Bank account to use")]
         [System.ComponentModel.DefaultValue("No financial transactions")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "No financial implications", typeof(Finance) } })]
         public string AccountName { get; set; }
 
         /// <summary>
-        /// Provides the names of resource columns to consider
+        /// Gets or sets the names of resource columns to consider.
         /// </summary>
         /// <remarks>
         /// Provided as a comma delimited list of resource names. If blank, all resources will be considered.
         /// </remarks>
         [Description("Resource types considered")]
-        [Tooltip("A comma delimited of resource type names. Blank entry will include all resources")]
+        [Tooltip("A comma delimited list of resource type names. Blank will include all resources")]
         public string ResourceColumnsToUse { get; set; }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -100,12 +94,9 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -186,6 +177,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             amountToDo = new double[,] { { 0, 0 }, { 0, 0 } };
@@ -295,6 +288,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (resourcesForMonth.Count != 0)
@@ -402,6 +396,8 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (fileResource == null)

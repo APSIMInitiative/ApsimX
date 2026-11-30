@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using System;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ using System.IO;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Activity to arrange and pay an enterprise expenses
+    /// <summary>Performs an expense payment.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -28,30 +28,23 @@ namespace Models.CLEM.Activities
         private FinanceType bankAccount;
 
         /// <summary>
-        /// Amount payable
+        /// Gets or sets the amount payable.
         /// </summary>
         [Description("Amount payable")]
         [Required, GreaterThanValue(0)]
         public double Amount { get; set; }
 
         /// <summary>
-        /// The account to use
+        /// Gets or sets the account to use.
         /// </summary>
-        /// <remarks>
-        /// This is a required field and must be specified. The values provided in the drop down list in the UI
-        /// represent the <c>FinanceType</c> accounts available
-        /// </remarks>
         [Description("Account to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new Type[] { typeof(Finance) } })]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Account to use required")]
         public string AccountName { get; set; }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -59,6 +52,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             List<ResourceRequest> resourcesNeeded =
@@ -78,6 +73,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (ResourceRequestList.Count != 0)

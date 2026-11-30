@@ -1,27 +1,27 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This <c>SpecifiedRuminantListItem</c> class represents an list of individuals with a cummulative probability of
-    /// being selected by random
+    /// Represents a ruminant in a list of specified individuals with a cumulative probability of being
+    /// randomly selected.
     /// </summary>
     public class SpecifiedRuminantListItem
     {
         /// <summary>
-        /// List index
+        /// Gets or sets list item index.
         /// </summary>
         public int Index { get; set; }
         /// <summary>
-        /// Ruminant example
+        /// Gets or sets example ruminant created for this list item.
         /// </summary>
         public Ruminant ExampleRuminant { get; set; }
         /// <summary>
-        /// The specify ruminant component 
+        /// Gets or sets the <see cref="SpecifyRuminant"/> component providing details.
         /// </summary>
         public SpecifyRuminant SpecifyRuminantComponent { get; set; }
         /// <summary>
-        /// Cumulative probability of this individual is selected
+        /// Gets or sets cumulative probability of this individual or lower index being selected.
         /// </summary>
         public double CumulativeProbability { get; set; }
     }

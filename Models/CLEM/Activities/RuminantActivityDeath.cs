@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,7 +10,7 @@ using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>This activity manages the death of individuals in the herd</summary>
+    /// <summary>Perform death of individuals in the herd.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -25,12 +25,12 @@ namespace Models.CLEM.Activities
         private IEnumerable<IRuminantDeathGroup> filterGroups;
 
         /// <summary>
-        /// This property provides the list of current individuals to consider for death
+        /// Gets or sets the list of current individuals considered for death.
         /// </summary>
         public List<Ruminant> CurrentIndividuals { get; set; }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityDeath"/> class.
         /// </summary>
         public RuminantActivityDeath()
         {
@@ -38,6 +38,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -50,26 +52,19 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
-            // get all ui tree herd filters that relate to this activity
             InitialiseHerd(true, true);
             filterGroups = Structure.FindChildren<IRuminantDeathGroup>();
         }
 
-        /// <summary>An event handler allowing for the processing and reporting of any deaths</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalDeath</c> for the processing and reporting of any deaths.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAnimalDeath</c> event
-        /// </remarks>
         [EventSubscribe("CLEMAnimalDeath")]
         private void OnCLEMAnimalDeath(object sender, EventArgs e)
         {
@@ -99,6 +94,8 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // if no filter groups error

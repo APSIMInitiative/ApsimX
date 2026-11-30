@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using System;
@@ -13,7 +13,7 @@ using Models.CLEM.Extras;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// An activity to manage the sale of resources
+    /// Provides the sale of a resource.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -36,44 +36,38 @@ namespace Models.CLEM.Activities
         private ResourcePricing price;
 
         /// <summary>
-        /// The name of the account to pay into
+        /// Gets or sets the name of the account to pay into.
         /// </summary>
-        /// <remarks>
-        /// This is a required field and must be specified. The values provided in the drop down list in the UI
-        /// represent the <c>FinanceType</c> accounts available
-        /// </remarks>
         [Description("Bank account to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "No finance required", typeof(Finance) } })]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Name of account to use required")]
         public string AccountName { get; set; } = "No finance required";
 
         /// <summary>
-        /// The name of the resource type to sell
+        /// Gets or sets the name of the resource type to sell.
         /// </summary>
-        /// <remarks>
-        /// This is a required field and must be specified. The values provided in the drop down list in the UI
-        /// represent the resource types available
-        /// </remarks>
         [Description("Resource to sell")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore), typeof(HumanFoodStore), typeof(Equipment), typeof(GreenhouseGases), typeof(OtherAnimals), typeof(ProductStore), typeof(WaterStore) } })]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Name of resource type required")]
         public string ResourceTypeName { get; set; }
 
         /// <summary>
-        /// Specifies the style used to sell the resource
+        /// Gets or sets a value indicating the style used to sell the resource.
         /// </summary>
         [Description("Selling style")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Selling style required")]
         public ResourceSellStyle SellStyle { get; set; }
 
         /// <summary>
-        /// Value based on selling style
+        /// Gets or sets a value based on selling style.
         /// </summary>
         [Description("Value for selling style")]
         [Required, GreaterThanEqualValue(0)]
         public double Value { get; set; }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -90,12 +84,9 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -125,7 +116,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// This property provides the number of units available for sale
+        /// Provides the number of units available for sale.
         /// </summary>
         private double UnitsAvailableForSale
         {
@@ -164,6 +155,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             unitsToSkip = 0;
@@ -205,6 +198,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if(MathUtilities.IsPositive(unitsToDo-unitsToSkip))
@@ -245,6 +239,8 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // check that this activity has a parent of type CropActivityManageProduct

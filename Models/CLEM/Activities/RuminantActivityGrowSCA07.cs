@@ -1,4 +1,4 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -13,34 +13,23 @@ using System.Text.Json.Serialization;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This activity manages the intake, growth, and aging of ruminants
+    /// Determines the intake, growth, and aging of ruminants using the SCA07 approach.
     /// </summary>
     /// <remarks>
     ///
     /// <para>This version uses the ruminant growth equations provided by the SCA (2007)</para>
     ///
-    /// <para>This version is not currently available for users but is used by the development team for
-    /// validation</para>
+    /// <para>This version currently used for developmentis and is not publicly available for users.</para>
     ///
-    /// <para>This activity determines potential intake of individuals for the feeding activities and feeding arbitrator
-    /// for all ruminants</para>
-    ///
-    /// <para>Growth will depend upon the individuals energy relations and the quality and quantity of feed provided in
-    /// the time step</para>
-    ///
-    /// <para>This activity is for actively growing juveniles and does not support breeding.</para>
+    /// <para>This version only considers actively growing individuals and does not support breeding.</para>
     /// </remarks>
     /// <authors>
-    /// Animal physiology and equations for this methodology based on Oddy V.H., Dougherty, J.C.H., Evered, M., Clayton,
-    /// E.H. and Oltjen, J.W. (2024) A revised model of energy transactions and body composition in sheep. Journal of
-    /// Animal Science, Volume 102, https://doi.org/10.1093/jas/skad403
+    /// Animal physiology and equations for this methodology based on equations developed for SCA, Feeding Standards and
+    /// published in 2007 and implemented by James Dougherty, CSIRO.
     /// </authors>
     /// <authors>
     /// CLEM implementation to include R script based equations and approach, Adam Liedloff, CSIRO
     /// </authors>
-    /// <acknowledgements>
-    /// This animal production is based upon the equations developed for SCA, Feeding Standards and published in 2007
-    /// </acknowledgements>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -65,21 +54,17 @@ namespace Models.CLEM.Activities
         public bool IncludeVisceralProteinMass { get => false; }
 
         /// <summary>
-        /// Perform Activity with partial resources available.
+        /// Gets or sets perform Activity with partial resources available.
         /// </summary>
         [JsonIgnore]
         public new OnPartialResourcesAvailableActionTypes OnPartialResourcesAvailableAction { get; set; }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
-            // Because this activity inherits from CLEMRuminantActivityBase we have access to herd details.
             InitialiseHerd(true, true);
             manureStore = Resources.FindResourceType<ProductStore, ProductStoreTypeManure>(this, "Manure", OnMissingResourceActionTypes.Ignore, OnMissingResourceActionTypes.Ignore);
 
@@ -102,12 +87,9 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler allowing for any naturally weaning of individuals at start of time step</summary>
+        /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for any naturally weaning of individuals at start of time step.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMStartOfTimeStep</c> event
-        /// </remarks>
         [EventSubscribe("CLEMStartOfTimeStep")]
         private void OnCLEMStartOfTimeStep(object sender, EventArgs e)
         {
@@ -115,20 +97,15 @@ namespace Models.CLEM.Activities
             foreach (var ind in CurrentHerd(false).Where(a => a.IsWeaned == false && MathUtilities.IsGreaterThan(a.AgeInDays, a.AgeToWeanNaturally)))
             {
                 ind.Wean(true, "Natural", events.Clock.Today);
-                // report wean. If mother has died create temp female with the mother's ID for reporting only
                 ind.Parameters.Details.OnConceptionStatusChanged(new Reporting.ConceptionStatusChangedEventArgs(Reporting.ConceptionStatus.Weaned, ind.Mother ?? new RuminantFemale(ind.MotherID), events.Clock.Today, ind));
             }
         }
 
         /// <summary>
-        /// An event handler allowing for the any naturally calculation of potential intake and and suckling intake
-        /// after milk consumption from the mother needed for other activities
+        /// An event handler responding to <c>CLEMPotentialIntake</c> for the calculation of potential intake and and suckling intake.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMPotentialIntake</c> event
-        /// </remarks>
         [EventSubscribe("CLEMPotentialIntake")]
         private void OnCLEMPotentialIntake(object sender, EventArgs e)
         {
@@ -136,14 +113,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler allowing for the calculation of application of weight gain for each individual in the time
-        /// step
+        /// An event handler responding to <c>CLEMAnimalWeightGain</c> for determining the weight gain for each
+        /// individual.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAnimalWeightGain</c> event
-        /// </remarks>
         [EventSubscribe("CLEMAnimalWeightGain")]
         private void OnCLEMAnimalWeightGain(object sender, EventArgs e)
         {
@@ -166,12 +140,12 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Function to calculate energy from intake and subsequent growth.
+        /// Determines energy from intake and subsequent growth for an individual.
         /// </summary>
         /// <remarks>
-        /// Energy and body mass change are based on SCA 2007 - Nutrient Requirements of Domesticated Ruminants, CSIRO
+        /// Energy and body mass change are based on SCA 2007 - Nutrient Requirements of Domesticated Ruminants, CSIRO.
         /// </remarks>
-        /// <param name="ind">Indivudal ruminant for calculation.</param>
+        /// <param name="ind">Indivudal ruminant considered.</param>
         public virtual void CalculateEnergy(Ruminant ind)
         {
             // SCA 2007 equations
@@ -290,8 +264,8 @@ namespace Models.CLEM.Activities
         /// <summary>
         /// The SCA 2007 equations to calculate wool growth based on GrassGro.
         /// </summary>
-        /// <param name="ind">The individual being acted upon</param>
-        /// <returns>Determine the energy required for wool growth.</returns>
+        /// <param name="ind">The individual being acted upon.</param>
+        /// <returns>The energy required for wool growth.</returns>
         private static double CalculateWool(Ruminant ind)
         {
             double woolAgeFac = 0.25 + (0.75 * (1 - Math.Exp(-0.025 * ind.AgeInDays)));
@@ -299,27 +273,28 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="newborn">Provides the newborn value.</param>
+        /// <param name="birthWeight">Provides the birthWeight value.</param>
         public void SetProteinAndFatAtBirth(Ruminant newborn, double birthWeight = 0)
         {
             throw new NotImplementedException("Birth fat and protein not currently calculated!");
         }
 
         /// <inheritdoc/>
+        /// <param name="individual">Provides the individual value.</param>
+        /// <param name="cohort">Provides the cohort value.</param>
+        /// <param name="initialWeight">Provides the initialWeight value.</param>
         public void SetInitialFatProtein(Ruminant individual, RuminantTypeCohort cohort, double initialWeight)
         {
             throw new NotImplementedException("Initial fat and protein not currently calculated!");
         }
 
         /// <summary>
-        /// An event handler allowing for the production of manure to be placed in uncollected manure pools of the
-        /// "manure" resource in <c>ProductResources</c>
+        /// An event handler responding to <c>CLEMPostRuminantConsumption</c> for the production of manure to be placed in uncollected manure pools of the
+        /// "manure" resource in <c>ProductResources</c>.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMPostRuminantConsumption</c> event to ensure final intake dry
-        /// matter is known
-        /// </remarks>
         [EventSubscribe("CLEMPostRuminantConsumption")]
         private void OnCLEMCalculateManure(object sender, EventArgs e)
         {
@@ -329,6 +304,8 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // check parameters are available for all ruminants.

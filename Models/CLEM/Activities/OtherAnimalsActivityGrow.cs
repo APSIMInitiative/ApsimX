@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using System;
 using Models.Core.Attributes;
@@ -7,7 +7,7 @@ using System.Collections.Generic;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This activity performs the growth, aging, and mortality of other animals (<c>OtherAnimalsType</c>)
+    /// Performs the growth, aging, and mortality of other animals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -25,12 +25,9 @@ namespace Models.CLEM.Activities
         private OtherAnimals otherAnimals;
         private IEnumerable<OtherAnimalsType> otherAnimalsTypes;
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -47,13 +44,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler to perform the aging of <c>OtherAnimalsType</c>
+        /// An event handler responding to <c>CLEMAgeResources</c> for perform the aging of <c>OtherAnimalsType</c>.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAgeResources</c> event so it happens before herd management.
-        /// </remarks>
         [EventSubscribe("CLEMAgeResources")]
         private void OnCLEMAgeResources(object sender, EventArgs e)
         {

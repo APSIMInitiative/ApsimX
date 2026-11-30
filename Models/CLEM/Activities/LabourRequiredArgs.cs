@@ -1,29 +1,30 @@
-﻿namespace Models.CLEM.Activities
+namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This class provides the detials for a labour request
+    /// Provides the details for a labour request.
     /// </summary>
     /// <remarks>
-    /// Constructor
+    /// Constructor.
     /// </remarks>
-    /// <param name="daysNeeded">Number of days required</param>
-    /// <param name="category">Category of labour</param>
-    /// <param name="relatesToResource">Resource the labour relates to</param>
+    /// <param name="daysNeeded">Number of days required.</param>
+    /// <param name="category">Category of labour.</param>
+    /// <param name="relatesToResource">Resource the labour relates to.</param>
+    /// <returns>Provides the resulting value.</returns>
     public class LabourRequiredArgs(double daysNeeded, string category, string relatesToResource)
     {
 
         /// <summary>
-        /// Calculated days needed
+        /// Gets or sets the calculated days needed.
         /// </summary>
         public double DaysNeeded { get; set; } = daysNeeded;
 
         /// <summary>
-        /// Transaction category
+        /// Gets or sets the transaction category.
         /// </summary>
         public string Category { get; set; } = category;
 
         /// <summary>
-        /// Transaction relates to resource
+        /// Gets or sets the resource the transaction relates to.
         /// </summary>
         public string RelatesToResource { get; set; } = relatesToResource;
     }

@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.Core.Attributes;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -9,7 +9,7 @@ using System.IO;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This human feeding activity component defines a target to be achieved when trying to feed people to set targets
+    /// Provides a target to be achieved when trying to feed people to set targets.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -21,14 +21,14 @@ namespace Models.CLEM.Activities
     public class LabourActivityFeedTarget: CLEMModel
     {
         /// <summary>
-        /// Name of metric for this target
+        /// Gets or sets the name of metric for this target.
         /// </summary>
         [Description("Metric name")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Metric name required")]
         public string Metric { get; set; }
 
         /// <summary>
-        /// Target level
+        /// Gets or sets the target level.
         /// </summary>
         [Description("Target level")]
         [Units("units per AE per day")]
@@ -36,7 +36,7 @@ namespace Models.CLEM.Activities
         public double TargetValue { get; set; }
 
         /// <summary>
-        /// Target maximum level
+        /// Gets or sets the target maximum level.
         /// </summary>
         [Description("Target maximum level")]
         [Units("units per AE per day")]
@@ -44,7 +44,7 @@ namespace Models.CLEM.Activities
         public double TargetMaximumValue { get; set; }
 
         /// <summary>
-        /// Amount from other sources
+        /// Gets or sets the amount from other sources.
         /// </summary>
         [Description("Amount from other sources")]
         [Units("units per AE per day")]
@@ -52,31 +52,31 @@ namespace Models.CLEM.Activities
         public double OtherSourcesValue { get; set; }
 
         /// <summary>
-        /// The current target value
+        /// Gets or sets the current target value.
         /// </summary>
         [JsonIgnore]
         public double Target { get; set; }
 
         /// <summary>
-        /// The current maximum target value
+        /// Gets or sets the current maximum target value.
         /// </summary>
         [JsonIgnore]
         public double TargetMaximum { get; set; }
 
         /// <summary>
-        /// The current stored level achieved
+        /// Gets or sets the current stored level achieved.
         /// </summary>
         [JsonIgnore]
         public double CurrentAchieved { get; set; }
 
         /// <summary>
-        /// A flag to indicate if the target has been achieved
+        /// Gets a value indicating whether the target has been achieved.
         /// </summary>
         [JsonIgnore]
         public bool TargetAchieved { get { return Math.Round(CurrentAchieved, 4) >= Math.Round(Target, 4); } }
 
         /// <summary>
-        /// A flag to indicate if the target maximum has been achieved
+        /// Gets a value indicating whether the target maximum has been achieved.
         /// </summary>
         [JsonIgnore]
         public bool TargetMaximumAchieved { get { return Math.Round(CurrentAchieved, 4) >= Math.Round(TargetMaximum, 4); } }

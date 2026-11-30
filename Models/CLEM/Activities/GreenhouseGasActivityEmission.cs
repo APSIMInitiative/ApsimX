@@ -1,4 +1,4 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
@@ -10,8 +10,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Greenhouse gas emission</summary>
-    /// <summary>This component will create a greenhouse gas emission</summary>
+    /// <summary>Performs a greenhouse gas emission.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -30,46 +29,36 @@ namespace Models.CLEM.Activities
         private GreenhouseGasesType emissionStore;
 
         /// <summary>
-        /// An identifier for this emission based
+        /// Gets or sets an identifier for this emission based.
         /// </summary>
-        /// <remarks>
-        /// A list of identifiers is supplied by the parent activity. If the parent does not supply any identifiers then
-        /// this property will not be visible in the UI.
-        /// </remarks>
         [Description("Emission identifier")]
         [Core.Display(Type = DisplayType.DropDown, Values = "ParentSuppliedIdentifiers", VisibleCallback = "ParentSuppliedIdentifiersPresent")]
         public string Identifier { get; set; }
 
         /// <summary>
-        /// The <c>GreenhouseGaseType</c> in which to place emissions
+        /// Gets or sets the <c>GreenhouseGaseType</c> in which to place emissions.
         /// </summary>
-        /// <remarks>
-        /// A list of available <c>GreenhouseGaseType</c> resources is supplied in the UI.
-        /// </remarks>
         [Description("Greenhouse gas store for emission")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Use store with same name as this component if present", typeof(GreenhouseGases) } })]
         public string GreenhouseGasStoreName { get; set; } = "Use store with same name as this component if present";
 
         /// <summary>
-        /// The measure to use to calculate the emission
+        /// Gets or sets the measure to use to calculate the emission.
         /// </summary>
-        /// <remarks>
-        /// A list of measures is supplied by the parent activity
-        /// </remarks>
         [Core.Display(Type = DisplayType.DropDown, Values = "ParentSuppliedMeasures", VisibleCallback = "ParentSuppliedMeasuresPresent")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Measure required")]
         [Description("Measure to use")]
         public string Measure { get; set; }
 
         /// <summary>
-        /// The rate of emission to apply based on the measure selected
+        /// Gets or sets the rate of emission to apply based on the measure selected.
         /// </summary>
         [Description("Rate")]
         [Required, GreaterThanEqualValue(0)]
         public double Amount { get; set; }
 
         /// <summary>
-        /// Label to assign each transaction created by this activity in ledgers
+        /// Gets or sets the label to assign each transaction created by this activity in ledgers.
         /// </summary>
         [Description("Category for transactions")]
         [Category("Simulation", "Reporting")]
@@ -82,12 +71,15 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="activityMetric">Provides the activityMetric value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public virtual List<ResourceRequest> RequestResourcesForTimestep(double activityMetric)
         {
             return [];
         }
 
         /// <inheritdoc/>
+        /// <param name="activityMetric">Provides the activityMetric value.</param>
         public void PerformTasksForTimestep(double activityMetric)
         {
             double amountOfEmission;
@@ -117,12 +109,9 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {

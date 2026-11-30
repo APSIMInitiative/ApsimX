@@ -16,13 +16,8 @@ using Models.CLEM.DataReaders;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// The <c>CropActivityManageProduct</c> activity is a child of a <c>CropActivityManageCrop</c> activity
-    /// used to manage a particular product (crop type or harvest type) harvested
+    /// Peform management of a crop product (crop or harvest type) associated with a <c>CropActivityManageCrop</c>.
     /// </summary>
-    /// <remarks>
-    /// Multiple instances of this activity can be used to manage multiple products from a single crop, a mixed crop, or
-    /// crop rotation baesed on their arrangement in the sumulation tree
-    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -54,65 +49,50 @@ namespace Models.CLEM.Activities
         private double stockingRateSummed = 0;
 
         /// <summary>
-        /// Name of the <c>DataReader</c> providing the crop input file
+        /// Gets or sets the name of the <c>DataReader</c> providing the crop input file.
         /// </summary>
-        /// <remarks>
-        /// Required field. A list of available <c>DataReader</c> models is provided in the drop down list in the UI.
-        /// </remarks>
         [Description("Crop data reader")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Name of crop file required")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetNameOfModelsByType", ValuesArgs = new object[] { new Type[] { typeof(FileCrop), typeof(FileSQLiteCrop) } })]
         public string ModelNameFileCrop { get; set; }
 
         /// <summary>
-        /// Name of crop to use from the crop input file
+        /// Gets or sets the name of crop to use from the crop input file.
         /// </summary>
-        /// <remarks>
-        /// Required field. A list of available crop names is provided in the drop down list in the UI.
-        /// </remarks>
         [Description("Name of crop in file")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Name of crop in file required")]
         public string CropName { get; set; }
 
         /// <summary>
-        /// The resource store to put crop growth into
+        /// Gets or sets the resource store to put crop growth into.
         /// </summary>
-        /// <remarks>
-        /// Required field. A list of available resource stores is provided in the drop down list in the UI.
-        /// </remarks>
         [Description("Store holding this crop product")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new Type[] { typeof(AnimalFoodStore), typeof(GrazeFoodStore), typeof(HumanFoodStore), typeof(ProductStore) } })]
         [Required]
         public string StoreItemName { get; set; }
 
         /// <summary>
-        /// Style used to add new product to the store
+        /// Gets or sets a value indicating the style used to add new product to the store.
         /// </summary>
-        /// <remarks>
-        /// This allows the user to specify whether the harvested crop product replaces the contents of the store or is
-        /// added to the currrent store.
-        /// </remarks>
         [Description("Add new product style")]
         public AddNewCropProductStyle AddProductStyle { get; set; } = AddNewCropProductStyle.Add;
 
         /// <summary>
-        /// The <c>ProportionKept</c> property defines the proportion of the crop harvest that is places into the
-        /// store
+        /// Gets or sets the proportion of the crop harvest that is placed into the store.
         /// </summary>
         [Description("Harvest achieved multiplier")]
         [Required]
         public double ProportionKept { get; set; } = 1.0;
 
         /// <summary>
-        /// The <c>PlantedMultiplier</c> property defines the proportion of the crop area (of parent ManageCrop) used
-        /// for this crop
+        /// Gets or sets the proportion of the crop area (of parent ManageCrop) used for this crop.
         /// </summary>
         [Description("Crop area multiplier")]
         [Required, Proportion]
         public double PlantedMultiplier { get; set; } = 1.0;
 
         /// <summary>
-        /// The <c>TreesPerHa</c> property defines the number of Trees per hectare
+        /// Gets or sets the number of trees per hectare.
         /// </summary>
         /// <remarks>
         /// Required field. A value of 0 indicates that this is not a tree crop.
@@ -122,81 +102,73 @@ namespace Models.CLEM.Activities
         public double TreesPerHa { get; set; }
 
         /// <summary>
-        /// The <c>IsTreeCrop</c> property indicates whether this is a tree crop.
+        /// A value indicating whether this is a tree crop.
         /// </summary>
         [JsonIgnore]
         public bool IsTreeCrop;
 
         /// <summary>
-        /// The <c>LinkedResourceItem</c> property defines the <c>IResourceType</c> linked to this crop product
+        /// Gets or sets the <c>IResourceType</c> linked to this crop product.
         /// </summary>
         [JsonIgnore]
         public IResourceType LinkedResourceItem { get; set; }
 
         /// <summary>
-        /// A list of <c>CropDataType</c> items representing harvest data retrieved from the Data Reader
+        /// Gets or sets a list of <c>CropDataType</c> items representing harvest data retrieved from the Data Reader.
         /// </summary>
         [JsonIgnore]
         public List<CropDataType> HarvestData { get; set; }
 
         /// <summary>
-        /// The <c>StartCurrentSequenceHarvest</c> property stores the start of current crop harvest sequence
+        /// Gets or sets the start of current crop harvest sequence.
         /// </summary>
-        /// <remarks>
-        /// This uses the first <c>CropDataType</c> harvest if HarvestType provided
-        /// </remarks>
         [JsonIgnore]
         public CropDataType StartCurrentSequenceHarvest { get; set; }
 
         /// <summary>
-        /// The <c>EndCurrentSequenceHarvest</c> property stores the end of current crop harvest sequence
+        /// Gets or sets the end of current crop harvest sequence.
         /// </summary>
-        /// <remarks>
-        /// This uses the last <c>CropDataType</c> harvest if HarvestType provided
-        /// </remarks>
         [JsonIgnore]
         public CropDataType EndCurrentSequenceHarvest { get; set; }
 
         /// <summary>
-        /// The Land Units To Hectare Converter value obtained from the <c>LandType</c> used by the parent <c>
-        /// CropActivityManageCrop</c>
+        /// Gets or sets the Land Units To Hectare Converter value obtained from the <c>LandType</c> used by the parent <c> CropActivityManageCrop</c>.
         /// </summary>
         [JsonIgnore]
         public double UnitsToHaConverter { get; set; }
 
         /// <summary>
-        /// The amount harvested in the current time step after accounting for any limiter
+        /// Gets or sets the amount harvested in the current time step after accounting for any limiter.
         /// </summary>
         [JsonIgnore]
         public double AmountHarvested { get; set; }
 
         /// <summary>
-        /// The amount available for harvest in the current time step from the crop Data Reader
+        /// Gets or sets the amount available for harvest in the current time step from the crop Data Reader.
         /// </summary>
         [JsonIgnore]
         public double AmountAvailableForHarvest { get; set; }
 
         /// <summary>
-        /// The <c>HarvestTagsUsed</c> property indicates if flagged harvest types have been
-        /// provided
+        /// Gets or sets a value indicating whether flagged harvest types have been provided.
         /// </summary>
         [JsonIgnore]
         public bool HarvestTagsUsed { get; set; }
 
         /// <summary>
-        /// The <c>InsideMultiHarvestSequence</c> property indicates if currently inside a multi-harvest sequence
+        /// Gets or sets a value indicating whether currently inside a multi-harvest sequence.
         /// </summary>
         [JsonIgnore]
         public bool InsideMultiHarvestSequence { get; set; }
 
         /// <summary>
-        /// The <c>CurrentlyManaged</c> property indicates if this crop is currently being managed in cropping system e.g. rotation
+        /// Gets or sets a value indicating whether this crop is currently being managed in cropping system e.g. rotation.
         /// </summary>
         [JsonIgnore]
         public bool CurrentlyManaged { get; set; } = true;
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="CropActivityManageProduct"/> class.
         /// </summary>
         public CropActivityManageProduct()
         {
@@ -204,6 +176,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -223,12 +197,9 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -272,14 +243,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler to arrange any final checks after resources and activities have been initialised.
+        /// An event handler responding to <c>FinalInitialise</c> for arrange any final checks after resources and
+        /// activities have been initialised.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This method is called during the FinalInitialise event after all resources and activities have been
-        /// initialised
-        /// </remarks>
         [EventSubscribe("FinalInitialise")]
         private void OnFinalInitialiseForProduct(object sender, EventArgs e)
         {
@@ -301,31 +269,28 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>HarvestOffset</c> property provides the offset from previous, current and last harvests
+        /// Gets the offset from previous, current and last harvests.
         /// </summary>
         /// <remarks>
         /// Returns a tuple of integers representing the offset in months from the previous, first, current and last
-        /// harvests
+        /// harvests.
         /// </remarks>
         [JsonIgnore]
         public (int? previous, int? first, int? current, int? last) HarvestOffset { get { return harvestOffset; } }
 
         /// <summary>
-        /// The various harvests in sequence in which to make decisions
+        /// Gets or sets the various harvests in sequence in which to make decisions.
         /// </summary>
         [JsonIgnore]
         public (CropDataType previous, CropDataType first, CropDataType current, CropDataType last) Harvests { get; set; }
         // ToDo: check that this property is needed. It might have been added for reporting.
 
         /// <summary>
-        /// An event handler to arrange any outstanding rotation at the end of the current time step
+        /// An event handler responding to <c>CLEMEndOfTimeStep</c> for arrange any outstanding rotation at the end of
+        /// the current time step.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This method is called during the CLEMEndOfTimeStep event after all activities have been performed for the
-        /// time step
-        /// </remarks>
         [EventSubscribe("CLEMEndOfTimeStep")]
         private void OnCLEMEndOfTimeStepDoRotations(object sender, EventArgs e)
         {
@@ -337,13 +302,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler to get the next harvest date from the the harvest data list
+        /// An event handler responding to <c>CLEMStartOfTimeStep</c> for get the next harvest date from the the harvest
+        /// data list.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is called during the CLEMStartOfTimeStep event
-        /// </remarks>
         [EventSubscribe("CLEMStartOfTimeStep")]
         private void OnCLEMStartOfTimeStep(object sender, EventArgs e)
         {
@@ -448,16 +411,16 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A method to calculate the year month integer for a specified date
+        /// Determines the year month integer for a specified date.
         /// </summary>
-        /// <param name="date">date to process</param>
-        /// <returns>Number of months from year 0</returns>
+        /// <param name="date">Date to process.</param>
+        /// <returns>Number of months from year 0.</returns>
         public static int CalculateYearMonth(DateTime date)
         {
             return date.Year * 12 + date.Month;
         }
 
-        /// <summary>An event handler to perform this activitty</summary>
+        /// <summary>An event handler responding to <c>CLEMUpdatePasture</c> for perform this activitty.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMUpdatePasture")]
@@ -470,13 +433,11 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler to undertake cut and carry for the harvest</summary>
+        /// <summary>
+        /// An event handler responding to <c>CLEMDoCutAndCarry</c> for undertake cut and carry for the harvest.
+        /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is called during the CLEMDoCutAndCarry event
-        /// This is not available when managing a <c>GrazeFoodStoreType</c>
-        /// </remarks>
         [EventSubscribe("CLEMDoCutAndCarry")]
         private void OnCLEMDoCutAndCarry(object sender, EventArgs e)
         {
@@ -489,15 +450,12 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler to calculate ecological indicators.
+        /// An event handler responding to <c>CLEMCalculateEcologicalState</c> for calculate ecological indicators.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         /// <remarks>
-        /// <para>Used for managing pasture in <c>GrazeFoodStoreTypes</c> using crop input data</para>
-        /// <para>By summing the monthly stocking rates so when you do yearly ecological calculation you can get average
-        /// monthly stocking rate for the whole year</para>
-        /// <para>This is called during the CLEMCalculateEcologicalState event</para>
+        /// Used for managing pasture in <c>GrazeFoodStoreTypes</c> using crop input data.
         /// </remarks>
         [EventSubscribe("CLEMCalculateEcologicalState")]
         private void OnCLEMCalculateEcologicalState(object sender, EventArgs e)
@@ -521,6 +479,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             AmountHarvested = 0;
@@ -624,6 +584,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NoTask;
@@ -692,6 +653,8 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (Parent.GetType() != typeof(CropActivityManageCrop) && Parent.GetType() != typeof(CropActivityManageProduct))
@@ -724,16 +687,16 @@ namespace Models.CLEM.Activities
     }
 
     /// <summary>
-    /// Style to use for adding new product from input files
+    /// Style for adding new product from input files.
     /// </summary>
     public enum AddNewCropProductStyle
     {
         /// <summary>
-        /// Add to the current store
+        /// Add to the current store.
         /// </summary>
         Add,
         /// <summary>
-        /// Replace current store with new value
+        /// Replace current store with new value.
         /// </summary>
         Replace
     }

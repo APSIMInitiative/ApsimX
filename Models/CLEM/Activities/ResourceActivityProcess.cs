@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
@@ -14,7 +14,7 @@ using Models.CLEM.Extras;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// An activity to process one resource into another resource with associated labour requirement and costs
+    /// Provides the processing of one resource into another resource.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -36,49 +36,38 @@ namespace Models.CLEM.Activities
         private IResourceType resourceTypeCreatedModel;
 
         /// <summary>
-        /// The name of the Resource type to process
+        /// Gets or sets the name of the Resource type to process.
         /// </summary>
-        /// <remarks>
-        /// This is a required field and must be specified. All available resources will be provided in the
-        /// drop down list in the UI
-        /// </remarks>
         [Description("Resource to process")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore), typeof(HumanFoodStore), typeof(Equipment), typeof(GreenhouseGases), typeof(OtherAnimals), typeof(ProductStore), typeof(WaterStore) } })]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Name of resource type to process required")]
         public string ResourceTypeProcessedName { get; set; }
 
         /// <summary>
-        /// The name of the Resource type being created
+        /// Gets or sets the name of the Resource type being created.
         /// </summary>
-        /// <remarks>
-        /// This is a required field and must be specified. All available resources will be provided in the
-        /// drop down list in the UI
-        /// </remarks>
         [Description("Resource created")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore), typeof(HumanFoodStore), typeof(Equipment), typeof(GreenhouseGases), typeof(OtherAnimals), typeof(ProductStore), typeof(WaterStore) } })]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Name of resource type created required")]
         public string ResourceTypeCreatedName { get; set; }
 
         /// <summary>
-        /// Defines the conversion rate from the processed resource to the created resource
+        /// Gets or sets the conversion rate from the processed resource to the created resource.
         /// </summary>
         [Description("Rate to convert processed resource to created resource")]
         [Required, GreaterThanValue(0)]
         public double ConversionRate { get; set; }
 
         /// <summary>
-        /// This specifies a reserve level below which the activity will not process any resources.
+        /// Gets or sets a reserve level below which processing will not occur.
         /// </summary>
         [Description("Amount to reserve")]
         [Required, GreaterThanEqualValue(0)]
         public double Reserve { get; set; }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -87,6 +76,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -103,6 +94,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             List<ResourceRequest> resourcesNeeded = [];
@@ -170,6 +163,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             // processed resource should already be taken if all was ok

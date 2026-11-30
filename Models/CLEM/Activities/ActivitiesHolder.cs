@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Reporting;
+using Models.CLEM.Reporting;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
 using Models.Core;
@@ -11,9 +11,9 @@ using System.Linq;
 
 namespace Models.CLEM.Activities
 {
-    ///<summary>
-    /// Parent component used to manage all activities available to CLEM
-    ///</summary>
+    /// <summary>
+    /// Manages all activities available.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -31,38 +31,38 @@ namespace Models.CLEM.Activities
         private bool foundReportActivitiesPerformed = false;
 
         /// <summary>
-        /// The last resource request that was in deficit
+        /// Gets or sets the last resource request that was in deficit.
         /// </summary>
         [JsonIgnore]
         public ResourceRequest LastShortfallResourceRequest { get; set; }
 
         /// <summary>
-        /// Raised when a resource shortfall is detected
+        /// Occurs when a resource shortfall is detected.
         /// </summary>
         public event EventHandler ResourceShortfallOccurred;
 
         /// <summary>
-        /// Raised when the activity is performed
+        /// Occurs when the activity is performed.
         /// </summary>
         public event EventHandler ActivityPerformed;
 
         /// <summary>
-        /// Method to raise the resource shortfall occurred event
+        /// Raises the resource shortfall occurred event.
         /// </summary>
-        /// <param name="e">Event arguments</param>
+        /// <param name="e">Event arguments.</param>
         protected virtual void OnShortfallOccurred(EventArgs e)
         {
             ResourceShortfallOccurred?.Invoke(this, e);
         }
 
         /// <summary>
-        /// Arguments used by the previous activity performed event call
+        /// Gets or sets arguments used by the previous activity performed event call.
         /// </summary>
         [JsonIgnore]
         public ActivityPerformedEventArgs LastActivityPerformed { get; set; }
 
         /// <summary>
-        /// Method to raise the activity performed event
+        /// Raises the activity performed event.
         /// </summary>
         /// <param name="e">Default event args object for this event.</param>
         protected virtual void OnActivityPerformed(EventArgs e)
@@ -71,9 +71,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>NextGuID</c> property determines the next available GuID.
+        /// Gets the next available GuID.
         /// </summary>
-        /// <returns>CLEM formatted GuID object tracking nested activities</returns>
         public Guid NextGuID
         {
             get
@@ -85,11 +84,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>AddToGuid</c> method increments a CLEM GuID by 1 for a specified level
+        /// Increments a CLEM GuID by 1 for a specified level.
         /// </summary>
-        /// <param name="guid">GuID object to be incremented by 1</param>
-        /// <param name="level">Zero bound level index to be incremented (permits 1 to 3)</param>
-        /// <returns>The resulting GuID object with updated level</returns>
+        /// <param name="guid">GuID object to be incremented by 1.</param>
+        /// <param name="level">Zero bound level index to be incremented (permits 1 to 3).</param>
+        /// <returns>The resulting GuID object with updated level.</returns>
         public static Guid AddToGuID(Guid guid, int level)
         {
             if (level > 0 & level <= 3)
@@ -107,12 +106,9 @@ namespace Models.CLEM.Activities
 
 
         /// <summary>
-        /// An event handler to assign CLEM GuID and reset status of all activities
+        /// An event handler responding to <c>Commencing</c> for assign CLEM GuID and reset status of all activities.
         /// </summary>
-        /// <remarks>
-        /// This method is called when the APSIM simulation is Commencing.
-        /// </remarks>
-        /// <param name="sender">The sender</param>
+        /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Commencing")]
         private void SetUniqueActivityIDs(object sender, EventArgs e)
@@ -127,7 +123,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler to call the <c>ReportAllActivityStatus</c> method at the end of a CLEM time step
+        /// An event handler responding to <c>CLEMEndOfTimeStep</c> for call the <c>ReportAllActivityStatus</c> method
+        /// at the end of a CLEM time step.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
@@ -141,10 +138,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler to call the <c>ReportAllActivityStatus</c> method after CLEM has completed its initialisation
+        /// An event handler responding to <c>CLEMValidate</c> for calling the <c>ReportAllActivityStatus</c> method
+        /// after CLEM has completed its initialisation.
         /// </summary>
-        /// <param name="sender">The sender</param>
-        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data</param>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMValidate")]
         private void ReportActivityStatusAfterInitialisation(object sender, EventArgs e)
         {
@@ -156,12 +154,12 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Method to manage reporting of activity status and details for ActivityPerformed event
+        /// Performs reporting of activity status and details for ActivityPerformed events.
         /// </summary>
-        /// <param name="fromSetup">A flag to indicate that this is being called from the setup phase</param>
+        /// <param name="fromSetup">A value specifying whether this is being called from the setup phase.</param>
         private void ReportAllActivityStatus(bool fromSetup = false)
         {
-            // fire all activity performed triggers when needeed
+            // fire all activity performed triggers when needed
             foreach (CLEMActivityBase child in Structure.FindChildren<CLEMActivityBase>())
             {
                 child.ReportActivityStatus(0, fromSetup);
@@ -183,9 +181,9 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Report activity performed event
+        /// Raise an activity performed event.
         /// </summary>
-        /// <param name="e">The <see cref="ActivityPerformedEventArgs"/> instance containing the event data</param>
+        /// <param name="e">The <see cref="ActivityPerformedEventArgs"/> instance containing the event data.</param>
         public void ReportActivityPerformed(ActivityPerformedEventArgs e)
         {
             LastActivityPerformed = e;
@@ -193,9 +191,9 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Report activity shortfall event
+        /// Raise an activity shortfall event.
         /// </summary>
-        /// <param name="e">The <see cref="ResourceRequestEventArgs"/> instance containing the event data</param>
+        /// <param name="e">The <see cref="ResourceRequestEventArgs"/> instance containing the event data.</param>
         public void ReportActivityShortfall(ResourceRequestEventArgs e)
         {
             LastShortfallResourceRequest = e.Request;
@@ -205,6 +203,8 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // ensure all folders are not APSIM folders

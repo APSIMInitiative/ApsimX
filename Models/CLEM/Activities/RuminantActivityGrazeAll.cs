@@ -11,12 +11,12 @@ using System.Linq;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>This activity manages grazing of all ruminants</summary>
+    /// <summary>Provides grazing for all ruminants.</summary>
     /// <remarks>
     /// <para>This activity will manage all grazing by dynamically creating the range of <c>
-    /// RuminantActivityGrazePastureHerd</c> activities needed to represent the system</para>
+    /// RuminantActivityGrazePastureHerd</c> activities needed to represent the system.</para>
     /// <para>Individuals will graze based on their location defined by other activities such as <c>
-    /// RuminantActivityMove</c></para>
+    /// RuminantActivityMove</c>.</para>
     /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -30,24 +30,24 @@ namespace Models.CLEM.Activities
     public class RuminantActivityGrazeAll : CLEMRuminantActivityBase, IValidatableObject
     {
         /// <summary>
-        /// Number of hours grazed
+        /// Gets or sets number of hours grazed.
         /// </summary>
         /// <remarks>
-        /// <para>Number of hours grazed based on 8 hour grazing days.</para>
-        /// <para>This could be modified to account for rain/heat walking to water etc. in future</para>
+        /// Number of hours grazed based on 8 hour grazing days.
         /// </remarks>
         [Description("Number of hours grazed")]
         [Required, Range(0, 8, ErrorMessage = "Value based on maximum 8 hour grazing day"), GreaterThanValue(0)]
         public double HoursGrazed { get; set; } = 8;
 
         /// <summary>
-        /// An event handler allowing for the dynamic creation of paddock grazing activity components
+        /// An event handler responding to <c>Commencing</c> for the dynamic creation of paddock grazing activity
+        /// components.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         /// <remarks>
         /// This is performed early in the model initialisation process during the <c>Clock.Commencing</c> event to
-        /// ensure components are created beofre needing to be initialised. 
+        /// ensure components are created before needing to be initialised.
         /// </remarks>
         [EventSubscribe("Commencing")]
         private void OnCommencing(object sender, EventArgs e)
@@ -87,6 +87,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (Status != ActivityStatus.Partial && Status != ActivityStatus.Critical)
@@ -99,6 +100,8 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // single grazeall

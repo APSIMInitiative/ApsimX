@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Extras;
@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Models.Core.Attributes;
-using System.IO;
 using Models.CLEM.Groupings;
 using Newtonsoft.Json;
 using APSIM.Numerics;
@@ -15,13 +14,8 @@ using APSIM.Numerics;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This activity component undertakes rules for Tracking settings for Ruminantloading and trucking individuals
-    /// being purchased or sold
+    /// Provides the loading and trucking of ruminants being purchased or sold.
     /// </summary>
-    /// <remarks>
-    /// Multiple instances of this component can be added as children of each <c>
-    /// RuminantActivityBuySell</c>representing purchases and sales.
-    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -46,7 +40,7 @@ namespace Models.CLEM.Activities
         public string Identifier { get; set; }
 
         /// <summary>
-        /// The distance to market
+        /// Gets or sets the distance to market.
         /// </summary>
         [Category("Farm", "General")]
         [Description("Travel distance (km)")]
@@ -54,7 +48,7 @@ namespace Models.CLEM.Activities
         public double DistanceToMarket { get; set; }
 
         /// <summary>
-        /// The number of animals per truck load
+        /// Gets or sets the number of animals per load unit (i.e. deck or pod).
         /// </summary>
         [Category("Farm", "Load rules")]
         [Description("Number of animals per load unit (deck/pod)")]
@@ -62,7 +56,7 @@ namespace Models.CLEM.Activities
         public double NumberPerLoadUnit { get; set; }
 
         /// <summary>
-        /// The minimum load units per truck
+        /// Gets or sets the minimum load units per truck.
         /// </summary>
         [Category("Farm", "Load rules")]
         [Description("Minimum load units (deck/pod) per truck (0 any)")]
@@ -70,7 +64,7 @@ namespace Models.CLEM.Activities
         public double MinimumLoadUnitsPerTruck { get; set; }
 
         /// <summary>
-        /// The maximum load units per truck
+        /// Gets or sets the maximum load units per truck.
         /// </summary>
         [Category("Farm", "Load rules")]
         [Description("Maximum load units (deck/pod) per truck")]
@@ -78,7 +72,7 @@ namespace Models.CLEM.Activities
         public double MaximumLoadUnitsPerTruck { get; set; }
 
         /// <summary>
-        /// The load units per trailer
+        /// Gets or sets the number of load units for each trailer.
         /// </summary>
         [Category("Farm", "Load rules")]
         [Description("Load units (deck/pod) per trailer")]
@@ -86,7 +80,7 @@ namespace Models.CLEM.Activities
         public double[] LoadUnitsPerTrailer { get; set; }
 
         /// <summary>
-        /// The trailer mass + towball load units group size
+        /// Gets or sets the aggregate trailer mass (trailer mass + towball load) for each trailer.
         /// </summary>
         [Category("Vehicle mass", "")]
         [Description("Aggregate Trailer Mass (ATM)")]
@@ -94,7 +88,7 @@ namespace Models.CLEM.Activities
         public double[] AggregateTrailerMass { get; set; }
 
         /// <summary>
-        /// The truck tare mass
+        /// Gets or sets the truck tare mass.
         /// </summary>
         [Category("Vehicle mass", "")]
         [Description("Truck Tare Mass (avg fuel)")]
@@ -102,16 +96,22 @@ namespace Models.CLEM.Activities
         public double TruckTareMass { get; set; }
 
         /// <summary>
-        /// The minimum number of load units before transporting (0 continuous)
+        /// Gets or sets the minimum number of load units before transporting.
         /// </summary>
+        /// <remarks>
+        /// A value of 0 represents continuous loading of load units.
+        /// </remarks>
         [Category("Farm", "Load rules")]
         [Description("Minimum load units before transporting (0 continuous)")]
         [Required, GreaterThanEqualValue(0)]
         public double MinimumLoadUnitsBeforeTransporting { get; set; }
 
         /// <summary>
-        /// The minimum number of load units before adding a trailer if available (0 continuous)
+        /// Gets or sets the minimum number of load units before adding a trailer if available.
         /// </summary>
+        /// <remarks>
+        /// A value of 0 represents continuous loading of trailers until the maximum load units per truck is reached.
+        /// </remarks>
         [Category("Farm", "Load rules")]
         [Description("Minimum load units before adding trailer (0 continuous)")]
         [Required, GreaterThanEqualValue(0)]
@@ -123,19 +123,19 @@ namespace Models.CLEM.Activities
 
         /// <summary>
         /// The relationship to calculate proportion of load per individual loading unit load limit (individuals,
-        /// weight, floor area)
+/// weight, floor area).
         /// </summary>
         [JsonIgnore]
         private Relationship weightToNumberPerLoadUnit;
 
         /// <summary>
-        /// The list of individuals remaining to be trucked in the current time step and task (buy or sell)
+        /// Gets the list of individuals remaining to be trucked in the current time step and task (buy or sell).
         /// </summary>
         [JsonIgnore]
         public IEnumerable<Ruminant> IndividualsToBeTrucked { get { return individualsToBeTrucked; } }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="RuminantTrucking"/> class.
         /// </summary>
         public RuminantTrucking()
         {
@@ -143,6 +143,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -191,12 +193,11 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>
+        /// An event handler responding to <c>CLEMInitialiseActivity</c> for activity initialisation.
+        /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -214,6 +215,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             ResourceRequestList.Clear();
@@ -279,15 +282,16 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A method to estimate trucking loads
+        /// Calculate trucks and loads required.
         /// </summary>
-        /// <returns>A tuple with transport details</returns>
+        /// <returns>
+        /// A tuple with transport details (# trucks, # loadUnits, vehicle mass, payload, # individuals transported).
+        /// </returns>
         /// <exception cref="ApsimXException">
-        /// An exception if unable to truck all individuals due to resource shortfalls</exception>
+        /// An exception if unable to truck all individuals due to resource shortfalls.
+        /// </exception>
         private (double trucks, double loadUnits, double vehicleMass, double payload, int individualsTransported) EstimateTrucking()
         {
-            // start filling trucks with individuals until any limits met.
-
             bool loadingTruck = false;
             bool loadingTrailer = false;
             bool loadingUnit = false;
@@ -316,6 +320,7 @@ namespace Models.CLEM.Activities
                 loadsRemaining = individualsToBeTrucked.Sum(a => 1 / weightToNumberPerLoadUnit.SolveY(a.Weight.Live));
             }
 
+            // start filling trucks with individuals until any limits met.
             if (MathUtilities.IsGreaterThanOrEqual(loadsRemaining, MinimumLoadUnitsBeforeTransporting))
             {
                 while (indCnt < individualsToBeTrucked.Count)
@@ -423,6 +428,7 @@ namespace Models.CLEM.Activities
 
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (parentNumberToDo > 0)

@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using System;
@@ -13,14 +13,9 @@ using Models.CLEM.DataReaders;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>This activity manages a pasture on an area of land linked to a pasture type</summary>
-    /// <remarks>
-    /// <para>Ruminant move activities place individuals in the paddock, after which they will graze pasture for the
-    /// paddock stored in the Pasture Pools</para>
-    /// </remarks>
-    /// <updates>
-    /// First implementation of this activity using NABSA grazing processes
-    /// </updates>
+    /// <summary>
+    /// Provides management of pasture on an area of land linked to a pasture type (paddock).
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -49,90 +44,81 @@ namespace Models.CLEM.Activities
         private Relationship relationshipGBA;
 
         /// <summary>
-        /// The name of the <c>LandType</c> where pasture is located
+        /// Gets or sets the name of the <c>LandType</c> where pasture is located.
         /// </summary>
-        /// <remarks>
-        /// This is required. A list of available land types is provided in a dropdown list in the UI.
-        /// </remarks>
         [Description("Land type to use")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Land type where pasture is located required")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(Land) } })]
         public string LandTypeNameToUse { get; set; }
 
         /// <summary>
-        /// The area requested for the paddock
+        /// Gets or sets the area requested for the paddock.
         /// </summary>
         [Description("Land area requested")]
         [Required, GreaterThanEqualValue(0)]
         public double AreaRequested { get; set; }
 
         /// <summary>
-        /// A switch to indicate whether this pasture should use all unallocated land of the specified type
+        /// Gets or sets a value indicating whether to use all unallocated land.
         /// </summary>
         [Description("Use Land type's unallocated land")]
         public bool UseAreaAvailable { get; set; }
 
         /// <summary>
-        /// The name of the Pasture type (<c>GrazeFoodStoreType</c>) to track pasture
+        /// Gets or sets the name of the Pasture type (<c>GrazeFoodStoreType</c>) to store pasture.
         /// </summary>
-        /// <remarks>
-        /// A list of available pasture types is provided in a dropdown list in the UI.
-        /// </remarks>
         [Description("GrazeFoodStore type managed")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Pasture required")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(GrazeFoodStore) } })]
         public string FeedTypeName { get; set; }
 
         /// <summary>
-        /// The name of the data reader to use
+        /// Gets or sets the name of the data reader to use.
         /// </summary>
-        /// <remarks>
-        /// This is required. A list of available pasture data readers is provided in a dropdown list in the UI.
-        /// </remarks>
         [Description("Pasture data reader to use")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Pasture production database reader required")]
         [Models.Core.Display(Type = DisplayType.DropDown, Values = "GetNameOfModelsByType", ValuesArgs = new object[] { new Type[] { typeof(FileCrop), typeof(FileSQLitePasture) } })]
         public string PastureDataReader { get; set; }
 
         /// <summary>
-        /// The starting stocking rate (Adult Equivalents/square km) 
+        /// Gets or sets the starting stocking rate (Adult Equivalents/square km) .
         /// </summary>
         [Description("Starting stocking rate (AEs/sqkm)")]
         [Required, GreaterThanEqualValue(0)]
         public double StartingStockingRate { get; set; }
 
         /// <summary>
-        /// The current area allocated to the pasture
+        /// Gets or sets the current area allocated to the pasture.
         /// </summary>
         [JsonIgnore]
         public double Area { get; set; }
 
         /// <summary>
-        /// The current land condition index
+        /// Gets or sets the current land condition index.
         /// </summary>
         [JsonIgnore]
         public RelationshipRunningValue LandConditionIndex { get; set; }
 
         /// <summary>
-        /// The current grass basal area
+        /// Gets or sets the current grass basal area.
         /// </summary>
         [JsonIgnore]
         public RelationshipRunningValue GrassBasalArea { get; set; }
 
         /// <summary>
-        /// The GrazeFoodStoreType resource being managed
+        /// Gets or sets the GrazeFoodStoreType resource being managed.
         /// </summary>
         [JsonIgnore]
         public GrazeFoodStoreType LinkedNativeFoodType { get; set; }
 
         /// <summary>
-        /// The land type upon which this pasture is growing
+        /// Gets or sets the land type upon which this pasture is growing.
         /// </summary>
         [JsonIgnore]
         public LandType LinkedLandItem { get; set; }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="PastureActivityManage"/> class.
         /// </summary>
         public PastureActivityManage()
         {
@@ -140,6 +126,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -155,13 +143,11 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for the initialisation of this activity</summary>
+        /// <summary>
+        /// An event handler responding to <c>CLEMInitialiseResource</c> for the initialisation of this activity.
+        /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseResource</c> event before other activities are
-        /// initialised
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseResource")]
         private void OnCLEMInitialiseResource(object sender, EventArgs e)
         {
@@ -281,8 +267,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Overrides the base class method to allow for clean up
+        /// An event handler responding to <c>Completed</c> for allow for clean up.
         /// </summary>
+        /// <param name="sender">Provides the sender value.</param>
+        /// <param name="e">Provides the e value.</param>
         [EventSubscribe("Completed")]
         private void OnSimulationCompleted(object sender, EventArgs e)
         {
@@ -292,7 +280,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler to allow us to get next supply of pasture</summary>
+        /// <summary>An event handler responding to <c>CLEMUpdatePasture</c> for allow us to get next supply of pasture.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMUpdatePasture")]
@@ -353,14 +341,9 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler to allow for the calculation of ecological indicators.
+        /// An event handler responding to <c>CLEMCalculateEcologicalState</c> for the calculation of
+        /// ecological indicators.
         /// </summary>
-        /// <remarks>
-        ///
-        /// <para>By summing the monthly stocking rates so when you do yearly ecological calculation you can get average
-        /// monthly stocking rate for the whole year.</para>
-        /// <para>This is performed in the CLEMEvents.CLEMCalculateEcologicalState event.</para>
-        /// </remarks>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMCalculateEcologicalState")]
@@ -384,12 +367,12 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Calculate the current stocking rate
+        /// Performs the calculation of the current stocking rate.
         /// </summary>
-        /// <param name="herd">Herd to consider</param>
-        /// <param name="paddockName">Name of paddock with animals</param>
-        /// <param name="areaSqKm">Area of paddock in Square Km</param>
-        /// <returns>Stocking rate (AE/sq km)</returns>
+        /// <param name="herd">Herd to consider.</param>
+        /// <param name="paddockName">Name of paddock with animals.</param>
+        /// <param name="areaSqKm">Area of paddock in Square Km.</param>
+        /// <returns>Stocking rate (AE/sq km).</returns>
         public static double CalculateStockingRateRightNow(RuminantHerd herd, string paddockName, double areaSqKm)
         {
             if (herd != null)
@@ -404,15 +387,15 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Method to perform calculation of all Ecological indicators.
+        /// Performs the calculation of all Ecological indicators.
         /// </summary>
-        /// <param name="grazeFoodStore">Graze food store to consider</param>
-        /// <param name="landConIndex">Land condition value</param>
-        /// <param name="grassBasalAreaIndex">Grass basal area value</param>
-        /// <param name="summedStockRate">Running sum of stocking rate</param>
-        /// <param name="interval">Ecological indicator interval</param>
-        /// <param name="NextDueDate">Next ecological indicator calculation date</param>
-        /// <param name="startDate">Simulation start date</param>
+        /// <param name="grazeFoodStore">Graze food store to consider.</param>
+        /// <param name="landConIndex">Land condition value.</param>
+        /// <param name="grassBasalAreaIndex">Grass basal area value.</param>
+        /// <param name="summedStockRate">Running sum of stocking rate.</param>
+        /// <param name="interval">Ecological indicator interval.</param>
+        /// <param name="NextDueDate">Next ecological indicator calculation date.</param>
+        /// <param name="startDate">Simulation start date.</param>
         public static void CalculateEcologicalIndicators(GrazeFoodStoreType grazeFoodStore, RelationshipRunningValue landConIndex, RelationshipRunningValue grassBasalAreaIndex, double summedStockRate, int interval, DateTime startDate, DateTime NextDueDate )
         {
             if (grazeFoodStore != null)
@@ -466,7 +449,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A method to get all the Pasture Data from today to the next Ecological Calculation from the Pasture File
+        /// Provides all the Pasture Data from today to the next Ecological Calculation from the Pasture File.
         /// </summary>
         private void GetPastureDataList_TodayToNextEcologicalCalculation()
         {
@@ -479,11 +462,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event hander to listen for changes in land area
+        /// An event handler to listen for changes in land area.
         /// </summary>
         /// <remarks>
         /// This allows this activity to dynamically respond to changes in land available when use available area is
-        /// selected
+        /// selected.
         /// </remarks>
         /// <param name="sender"></param>
         /// <param name="e"></param>
@@ -494,6 +477,8 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (relationshipLC == null)

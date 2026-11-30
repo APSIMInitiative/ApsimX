@@ -16,10 +16,9 @@ using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>This activity provides all functionality for ruminant breeding up until natural weaning</summary>
-    /// <remarks>
-    /// This will automatically apply to herds if males and females are located together
-    /// </remarks>
+    /// <summary>
+    /// Performs breeding in ruminants.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -49,29 +48,25 @@ namespace Models.CLEM.Activities
         private readonly ConceptionStatusChangedEventArgs conceptionArgs = new();
 
         /// <summary>
-        /// Provides a flag to indicate if Artificial insemination is in use (defined by presence of add-on component)
+        /// Provides a value indicating if Controlled Mating is in use.
         /// </summary>
         private bool UseControlledMating { get { return (controlledMating != null && controlledMating.ActivityEnabled); } }
 
         /// <summary>
-        /// This property tracks the number of individuals that conceived in the current time step for
-        /// sub-components to work with.
+        /// Gets or sets the number of individuals that conceived in the time step.
         /// </summary>
         public int NumberConceived { get; private set; }
 
         /// <summary>
-        /// A flag to indicate whether to infer pregnancy status at startup
+        /// Gets or sets a value indicating whether to infer pregnancy status at startup.
         /// </summary>
         [Description("Infer pregnancy status at startup")]
         [Required]
         public bool InferStartupPregnancy { get; set; }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -215,12 +210,9 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>Function to determine naturally wean individuals at start of timestep</summary>
+        /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for reset activity-determined conception rates.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAnimalBreeding</c> event
-        /// </remarks>
         [EventSubscribe("CLEMStartOfTimeStep")]
         private void OnCLEMStartOfTimeStep(object sender, EventArgs e)
         {
@@ -231,12 +223,9 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler to perform herd breeding</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalBreeding</c> for perform herd breeding.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAnimalBreeding</c> event
-        /// </remarks>
         [EventSubscribe("CLEMAnimalBreeding")]
         private void OnCLEMAnimalBreeding(object sender, EventArgs e)
         {
@@ -247,7 +236,7 @@ namespace Models.CLEM.Activities
             bool pregnancyLost = false;
             bool birthOccurred = false;
 
-            // todo: Prenatal mortality based on time step was previously performed here in
+            // todo: Prenatal mortality based on time step was previously performed here.
             // THIS HAS BEEN TURNED OFF AS NOT SURE THIS FUNCTIONALITY FROM IAT/NABSA IS CORRECT (JD)
             // Use to calculate fetus and newborn mortality from total mortality / (gestation months + 1) to get monthly mortality
             // done here before births to account for post birth mortality as well..
@@ -439,6 +428,13 @@ namespace Models.CLEM.Activities
         }
 
         private int lastJoinIndex = 0;
+
+        /// <summary>
+        /// Determines whether a new joining male is needed based on servicing count.
+        /// </summary>
+        /// <param name="joiningsPerMale">Number of joinings permitted for each male.</param>
+        /// <param name="numberServiced">Number of females already serviced.</param>
+        /// <returns>True if a different joining male is required for the current servicing index, otherwise false.</returns>
         private bool NeedsNewJoiningMale(int joiningsPerMale, int numberServiced)
         {
             var index = Convert.ToInt32(Math.Floor(numberServiced/((joiningsPerMale==0)?1: joiningsPerMale) * 1.0));
@@ -454,11 +450,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A method to add the available male attributes to the female store at mating using attributes supplied by controlled mating
+        /// Add the available male attributes to the female store at mating using attributes supplied by controlled mating.
         /// </summary>
-        /// <param name="female">The female breeder successfully mated</param>
-        /// <param name="maleAttributes">a list of available male attributes setters</param>
-        /// <param name="newMale">Create new instance (T) or use last created (F)</param>
+        /// <param name="female">The female breeder successfully mated.</param>
+        /// <param name="maleAttributes">A list of available male attributes setters.</param>
+        /// <param name="newMale">Create new instance (T) or use last created (F).</param>
         private void AddMalesAttributeDetails(RuminantFemale female, List<ISetAttribute> maleAttributes, bool newMale = true)
         {
             foreach (var attribute in female.Attributes.Items)
@@ -469,10 +465,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A method to add the male attributes to the female attribute store at mating
+        /// Add the male attributes to the female attribute store at mating.
         /// </summary>
-        /// <param name="female">The female breeder successfully mated</param>
-        /// <param name="male">The mated male</param>
+        /// <param name="female">The female breeder successfully mated.</param>
+        /// <param name="male">The mated male.</param>
         private void AddMalesAttributeDetails(RuminantFemale female, Ruminant male)
         {
             if (male is null) return;
@@ -485,12 +481,12 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A method to set female attributes
+        /// Set female attributes.
         /// </summary>
-        /// <param name="female">The female individual ruminant</param>
-        /// <param name="femaleAttribute">The attribute from female</param>
-        /// <param name="maleAttribute">The attribute from male</param>
-        /// <exception cref="ApsimXException">Invalid attribute settings or conflict</exception>
+        /// <param name="female">The female individual ruminant.</param>
+        /// <param name="femaleAttribute">The attribute from female.</param>
+        /// <param name="maleAttribute">The attribute from male.</param>
+        /// <exception cref="ApsimXException">Invalid attribute settings or conflict.</exception>
         private void SetFemaleMateAttributes(RuminantFemale female, KeyValuePair<string, IIndividualAttribute> femaleAttribute, IIndividualAttribute maleAttribute)
         {
             if (maleAttribute != null)
@@ -534,11 +530,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Method to calculate conception rate for a female
+        /// Determine the conception rate for a female.
         /// </summary>
-        /// <param name="female">The individual female ruminant</param>
-        /// <param name="status">Returns conception status</param>
-        /// <returns>Conception rate</returns>
+        /// <param name="female">The individual female ruminant.</param>
+        /// <param name="status">Returns conception status.</param>
+        /// <returns>Conception rate.</returns>
         private double ConceptionRate(RuminantFemale female, out ConceptionStatus status)
         {
             status = ConceptionStatus.NotAvailable;

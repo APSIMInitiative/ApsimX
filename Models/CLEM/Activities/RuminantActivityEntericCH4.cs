@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
 using Models.CLEM.Extras;
@@ -11,11 +11,8 @@ using System.Linq;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// An activity component to add ruminant enteric methane production
+    /// Provides ruminant enteric methane production.
     /// </summary>
-    /// <remarks>
-    /// Must be placed below a Grow Protein and Fat (<c>RuminantActivityGrowPF</c>) activity.
-    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -32,31 +29,22 @@ namespace Models.CLEM.Activities
         private GreenhouseGasesType methaneEmissions;
 
         /// <summary>
-        /// A property to specify which methane emission equation is to be used for calculations.
+        /// Gets or sets a value indicating which methane emission equation is used.
         /// </summary>
-        /// <remarks>
-        /// A list of available equations is provided in the <c>MethaneEmissionEquations</c> enumeration.
-        /// </remarks>
         [Description("Enteric methane emissions equation")]
         public MethaneEmissionEquations EquationToUse { get; set; } = MethaneEmissionEquations.Charmleyetal2016;
 
         /// <summary>
-        /// A property to specify the transaction grouping style
+        /// Gets or sets a value indicatingthe transaction grouping style for reporting.
         /// </summary>
-        /// <remarks>
-        /// A list of available grouping styles is provided in the <c>RuminantEmissionsGroupingStyle</c> enumeration.
-        /// </remarks>
         [Description("Herd emissions grouping style")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Herd emissions grouping style required")]
         [System.ComponentModel.DefaultValue(RuminantEmissionsGroupingStyle.Combined)]
         public RuminantEmissionsGroupingStyle GroupingStyle { get; set; }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -66,15 +54,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler allowing for any this activity to calculate enteric methane from values saved to each
-        /// individualactivity initialisation
+        /// An event handler responding to <c>CLEMAnimalWeightGain</c> for any this activity to calculate enteric
+        /// methane for each individual.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAnimalWeightGain</c> event to ensure all intake is accounted
-        /// for
-        /// </remarks>
         [EventSubscribe("CLEMAnimalWeightGain")]
         private void OnCLEMAnimalWeightGain(object sender, EventArgs e)
         {
@@ -148,16 +132,16 @@ namespace Models.CLEM.Activities
     }
 
     /// <summary>
-    /// An enumerator to provide the available methane emission equations
+    /// Enteric methane emission equations.
     /// </summary>
     public enum MethaneEmissionEquations
     {
         /// <summary>
-        /// Charmley et al (2016)
+        /// Charmley et al (2016).
         /// </summary>
         Charmleyetal2016,
         /// <summary>
-        /// Blaxter and Claperton (1965)
+        /// Blaxter and Claperton (1965).
         /// </summary>
         BlaxterAndClaperton1965
 

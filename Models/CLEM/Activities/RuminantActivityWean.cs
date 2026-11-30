@@ -14,7 +14,9 @@ using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>An activity to manage the weaning of suckling ruminant individuals based on age and/or weight</summary>
+    /// <summary>
+    /// Provides the weaning of ruminant suckling individuals based on age and/or weight.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -41,39 +43,35 @@ namespace Models.CLEM.Activities
         private IEnumerable<RuminantGroup> filterGroups = [];
 
         /// <summary>
-        /// Specifies the style of weaning rule to apply
+        /// Gets or sets a value indicating the weaning rules to apply.
         /// </summary>
         [Description("Weaning rule")]
         public WeaningStyle Style { get; set; }
 
         /// <summary>
-        /// The age at which weaning occurs
+        /// Gets or sets the age at which weaning occurs.
         /// </summary>
         [Description("Weaning age")]
         [Units("years, months, days")]
         public AgeSpecifier WeaningAge { get; set; } = new int[] { 6, 0 };
 
         /// <summary>
-        /// The weight at which weaning occurs
+        /// Gets or sets the weight at which weaning occurs.
         /// </summary>
         [Description("Weaning weight (kg)")]
         [Required, GreaterThanEqualValue(0)]
         public double WeaningWeight { get; set; }
 
         /// <summary>
-        /// Name of pasture where to place purchased individuals
+        /// Gets or sets name of pasture where to place purchased individuals.
         /// </summary>
-        /// <remarks>
-        /// A required field. A list of available paddocks (<c>GrazeFoodStore</c>) is provided in a dropdown
-        /// list in the UI. General yards is also provided as an option.
-        /// </remarks>
         [Description("GrazeFoodStore (paddock) to place weaners")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Not specified - general yards", "Leave at current location", typeof(GrazeFoodStore) } })]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Weaned individuals' location required")]
         public string GrazeFoodStoreName { get; set; } = "Leave at current location";
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityWean"/> class.
         /// </summary>
         public RuminantActivityWean()
         {
@@ -81,6 +79,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -103,21 +103,18 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>
+        /// An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.
+        /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
             InitialiseHerd(true, true);
 
-            // activity is performed in ManageAnimals
             AllocationStyle = ResourceAllocationStyle.Manual;
 
-            // check GrazeFoodStoreExists
             grazeStore = "";
             if (GrazeFoodStoreName != null)
             {
@@ -142,12 +139,9 @@ namespace Models.CLEM.Activities
             filterGroups = GetCompanionModelsByIdentifier<RuminantGroup>(false, true);
         }
 
-        /// <summary>An event handler allowing for weaning actions to occur</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalMark</c> for weaning actions to occur.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAnimalMark</c> event
-        /// </remarks>
         [EventSubscribe("CLEMAnimalMark")]
         protected override void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
@@ -155,6 +149,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             numberToSkip = 0;
@@ -211,6 +207,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (numberToDo - numberToSkip > 0 && sucklingsToCheck - sucklingToSkip > 0)
@@ -241,7 +238,6 @@ namespace Models.CLEM.Activities
                     {
                         ind.Wean(true, reason, events.TimeStepEnd);
 
-                        // leave where weaned or move to specified location
                         if (GrazeFoodStoreName != "Leave at current location")
                         {
                             if (GrazeFoodStoreName == "Not specified - general yards")
@@ -254,9 +250,7 @@ namespace Models.CLEM.Activities
                             }
                         }
 
-                        // report wean. If mother has died create temp female with the mother's ID for reporting only
                         conceptionArgs.Update(ConceptionStatus.Weaned, ind.Mother ?? new RuminantFemale(ind.MotherID), events.TimeStepEnd, ind, events);
-
                         ind.Parameters.Details.OnConceptionStatusChanged(conceptionArgs);
 
                         weaned++;
@@ -273,6 +267,8 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (GrazeFoodStoreName.Contains('.'))

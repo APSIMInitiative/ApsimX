@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
 using Models.Core;
@@ -11,13 +11,11 @@ using System.Linq;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>This activity manages grazing of all ruminants in a specified pasture</summary>
+    /// <summary>Provides grazing of all ruminants in a specified pasture.</summary>
     /// <remarks>
     /// <para>This activity will manage grazing in a paddock by dynamically creating the range of <c>
-    /// RuminantActivityGrazePastureHerd</c> activities needed to represent the specified paddock</para>
-    /// <para>Individuals will graze based on their location defined by other activities such as <c>
-    /// RuminantActivityMove</c></para>
-    /// <para>Use <c>RuminantActivityGrazeAll</c> to automatically manage grazing across all paddocks</para>
+    /// RuminantActivityGrazePastureHerd</c> classes needed to represent the specified paddock.</para>
+    /// <para>Use <c>RuminantActivityGrazeAll</c> to automatically manage grazing across all paddocks.</para>
     /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -37,44 +35,44 @@ namespace Models.CLEM.Activities
         private double[] totalRequestedTimeStep;
 
         /// <summary>
-        /// Number of hours grazed
+        /// Gets or sets number of hours grazed.
         /// </summary>
         /// <remarks>
-        /// <para>Number of hours grazed based on 8 hour grazing days.</para>
-        /// <para>This could be modified to account for rain/heat walking to water etc. in future</para>
+        /// Number of hours grazed based on 8 hour grazing days.
         /// </remarks>
         [Description("Number of hours grazed (based on 8 hr grazing day)")]
         [Required, Range(0, 8, ErrorMessage = "Value based on maximum 8 hour grazing day"), GreaterThanValue(0)]
         public double HoursGrazed { get; set; } = 8;
 
         /// <summary>
-        /// Name of pasture to graze
+        /// Gets or sets the name of the pasture to graze.
         /// </summary>
-        /// <remarks>
-        /// A required field. A list of available paddocks (<c>GrazeFoodStore</c>) is provided in a dropdown
-        /// list in the UI.
-        /// </remarks>
         [Description("GrazeFoodStore/pasture to graze")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Graze Food Store/pasture required")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(GrazeFoodStore) } })]
         public string GrazeFoodStoreTypeName { get; set; }
 
         /// <summary>
-        /// The model representing the paddock or pasture to graze
+        /// Gets or sets the paddock or pasture being grazed.
         /// </summary>
         [JsonIgnore]
         public IGrazeFoodStoreType GrazeFoodStoreModel { get; set; }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityGrazePasture"/> class.
         /// </summary>
         public RuminantActivityGrazePasture()
         {
         }
 
         /// <summary>
-        /// Constructor using details provided by a parent <c>RuminantActivityGrazeAll</c> activity
+        /// Initialises a new instance of the <see cref="RuminantActivityGrazePasture"/> class using details provided by
+        /// a parent <c>RuminantActivityGrazeAll</c> class.
         /// </summary>
+        /// <param name="grazeAll">The parent <c>RuminantActivityGrazeAll</c> activity.</param>
+        /// <param name="pastureType">The pasture type to graze.</param>
+        /// <param name="transactionCategory">The transaction category.</param>
+        /// <param name="parentProvidedUid">The unique identifier provided by the parent.</param>
         public RuminantActivityGrazePasture(RuminantActivityGrazeAll grazeAll, IGrazeFoodStoreType pastureType, string transactionCategory, Guid parentProvidedUid)
         {
             CLEMParentName = grazeAll.CLEMParentName;
@@ -90,13 +88,12 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler allowing for the dynamic creation of herd grazing activity components
+        /// An event handler responding to <c>Commencing</c> for the dynamic creation of herd grazing activity components.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         /// <remarks>
-        /// This is performed early in the model initialisation process during the <c>Clock.Commencing</c> event to
-        /// ensure components are created beofre needing to be initialised. 
+        /// This is performed early in the model initialisation process during the <c>Clock.Commencing</c> event to ensure components are created before needing to be initialised.
         /// </remarks>
         [EventSubscribe("Commencing")]
         private void OnCommencing(object sender, EventArgs e)
@@ -112,7 +109,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A method to dynamically create all pasture-herd <c>RuminantActivityGrazePastureHerd</c> children for grazing
+        /// Provides dynamic creation of all pasture-herd <c>RuminantActivityGrazePastureHerd</c> components for
+        /// grazing.
         /// </summary>
         public void SetupDynamicChildren()
         {
@@ -148,13 +146,13 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Method to calculate the shortfall multiplier based on the total intake required and the amount available in
-        /// the pools. This is used to reduce intake proportionally across all herds when there is insufficient pasture
-        /// to meet requirements.
+        /// Determines the shortfall multiplier based on the total intake required and the amount available in the
+        /// pasture pools. This is used to reduce intake proportionally across all herds when there is insufficient
+        /// pasture to meet requirements.
         /// </summary>
-        /// <param name="pastureAvailable">Pasture available at start of time step</param>
-        /// <param name="intakeRequired">Intake required by herd</param>
-        /// <returns>Shortfall multiplier</returns>
+        /// <param name="pastureAvailable">Pasture available at start of time step.</param>
+        /// <param name="intakeRequired">Intake required by herd.</param>
+        /// <returns>Shortfall multiplier.</returns>
         public static double CalculateShortfallMultiplier(double pastureAvailable, double[] intakeRequired)
         {
             double competitionMultiplier = 1.0;
@@ -168,6 +166,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             // generate pool groups based on available pasture in the graze food store pools
@@ -218,6 +218,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (Status != ActivityStatus.Partial && Status != ActivityStatus.Critical)
@@ -229,6 +230,8 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (GrazeFoodStoreTypeName.Contains('.'))

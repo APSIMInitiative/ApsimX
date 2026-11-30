@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
@@ -11,7 +11,7 @@ using System.Linq;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This activity arranges payment for all hired labour performed during the time step
+    /// Performs payment for all hired labour undertaken.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -32,15 +32,16 @@ namespace Models.CLEM.Activities
         private Labour labour;
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="LabourActivityPayHired"/> class.
         /// </summary>
         public LabourActivityPayHired()
         {
-            // activity is performed in CLEMStartOfTimestep not default CLEMGetResources
             this.AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -61,24 +62,23 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>
+        /// An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.
+        /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
             labour = Resources.FindResourceGroup<Labour>();
         }
 
-        /// <summary>An event handler to initialise details at the start of the time step.</summary>
+        /// <summary>
+        /// An event handler responding to <c>CLEMStartOfTimeStep</c> for initialise details at the start of the time
+        /// step.
+        /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the CLEMStartOfTimeStep event
-        /// </remarks>
         [EventSubscribe("CLEMStartOfTimeStep")]
         private void OnCLEMStartOfTimeStep(object sender, EventArgs e)
         {
@@ -88,13 +88,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler to initialise details after labour has been allocated during the time step.
+        /// An event handler responding to <c>CLEMHerdSummary</c> for initialise details after labour has been allocated
+        /// during the time step.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the CLEMHerdSummary event
-        /// </remarks>
         [EventSubscribe("CLEMHerdSummary")]
         private void OnCLEMHerdSummary(object sender, EventArgs e)
         {
@@ -104,6 +102,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             amountToSkip = 0;
@@ -160,6 +160,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (amountToDo > 0)
@@ -168,7 +169,7 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <summary>
-        /// Custom validation for the component
+        /// Custom validation for the component.
         /// </summary>
         /// <param name="validationContext">The validation context.</param>
         /// <returns>A list of validation results.</returns>

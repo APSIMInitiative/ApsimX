@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
 using System;
@@ -13,7 +13,7 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>An activity to perform controlled burning of pastures</summary>
+    /// <summary>Performs controlled burning of pastures.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -33,64 +33,52 @@ namespace Models.CLEM.Activities
         private double areaToSkip;
 
         /// <summary>
-        /// Minimum proportion green biomass to allow for fire to carry
+        /// Gets or sets the minimum proportion green biomass to allow for fire to carry.
         /// </summary>
         [Description("Minimum proportion green for fire to carry")]
         [Required(AllowEmptyStrings = false), Proportion]
         public double MinimumProportionGreen { get; set; } = 0.5;
 
         /// <summary>
-        /// Name of paddock (<c>GrazeFoodStoreType</c>) to burn
+        /// Gets or sets the name of paddock (<c>GrazeFoodStoreType</c>) to burn.
         /// </summary>
-        /// <remarks>
-        /// This is required. A list of available paddocks is provided in a dropdown list in the UI.
-        /// </remarks>
         [Description("Name of graze food store/paddock to burn")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(GrazeFoodStore) } })]
         [Required(AllowEmptyStrings = false)]
         public string PaddockName { get; set; }
 
         /// <summary>
-        /// A Methane store (<c>GreenhouseGasesType</c>) for emissions
+        /// Gets or sets the name of Methane store (<c>GreenhouseGasesType</c>) for emissions.
         /// </summary>
-        /// <remarks>
-        /// A list of available methane stores is provided in a dropdown list in the UI.
-        /// </remarks>
         [Description("Greenhouse gas store for methane emissions")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Use store named Methane if present", typeof(GreenhouseGases) } })]
         public string MethaneStoreName { get; set; } = "Use store named Methane if present";
 
         /// <summary>
-        /// A Nitrous oxide store (<c>GreenhouseGasesType</c>) for emissions
+        /// Gets or sets the name of Nitrous oxide store (<c>GreenhouseGasesType</c>) for emissions.
         /// </summary>
-        /// <remarks>
-        /// A list of available nitrous oxide stores is provided in a dropdown list in the UI.
-        /// </remarks>
         [Description("Greenhouse gas store for nitrous oxide emissions")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Use store named N2O if present", typeof(GreenhouseGases) } })]
         public string NitrousOxideStoreName { get; set; } = "Use store named N2O if present";
 
         /// <summary>
-        /// Provides the biomass burning efficiency
+        /// Gets or sets the biomass burning efficiency.
         /// </summary>
         [Description("Biomass burning efficiency")]
         [Required, GreaterThanValue(0)]
         public double BurningEfficiency { get; set; } = 0.76;
 
         /// <summary>
-        /// Provides the carbon of fuel (g/g DM * 100) as a percentage
+        /// Gets or sets the carbon of fuel (g/g DM * 100) as a percentage.
         /// </summary>
         [Description("Carbon content of fuel")]
         [Required, GreaterThanValue(0), Percentage]
         [Units("%")]
         public double CarbonPercent { get; set; } = 46.0;
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -117,6 +105,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -133,6 +123,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             areaToSkip = 0;
@@ -164,6 +156,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if(MathUtilities.IsPositive(areaToDo - areaToSkip))

@@ -15,11 +15,8 @@ using APSIM.Numerics;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This activity component defines the amount and type of labour required for an activity
+    /// Provides the amount and type of labour required for an activity.
     /// </summary>
-    /// <remarks>
-    /// This activity must have at least one LabourFilterGroup as a child to specify the individuals for this activity
-    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyCategorisedView")]
     [PresenterName("UserInterface.Presenters.PropertyCategorisedPresenter")]
@@ -36,22 +33,15 @@ namespace Models.CLEM.Activities
         private readonly List<ResourceRequest> resourceList = [];
 
         /// <summary>
-        /// An identifier for this <c>LabourRequirement</c> based on parent activity requirements
+        /// Gets or sets an identifier for this <c>LabourRequirement</c> based on parent activity requirements.
         /// </summary>
-        /// <remarks>
-        /// A list of available identifiers is supplied by the parent activity. If the parent does not supply any
-        /// identifiers then this property will not be visible in the UI.
-        /// </remarks>
         [Description("Labour identifier")]
         [Core.Display(Type = DisplayType.DropDown, Values = "ParentSuppliedIdentifiers", VisibleCallback = "ParentSuppliedIdentifiersPresent")]
         public string Identifier { get; set; }
 
         /// <summary>
-        /// The number of days labour required
+        /// Gets or sets the number of days labour required.
         /// </summary>
-        /// <remarks>
-        /// This property specifies the number of days of labour required for each unit or a fixed number of days if the unit is set as fixed.
-        /// </remarks>
         [Description("Labour required (days)")]
         [Tooltip("Number of days required for the number of unit blocks specified (or fixed if set as unit)")]
         [Required, GreaterThanEqualValue(0)]
@@ -59,11 +49,8 @@ namespace Models.CLEM.Activities
         public double LabourPerUnit { get; set; } = 1.0;
 
         /// <summary>
-        /// Size of unit
+        /// Gets or sets the size of unit.
         /// </summary>
-        /// <remarks>
-        /// This property specifies the number of units per allocation block.
-        /// </remarks>
         [Description("Number of units per allocation block")]
         [Tooltip("The number of units per days labour required")]
         [Required, GreaterThanEqualValue(0)]
@@ -71,12 +58,8 @@ namespace Models.CLEM.Activities
         public double UnitSize { get; set; } = 1.0;
 
         /// <summary>
-        /// Labour unit type
+        /// Gets or sets the labour unit type.
         /// </summary>
-        /// <remarks>
-        /// A list of available measures is supplied by the parent activity. If the parent does not supply any measures
-        /// then this property will not be visible in the UI.
-        /// </remarks>
         [Core.Display(Type = DisplayType.DropDown, Values = "ParentSuppliedMeasures", VisibleCallback = "ParentSuppliedMeasuresPresent")]
         [Tooltip("The style of units to consider")]
         [Description("Measure of units")]
@@ -84,7 +67,7 @@ namespace Models.CLEM.Activities
         public string Measure { get; set; }
 
         /// <summary>
-        /// A switch to indicate that labour is only to be provided in whole unit blocks
+        /// Gets or sets a value indicating whether labour is only to be provided in whole unit blocks.
         /// </summary>
         [Description("Use whole units")]
         [Tooltip("Only supply labour in whole unit blocks")]
@@ -92,8 +75,7 @@ namespace Models.CLEM.Activities
         public bool WholeUnitBlocks { get; set; }
 
         /// <summary>
-        /// The <c>LimitStyle</c> provides the <c>LabourLimitType</c> representing the style of providing limits to the
-        /// amount of labour provided
+        /// Gets or sets a value indicating the style of providing limits to the amount of labour provided.
         /// </summary>
         [Description("Limit style")]
         [Tooltip("The style of providing limits to the amount of labour provided")]
@@ -102,7 +84,7 @@ namespace Models.CLEM.Activities
         public LabourLimitType LimitStyle { get; set; } = LabourLimitType.ProportionOfDaysRequired;
 
         /// <summary>
-        /// The maximum labour allocated per labour group in days
+        /// Gets or sets the maximum labour allocated per labour group in days.
         /// </summary>
         [Description("Maximum per group for task")]
         [Required, GreaterThanValue(0)]
@@ -110,7 +92,7 @@ namespace Models.CLEM.Activities
         public double MaximumPerGroup { get; set; } = 1.0;
 
         /// <summary>
-        /// The minimum labour allocated per person for task in days
+        /// Gets or sets the minimum labour allocated per person for task in days.
         /// </summary>
         [Description("Minimum per person for task")]
         [Required, GreaterThanEqualValue(0)]
@@ -118,7 +100,7 @@ namespace Models.CLEM.Activities
         public double MinimumPerPerson { get; set; }
 
         /// <summary>
-        /// The maximum labour allocated per person for task in days
+        /// Gets or sets the maximum labour allocated per person for task in days.
         /// </summary>
         [Description("Maximum per person for task")]
         [Required, GreaterThanValue(0), GreaterThan("MinimumPerPerson", ErrorMessage ="Maximum per individual must be greater than minimum per individual in Labour Required")]
@@ -126,7 +108,7 @@ namespace Models.CLEM.Activities
         public double MaximumPerPerson { get; set; }
 
         /// <summary>
-        /// A switch to indicate that labour is to be applied to all matching labour (everyone performs activity)
+        /// Gets or sets a value indicating whether labour is applied to all matching labour (everyone performs activity).
         /// </summary>
         [Description("Apply to all matching (everyone performs activity)")]
         [Required]
@@ -134,29 +116,26 @@ namespace Models.CLEM.Activities
         public bool ApplyToAll { get; set; }
 
         /// <summary>
-        /// Provides the calculated maximum days per person for the activity
+        /// Gets the calculated maximum days per person for the activity.
         /// </summary>
         [JsonIgnore]
         public double MaximumDaysPerPerson { get { return maximumDaysPerPerson; } }
 
         /// <summary>
-        /// Provides the calculated maximum days per group for the activity
+        /// Gets the calculated maximum days per group for the activity.
         /// </summary>
         [JsonIgnore]
         public double MaximumDaysPerGroup { get { return maximumDaysPerGroup; } }
 
         /// <summary>
-        /// Provides the calculated minimum days per person for the activity
+        /// Gets the calculated minimum days per person for the activity.
         /// </summary>
         [JsonIgnore]
         public double MinimumDaysPerPerson { get { return minimumDaysPerPerson; } }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -164,8 +143,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A method to calculate the limits for people and groups using the style specified in the <c>LimitStyle</c>
-        /// property
+        /// Determines the limits for people and groups using the style specified in the <c>LimitStyle</c> property.
         /// </summary>
         /// <param name="amountRequested">The amount of labour requested.</param>
         public void CalculateLimits(double amountRequested)
@@ -195,6 +173,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="activityMetric">Provides the activityMetric value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double activityMetric)
         {
             resourceList.Clear();
@@ -242,6 +222,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (resourceList.Count != 0)
@@ -252,7 +233,7 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <summary>
-        /// Custom validation for the component
+        /// Custom validation for the component.
         /// </summary>
         /// <param name="validationContext">The validation context.</param>
         /// <returns>A list of validation results.</returns>

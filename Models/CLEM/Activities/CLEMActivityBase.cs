@@ -13,9 +13,9 @@ using APSIM.Core;
 
 namespace Models.CLEM.Activities
 {
-    ///<summary>
-    /// The Base class providing common functionality for all CLEM activities
-    ///</summary>
+    /// <summary>
+    /// Provides common functionality for all CLEM activities.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -24,13 +24,13 @@ namespace Models.CLEM.Activities
     public abstract class CLEMActivityBase: CLEMModel, IReportPartialResourceAction
     {
         /// <summary>
-        /// Provides public access the the <c>ResourcesHolder</c>
+        /// Provides access to the in scope <c>ResourcesHolder</c>.
         /// </summary>
         [Link(ByName = true, IsOptional = true)]
         public ResourcesHolder Resources = null;
 
         /// <summary>
-        /// Provides public access the the <c>ActivitiesHolder</c>
+        /// Provides access to the in scope <c>ActivitiesHolder</c>.
         /// </summary>
         [Link]
         [NonSerialized]
@@ -44,7 +44,7 @@ namespace Models.CLEM.Activities
         private readonly List<string> statusMessageList = [];
 
         /// <summary>
-        /// Label to assign each transaction created by this activity in ledgers
+        /// Gets or sets the label to assign each transaction created by this activity in ledgers.
         /// </summary>
         [Description("Category for transactions")]
         [Category("Simulation", "Reporting")]
@@ -62,7 +62,7 @@ namespace Models.CLEM.Activities
         public bool AllowsPartialResourcesAvailable { get { return OnPartialResourcesAvailableAction == OnPartialResourcesAvailableActionTypes.UseAvailableResources || OnPartialResourcesAvailableAction == OnPartialResourcesAvailableActionTypes.UseAvailableWithImplications; } }
 
         /// <summary>
-        /// Provides the current list of resources requested by the activity
+        /// Gets or sets the current list of resources requested by the activity.
         /// </summary>
         [JsonIgnore]
         public List<ResourceRequest> ResourceRequestList { get; set; } = [];
@@ -76,18 +76,17 @@ namespace Models.CLEM.Activities
         public string StatusMessage { get { return string.Join(Environment.NewLine, statusMessageList); }}
 
         /// <summary>
-        /// Defines the Resource allocation style for this activity
+        /// Gets or sets a value specifying the Resource allocation style for this activity.
         /// </summary>
-        /// <remarks>
-        /// This will determine if the activity is performed automatically or manually using specific code
-        /// </remarks>
         [JsonIgnore]
         public ResourceAllocationStyle AllocationStyle { get; set; }
 
         /// <summary>
-        /// Determines if the activity is currently enabled and should be performed. This is a cascade property and is
-        /// defined by ancestors
+        /// Gets or sets a value indicating whether the activity is currently enabled and should be performed.
         /// </summary>
+        /// <remarks>
+        /// This is a cascade property and is defined by ancestors.
+        /// </remarks>
         [JsonIgnore]
         public bool ActivityEnabled
         {
@@ -110,8 +109,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>FarmMultiplier</c> property allows a multiplier to be applied to all outcomes and is determines by
-        /// the <c>ZoneCLEM</c> component
+        /// Gets a multiplier to be applied to all outcomes and is determined by the <c>ZoneCLEM</c> component.
         /// </summary>
         public double FarmMultiplier
         {
@@ -131,10 +129,9 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>TimingOK</c> property performs all checks to determine if the activity should be performed in this
-        /// time step based on enabled status and child and ancestor <c>ActivityTimers</c>
+        /// Gets a value indicating whether all checks to determine if the activity should be performed are met.
         /// </summary>
-        /// <returns>A boolean of True if timing is OK, False otherwise</returns>
+        /// <returns>True if timing is OK, false otherwise.</returns>
         public virtual new bool TimingOK
         {
             get
@@ -161,10 +158,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>TimingCheck</c> method determines if the activity is to be performed at a specified date
+        /// Provides a value indicating whether the activity is to be performed on a specified date.
         /// </summary>
-        /// <param name="date">The date to check</param>
-        /// <returns>A boolean of True if timing is OK, False otherwise</returns>
+        /// <param name="date">The date to check.</param>
+        /// <returns>True if activity timing conditions are met for the specified date, otherwise false.</returns>
         public bool TimingCheck(DateTime date)
         {
             // use timing to not perform activity based on Enabled state
@@ -187,10 +184,9 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>TimingExists</c> property determines if any timers exist in the simulation tree that affect this
-        /// activity
+        /// Gets a value indicating whether any timers in the simulation tree affect this activity.
         /// </summary>
-        /// <returns>True if timers exist, otherwise false</returns>
+        /// <returns>True if timers exist, otherwise false.</returns>
         public bool TimingExists
         {
             get
@@ -211,10 +207,9 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>SetStatusSuccessOrPartial</c> method handles the consequences of a resource shortfall by raising an
-        /// error or setting the activity status accordingly
+        /// Provides the activity status or raises an error based on resource shortfalls occurring.
         /// </summary>
-        /// <param name="shortfallOccurred">Indicates whether a resource shortfall occurred</param>
+        /// <param name="shortfallOccurred">A value indicating whether a resource shortfall occurred.</param>
         public void SetStatusSuccessOrPartial(bool shortfallOccurred = false)
         {
             if (Status != ActivityStatus.Warning)
@@ -246,12 +241,16 @@ namespace Models.CLEM.Activities
         #region Companion child model handling
 
         /// <summary>
-        /// The <c>CompanionModelLabels</c> method manages the lists of identifier and measure labels provided to child
-        /// companion components and thus defines the types of companion components that can be used by this activity
+        /// Provides a list of identifier or measure labels provided to child companion components
+        /// of type <typeparamref name="T"></typeparamref> and thus defines the types of companion components that can
+        /// be used by this activity.
         /// </summary>
-        /// <param name="labelType">The type of labels to provide</param>
+        /// <param name="labelType">The type of labels to provide.</param>
         /// <typeparam name="T">Companion child model type</typeparam>
-        /// <returns>List of labels (string) available for the selected style</returns>
+        /// <exception cref="NotImplementedException">
+        /// Thrown if the current instance does not support companion models.
+        /// </exception>
+        /// <returns>List of labels available.</returns>
         public List<string> CompanionModelLabels<T>(CompanionModelLabelType labelType) where T : IActivityCompanionModel
         {
             if (this is IHandlesActivityCompanionModels)
@@ -284,19 +283,23 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A method to get a list of activity specified labels for a generic type T
+        /// Provides the labels available for the supplied companion model type.
         /// </summary>
-        /// <param name="type">The type of child model</param>
-        /// <returns>A LabelsForCompanionModels containing all labels</returns>
+        /// <param name="type">Specifies the companion model type name.</param>
+        /// <returns>A <see cref="LabelsForCompanionModels"/> containing all labels.</returns>
         public virtual LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return new LabelsForCompanionModels();
         }
 
         /// <summary>
-        /// The <c>UpdateTransactionCategory</c> method creates a Transaction category based on settings in ZoneCLEM and
-        /// <c>TransactionCategory</c> properties of this activity and ancestors
+        /// Provides a transaction category based on settings in ZoneCLEM and <c>TransactionCategory</c> properties of
+        /// this activity and ancestors.
         /// </summary>
+        /// <param name="model">The activity used to derive transaction category values.</param>
+        /// <param name="structure">The structure used to locate parent components.</param>
+        /// <param name="relatesToValue">The relates-to value used when replacing the <c>[RelatesTo]</c> token.</param>
+        /// <returns>Provides the transaction category string for this activity context.</returns>
         public static string UpdateTransactionCategory(CLEMActivityBase model, IStructure structure, string relatesToValue = "")
         {
             List<string> transCatsList = [];
@@ -328,11 +331,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler to initialise transaction category and set initial status during call the <c>
-        /// Clock.DoInitialSummary</c> event
+        /// An event handler responding to <c>DoInitialSummary</c> for initialise transaction category and set initial status.
         /// </summary>
-        /// <param name="sender">The sender</param>
-        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data</param>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("DoInitialSummary")] 
         protected virtual void OnInitialSummary(object sender, EventArgs e)
         {
@@ -342,11 +344,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler to initialise identify and check all achild companion models located during the <c>
-        /// Clock.DoInitialSummary</c> event handler
+        /// An event handler responding to <c>DoInitialSummary</c> for identify and check all companion models.
         /// </summary>
-        /// <param name="sender">The sender</param>
-        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data</param>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("DoInitialSummary")]
         protected virtual void OnStartOfSimulationGetCompanionModels(object sender, EventArgs e)
         {
@@ -399,19 +400,18 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A method to provide an IEnumerable &lt;T&lt; of all activity specified companion models by type and
-        /// identifier
+        /// Provides all activity-specified companion models by type and identifier.
         /// </summary>
         /// <typeparam name="T">The companion model type</typeparam>
-        /// <param name="identifier">Identifier label</param>
+        /// <param name="identifier">Identifier label.</param>
         /// <param name="mustBeProvidedByUser">
-        /// Flag determines if the parent requesting assumes the user will provide an instance of this child in the
-        /// simulation tree
+        /// A value to specify whether the parent requesting assumes the user will provide an instance of
+        /// this child in the simulation tree.
         /// </param>
         /// <param name="addNewIfEmpty">
-        /// Flag to determine if a new IEnumerable is created with a new() instance of T.
+        /// A value to specify whether a new IEnumerable is created with a new() instance of T.
         /// </param>
-        /// <returns>IEnumerable of T found</returns>
+        /// <returns>IEnumerable of T found.</returns>
         protected private IEnumerable<T> GetCompanionModelsByIdentifier<T>(bool mustBeProvidedByUser, bool addNewIfEmpty, string identifier = "") where T : IActivityCompanionModel, new()
         {
             if (companionModelsPresent.ContainsKey(typeof(T).Name))
@@ -460,7 +460,7 @@ namespace Models.CLEM.Activities
         /// This method creates a dictionary of groups of components by identifier provided by the parent model.
         /// </summary>
         /// <typeparam name="T">Type of component to consider</typeparam>
-        /// <returns>Dictionary of groups of components by identifier</returns>
+        /// <returns>Dictionary of groups of components by identifier.</returns>
         public Dictionary<string, IEnumerable<T>> LocateCompanionModels<T>() where T : IActivityCompanionModel, new()
         {
             Dictionary<string, IEnumerable<T>> filters = [];
@@ -498,33 +498,33 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// This method returns a formatted error message for an unknown companion model.
+        /// Provides a formatted error message for an unknown companion model.
         /// </summary>
-        /// <param name="model">Model throwing the error</param>
+        /// <param name="model">Model throwing the error.</param>
         /// <param name="companionLabels">The details of labels sought based on type, identifier and unit.</param>
-        /// <returns>Formatted error string for exception</returns>
+        /// <returns>Formatted error string for exception.</returns>
         public static string UnknownCompanionModelErrorText(CLEMActivityBase model, (string type, string identifier, string unit) companionLabels)
         {
             return $"Type [{companionLabels.type}] is not supported by {model.GetType().Name}: [a={model.NameWithParent}]";
         }
 
         /// <summary>
-        /// This method returns a formatted error message for an unknown identifier.
+        /// Provides a formatted error message for an unknown identifier.
         /// </summary>
-        /// <param name="model">Model throwing the error</param>
-        /// <param name="companionLabels">The details of labels sought</param>
-        /// <returns>Formatted error string for exception</returns>
+        /// <param name="model">Model throwing the error.</param>
+        /// <param name="companionLabels">The details of labels sought.</param>
+        /// <returns>Formatted error string for exception.</returns>
         public static string UnknownIdentifierErrorText(CLEMActivityBase model, (string type, string identifier, string unit) companionLabels)
         {
             return $"Unknown identifier [{companionLabels.identifier}] used for [{companionLabels.type}] in [{model.GetType().Name}]: [{model.NameWithParent}]";
         }
 
         /// <summary>
-        /// This method returns a formatted error message for unknown units.
+        /// Provides a formatted error message for unknown units.
         /// </summary>
-        /// <param name="model">Model throwing the error</param>
-        /// <param name="companionLabels">The details of labels sought</param>
-        /// <returns>Formatted error string for exception</returns>
+        /// <param name="model">Model throwing the error.</param>
+        /// <param name="companionLabels">The details of labels sought.</param>
+        /// <returns>Formatted error string for exception.</returns>
         public static string UnknownUnitsErrorText(CLEMActivityBase model, (string type, string identifier, string unit) companionLabels)
         {
             return $"Unknown or invalid units [{((companionLabels.unit == "") ? "Blank" : companionLabels.unit)}] specified by companion component [{companionLabels.type}] {(((companionLabels.identifier ?? "")!="")?$"with the identifier [{companionLabels.identifier}]":"")} in [{model.GetType().Name}]: [a={model.NameWithParent}]";
@@ -533,20 +533,19 @@ namespace Models.CLEM.Activities
         #endregion
 
         /// <summary>
-        /// The <c>AddStatusMessage</c> method adds a new message to the list of current status messages
+        /// Adds a new message to the list of current status messages.
         /// </summary>
-        /// <param name="message">The message to be added</param>
+        /// <param name="message">The message to be added.</param>
         public void AddStatusMessage(string message)
         {
             statusMessageList.Add(message);
         }
 
         /// <summary>
-        /// The <c>ReportActivityStatus</c> undertakes cascading calls for activities performed for all dynamically
-        /// created activities
+        /// Undertakes cascading calls for activities performed for all dynamically created activities.
         /// </summary>
-        /// <param name="level">The current level of activity nesting</param>
-        /// <param name="fromSetup">Indicates if the call is from the setup phase</param>
+        /// <param name="level">The current level of activity nesting.</param>
+        /// <param name="fromSetup">Indicates if the call is from the setup phase.</param>
         public void ReportActivityStatus(int level, bool fromSetup = false)
         {
             this.TriggerOnActivityPerformed(level, fromSetup);
@@ -580,15 +579,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler to arrange the automatic management of resoucres required for
-        /// the activity in a time step
+        /// An event handler responding to <c>CLEMGetResourcesRequired</c> for arrange the automatic management of
+        /// resources required for the activity in a time step.
         /// </summary>
-        /// <remarks>
-        /// By default this is called during the <c>CLEMGetResourcesRequired</c> event and will manage resources and
-        /// perform tasks if the <c>AllocationStyle</c> is not set to Manual.
-        /// </remarks>
-        /// <param name="sender">The sender</param>
-        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data</param>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMGetResourcesRequired")]
         protected virtual void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
@@ -599,7 +594,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Method for a controlling component to request this activity runs and manages transactions
+        /// Performs an acticity's resource management, rund and reports transactions.
         /// </summary>
         public void ManuallyGetResourcesPerformActivity()
         {
@@ -607,10 +602,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>ValueForCompanionModel</c> method returns the current metric value from the parent for a specified companion model.
+        /// Provides the current metric value from the parent for a specified companion model.
         /// </summary>
-        /// <param name="companionModel">Reference to companion model</param>
-        /// <returns>Current metric for the child</returns>
+        /// <param name="companionModel">Reference to companion model.</param>
+        /// <returns>Current metric for the child.</returns>
         public double ValueForCompanionModel(IActivityCompanionModel companionModel)
         {
             if (!valuesForCompanionModels.ContainsKey((companionModel.GetType().Name, companionModel.Identifier ?? "", companionModel.Measure ?? "")))
@@ -626,10 +621,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>ManageActivityResourcesAndTasks</c> is the main protected virtual method used to perform an activity
-        /// based on the availablity of required resources and interacting with companion models and other tools.
+        /// Perform the activity based on the availablity of required resources if the timer if ok while interacting
+        /// with companion models and other tools.
         /// </summary>
-        /// <param name="identifier">An optional identifier to filter companion models</param>
+        /// <param name="identifier">An optional identifier to filter companion models.</param>
         protected virtual void ManageActivityResourcesAndTasks(string identifier = "")
         {
             if (!Enabled)
@@ -751,13 +746,9 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>MinimumShortfallProportion</c> method determines the minimum proportion shortfall for the current
-        /// resource requests
+        /// Provides the minimum proportion shortfall across all the current resource requests.
         /// </summary>
-        /// <remarks>
-        /// This considers resource requests coming from any companion models and this activity
-        /// </remarks>
-        /// <returns>An IEnumerable of <c>ResourceRequest</c> representing the minimum proportion found</returns>
+        /// <returns>An IEnumerable of <c>ResourceRequest</c> representing the minimum proportion found.</returns>
         public IEnumerable<ResourceRequest> MinimumShortfallProportion()
         {
             double min = 1;
@@ -782,13 +773,12 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// An event handler to validate identifiers and units of all companion child models and report errors and warnings
-        /// to the Warnings list if any are found.
+        /// An event handler responding to <c>CLEMInitialiseResource</c> for validating identifiers and units of all
+        /// companion child models and reporting errors and warnings if any are found.
         /// </summary>
         /// <remarks>
-        /// <para>This is a check to ensure that the parent activity has provided the correct identifiers and units for
-        /// all companion child models. </para>
-        /// <para>Performed during the <c>CLEMInitialiseResource</c> event</para>
+        /// This is a check to ensure that the parent activity has provided the correct identifiers and units for
+        /// All companion child models.
         /// </remarks>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
@@ -830,10 +820,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// This method prepares the activity for the current time step
+        /// Prepares the activity for the current time step.
         /// </summary>
         /// <remarks>
-        /// Additional functionality is provided in derived classes
+        /// Additional functionality is provided in derived classes.
         /// </remarks>
         public virtual void PrepareForTimestep()
         {
@@ -845,18 +835,17 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The method used by each activity to determine the list of resources and amounts needed in the time step
+        /// Provides the list of resources and amounts needed in the time step.
         /// </summary>
-        /// <param name="argument">An optional argument to provide additional information to the activity</param>
-        /// <returns>A list of <c>ResourceRequest</c> defining resources needed</returns>
+        /// <param name="argument">An optional argument to provide additional information to the activity.</param>
+        /// <returns>A list of <c>ResourceRequest</c> defining resources needed.</returns>
         public virtual List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             return null;
         }
 
         /// <summary>
-        /// The method used to by activities to undertake any adjustments required to account for
-        /// shortfalls in required resources before they are taken from resource pools
+        /// Adjusts resources to account for shortfalls in required resources before they are taken from resource pools.
         /// </summary>
         protected virtual void AdjustResourcesForTimestep()
         {
@@ -870,18 +859,18 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The method used by activities to perform all tasks after the requested resources have been provided
+        /// Performs all tasks after the requested resources have been provided.
         /// </summary>
-        /// <param name="argument">An optional argument to provide additional information to the activity</param>
+        /// <param name="argument">An optional argument to provide additional information to the activity.</param>
         public virtual void PerformTasksForTimestep(double argument = 0)
         {
             return;
         }
 
         /// <summary>
-        /// The <c>IsLabourLimitSet</c> property identifies if activity is limited based on labour shortfall
+        /// Gets a value indicating whether the activity is limited by a labour shortfall.
         /// </summary>
-        /// <returns>Flag indicating if Labour Limit is set</returns>
+        /// <value>True if the labour limit is set, otherwise false.</value>
         public bool IsLabourLimitSet
         {
             get
@@ -891,17 +880,15 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>CheckResources</c> method manages the required resources by obtaining available resources and
-        /// arranging transmutation if needed
+        /// Performs checks of resource availability and arranges transmutation if needed.
         /// </summary>
-        /// <param name="resourceRequests">List of resource requests</param>
-        /// <param name="uniqueActivityID">The Activity Unique id</param>
-        /// <returns>Flag indicating if all resources were available</returns>
+        /// <param name="resourceRequests">List of resource requests.</param>
+        /// <param name="uniqueActivityID">The Activity Unique id.</param>
+        /// <returns>True if all requested resources are available after any transmutation, otherwise false.</returns>
         public bool CheckResources(IEnumerable<ResourceRequest> resourceRequests, Guid uniqueActivityID)
         {
             if (resourceRequests is null || !resourceRequests.Any())
             {
-                // nothing to do
                 return true;
             }
 
@@ -1019,13 +1006,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>ReportShortfalls</c> method reports shortfalls and determines the activity status
+        /// Provides shortfalls reporting and determines the activity status.
         /// </summary>
-        /// <param name="resourceRequests">List of resource requests</param>
-        /// <returns>
-        /// Flag indicating if the activity is skipped based on shortfalls and shortfalls were resource shortfall handling
-        /// style
-        /// </returns>
+        /// <param name="resourceRequests">List of resource requests.</param>
+        /// <returns>True if the activity status is set to <see cref="ActivityStatus.Skipped"/> after handling shortfalls, otherwise false.</returns>
         public bool ReportShortfalls(IEnumerable<ResourceRequest> resourceRequests)
         {
             bool componentError = false;
@@ -1067,10 +1051,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>TakeResources</c> method tries to take the Resources based on Resource Request List provided.
+        /// Performs removal of resources based on Resource Request List provided.
         /// </summary>
-        /// <param name="resourceRequestList">A list of resources required</param>
-        /// <returns>Flag indicating if able to take the resources needed</returns>
+        /// <param name="resourceRequestList">A list of resources required.</param>
+        /// <returns>True if resources are processed and the activity is not ignored, otherwise false.</returns>
         public bool TakeResources(List<ResourceRequest> resourceRequestList)
         {
             // no resources required or this is an Activity folder.
@@ -1116,20 +1100,19 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// The <c>TakeLabour</c> method applies the logic needed to take <c>Labour</c> based on filters and take it if
-        /// available
+        /// Performs removal of labour resources based on a request.
         /// </summary>
-        /// <param name="request">Resource request details</param>
+        /// <param name="request">Resource request details.</param>
         /// <param name="removeFromResource">
-        /// Flag determines if only calculating available labour or labour removed.
+        /// A value specifying whether labour resources are only calculated or removed.
         /// </param>
-        /// <param name="callingModel">Model calling this method</param>
-        /// <param name="resourceHolder">Location of resource holder</param>
+        /// <param name="callingModel">Model calling this method.</param>
+        /// <param name="resourceHolder">Location of resource holder.</param>
         /// <param name="allowPartialAction">
-        /// Flag to determine if activity supports partial action on resource shortfall
+        /// A value specifying whether the activity supports partial action on resource shortfall.
         /// </param>
-        /// <param name="structure">Structure instance</param>
-        /// <returns>The amount of labour (days) provided</returns>
+        /// <param name="structure">Structure instance.</param>
+        /// <returns>The amount of labour (days) provided.</returns>
         public static double TakeLabour(ResourceRequest request, bool removeFromResource, CLEMModel callingModel, ResourcesHolder resourceHolder, bool allowPartialAction, IStructure structure)
         {
             if (request.Required == 0) return 0;
@@ -1295,13 +1278,13 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Method to determine available non-labour resources and take if requested.
+        /// Performs removal of non-labour resource based on a request.
         /// </summary>
-        /// <param name="request">Resource request details</param>
+        /// <param name="request">Resource request details.</param>
         /// <param name="removeFromResource">
-        /// Flag determines if only calculating available resource or removing it
+        /// A value specifying whether non-labour resources are only calculated or removed.
         /// </param>
-        /// <returns>The amount of resource provided</returns>
+        /// <returns>The amount of resource provided.</returns>
         private double TakeNonLabour(ResourceRequest request, bool removeFromResource)
         {
             // get available resource
@@ -1322,8 +1305,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Method to trigger an Activity Performed event
+        /// Raises an Activity Performed event.
         /// </summary>
+        /// <param name="level">Provides the level value.</param>
+        /// <param name="fromSetup">Provides the fromSetup value.</param>
         public void TriggerOnActivityPerformed(int level = 0, bool fromSetup = false)
         {
             string spaces = new(' ', level * 2);
@@ -1352,9 +1337,9 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Method to trigger an Activity Performed event with defined status
+        /// Trigger an Activity Performed event with defined status.
         /// </summary>
-        /// <param name="status">The status of the activity to be reported</param>
+        /// <param name="status">The status of the activity to be reported.</param>
         public void TriggerOnActivityPerformed(ActivityStatus status)
         {
             Status = status;

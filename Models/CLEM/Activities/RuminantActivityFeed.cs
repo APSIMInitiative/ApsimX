@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Groupings;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -14,8 +14,7 @@ using APSIM.Numerics;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This activity manages the feeding of a feed type (<c>AnimalFoodStoreType</c>) to specified ruminants based on a
-    /// feeding style
+    /// Provides the feeding of ruminants a feed type (<c>AnimalFoodStoreType</c>) by a feeding style.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -47,36 +46,32 @@ namespace Models.CLEM.Activities
         private double excessReduction = 1;
 
         /// <summary>
-        /// Name of Feed to use
+        /// Gets or sets name of feed to use.
         /// </summary>
-        /// <remarks>
-        /// A required field. A list of available feed types (<c>AnimalFoodStoreType</c>) is provided in a dropdown
-        /// list in the UI.
-        /// </remarks>
         [Description("Feed to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore), typeof(HumanFoodStore) } })]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Feed type required")]
         public string FeedTypeName { get; set; }
 
         /// <summary>
-        /// A property specifying the proportion of feed fed that is wasted (e.g. trampling), 0 = feed trough present)
+        /// Gets or sets the proportion of feed fed that is wasted (e.g. trampling).
         /// </summary>
         /// <remarks>
-        /// A required field. A value of 0 represents no waste such as fed through a trough.
+        /// A value of 0 represents no waste such as fed through a trough.
         /// </remarks>
         [Description("Proportion wasted (e.g. trampling, 0 = feed trough present)")]
         [Required, Proportion]
         public double ProportionTramplingWastage { get; set; }
 
         /// <summary>
-        /// A property specifying the feeding style to use
+        /// Gets or sets a value indicating the feeding style to use.
         /// </summary>
         [Description("Feeding style to use")]
         [Required]
         public RuminantFeedActivityTypes FeedStyle { get; set; } = RuminantFeedActivityTypes.SpecifiedDailyAmount;
 
         /// <summary>
-        /// A property specifying whether to stop feeding when animals are satisfied
+        /// Gets or sets a value indicating whether to stop feeding when animals are satisfied.
         /// </summary>
         [Description("Stop feeding when all satisfied")]
         [Core.Display(VisibleCallback = "RestrictIntakeAllowed")]
@@ -84,10 +79,10 @@ namespace Models.CLEM.Activities
         public bool StopFeedingWhenSatisfied { get; set; }
 
         /// <summary>
-        /// A property specifying whether to force feed the amount specified (do not obey potential intake limits)
+        /// Gets or sets a value indicating whether to force feed the amount specified.
         /// </summary>
         /// <remarks>
-        /// This will override any individual potential intake limits
+        /// This will override any individual potential intake limits.
         /// </remarks>
         [Description("Force feed all provided")]
         [Core.Display(VisibleCallback = "ForceIntakeAllowed")]
@@ -95,37 +90,40 @@ namespace Models.CLEM.Activities
         public bool ForceFeed { get; set; }
 
         /// <summary>
-        /// The feed resource being used
+        /// Gets or sets the feed resource being used.
         /// </summary>
         [JsonIgnore]
         public IResourceType FeedResource { get; set; }
 
         /// <summary>
-        /// The feed quality being used
+        /// Gets or sets the feed quality of the feed resource being used.
         /// </summary>
         [JsonIgnore]
         public IFeed FeedDetails { get; set; }
 
         /// <summary>
-        /// Provides the list of individuals remaining to be fed in the current time step
+        /// Gets or sets the list of individuals remaining to be fed in the time step.
         /// </summary>
         [JsonIgnore]
         public IEnumerable<Ruminant> IndividualsToBeFed { get; set; }
 
         /// <summary>
-        /// This method reports whether the style needs the restrict intake property displayed
+        /// Provides a value indicating whether the style needs the restrict intake
+        /// displayed.
         /// </summary>
-        /// <returns>True or false</returns>
+        /// <returns>True if the selected feed style supports restricting intake, otherwise false.</returns>
         public bool RestrictIntakeAllowed() => FeedStyle == RuminantFeedActivityTypes.ProportionOfFeedAvailable || FeedStyle == RuminantFeedActivityTypes.SpecifiedDailyAmount || FeedStyle == RuminantFeedActivityTypes.SpecifiedDailyAmountPerIndividual || FeedStyle == RuminantFeedActivityTypes.ProportionOfWeight;
 
         /// <summary>
-        /// This method reports whether the style needs the force intake property displayed
+        /// Provides a value indicating whether the style needs the force intake.
         /// </summary>
-        /// <returns>True or false</returns>
+        /// <returns>True if the selected feed style supports force intake, otherwise false.</returns>
         public bool ForceIntakeAllowed() => FeedStyle == RuminantFeedActivityTypes.SpecifiedDailyAmountPerIndividual || FeedStyle == RuminantFeedActivityTypes.ProportionOfWeight;
 
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -149,12 +147,9 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -172,7 +167,6 @@ namespace Models.CLEM.Activities
                 StopFeedingWhenSatisfied = false;
             }
 
-            // locate FeedType resource
             FeedDetails = Resources.FindResourceType<ResourceBaseWithTransactions, IResourceType>(this, FeedTypeName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop) as IFeed;
             FeedResource = Resources.FindResourceType<ResourceBaseWithTransactions, IResourceType>(this, FeedTypeName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop);
         }
@@ -195,6 +189,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NotNeeded;
@@ -379,6 +375,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             double overfed = 0;
@@ -450,6 +447,8 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (filterGroups != null && filterGroups.Where(a => a.GetType() != typeof(RuminantFeedGroup) && a.GetType() != typeof(RuminantFeedGroupMonthly)).Any())

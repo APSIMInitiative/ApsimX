@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Groupings;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -13,7 +13,7 @@ using Docker.DotNet.Models;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This activity manages feeding of other animals (<c>OtherAnimalsType</c>) based on a feeding style
+    /// Performs feeding of other animals based on a feeding style.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -32,50 +32,41 @@ namespace Models.CLEM.Activities
         double feedEstimated = 0;
 
         /// <summary>
-        /// Name of Feed to use
+        /// Gets or sets the name of Feed to use.
         /// </summary>
-        /// <remarks>
-        /// A required field. A list of available feeds is provided in a dropdown list in the UI.
-        /// </remarks>
         [Description("Feed store to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore) } })]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Feed type to use required")]
         public string FeedTypeName { get; set; }
 
         /// <summary>
-        /// Feeding style to use
+        /// Gets or sets a value indicating the feeding style to use.
         /// </summary>
-        /// <remarks>
-        /// A required field. A list of available feeding styles is provided in a dropdown list in the UI.
-        /// </remarks>
         [Description("Feeding style to use")]
         [System.ComponentModel.DefaultValueAttribute(OtherAnimalsFeedActivityTypes.SpecifiedDailyAmount)]
         [Required]
         public OtherAnimalsFeedActivityTypes FeedStyle { get; set; } = OtherAnimalsFeedActivityTypes.SpecifiedDailyAmount;
 
         /// <summary>
-        /// The <c>AnimalFoodStoreType</c> to be used
+        /// Gets or sets the <c>AnimalFoodStoreType</c> to be used.
         /// </summary>
         [JsonIgnore]
         public IFeed FeedType { get; set; }
 
         /// <summary>
-        /// Provides the predicted other animal name based on filtering 
+        /// Gets or sets the predicted other animal name based on filtering .
         /// </summary>
         public string PredictedAnimalName { get; set; } = "NA";
 
         /// <summary>
-        /// The list of cohorts remaining to be fed in the current time step
+        /// Gets or sets the list of cohorts remaining to be fed in the current time step.
         /// </summary>
         [JsonIgnore]
         public List<OtherAnimalsTypeCohort> CohortsToBeFed { get; set; }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -85,6 +76,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -120,6 +113,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NotNeeded;
@@ -155,6 +150,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (feedEstimated > 0)

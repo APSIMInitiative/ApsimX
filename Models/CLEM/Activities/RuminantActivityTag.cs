@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Drawing.Diagrams;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 using Models.CLEM.Groupings;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -12,7 +12,9 @@ using System.Linq;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>An activity to add or remove a tag assigned to specified individual ruminants</summary>
+    /// <summary>
+    /// Performs the adding or removing of a tag for ruminants.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -33,59 +35,56 @@ namespace Models.CLEM.Activities
         private IEnumerable<RuminantGroup> filterGroups;
 
         /// <summary>
-        /// Label of the tag to be added or removed
+        /// Gets or sets label of the tag to be added or removed.
         /// </summary>
         [Description("Label of tag")]
-        [Required(AllowEmptyStrings = false, ErrorMessage = "Label for tag required")]
+        [Required(AllowEmptyStrings = false, ErrorMessage = "Label of tag")]
         public string TagLabel { get; set; }
 
         /// <summary>
-        /// Application style - add or remove tag
+        /// Gets or sets a value indicating whether this is an add or remove action.
         /// </summary>
         [Description("Add or remove tag")]
         [System.ComponentModel.DefaultValueAttribute(TagApplicationStyle.Add)]
         public TagApplicationStyle ApplicationStyle { get; set; }
 
         /// <summary>
-        /// Special tag category to assign
+        /// Gets or sets a value indicating whether a special tag category is to be used.
         /// </summary>
         [Description("Special category of tag")]
         [Core.Display(EnabledCallback = "IsAddAttribute")]
         public RuminantAttributeCategoryTypes TagCategory { get; set; } = RuminantAttributeCategoryTypes.None;
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityTag"/> class.
         /// </summary>
         public RuminantActivityTag()
         {
-            // activity is performed in CLEMMark event
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
         /// <summary>
-        /// A method to determines if an add tag for display of other properties.
+        /// Determines if the current action is the Add style.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>True if the current application style is <see cref="TagApplicationStyle.Add"/>, otherwise false.</returns>
         public bool IsAddAttribute()
         {
             return ApplicationStyle == TagApplicationStyle.Add;
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
-            // get all ui tree herd filters that relate to this activity
             InitialiseHerd(true, true);
             filterGroups = GetCompanionModelsByIdentifier<RuminantGroup>(true, false);
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -105,12 +104,9 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for tag management to occur</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalMark</c> for tag management to occur.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAnimalMark</c> event
-        /// </remarks>
         [EventSubscribe("CLEMAnimalMark")]
         protected override void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
@@ -118,6 +114,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             numberToDo = 0;
@@ -126,7 +124,6 @@ namespace Models.CLEM.Activities
             uniqueIndividuals = GetUniqueIndividuals<Ruminant>(filterGroups, herd, Structure);
             numberToDo = uniqueIndividuals?.Count() ?? 0;
 
-            // provide updated measure for companion models
             foreach (var valueToSupply in valuesForCompanionModels)
             {
                 int number = numberToDo;
@@ -170,6 +167,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if(numberToDo - numberToSkip > 0)

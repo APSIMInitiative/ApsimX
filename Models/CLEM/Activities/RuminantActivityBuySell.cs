@@ -15,12 +15,8 @@ using APSIM.Numerics;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This activity undertakes the purchases and sales of required ruminant individuals
+    /// Provides all purchases or sales of ruminants.
     /// </summary>
-    /// <remarks>
-    /// <para>Other activities will identify individuals to be bought or sold while this activity performs the actual transactions.</para>
-    /// <para>An instance of this activity will be required for managing ruminant purchases and sales.</para>
-    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -49,7 +45,7 @@ namespace Models.CLEM.Activities
         private bool truckingWithImplications = false;
 
         /// <summary>
-        /// This property defines if this is a Sell or Buy activity
+        /// Gets or sets a value indicating whether this is a Sell or Buy activity.
         /// </summary>
         [Description("Activity style")]
         [Core.Display(Type = DisplayType.DropDown, Values = "ActivityStyleList")]
@@ -57,34 +53,29 @@ namespace Models.CLEM.Activities
         public string ActivityStyle { get; set; }
 
         /// <summary>
-        /// A static method to provide the styles as labels
+        /// Provides the labels for the activity styles.
         /// </summary>
-        /// <returns>An IEnumerable of strings</returns>
+        /// <returns>The list of activity styles.</returns>
         public static IEnumerable<string> ActivityStyleList()
         {
             return ["Arrange sales", "Arrange purchases"];
         }
 
         /// <summary>
-        /// The account to use
+        /// Gets or sets the name of the account to use.
         /// </summary>
-        /// <remarks>
-        /// This is a required field and must be specified. The values provided in the drop down list in the UI
-        /// represent the <c>FinanceType</c> accounts available
-        /// </remarks>
         [Description("Bank account to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(Finance) } })]
         public string BankAccountName { get; set; }
 
         /// <summary>
-        /// This property provides a list of individuals remaining to be trucked in the current time step and task
-        /// (buy or sell)
+        /// Gets or sets a list of individuals remaining to be trucked in the current time step.
         /// </summary>
         [JsonIgnore]
         public IEnumerable<Ruminant> IndividualsToBeTrucked { get; set; }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityBuySell"/> class.
         /// </summary>
         public RuminantActivityBuySell()
         {
@@ -92,6 +83,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -115,12 +108,9 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -146,12 +136,9 @@ namespace Models.CLEM.Activities
             truckingWithImplications = truckingOptions?.Where(a => a.OnPartialResourcesAvailableAction == OnPartialResourcesAvailableActionTypes.UseAvailableWithImplications).Any()??false;
         }
 
-        /// <summary>An event handler allowing for any purchases to be arranged</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalBuy</c> for any purchases to be arranged.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAnimalBuy</c> event
-        /// </remarks>
         [EventSubscribe("CLEMAnimalBuy")]
         private void OnCLEMAnimalBuyPerformActivity(object sender, EventArgs e)
         {
@@ -163,12 +150,9 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler allowing for any sales to be arranged</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalSell</c> for any sales to be arranged.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMAnimalSell</c> event
-        /// </remarks>
         [EventSubscribe("CLEMAnimalSell")]
         private void OnCLEMAnimalSellPerformActivity(object sender, EventArgs e)
         {
@@ -218,6 +202,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             List<ResourceRequest> requestResources = [];
@@ -454,7 +440,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A private method to process sales or purchases
+        /// Performs all sales or purchases.
         /// </summary>
         private void ProcessAnimals()
         {
@@ -502,6 +488,7 @@ namespace Models.CLEM.Activities
             SetStatusSuccessOrPartial(head < numberToDo);
         }
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (numberToDo - numberToSkip > 0)
@@ -513,6 +500,8 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // check that all or none of children are ShortfallsWithImplications

@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
 using Models.Core;
@@ -11,7 +11,7 @@ using System.IO;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Activity component to provide a multiplier for specified external resources from resource reader
+    /// Provides a multiplier applied for an external resources managed by a resource reader.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -23,19 +23,15 @@ namespace Models.CLEM.Activities
     public class ResourceActivityExternalMultiplier : CLEMActivityBase, IValidatableObject
     {
         /// <summary>
-        /// Name of the resource this multiplier applies to
+        /// Gets or sets the name of the resource to be multiplied.
         /// </summary>
-        /// <remarks>
-        /// This is a required field and must be specified. The values provided in the drop down list in the UI
-        /// represent the <c>ResourceType</c> resources available
-        /// </remarks>
         [Description("Name of resource")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Resource Type required")]
         [Models.Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new Type[] { typeof(AnimalFoodStore), typeof(HumanFoodStore), typeof(ProductStore), typeof(Equipment), typeof(Finance), typeof(GreenhouseGases), typeof(WaterStore) } })]
         public string ResourceTypeName { get; set; }
 
         /// <summary>
-        /// Multiplier to apply
+        /// Gets or sets the multiplier to apply.
         /// </summary>
         [Description("Multiplier")]
         [GreaterThanEqualValue(0)]
@@ -43,6 +39,8 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
+        /// <param name="validationContext">Provides the validationContext value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             var results = new List<ValidationResult>();

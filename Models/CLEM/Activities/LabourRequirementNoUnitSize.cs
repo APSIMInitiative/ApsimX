@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using System;
 using Newtonsoft.Json;
 using Models.Core.Attributes;
@@ -6,8 +6,7 @@ using Models.Core.Attributes;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// This <c>LabourRequirement</c> defines the labour required for an activity where unit size is provided by the
-    /// parent activity
+    /// Provides the labour required for an activity where unit size is provided by the parent activity.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -19,7 +18,7 @@ namespace Models.CLEM.Activities
     public class LabourRequirementNoUnitSize: LabourRequirement
     {
         /// <summary>
-        /// Size of unit for task
+        /// Gets or sets the size of unit for task.
         /// </summary>
         [JsonIgnore]
         public new double UnitSize { get; set; }

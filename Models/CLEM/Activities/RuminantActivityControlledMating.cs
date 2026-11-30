@@ -16,11 +16,8 @@ using System.Linq;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// An activity component to add artificial insemination functionality to ruminant breeding
+    /// Provides controlled mating (e.g. artificial insemination) for ruminant breeding.
     /// </summary>
-    /// <remarks>
-    /// This component is placed below the <c>RuminantActivityBreed</c> to add additional functionality
-    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.GridView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -42,7 +39,7 @@ namespace Models.CLEM.Activities
         private int amountToDo;
 
         /// <summary>
-        /// Specifies the maximum age for mating
+        /// Gets or sets the maximum age for mating.
         /// </summary>
         [Description("Maximum female age for mating")]
         [Category("Farm", "Breeding")]
@@ -50,7 +47,7 @@ namespace Models.CLEM.Activities
         public AgeSpecifier MaximumAgeMating { get; set; } = new int[] { 20, 0, 0 };
 
         /// <summary>
-        /// Provides the number joinings per male before male genetics replaced
+        /// Gets or sets the number joinings per male before male genetics replaced.
         /// </summary>
         [Description("Joinings per individual male (genetics)")]
         [Category("Farm", "Genetics")]
@@ -58,13 +55,13 @@ namespace Models.CLEM.Activities
         public int JoiningsPerMale { get; set; } = 1;
 
         /// <summary>
-        /// Provides a list of available attributes for the breeding sires
+        /// Provides a list of the available attributes for the breeding sires.
         /// </summary>
         [JsonIgnore]
         public List<ISetAttribute> SireAttributes => attributeList;
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityControlledMating"/> class.
         /// </summary>
         public RuminantActivityControlledMating()
         {
@@ -72,6 +69,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -94,25 +93,22 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler allowing for any early activity initialisation</summary>
+        /// <summary>
+        /// An event handler responding to <c>CLEMInitialise</c> for any early activity initialisation.
+        /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialise</c> event and so happens before any
-        /// CLEMInitialiseActivity event repsonses.
-        /// </remarks>
         [EventSubscribe("CLEMInitialise")]
         private void OnCLEMInitialiseSetAttributes(object sender, EventArgs e)
         {
             attributeList = [.. Structure.FindChildren<ISetAttribute>(recurse: true)];
         }
 
-        /// <summary>An event handler allowing for any activity initialisation</summary>
+        /// <summary>
+        /// An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.
+        /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        /// <remarks>
-        /// This is performed during the <c>CLEMEvents.CLEMInitialiseActivity</c> event
-        /// </remarks>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
@@ -129,9 +125,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A method to provide the list of all breeders currently available
+        /// Provides the list of all breeders currently available.
         /// </summary>
-        /// <returns>A list of breeders to work with before returning to the breed activity</returns>
+        /// <returns>
+        /// A list of breeders available for matingto work with b.
+        /// </returns>
         private IEnumerable<RuminantFemale> GetBreeders()
         {
             // return the full list of breeders currently able to breed
@@ -145,6 +143,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
+        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             amountToDo = 0;
@@ -248,6 +248,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             int mated = 0;
@@ -288,10 +289,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A method to provide the list of breeders to mate accounting for the controlled mating failure rate, and
-        /// required resources
+        /// Provides the list of breeders to mate accounting for the controlled mating failure rate, and required
+        /// resources.
         /// </summary>
-        /// <returns>A list of breeders for the breeding activity to work with</returns>
+        /// <returns>The breeders available for mating.</returns>
         public IEnumerable<RuminantFemale> BreedersToMate()
         {
             // fire all processes needed to account for resources required

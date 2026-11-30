@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Models.Core;
 using Newtonsoft.Json;
 using Models.Core.Attributes;
@@ -6,7 +6,7 @@ using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>A CLEM specific folder used to manage a grouping of activites</summary>
+    /// <summary>Provides a folder used to manage a grouping of CLEM activities.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -24,6 +24,7 @@ namespace Models.CLEM.Activities
         public new OnPartialResourcesAvailableActionTypes OnPartialResourcesAvailableAction { get; set; }
 
         /// <inheritdoc/>
+        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NoTask;
