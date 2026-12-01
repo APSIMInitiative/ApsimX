@@ -286,6 +286,9 @@ namespace Models.Factorial
         /// <returns></returns>
         public IEnumerable<string> GetCommands(int index)
         {
+            if (Transposed)
+                return ["Lines cannot be shown when using a transposed table"];
+
             if (_generatedCommands == null)
                 GetCompositeFactors();
 
