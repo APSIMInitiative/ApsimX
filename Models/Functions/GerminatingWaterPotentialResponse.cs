@@ -50,7 +50,9 @@ namespace Models.Functions
     /// ```
     /// 
     /// **Base Water Potential**
+    /// 
     /// Base water potential ψb against seed-layer soil temperature T for the wheat defaults. Grey band: no germination progress below 0 °C.
+    /// 
     /// {BaseWaterPotential}
     /// </summary>
     [Serializable]

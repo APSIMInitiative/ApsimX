@@ -37,7 +37,7 @@ namespace Models.PMF.Phen
     /// MinTemp = Tb
     /// OptTemp = To
     /// MaxTemp = Tx; (1 at To and 0 outside Tb..Tx)
-    /// fW(ψ, T) is the soil water potential response (GerminatingWaterPotentialResponse). 
+    /// fW(ψ, T) is the soil water potential response (GerminatingWaterPotentialResponse).
     /// ```
     /// 
     /// The rate is zero during the optional dormancy phase (days after sowing) and when the seed layer soil 
