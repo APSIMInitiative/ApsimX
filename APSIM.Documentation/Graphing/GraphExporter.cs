@@ -95,18 +95,23 @@ namespace APSIM.Documentation.Graphing
                 ExportedSeries previous = null;
                 AxisRequirements xAxisRequirements = null;
                 AxisRequirements yAxisRequirements = null;
+                string xAxis = "";
+                string yAxis = "";
                 foreach (Series graphSeries in graph.Series)
                 {
                     ExportedSeries series = graphSeries.ToOxyPlotSeries(labels);
                     labels = series.AxisLabels;
                     plot.Series.Add(series.Result);
 
+                    if (!string.IsNullOrEmpty(graphSeries.XFieldName))
+                        xAxis = graphSeries.XFieldName;
+                    if (!string.IsNullOrEmpty(graphSeries.YFieldName))
+                        yAxis = graphSeries.YFieldName;
+
                     // Error-bar series do not render connecting lines, so add a
                     // companion scatter series with matching x/y values.
                     if (series.Result is OxyPlot.Series.ScatterErrorSeries errorBarSeries)
                         plot.Series.Add(CreateScatterSeriesFromErrorBarSeries(errorBarSeries));
-
-                    
 
                     if (previous == null)
                         previous = series;
@@ -121,11 +126,18 @@ namespace APSIM.Documentation.Graphing
                         yAxisRequirements = series.YAxisRequirements;
                 }
 
+                List<string> xLabels = labels.XLabels.ToList();
+                if (xLabels.Count() == 0)
+                    xLabels = [xAxis];
+                List<string> yLabels = labels.YLabels.ToList();
+                if (yLabels.Count() == 0)
+                    yLabels = [yAxis];
+
                 // Axes (don't add them if there are no series to display on the graph).
                 if (xAxisRequirements?.AxisKind != null)
-                    plot.Axes.Add(graph.XAxis.ToOxyPlotAxis(xAxisRequirements, labels.XLabels));
+                    plot.Axes.Add(graph.XAxis.ToOxyPlotAxis(xAxisRequirements, xLabels));
                 if (yAxisRequirements?.AxisKind != null)
-                    plot.Axes.Add(graph.YAxis.ToOxyPlotAxis(yAxisRequirements, labels.YLabels));
+                    plot.Axes.Add(graph.YAxis.ToOxyPlotAxis(yAxisRequirements, yLabels));
 
                 // Legend
                 plot.Legends.Add(new Legend()
