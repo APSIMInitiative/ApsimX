@@ -85,10 +85,10 @@ namespace APSIM.Shared.Utilities
             DataTable transposedTable = new DataTable();
 
             // Build columns from first value of each row
-            transposedTable.Columns.Add(dataTable.Columns[0].ColumnName, typeof(string));
+            transposedTable.Columns.Add(dataTable.Columns[0].ColumnName.Trim(), typeof(string));
             for (int i = 0; i < dataTable.Rows.Count; i++)
             {
-                string name = dataTable.Rows[i][0].ToString();
+                string name = dataTable.Rows[i][0].ToString().Trim();
                 transposedTable.Columns.Add(name, typeof(string));
             }
 
@@ -97,9 +97,9 @@ namespace APSIM.Shared.Utilities
             for (int col = 1; col < dataTable.Columns.Count; col++)
             {
                 DataRow newRow = transposedTable.NewRow();
-                newRow[0] = dataTable.Columns[col].ColumnName;
+                newRow[0] = dataTable.Columns[col].ColumnName.Trim();
                 for (int row = 0; row < dataTable.Rows.Count; row++)
-                    newRow[row+1] = dataTable.Rows[row][col];
+                    newRow[row+1] = dataTable.Rows[row][col].ToString().Trim();
                 transposedTable.Rows.Add(newRow);
             }
 
