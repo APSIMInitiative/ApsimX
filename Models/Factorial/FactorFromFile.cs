@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.Json.Serialization;
 
 namespace Models.Factorial
@@ -126,6 +127,22 @@ namespace Models.Factorial
         private DataTable _data { get; set; } = null;
 
         /// <summary>
+        /// A checksum of the file used for preformance
+        /// </summary>
+        private string _fileChecksum { get; set; } = null;
+
+        /// <summary>
+        /// A datatable of the csv that is read in, minus any columns that are 
+        /// listed as None. This is displayed in the gui
+        /// </summary>
+        private bool _transposed { get; set; } = false;
+
+        /// <summary>
+        /// A list of composite factors that are crteated by this model
+        /// </summary>
+        private List<CompositeFactor> _compositeFactors = null;
+
+        /// <summary>
         /// The list of commands that are generated
         /// </summary>
         private List<string[]> _generatedCommands { get; set; } = null;
@@ -152,6 +169,7 @@ namespace Models.Factorial
             set
             {
                 _filename = value;
+                _fileChecksum = null;
             }
         }
 
@@ -168,6 +186,22 @@ namespace Models.Factorial
         /// </summary>
         [Description("Name Column")]
         public string NameColumn { get; set; }
+
+        /// <summary>
+        /// If true, columns are used for permutations instead of rows
+        /// Useful for low permutation count setups that require lots of 
+        /// configuration
+        /// </summary>
+        [Description("Transpose Columns and Rows")]
+        public bool Transposed 
+        { 
+            get { return _transposed; }
+            set
+            {
+                _fileChecksum = null;
+                _transposed = value;
+            }
+        }
 
         /// <summary>
         /// Gets or sets the full file name (with path). 
@@ -200,7 +234,10 @@ namespace Models.Factorial
             get {
                 if (_data == null)
                     GetCompositeFactors();
-                return _data;
+                if (Transposed)
+                    return FileUtilities.TransposeDataTable(_data);
+                else
+                    return _data;
             }
         }
 
@@ -316,6 +353,9 @@ namespace Models.Factorial
             foreach(DataColumn column in _data.Columns)
                 column.ReadOnly = true;
 
+            if (Transposed)
+                _data = FileUtilities.TransposeDataTable(_data);
+
             if (!_data.GetColumnNames().Contains(NameColumn))
             {
                 if (Path.GetExtension(FullFileName).ToLower() == ".csv")
@@ -430,14 +470,28 @@ namespace Models.Factorial
         /// </summary>
         public List<CompositeFactor> GetCompositeFactors()
         {
-            Simulations simulations = new Simulations();
-            Experiment experiment = Node.FindParent<Experiment>(recurse:true).Clone();
-            simulations.AddChild(experiment);
+            string relativeDirectory = Path.GetDirectoryName(Node.FileName);
+            if (string.IsNullOrEmpty(relativeDirectory) || string.IsNullOrEmpty(FileName) || string.IsNullOrEmpty(NameColumn))
+                return new List<CompositeFactor>();
 
-            GenerateNodes(experiment);
+            //check if file has changed since we last read it
+            using FileStream stream = File.OpenRead(FullFileName);
+            byte[] hashBytes = SHA256.HashData(stream);
+            string checksum = Convert.ToHexString(hashBytes).ToLowerInvariant();
+            if (_fileChecksum == null || _fileChecksum != checksum)
+            {
+                _fileChecksum = checksum;
+                Simulations simulations = new Simulations();
+                Experiment experiment = Node.FindParent<Experiment>(recurse:true).Clone();
+                simulations.AddChild(experiment);
 
-            FactorFromFile copy = experiment.Node.FindChild<FactorFromFile>(this.Name, recurse:true);
-            return copy.Node.FindChildren<CompositeFactor>().Where(f => f.Enabled).ToList();
+                GenerateNodes(experiment);
+
+                FactorFromFile copy = experiment.Node.FindChild<FactorFromFile>(this.Name, recurse:true);
+                _compositeFactors = copy.Node.FindChildren<CompositeFactor>().Where(f => f.Enabled).ToList();
+            }
+
+            return _compositeFactors;
         }
     }
 }
