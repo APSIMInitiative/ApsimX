@@ -309,7 +309,14 @@ namespace UserInterface.Presenters
         {
             GraphView graphView = _view.AddComponent(WidgetType.Graph, position) as GraphView;
             QuadGraphPresenter graphPresenter = new QuadGraphPresenter();
-            graphPresenter.Attach(_model, graphView, _explorerPresenter);
+            try
+            {
+                graphPresenter.Attach(_model, graphView, _explorerPresenter);
+            }
+            catch(Exception exception)
+            {
+                _explorerPresenter.MainPresenter.ShowError(exception);
+            }
             graphPresenter.Refresh();
 
             //Check if graph actually has content, hide if not
@@ -332,7 +339,14 @@ namespace UserInterface.Presenters
         {
             ViewBase gridContainer = _view.AddComponent(WidgetType.Grid, position);
             GridPresenter gridPresenter = new GridPresenter();
-            gridPresenter.Attach(_model, gridContainer, _explorerPresenter);
+            try
+            {
+                gridPresenter.Attach(_model, gridContainer, _explorerPresenter);
+            }
+            catch(Exception exception)
+            {
+                _explorerPresenter.MainPresenter.ShowError(exception);
+            }
             gridPresenter.AddContextMenuOptions(new string[] { "Cut", "Copy", "Paste", "Delete", "Select All", "Units" });
             gridPresenter.Refresh();
 
@@ -358,7 +372,14 @@ namespace UserInterface.Presenters
         {
             PropertyView propertyView = _view.AddComponent(WidgetType.Property, position) as PropertyView;
             PropertyPresenter propertyPresenter = new PropertyPresenter();
-            propertyPresenter.Attach(_model, propertyView, _explorerPresenter);
+            try
+            {
+                propertyPresenter.Attach(_model, propertyView, _explorerPresenter);
+            }
+            catch(Exception exception)
+            {
+                _explorerPresenter.MainPresenter.ShowError(exception);
+            }
 
             //Check if properties actually has content, hide if not
             if (propertyView.AnyProperties)
@@ -383,7 +404,14 @@ namespace UserInterface.Presenters
             EditorView editorView = _view.AddComponent(WidgetType.Code, position) as EditorView;
             editorView.ReadOnly = readOnly;
             EditorPresenter editorPresenter = new EditorPresenter();
-            editorPresenter.Attach(_model, editorView, _explorerPresenter);
+            try
+            {
+                editorPresenter.Attach(_model, editorView, _explorerPresenter);
+            }
+            catch(Exception exception)
+            {
+                _explorerPresenter.MainPresenter.ShowError(exception);
+            }
             _presenters.Add(editorPresenter);
         }
 
@@ -407,7 +435,14 @@ namespace UserInterface.Presenters
         {
             ExperimentView experimentView = _view.AddComponent(WidgetType.List, position) as ExperimentView;
             ListPresenter listPresenter = new ListPresenter();
-            listPresenter.Attach(_model, experimentView, _explorerPresenter);
+            try
+            {
+                listPresenter.Attach(_model, experimentView, _explorerPresenter);
+            }
+            catch(Exception exception)
+            {
+                _explorerPresenter.MainPresenter.ShowError(exception);
+            }
             _presenters.Add(listPresenter);
         }
 
@@ -420,7 +455,14 @@ namespace UserInterface.Presenters
         {
             ButtonView buttonView = _view.AddComponent(WidgetType.Button, position) as ButtonView;
             UpdatePresenter updatePresenter = new UpdatePresenter();
-            updatePresenter.Attach(_model, buttonView, _explorerPresenter);
+            try
+            {
+                updatePresenter.Attach(_model, buttonView, _explorerPresenter);
+            }
+            catch(Exception exception)
+            {
+                _explorerPresenter.MainPresenter.ShowError(exception);
+            }
             _presenters.Add(updatePresenter);
         }
 
