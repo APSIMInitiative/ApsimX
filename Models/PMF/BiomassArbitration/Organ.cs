@@ -184,6 +184,10 @@ namespace Models.PMF
         [JsonIgnore]
         public OrganNutrientsState Allocated { get; private set; }
 
+        /// <summary>Gets the biomass demanded for growth (represented actual growth)</summary>
+        [JsonIgnore]
+        public OrganNutrientsState Demand { get; private set; }
+
         /// <summary>Gets the biomass senesced (transferred from live to dead material)</summary>
         [JsonIgnore]
         public OrganNutrientsState Senesced { get; private set; }
@@ -347,6 +351,7 @@ namespace Models.PMF
             ReAllocated?.Clear();
             ReTranslocated?.Clear();
             Allocated?.Clear();
+            Demand?.Clear();
             Senesced?.Clear();
             Detached?.Clear();
             LiveRemoved?.Clear();
@@ -363,6 +368,7 @@ namespace Models.PMF
             ReAllocated?.Clear();
             ReTranslocated?.Clear();
             Allocated?.Clear();
+            Demand?.Clear();
             Senesced?.Clear();
             Detached?.Clear();
             LiveRemoved?.Clear();
@@ -398,6 +404,7 @@ namespace Models.PMF
         {
             if (data.Plant == parentPlant)
             {
+                //initialiseBiomass();
                 dimensionsOverZones = Structure.FindChild<DimensionsOverZones>(recurse:true, relativeTo:parentPlant);
 
                 if (RootNetworkObject != null)
@@ -441,6 +448,7 @@ namespace Models.PMF
             ReAllocated = new OrganNutrientsState(Cconc);
             ReTranslocated = new OrganNutrientsState(Cconc);
             Allocated = new OrganNutrientsState(Cconc);
+            Demand = new OrganNutrientsState(Cconc);
             Senesced = new OrganNutrientsState(Cconc);
             Detached = new OrganNutrientsState(Cconc);
             LiveRemoved = new OrganNutrientsState(Cconc);
@@ -495,10 +503,11 @@ namespace Models.PMF
         {
             if (parentPlant.IsAlive)
             {
+                Demand.Set(carbon: Carbon.Demands, nitrogen: Nitrogen.Demands);
                 //Calculate biomass to be lost from senescene
                 if (SenescenceRate > 0)
                 {
-                    Senesced = Live *SenescenceRate;
+                    Senesced = Live * SenescenceRate;
                     Live -= Senesced;
 
                     //Catch the bits that were reallocated and add the bits that wernt into dead.
