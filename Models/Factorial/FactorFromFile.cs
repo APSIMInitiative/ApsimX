@@ -113,12 +113,7 @@ namespace Models.Factorial
 
             /// <summary>Values can be used as experiment descriptors. Must not contain symbols or whitespace</summary>
             Descriptor
-        };
-
-        /// <summary>
-        /// Filename to be used
-        /// </summary>
-        private string _filename { get; set; } = null;
+        };       
 
         /// <summary>
         /// A datatable of the csv that is read in, minus any columns that are 
@@ -132,12 +127,6 @@ namespace Models.Factorial
         private string _fileChecksum { get; set; } = null;
 
         /// <summary>
-        /// A datatable of the csv that is read in, minus any columns that are 
-        /// listed as None. This is displayed in the gui
-        /// </summary>
-        private bool _transposed { get; set; } = false;
-
-        /// <summary>
         /// A list of composite factors that are crteated by this model
         /// </summary>
         private List<CompositeFactor> _compositeFactors = null;
@@ -146,6 +135,11 @@ namespace Models.Factorial
         /// The list of commands that are generated
         /// </summary>
         private List<string[]> _generatedCommands { get; set; } = null;
+
+        private string _filename { get; set; } = null;
+        private string _sheet { get; set; } = null;
+        private string _nameColumn { get; set; } = null;
+        private bool _transposed { get; set; } = false;
 
         /// <summary>
         /// The name of the Excel spreadsheet containing all factors details. 
@@ -178,14 +172,30 @@ namespace Models.Factorial
         /// factor that is built from that row.
         /// </summary>
         [Description("Sheet")]
-        public string Sheet { get; set; }
+        public string Sheet
+        { 
+            get { return _sheet; }
+            set
+            {
+                _fileChecksum = null;
+                _sheet = value;
+            }
+        }
 
         /// <summary>
         /// The column in the data table that is used to label the composite 
         /// factor that is built from that row.
         /// </summary>
         [Description("Name Column")]
-        public string NameColumn { get; set; }
+        public string NameColumn
+        { 
+            get { return _nameColumn; }
+            set
+            {
+                _fileChecksum = null;
+                _nameColumn = value;
+            }
+        }
 
         /// <summary>
         /// If true, columns are used for permutations instead of rows
