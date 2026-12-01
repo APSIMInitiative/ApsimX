@@ -13,10 +13,10 @@ namespace Models.PMF.Phen
     /// **Summary**
     /// 
     /// Germination is simulated as a daily progress rate of the median seed, r = Rmax · f(T) · fW(ψ, T), and 
-    /// occurs (50% germination, T50) on the day the summed rate reaches 1. f(T) is a Wang and Engel function of 
-    /// seed-layer soil temperature (To fixed at 27.5 °C) and fW is the seed-layer soil water potential response with 
-    /// a temperature-dependent base water potential. Parameters were fitted to T50 of cultivar Mace in Petri-dish 
-    /// experiments (5-40 °C, 0 to -1.75 MPa PEG) and validated against Mace18.
+    /// occurs on the day the summed rate reaches 1. f(T) is a Wang and Engel function of 
+    /// seed-layer soil temperature and fW is the seed-layer soil water potential response with 
+    /// a temperature-dependent base water potential. Parameters were fitted to 50% germination of wheat cultivar Mace in Petri-dish 
+    /// experiments (5-40 °C, 0 to -1.75 MPa PEG) and validated against wheat cultivar Mace18.
     /// 
     /// **Detail**
     /// 
@@ -30,21 +30,19 @@ namespace Models.PMF.Phen
     /// 
     /// Rmax = 1 / DaysToGerminationAtOptimum
     /// 
-    /// f(T) is the Wang Engel beta function of the seed layer soil temperature
+    /// {DaysToGerminationAtOptimum}
     /// 
-    /// WangEngelTempFunction is:
-    /// ```
-    /// MinTemp = Tb
-    /// OptTemp = To
-    /// MaxTemp = Tx; (1 at To and 0 outside Tb..Tx)
-    /// fW(ψ, T) is the soil water potential response (GerminatingWaterPotentialResponse).
-    /// ```
-    /// 
+    /// **Temperature response f(T)**
+    ///
+    /// {WangEngelTempFunction}
+    ///
     /// The rate is zero during the optional dormancy phase (days after sowing) and when the seed layer soil 
     /// minimum germination temperature (MinSoilTemperature). 
     /// 
     /// Progress accumulates from the sowing day, and germination occurs on the day the accumulated rate reaches 1, 
     /// at the earliest on the day after sowing.
+    /// 
+    /// **Water stress factor fW(ψ, T)**
     /// 
     /// {GerminatingWaterPotentialResponse}
     /// </summary>

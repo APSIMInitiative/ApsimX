@@ -15,43 +15,19 @@ namespace Models.Functions
     /// The seed layer matric potential ψ is taken from the soil water balance model ([Soil].Water.Potential),
     /// so germination uses the same state variable as the rest of the simulation (SoilWater or SWIM).
     /// 
-    /// The base water potential ψb(T) (child BaseWaterPotential) is the drought limit below which germination stops. 
-    /// 
     /// ```
-    /// fW = 0 when ψ ≤ ψb.
-    /// fW = 1 when ψ ≥ 0
-    /// fW = ((ψ - ψb) / (0 - ψb))^q when ψb &lt; ψ &lt; 0 
+    /// fW(ψ, T) = 0                               if ψ ≤ ψb(T)          
+    ///            ((ψ - ψb(T)) / (0 - ψb(T)))^q   if ψb(T) &lt; ψ &lt; 0     
+    ///            1                               if ψ ≥ 0       
     /// ```
     /// 
-    /// **Wheat germination: equations for f\_w(ψ, T)**
+    /// The curvature q (greater than 1) makes the rate drop steeply as the soil dries just below 0 MPa, and flatten out near ψb.
     /// 
-    /// fW(ψ, T) is a power function of how far the seed-layer water potential ψ sits above a temperature-dependent base water potential ψb(T). It is 1 in wet soil, falls to 0 at ψb, and ψb becomes less negative as the seed layer warms.
+    /// q = {Curvature}
     /// 
-    /// **1. Water stress factor**
+    /// **Base Water Potential ψb(T)**
     /// 
-    /// ```
-    /// fW(ψ, T) =
-    ///     0,                                      ψ ≤ ψb(T)
-    ///     ((ψ - ψb(T)) / (0 - ψb(T)))^q,        ψb(T) &lt; ψ &lt; 0
-    ///     1,                                      ψ ≥ 0
-    /// ```
-    /// 
-    /// The fraction is the relative distance of ψ between ψb(T) and 0 MPa. The curvature q > 1 makes the rate drop steeply as the soil dries just below 0 MPa, and flatten out near ψb.
-    /// 
-    /// **Base water potential as a function of seed-layer temperature**
-    /// 
-    ///  this is:
-    /// 
-    /// ```
-    /// ψb(T) =
-    ///     no germination progress (r = 0),  T &lt; 0 °C
-    ///     -4.611 + 0.1131 × T (MPa),       0 °C ≤ T ≤ 30 °C
-    ///     -1.217 MPa,                       T > 30 °C
-    /// ```
-    /// 
-    /// **Base Water Potential**
-    /// 
-    /// Base water potential ψb against seed-layer soil temperature T for the wheat defaults. Grey band: no germination progress below 0 °C.
+    /// Base water potential ψb against seed-layer soil temperature T. No germination progress below 0 °C.
     /// 
     /// {BaseWaterPotential}
     /// </summary>
