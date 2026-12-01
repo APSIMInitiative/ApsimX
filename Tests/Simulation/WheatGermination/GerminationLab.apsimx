@@ -45,7 +45,7 @@
         },
         {
           "$type": "Models.PostSimulationTools.PredictedObserved, Models",
-          "PredictedTableName": "T50Summary",
+          "PredictedTableName": "GerminationSummary",
           "ObservedTableName": "Obs_Mace",
           "FieldNameUsedForMatch": "SimulationName",
           "FieldName2UsedForMatch": null,
@@ -60,7 +60,7 @@
         },
         {
           "$type": "Models.PostSimulationTools.PredictedObserved, Models",
-          "PredictedTableName": "T50Summary",
+          "PredictedTableName": "GerminationSummary",
           "ObservedTableName": "Obs_Mace18",
           "FieldNameUsedForMatch": "SimulationName",
           "FieldName2UsedForMatch": null,
@@ -75,7 +75,7 @@
         },
         {
           "$type": "Models.PostSimulationTools.PredictedObserved, Models",
-          "PredictedTableName": "T50Summary",
+          "PredictedTableName": "GerminationSummary",
           "ObservedTableName": "Rpred",
           "FieldNameUsedForMatch": "SimulationName",
           "FieldName2UsedForMatch": null,
@@ -200,21 +200,13 @@
                         "[LabConditions].Script.WaterPotential as WaterPotential",
                         "[LabConditions].Script.TargetWaterContent as TargetWaterContent",
                         "[LabConditions].Script.AirTemperature as AirTemperature",
-                        "[GerminationTracker].Script.Germinated as Germinated",
-                        "[GerminationTracker].Script.T50_raw as T50_raw",
-                        "[GerminationTracker].Script.T50 as T50",
-                        "[GerminationTracker].Script.DaysAccumulated as DaysAccumulated",
-                        "[GerminationTracker].Script.MeanSeedTemperature as MeanSeedTemperature",
-                        "[GerminationTracker].Script.MinSeedTemperature as MinSeedTemperature",
-                        "[GerminationTracker].Script.MaxSeedTemperature as MaxSeedTemperature",
-                        "[GerminationTracker].Script.MeanSeedWaterPotential as MeanSeedWaterPotential",
-                        "[GerminationTracker].Script.MeanDailyRate as MeanDailyRate"
+                        "[Wheat].Phenology.GerminationDAS"
                       ],
                       "EventNames": [
                         "[Clock].EndOfSimulation"
                       ],
                       "GroupByVariableName": null,
-                      "Name": "T50Summary",
+                      "Name": "GerminationSummary",
                       "ResourceName": null,
                       "Children": [],
                       "Enabled": true,
@@ -1193,91 +1185,6 @@
                       "Children": [],
                       "Enabled": true,
                       "ReadOnly": false
-                    },
-                    {
-                      "$type": "Models.Manager, Models",
-                      "CodeArray": [
-                        "using System;",
-                        "using System.Collections.Generic;",
-                        "using System.Linq;",
-                        "using Models.Core;",
-                        "using Models.Functions;",
-                        "using Models.PMF;",
-                        "using Models.PMF.Phen;",
-                        "",
-                        "namespace Models",
-                        "{",
-                        "    /// <summary>",
-                        "    /// Records the day of 50% germination (T50) from the germination phase. T50_raw is the fractional day",
-                        "    /// on which the accumulated rate reaches 1: (day - 1) + (1 - progress before that day) / rate that day.",
-                        "    /// T50 is T50_raw floored at 1 day (daily model), and is NaN when germination takes longer than CensorDays.",
-                        "    /// </summary>",
-                        "    [Serializable]",
-                        "    public class Script : Model",
-                        "    {",
-                        "        [Link(Type = LinkType.Path, Path = \"[Wheat]\")] private Plant wheat = null;",
-                        "        [Link(Type = LinkType.Path, Path = \"[Wheat].Phenology.Germinating\")] private GerminatingPhaseHydroThermal phase = null;",
-                        "        [Link(Type = LinkType.Path, Path = \"[Wheat].Phenology.Germinating.GerminatingWaterPotentialResponse\")] private GerminatingWaterPotentialResponse water = null;",
-                        "",
-                        "        [Description(\"Censor T50 after this many days (experiment length)\")] public double CensorDays { get; set; }",
-                        "",
-                        "        public bool Germinated { get; private set; }",
-                        "        public double T50_raw { get; private set; } = double.NaN;",
-                        "        public double T50 { get; private set; } = double.NaN;",
-                        "        public int DaysAccumulated { get { return rates.Count; } }",
-                        "        public double MeanSeedTemperature { get { return temperatures.Count > 0 ? temperatures.Average() : double.NaN; } }",
-                        "        public double MinSeedTemperature { get { return temperatures.Count > 0 ? temperatures.Min() : double.NaN; } }",
-                        "        public double MaxSeedTemperature { get { return temperatures.Count > 0 ? temperatures.Max() : double.NaN; } }",
-                        "        public double MeanSeedWaterPotential { get { return potentials.Count > 0 ? potentials.Average() : double.NaN; } }",
-                        "        public double MeanDailyRate { get { return rates.Count > 0 ? rates.Average() : double.NaN; } }",
-                        "",
-                        "        private List<double> rates = new List<double>();",
-                        "        private List<double> temperatures = new List<double>();",
-                        "        private List<double> potentials = new List<double>();",
-                        "",
-                        "        [EventSubscribe(\"EndOfDay\")]",
-                        "        private void OnEndOfDay(object sender, EventArgs e)",
-                        "        {",
-                        "            if (!wheat.IsAlive || Germinated || phase.DaysSinceSowing <= rates.Count)",
-                        "                return;",
-                        "",
-                        "            // The phase ran today: record today's values.",
-                        "            rates.Add(phase.DailyGerminationRate);",
-                        "            temperatures.Add(phase.SoilTemperatureSeed);",
-                        "            potentials.Add(water.SeedWaterPotential);",
-                        "",
-                        "            if (phase.ProgressThroughPhase >= phase.Target)",
-                        "            {",
-                        "                Germinated = true;",
-                        "                double progress = 0;",
-                        "                for (int day = 1; day <= rates.Count; day++)",
-                        "                {",
-                        "                    double r = rates[day - 1];",
-                        "                    if (progress + r >= 1)",
-                        "                    {",
-                        "                        T50_raw = (day - 1) + (1 - progress) / r;",
-                        "                        break;",
-                        "                    }",
-                        "                    progress += r;",
-                        "                }",
-                        "                if (T50_raw <= CensorDays)",
-                        "                    T50 = Math.Max(1, T50_raw);",
-                        "            }",
-                        "        }",
-                        "    }",
-                        "}"
-                      ],
-                      "Parameters": [
-                        {
-                          "Key": "CensorDays",
-                          "Value": "14"
-                        }
-                      ],
-                      "Name": "GerminationTracker",
-                      "ResourceName": null,
-                      "Children": [],
-                      "Enabled": true,
-                      "ReadOnly": false
                     }
                   ],
                   "Enabled": true,
@@ -1701,8 +1608,8 @@
                       "Line": 4,
                       "LineThickness": 0,
                       "TableName": "PO_Mace",
-                      "XFieldName": "Observed.T50",
-                      "YFieldName": "Predicted.T50",
+                      "XFieldName": "Observed.Wheat.Phenology.GerminationDAS",
+                      "YFieldName": "Predicted.Wheat.Phenology.GerminationDAS",
                       "X2FieldName": null,
                       "Y2FieldName": null,
                       "ShowInLegend": true,
@@ -1781,8 +1688,8 @@
                       "Line": 4,
                       "LineThickness": 0,
                       "TableName": "PO_Mace18",
-                      "XFieldName": "Observed.T50",
-                      "YFieldName": "Predicted.T50",
+                      "XFieldName": "Observed.Wheat.Phenology.GerminationDAS",
+                      "YFieldName": "Predicted.Wheat.Phenology.GerminationDAS",
                       "X2FieldName": null,
                       "Y2FieldName": null,
                       "ShowInLegend": true,
@@ -1832,7 +1739,7 @@
       "Children": [
         {
           "$type": "Models.Documentation, Models",
-          "Text": "Sensibility test of the hydrothermal germination model: SowingDate x Site x Soil x GerminationModel, 1988-2017.\n\nGerminationModel compares the new GerminatingPhaseHydroThermal (HydroThermal) with the original GerminatingPhase (Original).\n\nBox_SeedTemperature, Box_SeedWaterPotential and Box_WaterFactor show everaged seed-layer conditions on germination-phase (sowing day to germination day),over 30 years, to explain the Box_GerminationDAS results. WaterFactor exists only for the HydroThermal model.\n\n",
+          "Text": "These tests check that the new hydrothermal germination model (GerminatingPhaseHydroThermal, labelled **HT**) responds sensibly to the seed-bed conditions a wheat crop meets in the field, and show how it differs from the original model (GerminatingPhase, labelled **Orig**).\n\n- **Design:** 30 seasons (1988-2017) x 3 sowing dates (12-Apr, 12-May, 30-May) x 2 sites (Temora, NSW; Merredin, WA) x 2 soils (sandy, loam) x 2 germination models. The crop is sown on the fixed date at 30 mm depth whether or not the soil is moist, so some years are dry sowings.\n- **Two water balance models:** every combination was run with SoilWater (cascading bucket) and with SWIM (Richards' equation). Germination depends on water in the seed layer just below the surface, where the two water balance models differ most.\n- **What \"Box\" means:** each box summarises the 30 seasons for one sowing date and germination model. The box spans the 25th to 75th percentile, the line inside it is the median, and the whiskers show the driest/wettest (or slowest/fastest) season. Black = HT, orange = Orig. Each figure group has one panel for each site x soil combination.\n- **Seed-bed conditions:** SeedTemperature, SeedWaterPotential and WaterFactor are averaged over the germination phase (sowing day to germination day) to explain the germination results. WaterFactor (0-1) is the HT model's response to seed-layer water potential (1 = no water limitation); it does not exist in the Orig model.\n\n**What sensible behaviour looks like**\n\n- The Orig model germinates on the first day the seed layer is wetter than the lower limit (LL15) and above a minimum temperature, so it hardly responds to how wet or how warm the seed bed is. The HT model accumulates progress toward germination at a rate set by seed-layer temperature and water potential, so it should germinate more slowly when the seed bed is cool or dry, and should agree with Orig when the seed bed is warm and wet.\n- Later sowing brings cooler soil (slower germination and emergence) but a higher chance that autumn rain has wet the seed bed (less negative water potential, faster germination). Where water is not limiting, later sowing should be slower; where water is limiting, later sowing should be faster.\n- The drier site (Merredin) and sandy soils should show more and longer germination delays than Temora and loams.\n\n**Summary of results**\n\n- **Temperature:** seed temperature falls with later sowing and is the same for HT and Orig. Where water is not limiting, emergence is slower for later sowing.(Figs 1.4, 1.7)\n- **Water response:** where the seed bed dries, HT germinates later than Orig, because HT slows progress when WaterFactor is below 1 while Orig germinates as soon as the seed layer is above LL15. Delays are longest for April sowing and shrink for later, wetter sowings. This is the intended behaviour of the new model.(Figs 1.5, 1.6,1.11, 1.12)\n- **Yield:** differs little between HT and Orig, as a few days' difference in germination is small compared with seasonal effects.(Figs 1.3, 1.9)\n- **SoilWater:** the loam dries for April sowing (median about -0.8 to -1 MPa) and shows the HT water response. The sandy soil stays at about field capacity (about -0.015 MPa) in almost every season, so HT and Orig are nearly identical. This is a SoilWater artefact for this duplex soil (sand over clay): SoilWater moves water by differences in water content rather than water potential, so the clay subsoil keeps refilling the sand to its DUL, helped by the high diffusivity set for this soil and the 0-100 mm seed layer.(Fig 1.5)\n- **SWIM:** moves water by water potential, so the seed layer dries more on both soils and the HT water response is clearer.(Fig 1.11)\n- **Further investigation:** SWIM and SoilWater give different seed-layer conditions and WaterFactors for the same soil and weather. These differences most likely relate to how the two water balance models are parameterised for these soils.(Figs 1.13,1.14)",
           "Name": "Documentation",
           "ResourceName": null,
           "Children": [],
@@ -5314,6 +5221,15 @@
               "ResourceName": null,
               "Children": [
                 {
+                  "$type": "Models.Documentation, Models",
+                  "Text": "- **Tests:** days from sowing to germination for each sowing date, site and soil (SoilWater).\n- **Sensible if:** germination is fast when the seed bed is warm and moist, slows for cooler late sowing, and is delayed in dry seasons. Here, on the sandy soil (seed layer kept at about field capacity, see SeedWaterPotential), both models germinate within 1-2 days, with HT slightly slower for the cooler 30-May sowing at Temora. On the loam, April sowing is drier and HT germinates later than Orig (Merredin loam: median 3 vs 1 days, upper quartile about 15 vs 13 days); the difference disappears for later sowing.",
+                  "Name": "Documentation",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
                   "$type": "Models.Graph, Models",
                   "Caption": null,
                   "Axis": [
@@ -5595,6 +5511,15 @@
               "Name": "SoilWater Box EmergenceDAS",
               "ResourceName": null,
               "Children": [
+                {
+                  "$type": "Models.Documentation, Models",
+                  "Text": "- **Tests:** days from sowing to emergence (germination plus shoot elongation to the soil surface).\n- **Sensible if:** emergence takes longer for cooler, later sowing when water is not limiting. Here emergence increases from about 5-6 days (12-Apr) to 8-10 days (30-May) at Temora, and HT and Orig are nearly identical because germination is similar.",
+                  "Name": "Documentation",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
                 {
                   "$type": "Models.Graph, Models",
                   "Caption": null,
@@ -5878,6 +5803,15 @@
               "ResourceName": null,
               "Children": [
                 {
+                  "$type": "Models.Documentation, Models",
+                  "Text": "- **Tests:** whether the change in germination model affects final grain yield (g/m2).\n- **Sensible if:** HT and Orig give similar yields, since a few days' difference in germination is small compared with seasonal effects. Here the two models are almost identical; mid-May sowing gives the highest median yield.",
+                  "Name": "Documentation",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
                   "$type": "Models.Graph, Models",
                   "Caption": null,
                   "Axis": [
@@ -6159,6 +6093,15 @@
               "Name": "SoilWater Box SeedTemperature",
               "ResourceName": null,
               "Children": [
+                {
+                  "$type": "Models.Documentation, Models",
+                  "Text": "- **Tests:** mean seed-layer temperature from sowing to germination, to explain the germination results.\n- **Sensible if:** temperature falls with later sowing and is the same for HT and Orig (the germination model does not change soil temperature). Here the median falls from about 19 degC (12-Apr) to 12 degC (30-May) at Temora, identical for both models.",
+                  "Name": "Documentation",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
                 {
                   "$type": "Models.Graph, Models",
                   "Caption": null,
@@ -6442,6 +6385,15 @@
               "ResourceName": null,
               "Children": [
                 {
+                  "$type": "Models.Documentation, Models",
+                  "Text": "- **Tests:** mean seed-layer water potential (MPa) from sowing to germination, to explain the germination results.\n- **Sensible if:** values are close to 0 MPa where germination is fast, and strongly negative in seasons with long delays. Here the loam dries for April sowing (median about -0.8 to -1 MPa) and becomes wetter for later sowing, as expected. The sandy soil stays at about field capacity (median about -0.015 MPa) in almost every season. This is a SoilWater artefact for this duplex soil (sand over clay): SoilWater moves water according to differences in volumetric water content rather than water potential, so the clay subsoil, which holds more water by volume, keeps refilling the sand to its DUL; the high diffusivity set for this soil and the 0-100 mm seed layer add to the effect. SWIM, which moves water according to water potential, lets the sand dry out.",
+                  "Name": "Documentation",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
                   "$type": "Models.Graph, Models",
                   "Caption": null,
                   "Axis": [
@@ -6723,6 +6675,15 @@
               "Name": "SoilWater Box WaterFactor",
               "ResourceName": null,
               "Children": [
+                {
+                  "$type": "Models.Documentation, Models",
+                  "Text": "- **Tests:** the HT model's water response (0-1; 1 = no water limitation), averaged from sowing to germination. Not available for Orig.\n- **Sensible if:** WaterFactor is close to 1 where the seed water potential is close to 0 MPa. Here it is close to 1 in nearly all seasons on the sandy soil (see the SeedWaterPotential note for why), so there the HT model responds mainly to temperature. On the loam it is lower for April sowing (median about 0.5 at Temora and 0.2 at Merredin) and rises toward 1 for later sowing.",
+                  "Name": "Documentation",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
                 {
                   "$type": "Models.Graph, Models",
                   "Caption": null,
@@ -10752,6 +10713,15 @@
               "ResourceName": null,
               "Children": [
                 {
+                  "$type": "Models.Documentation, Models",
+                  "Text": "- **Tests:** days from sowing to germination for each sowing date, site and soil (SWIM).\n- **Sensible if:** germination is delayed when the seed bed is dry and the delays shrink for later sowing as autumn rain wets the seed bed; HT should be slower than Orig in dry seed beds. Here April sowing is often delayed by 1-3 weeks (up to about 60 days), later sowing germinates faster, and HT is slower than Orig because it reduces progress when the seed bed is dry, while Orig germinates as soon as the seed layer is above LL15.",
+                  "Name": "Documentation",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
                   "$type": "Models.Graph, Models",
                   "Caption": null,
                   "Axis": [
@@ -11033,6 +11003,15 @@
               "Name": "SWIM Box EmergenceDAS",
               "ResourceName": null,
               "Children": [
+                {
+                  "$type": "Models.Documentation, Models",
+                  "Text": "- **Tests:** days from sowing to emergence (SWIM).\n- **Sensible if:** emergence follows the germination delays and is shortest for sowing into a moist seed bed. Here emergence is most variable for 12-Apr sowing and HT emerges slightly later than Orig, following its later germination.",
+                  "Name": "Documentation",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
                 {
                   "$type": "Models.Graph, Models",
                   "Caption": null,
@@ -11316,6 +11295,15 @@
               "ResourceName": null,
               "Children": [
                 {
+                  "$type": "Models.Documentation, Models",
+                  "Text": "- **Tests:** whether the change in germination model affects final grain yield (g/m2) with SWIM.\n- **Sensible if:** HT and Orig give similar yields despite the germination delays. Here the yields are very similar; mid-May sowing gives the highest median yield.",
+                  "Name": "Documentation",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
                   "$type": "Models.Graph, Models",
                   "Caption": null,
                   "Axis": [
@@ -11597,6 +11585,15 @@
               "Name": "SWIM Box SeedTemperature",
               "ResourceName": null,
               "Children": [
+                {
+                  "$type": "Models.Documentation, Models",
+                  "Text": "- **Tests:** mean seed-layer temperature from sowing to germination (SWIM).\n- **Sensible if:** temperature falls with later sowing and is similar for HT and Orig; it may be slightly cooler than with SoilWater because the longer germination period extends the averaging window later into autumn. Here the pattern matches SoilWater (Temora sandy median about 19, 14 and 12 degC), with April slightly cooler.",
+                  "Name": "Documentation",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
                 {
                   "$type": "Models.Graph, Models",
                   "Caption": null,
@@ -11880,6 +11877,15 @@
               "ResourceName": null,
               "Children": [
                 {
+                  "$type": "Models.Documentation, Models",
+                  "Text": "- **Tests:** mean seed-layer water potential (MPa) from sowing to germination (SWIM).\n- **Sensible if:** the seed bed is driest for April sowing and wetter for later sowing, matching the germination delays. Here April sowing often averages -10 to -60 MPa at Merredin sandy, and the seed bed becomes wetter (closer to 0 MPa) for 30-May. SWIM dries the surface layer much more than SoilWater.",
+                  "Name": "Documentation",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
                   "$type": "Models.Graph, Models",
                   "Caption": null,
                   "Axis": [
@@ -12162,6 +12168,15 @@
               "ResourceName": null,
               "Children": [
                 {
+                  "$type": "Models.Documentation, Models",
+                  "Text": "- **Tests:** the HT model's water response (0-1; 1 = no water limitation), averaged from sowing to germination (SWIM). Not available for Orig.\n- **Sensible if:** WaterFactor is lowest where the seed bed is driest and rises toward 1 for later sowing. Here April sowing ranges from about 0.1 to 1 and 30-May sowing is mostly above 0.6 at Temora, explaining why HT germinates later than Orig in dry seasons. WaterFactor is generally lower with SWIM than with SoilWater for the same soil and sowing date; at Merredin loam it stays low (median 0.39 for 12-Apr and 0.62 for 12-May) even though the seed water potential is only slightly more negative than at Temora loam. These differences between the water balance models are flagged for further investigation (see the introduction).",
+                  "Name": "Documentation",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
                   "$type": "Models.Graph, Models",
                   "Caption": null,
                   "Axis": [
@@ -12443,13 +12458,13 @@
         },
         {
           "$type": "Models.Core.Folder, Models",
-          "ShowInDocs": false,
+          "ShowInDocs": true,
           "Name": "SWIMvsSoilWater_HydroThermal",
           "ResourceName": null,
           "Children": [
             {
               "$type": "Models.Core.Folder, Models",
-              "ShowInDocs": false,
+              "ShowInDocs": true,
               "Name": "Box_SeedWaterPotential_HT",
               "ResourceName": null,
               "Children": [
@@ -12731,7 +12746,7 @@
             },
             {
               "$type": "Models.Core.Folder, Models",
-              "ShowInDocs": false,
+              "ShowInDocs": true,
               "Name": "Box_WaterFactor_HT",
               "ResourceName": null,
               "Children": [
@@ -13013,7 +13028,7 @@
             },
             {
               "$type": "Models.Core.Folder, Models",
-              "ShowInDocs": false,
+              "ShowInDocs": true,
               "Name": "Box_SeedTemperature_HT",
               "ResourceName": null,
               "Children": [
@@ -13299,13 +13314,13 @@
         },
         {
           "$type": "Models.Core.Folder, Models",
-          "ShowInDocs": false,
+          "ShowInDocs": true,
           "Name": "SWIMvsSoilWater_Original",
           "ResourceName": null,
           "Children": [
             {
               "$type": "Models.Core.Folder, Models",
-              "ShowInDocs": false,
+              "ShowInDocs": true,
               "Name": "Box_SeedWaterPotential_Orig",
               "ResourceName": null,
               "Children": [
@@ -13587,7 +13602,7 @@
             },
             {
               "$type": "Models.Core.Folder, Models",
-              "ShowInDocs": false,
+              "ShowInDocs": true,
               "Name": "Box_SeedTemperature_Orig",
               "ResourceName": null,
               "Children": [
