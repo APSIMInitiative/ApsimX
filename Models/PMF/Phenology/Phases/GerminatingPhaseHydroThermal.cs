@@ -10,8 +10,15 @@ using Newtonsoft.Json;
 namespace Models.PMF.Phen
 {
     /// <summary>
-    /// This phase goes from a start stage to an end stage and predicts the day on which 50% of the seeds have 
-    /// germinated (T50) at any temperature and water potential at the sowing depth. 
+    /// **Summary**
+    /// 
+    /// Germination is simulated as a daily progress rate of the median seed, r = Rmax · f(T) · fW(ψ, T), and 
+    /// occurs (50% germination, T50) on the day the summed rate reaches 1. f(T) is a Wang and Engel function of 
+    /// seed-layer soil temperature (To fixed at 27.5 °C) and fW is the seed-layer soil water potential response with 
+    /// a temperature-dependent base water potential. Parameters were fitted to T50 of cultivar Mace in Petri-dish 
+    /// experiments (5-40 °C, 0 to -1.75 MPa PEG) and validated against Mace18.
+    /// 
+    /// **Detail**
     /// 
     /// Germination of the median seed is treated as a progress rate: 
     /// 
@@ -38,6 +45,8 @@ namespace Models.PMF.Phen
     /// 
     /// Progress accumulates from the sowing day, and germination occurs on the day the accumulated rate reaches 1, 
     /// at the earliest on the day after sowing.
+    /// 
+    /// {GerminatingWaterPotentialResponse}
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]

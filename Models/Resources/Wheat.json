@@ -559,15 +559,6 @@
               "ResourceName": null,
               "Children": [
                 {
-                  "$type": "Models.Memo, Models",
-                  "Name": "Memo",
-                  "ResourceName": null,
-                  "Children": [],
-                  "Enabled": true,
-                  "ReadOnly": false,
-                  "Text": "Germination is simulated as a daily progress rate of the median seed, r = Rmax · f(T) · fW(ψ, T), and occurs (50% germination, T50) on the day the summed rate reaches 1. f(T) is a Wang and Engel function of seed-layer soil temperature (To fixed at 27.5 °C) and fW is the seed-layer soil water potential response with a temperature-dependent base water potential. Parameters were fitted to T50 of cultivar Mace in Petri-dish experiments (5-40 °C, 0 to -1.75 MPa PEG) and validated against Mace18."
-                },
-                {
                   "$type": "Models.Functions.Constant, Models",
                   "FixedValue": 0.73,
                   "Units": "d",
@@ -3835,8 +3826,6 @@
           "TipsAtEmergence": 0,
           "CohortsAtInitialisation": 0,
           "FractionDied": 0.0,
-          "MostRecentLeafMaxSize": 0.0,
-          "MostRecentLeafSize": 0.0,
           "MostRecentlyExpandedPosition": 0,
           "MostRecentlyExpandedSize": 0.0,
           "MostRecentlyExpandedPotentialSize": 0.0,
