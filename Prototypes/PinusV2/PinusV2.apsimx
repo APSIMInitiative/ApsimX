@@ -5164,7 +5164,7 @@
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "Mean tree height (m) as an incremental state, replacing the Age-based height equation. Updated daily in the TreeThinning script (Script.Height): dH/dt = Rate x Shape x H x ((MaximumHeight/H)^(1/Shape) - 1) x (FT x FVPD x FN x FW)^ModifierExponent x CoverGreen^CoverExponent / 365 (age-free Chapman-Richards), starting at InitialHeight at planting; thinning or mortality multiplies H by (retained/previous mean DBH)^ThinningExponent (within-stand H-D exponent 0.73), so thinning from below raises mean height. Height is largely independent of stocking above about 300 stems/ha (Waghorn et al. 2007 radiata Nelder trial: H 16.6-18.4 m across 209-2551 sph at age 17; STAG E. grandis Nelder wheel, Rance) and lower at very wide spacing (Maclaren et al. 1995; Mason 2023); the canopy-cover term reproduces the wide-spacing and young-stand penalty, and diameter carries the stocking response (DBH from volume and height). Calibration 2026-11-14: radiata Rate 0.0583, Shape 0.903, MaximumHeight 45, exponents 0.3 (fitted to 321 validation heights, NSE 0.97; exponent set so height at 20 y scales with productivity as in 378 SwYG PSP radiata plots, ln H20 vs ln VMAI20 slope 0.22, model 0.26; PSP Green Triangle radiata median height 27 m at 20 y, 32 m at 30 y); taeda Rate 0.2106, Shape 3.35, MaximumHeight 35, ModifierExponent 1.81, CoverExponent 0 (SETRES, IMPAC loblolly; NSE 0.94); caribaea, hybrids and slash Rate 0.07, Shape 0.52, MaximumHeight 35, exponents 0.65 (FPQ, HQP; NSE 0.98; slash IMPAC plots have no height data). MaximumHeight is weakly constrained (radiata literature 45-65 m). Known gaps: FSA703A (N-starved, LAI ~2) observed volume and basal area imply ~18-20 m at 32 y vs ~30 m simulated; Puruki early heights high.\n\nSlenderness limit: height growth is multiplied by a factor that is 1 while the mean-tree height/DBH ratio (H/D, m/m) is below SlendernessOnset and falls linearly to 0 at SlendernessLimit. Height is close to stocking-neutral over normal stockings, but trees cannot keep gaining height without diameter: in 15,152 SwYG radiata PSP measurements H/Dq never exceeds 155, and the 99th percentile is 129-146 at 800-2500 stems/ha. Without the limit, stress tests at 5000 stems/ha or a quarter of the rainfall gave H/D 200-370 by late rotation, which kept DBH and SDI too small for self-thinning to start.\n\nPredominant height (TreeThinning Script.PredominantHeight, output only): mean height of the largest PredominantStocking trees/ha (75, as in the OFO PSP predominant height PDH75), assuming tree heights are normally distributed about the mean height with coefficient of variation HeightCV: Hpred = H x (1 + HeightCV x phi(z)/p), p = PredominantStocking/stocking, z = the (1 - p) standard normal quantile; equal to H when stocking is at most PredominantStocking. OFO PSP heights are predominant heights, so compare them with this rather than with Stem.Ht. HeightCV falls with mean height, 0.13 up to 8 m to 0.04 at 25 m and beyond. Fitted 2026-11-18 to the 133 OFO plots (2722 measurements) by least squares of model predominant height against observed PDH75, using stands to age 20; the fitted CV was 0.12-0.16 below 12 m, 0.09-0.10 at 12-18 m, 0.07 at 18-22 m and 0.04 above 22 m, and similar in thinned and unthinned stands. Height NSE 0.907 (mean height 0.850, constant CV 0.10 0.807); model/observed 1.00 at ages 0-12, 1.03 at 12-20 and 1.15 beyond 20 y, where model mean height alone already exceeds observed predominant height. Older-stand CVs are therefore uncertain: the PSP data hold no mean heights, so CV and mean-height error cannot be separated.",
+                      "Text": "Mean tree height (m) as an incremental state, replacing the Age-based height equation. Updated daily in the TreeThinning script (Script.Height): dH/dt = Rate x Shape x H x ((MaximumHeight/H)^(1/Shape) - 1) x (FT x FVPD x FN x FW)^ModifierExponent x CoverGreen^CoverExponent / 365 (age-free Chapman-Richards), starting at InitialHeight at planting; thinning or mortality multiplies H by (retained/previous mean DBH)^ThinningExponent (within-stand H-D exponent 0.73), so thinning from below raises mean height. Height is largely independent of stocking above about 300 stems/ha (Waghorn et al. 2007 radiata Nelder trial: H 16.6-18.4 m across 209-2551 sph at age 17; STAG E. grandis Nelder wheel, Rance) and lower at very wide spacing (Maclaren et al. 1995; Mason 2023); the canopy-cover term reproduces the wide-spacing and young-stand penalty, and diameter carries the stocking response (DBH from volume and height). Calibration 2026-11-14: radiata Rate 0.0583, Shape 0.903, MaximumHeight 45, exponents 0.3 (fitted to 321 validation heights, NSE 0.97; exponent set so height at 20 y scales with productivity as in 378 SwYG PSP radiata plots, ln H20 vs ln VMAI20 slope 0.22, model 0.26; PSP Green Triangle radiata median height 27 m at 20 y, 32 m at 30 y); taeda Rate 0.2106, Shape 3.35, MaximumHeight 35, ModifierExponent 1.81, CoverExponent 0 (SETRES, IMPAC loblolly; NSE 0.94); caribaea, hybrids and slash Rate 0.0424, Shape 0.56, MaximumHeight 45, exponents 0.65 (refitted 2026-12-02 jointly to validation mean heights at FPQ, HQP and IMPAC slash and to predominant heights on 51 subtropical PSP plots from the Ning PSP dataset; the earlier Rate 0.07, Shape 0.52, MaximumHeight 35 made young trees 20-36% too tall and flattened growth too early; an unconstrained fit wanted MaximumHeight 71 m, so it is capped at 45 m). MaximumHeight is weakly constrained (radiata literature 45-65 m). Known gaps: FSA703A (N-starved, LAI ~2) observed volume and basal area imply ~18-20 m at 32 y vs ~30 m simulated; Puruki early heights high.\n\nSlenderness limit: height growth is multiplied by a factor that is 1 while the mean-tree height/DBH ratio (H/D, m/m) is below SlendernessOnset and falls linearly to 0 at SlendernessLimit. Height is close to stocking-neutral over normal stockings, but trees cannot keep gaining height without diameter: in 15,152 SwYG radiata PSP measurements H/Dq never exceeds 155, and the 99th percentile is 129-146 at 800-2500 stems/ha. Without the limit, stress tests at 5000 stems/ha or a quarter of the rainfall gave H/D 200-370 by late rotation, which kept DBH and SDI too small for self-thinning to start.\n\nPredominant height (TreeThinning Script.PredominantHeight, output only): mean height of the largest PredominantStocking trees/ha (75, as in the OFO PSP predominant height PDH75), assuming tree heights are normally distributed about the mean height with coefficient of variation HeightCV: Hpred = H x (1 + HeightCV x phi(z)/p), p = PredominantStocking/stocking, z = the (1 - p) standard normal quantile; equal to H when stocking is at most PredominantStocking. OFO PSP heights are predominant heights, so compare them with this rather than with Stem.Ht. HeightCV falls with mean height, 0.091 up to 8 m to 0.052 at 25 m and beyond (refitted 2026-12-02 together with the subtropical height curve, against validation mean heights and predominant heights on a 153-plot stratified sample of the PSP dataset; company PSP heights are treated as predominant heights, as plots measure a subset of tallest trees. PSP predominant-height bias by age is then within about 5% for radiata and subtropical taxa beyond age 5). Originally fitted 2026-11-18 as 0.13 to 0.04 to the 133 OFO plots (2722 measurements) by least squares of model predominant height against observed PDH75, using stands to age 20; the fitted CV was 0.12-0.16 below 12 m, 0.09-0.10 at 12-18 m, 0.07 at 18-22 m and 0.04 above 22 m, and similar in thinned and unthinned stands. Height NSE 0.907 (mean height 0.850, constant CV 0.10 0.807); model/observed 1.00 at ages 0-12, 1.03 at 12-20 and 1.15 beyond 20 y, where model mean height alone already exceeds observed predominant height. Older-stand CVs are therefore uncertain: the PSP data hold no mean heights, so CV and mean-height error cannot be separated.",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
@@ -5283,8 +5283,8 @@
                             25.0
                           ],
                           "Y": [
-                            0.13,
-                            0.04
+                            0.0906,
+                            0.0522
                           ],
                           "Name": "XYPairs",
                           "ResourceName": null,
@@ -6400,9 +6400,9 @@
                     "[Leaf].MinimumNConc.FixedValue = 0.0025",
                     "[Leaf].MaximumNConc.FixedValue = 0.008",
                     "[Pinus].StemMortality.MaximumSDI.FixedValue = 1100",
-                    "[Pinus].Stem.HeightGrowth.MaximumHeight.FixedValue = 35",
-                    "[Pinus].Stem.HeightGrowth.Rate.FixedValue = 0.07",
-                    "[Pinus].Stem.HeightGrowth.Shape.FixedValue = 0.5213",
+                    "[Pinus].Stem.HeightGrowth.MaximumHeight.FixedValue = 45",
+                    "[Pinus].Stem.HeightGrowth.Rate.FixedValue = 0.0424",
+                    "[Pinus].Stem.HeightGrowth.Shape.FixedValue = 0.5604",
                     "[Pinus].Stem.HeightGrowth.ModifierExponent.FixedValue = 0.6517",
                     "[Pinus].Stem.HeightGrowth.CoverExponent.FixedValue = 0.6517",
                     "[Pinus].Stem.DBH.DBHEquation.Coefficient.FixedValue = 200",
@@ -6461,9 +6461,9 @@
                     "[Leaf].LeafResidenceTime.HeightBased.XYPairs.X = 0.3, 1.2, 4.5, 7.0, 12.0, 16.0, 21.0, 25.0",
                     "",
                     "[Pinus].StemMortality.MaximumSDI.FixedValue = 1100",
-                    "[Pinus].Stem.HeightGrowth.MaximumHeight.FixedValue = 35",
-                    "[Pinus].Stem.HeightGrowth.Rate.FixedValue = 0.07",
-                    "[Pinus].Stem.HeightGrowth.Shape.FixedValue = 0.5213",
+                    "[Pinus].Stem.HeightGrowth.MaximumHeight.FixedValue = 45",
+                    "[Pinus].Stem.HeightGrowth.Rate.FixedValue = 0.0424",
+                    "[Pinus].Stem.HeightGrowth.Shape.FixedValue = 0.5604",
                     "[Pinus].Stem.HeightGrowth.ModifierExponent.FixedValue = 0.6517",
                     "[Pinus].Stem.HeightGrowth.CoverExponent.FixedValue = 0.6517",
                     "[Pinus].Stem.DBH.DBHEquation.Coefficient.FixedValue = 74.26",
@@ -6539,9 +6539,9 @@
                     "[Leaf].MinimumNConc.FixedValue = 0.0025",
                     "[Leaf].MaximumNConc.FixedValue = 0.008",
                     "[Pinus].StemMortality.MaximumSDI.FixedValue = 1100",
-                    "[Pinus].Stem.HeightGrowth.MaximumHeight.FixedValue = 35",
-                    "[Pinus].Stem.HeightGrowth.Rate.FixedValue = 0.07",
-                    "[Pinus].Stem.HeightGrowth.Shape.FixedValue = 0.5213",
+                    "[Pinus].Stem.HeightGrowth.MaximumHeight.FixedValue = 45",
+                    "[Pinus].Stem.HeightGrowth.Rate.FixedValue = 0.0424",
+                    "[Pinus].Stem.HeightGrowth.Shape.FixedValue = 0.5604",
                     "[Pinus].Stem.HeightGrowth.ModifierExponent.FixedValue = 0.6517",
                     "[Pinus].Stem.HeightGrowth.CoverExponent.FixedValue = 0.6517",
                     "[Pinus].Stem.DBH.DBHEquation.Coefficient.FixedValue = 163",
