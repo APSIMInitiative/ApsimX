@@ -356,7 +356,7 @@ namespace Models.Factorial
             if (Transposed)
                 _data = FileUtilities.TransposeDataTable(_data);
 
-            if (!_data.GetColumnNames().Contains(NameColumn))
+            if (!_data.GetColumnNames().Contains(NameColumn.Trim()))
             {
                 if (Path.GetExtension(FullFileName).ToLower() == ".csv")
                     throw new Exception($"File does not have a column called \"{NameColumn}\"");
@@ -368,7 +368,7 @@ namespace Models.Factorial
             foreach(DataColumn column in _data.Columns)
             {
                 string header = column.ColumnName.Trim();
-                if (header == NameColumn)
+                if (header == NameColumn.Trim())
                 {
                     columnCommandType.Add(CommandType.Label);
                 }
@@ -402,7 +402,7 @@ namespace Models.Factorial
             foreach(DataRow row in _data.Rows)
             {
                 List<string> commands = new List<string>();
-                string label = row[NameColumn].ToString().Trim();
+                string label = row[NameColumn.Trim()].ToString().Trim();
                 if (string.IsNullOrEmpty(label))
                     throw new Exception($"FactorFromFile has a row with a blank name, this not allowed, each row must have a name.");
                 else if (newCompositeFactorNames.Contains(label))
