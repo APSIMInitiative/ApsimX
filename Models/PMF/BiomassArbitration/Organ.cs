@@ -380,12 +380,24 @@ namespace Models.PMF
         /// <summary>Called when [simulation commencing].</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        [EventSubscribe("StartOfFirstDay")]
+        [EventSubscribe("Commencing")]
         protected void OnSimulationCommencing(object sender, EventArgs e)
         {
             RootNetworkObject = Structure.FindChild<RootNetwork>();
-            initialiseBiomass();
         }
+
+        /// <summary>Called when [simulation commencing].</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+        [EventSubscribe("StartOfFirstDay")]
+        protected void OnStartOfFirstDay(object sender, EventArgs e)
+        {
+            if (Live == null)
+            {
+                CreateBiomassObjects(new NutrientPoolsState(0, 0, 0), new NutrientPoolsState(0, 0, 0));
+            }
+        }
+        
 
         /// <summary>Called when [do daily initialisation].</summary>
         /// <param name="sender">The sender.</param>
@@ -404,7 +416,7 @@ namespace Models.PMF
         {
             if (data.Plant == parentPlant)
             {
-                //initialiseBiomass();
+                initialiseBiomass();
                 dimensionsOverZones = Structure.FindChild<DimensionsOverZones>(recurse:true, relativeTo:parentPlant);
 
                 if (RootNetworkObject != null)
@@ -443,6 +455,14 @@ namespace Models.PMF
                 InitialWt.Value() * (Nitrogen.ConcentrationOrFraction.Metabolic - Nitrogen.ConcentrationOrFraction.Structural),
                 InitialWt.Value() * (Nitrogen.ConcentrationOrFraction.Storage - Nitrogen.ConcentrationOrFraction.Metabolic));
 
+            CreateBiomassObjects(initC, initN);
+        }
+
+        /// <summary>
+        /// set up biomass structures for organ
+        /// </summary>
+        public void CreateBiomassObjects(NutrientPoolsState initC, NutrientPoolsState initN)
+        {
             Live = new OrganNutrientsState(initC, initN, Cconc);
             Dead = new OrganNutrientsState(Cconc);
             ReAllocated = new OrganNutrientsState(Cconc);
@@ -456,7 +476,6 @@ namespace Models.PMF
             LiveToResidues = new OrganNutrientsState(Cconc);
             DeadToResidues = new OrganNutrientsState(Cconc);
             Respired = new OrganNutrientsState(Cconc);
-
         }
 
         /// <summary>Event from sequencer telling us to do our potential growth.</summary>
