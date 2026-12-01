@@ -380,10 +380,11 @@ namespace Models.PMF
         /// <summary>Called when [simulation commencing].</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        [EventSubscribe("Commencing")]
+        [EventSubscribe("StartOfFirstDay")]
         protected void OnSimulationCommencing(object sender, EventArgs e)
         {
             RootNetworkObject = Structure.FindChild<RootNetwork>();
+            initialiseBiomass();
         }
 
         /// <summary>Called when [simulation commencing].</summary>
@@ -416,7 +417,7 @@ namespace Models.PMF
         {
             if (data.Plant == parentPlant)
             {
-                initialiseBiomass();
+                //initialiseBiomass();
                 dimensionsOverZones = Structure.FindChild<DimensionsOverZones>(recurse:true, relativeTo:parentPlant);
 
                 if (RootNetworkObject != null)
