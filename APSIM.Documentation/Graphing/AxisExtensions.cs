@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
+using APSIM.Shared.Extensions;
 using OxyPlot.Axes;
 using Axis = OxyPlot.Axes.Axis;
 using AxisType = APSIM.Shared.Graphing.AxisType;
@@ -23,6 +25,8 @@ namespace APSIM.Documentation.Graphing
 
             result.Position = axis.Position.ToOxyAxisPosition();
             result.Title = axis.Title;
+            if (string.IsNullOrEmpty(result.Title) || labels.Count() > 0)
+                result.Title = labels.First();
             result.PositionAtZeroCrossing = axis.CrossesAtZero;
 
             if (axis.Minimum is double min)
