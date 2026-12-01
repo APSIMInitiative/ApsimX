@@ -490,7 +490,6 @@ namespace Models.Factorial
             string checksum = Convert.ToHexString(hashBytes).ToLowerInvariant();
             if (_fileChecksum == null || _fileChecksum != checksum)
             {
-                _fileChecksum = checksum;
                 Simulations simulations = new Simulations();
                 Experiment experiment = Node.FindParent<Experiment>(recurse:true).Clone();
                 simulations.AddChild(experiment);
@@ -499,6 +498,7 @@ namespace Models.Factorial
 
                 FactorFromFile copy = experiment.Node.FindChild<FactorFromFile>(this.Name, recurse:true);
                 _compositeFactors = copy.Node.FindChildren<CompositeFactor>().Where(f => f.Enabled).ToList();
+                _fileChecksum = checksum;
             }
 
             return _compositeFactors;
