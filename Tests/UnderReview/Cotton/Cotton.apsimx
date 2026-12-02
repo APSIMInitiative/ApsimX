@@ -70511,7 +70511,7 @@
               "Children": [
                 {
                   "$type": "Models.Documentation, Models",
-                  "Text": "This sensibility test demonstrates the modelled long term root profiles for cotton growing near Narrabri in NSW, Australia.  Shallower irrigation should see shallower root proliferation.",
+                  "Text": "This sensibility test demonstrates the modelled long term root profiles for cotton growing near Narrabri in NSW, Australia.  Shallower irrigation should see shallower root proliferation. Graphs show lint yield and root length density for various soil depths in response to irrigation amounts of 100mm or 50mm (but with the same total seasonal irrigation amount).",
                   "Name": "Documentation",
                   "ResourceName": null,
                   "Children": [],
