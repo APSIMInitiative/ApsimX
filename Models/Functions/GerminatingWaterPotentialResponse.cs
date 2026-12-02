@@ -20,15 +20,25 @@ namespace Models.Functions
     ///            ((ψ - ψb(T)) / (0 - ψb(T)))^q   if ψb(T) &lt; ψ &lt; 0     
     ///            1                               if ψ ≥ 0       
     /// ```
-    /// 
+    ///
+    /// where ψ and ψb are in MPa.
+    ///
     /// The curvature q (greater than 1) makes the rate drop steeply as the soil dries just below 0 MPa, and flatten out near ψb.
     /// 
     /// q = {Curvature}
     /// 
     /// **Base Water Potential ψb(T)**
     /// 
-    /// Base water potential ψb against seed-layer soil temperature T. No germination progress below 0 °C.
-    /// 
+    /// Base water potential ψb (MPa) against seed-layer soil temperature T (°C).
+    ///
+    /// ```
+    /// ψb(T) = -4.61 MPa                                  if T ≤ 0 °C
+    ///         -4.61 + (-1.22 - (-4.61)) × T / 30 MPa     if 0 &lt; T &lt; 30 °C
+    ///         -1.22 MPa                                  if T ≥ 30 °C
+    /// ```
+    /// ψb(T) still returns a value at 0 °C, but germination does not progress there,
+    /// because the temperature factor f(T) is 0 at 0 °C. 
+    ///
     /// {BaseWaterPotential}
     /// </summary>
     [Serializable]

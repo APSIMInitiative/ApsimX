@@ -34,6 +34,12 @@ namespace Models.PMF.Phen
     /// 
     /// **Temperature response f(T)**
     ///
+    /// ```
+    /// f(T) = 0                               if T ≤ 0 °C
+    ///           WangEngelTempFunction   if 0 &lt; T &lt; 38.3 °C
+    ///        0                             if T ≥ 38.3 °C
+    /// ```    
+    /// 
     /// {WangEngelTempFunction}
     ///
     /// The rate is zero during the optional dormancy phase (days after sowing) and when the seed layer soil 
