@@ -597,11 +597,11 @@
                         {
                           "$type": "Models.Functions.XYPairs, Models",
                           "X": [
-                            -10.0,
+                            0.0,
                             30.0
                           ],
                           "Y": [
-                            -5.74,
+                            -4.61,
                             -1.22
                           ],
                           "Name": "XYPairs",
