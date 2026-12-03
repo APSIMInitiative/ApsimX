@@ -8,12 +8,12 @@ env:
 
 # Determines when this workflow is triggered. 
 on:
-  pull_request_target:
+  pull_request:
     branches: [ master ]
 
 jobs:
-  run-model-validations:
-    name: Validation Jobs Submitted
+  build-model-validation-app:
+    name: Build model validation app
     if: github.repository_owner == 'APSIMInitiative'
     runs-on: ubuntu-latest
     env:
@@ -25,17 +25,6 @@ jobs:
           repository: ${{ github.repository }}
           ref: refs/pull/${{ github.event.pull_request.number }}/merge
           fetch-depth: 1
-          allow-unsafe-pr-checkout: true
-
-      - name: Check A.V.A is up
-        run: bash ./.github/workflows/scripts/ava-scripts/check-ava-health.sh
-
-      - name: Register pull request with validation API
-        env:
-          PULL_REQUEST: ${{ github.event.pull_request.number }}
-          COMMIT: ${{ github.event.pull_request.head.sha }}
-          AUTHOR: ${{ github.event.pull_request.user.login }}
-        run: bash ./.github/workflows/scripts/ava-scripts/open-validation-record.sh
 
       - name: Setup .NET Core
         uses: actions/setup-dotnet@v6
@@ -48,6 +37,47 @@ jobs:
       - name: Build Models and APSIM.Workflow projects
         run: |
           cd Models && dotnet publish -f net10.0 -o ../app && cd ../APSIM.Workflow && dotnet publish -f net10.0 -o ../app
+
+      - name: Upload compiled validation app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-validation-app
+          path: app
+          if-no-files-found: error
+
+  run-model-validations:
+    name: Validation Jobs Submitted
+    if: github.repository_owner == 'APSIMInitiative' && github.event.pull_request.head.repo.fork == false
+    needs: build-model-validation-app
+    runs-on: ubuntu-latest
+    env:
+      ALL_APSIM_FILES: ""
+    steps:
+      - name: Checkout PR merge ref (PR head merged with master)
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository }}
+          ref: refs/pull/${{ github.event.pull_request.number }}/merge
+          fetch-depth: 1
+
+      - name: Download compiled validation app artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: model-validation-app
+          path: app
+
+      - name: Check A.V.A is up
+        run: bash ./.github/workflows/scripts/ava-scripts/check-ava-health.sh
+
+      - name: Register pull request with validation API
+        env:
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: bash ./.github/workflows/scripts/ava-scripts/open-validation-record.sh
+
+      - name: Make github workflow bash scripts executable
+        run: chmod +x ./.github/workflows/scripts/*.sh
 
       - name: Upload Artifacts
         env:
