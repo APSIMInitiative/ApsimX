@@ -524,7 +524,6 @@
                 },
                 {
                   "$type": "Models.Functions.SoilVarAggregateToDepthFunction, Models",
-                  "TopDepth": 0.0,
                   "BottomDepth": 600.0,
                   "aggregationMethod": 0,
                   "Name": "Function1",
@@ -545,10 +544,29 @@
                 },
                 {
                   "$type": "Models.Functions.SoilVarAggregateToDepthFunction, Models",
-                  "TopDepth": 0.0,
                   "BottomDepth": 200.0,
                   "aggregationMethod": 0,
                   "Name": "Function2",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.SoilWaterScale, Models",
+                      "LLModel": 1,
+                      "Name": "SoilWaterScale",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.SoilVarAggregateToDepthFunction, Models",
+                  "BottomDepth": 300.0,
+                  "aggregationMethod": 1,
+                  "Name": "Function3",
                   "ResourceName": null,
                   "Children": [
                     {
