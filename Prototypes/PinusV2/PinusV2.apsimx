@@ -1351,13 +1351,13 @@
                 {
                   "$type": "Models.Functions.ExpressionFunction, Models",
                   "Units": "0-1",
-                  "Expression": "max([Pinus].Partitioning.BelowGround.Mature, [Pinus].Partitioning.BelowGround.Juvenile - ([Pinus].Partitioning.BelowGround.Juvenile - [Pinus].Partitioning.BelowGround.Mature) * [Pinus].Stem.Ht / [Pinus].Partitioning.BelowGround.HeightAtMature)",
+                  "Expression": "([Pinus].Partitioning.BelowGround.NRepleteScale * (max([Pinus].Partitioning.BelowGround.Mature, [Pinus].Partitioning.BelowGround.Juvenile - ([Pinus].Partitioning.BelowGround.Juvenile - [Pinus].Partitioning.BelowGround.Mature) * [Pinus].Stem.Ht / [Pinus].Partitioning.BelowGround.HeightAtMature))) * [Pinus].Partitioning.BelowGround.MaximumShare / (([Pinus].Partitioning.BelowGround.NRepleteScale * (max([Pinus].Partitioning.BelowGround.Mature, [Pinus].Partitioning.BelowGround.Juvenile - ([Pinus].Partitioning.BelowGround.Juvenile - [Pinus].Partitioning.BelowGround.Mature) * [Pinus].Stem.Ht / [Pinus].Partitioning.BelowGround.HeightAtMature))) + ([Pinus].Partitioning.BelowGround.MaximumShare - ([Pinus].Partitioning.BelowGround.NRepleteScale * (max([Pinus].Partitioning.BelowGround.Mature, [Pinus].Partitioning.BelowGround.Juvenile - ([Pinus].Partitioning.BelowGround.Juvenile - [Pinus].Partitioning.BelowGround.Mature) * [Pinus].Stem.Ht / [Pinus].Partitioning.BelowGround.HeightAtMature)))) * [Pinus].Leaf.Fn)",
                   "Name": "BelowGround",
                   "ResourceName": null,
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "Fraction of daily growth allocated below ground, no Age: max(Mature, Juvenile - (Juvenile - Mature) x Height / HeightAtMature). Falls from 0.45 for seedlings to 0.18 once trees are 3.5 m tall, so fast-growing stands shift to above-ground growth sooner than slow ones. Replaces max(0.2, 0.45 - 0.0625 x Age) (2026-11-14). The floor was lowered from 0.20 to 0.18 because SETRES below-ground biomass (the only root data; taeda, ages 8-16) was over-predicted by 22-42%: with the 0.18 floor below-ground biomass NSE rose from 0.85 to 0.93 and above-ground mass and wood weight improved. Tested heights at which the floor is reached: 2.0-8.0 m; faster declines over-predict young above-ground growth (EM88, Tarpeena), slower ones over-predict SETRES roots. The Age-based form with the same 0.18 floor scored slightly higher (mean NSE 0.838 vs 0.835). Fine/coarse split below ground is set by Leaf.Fn (CoarseRootFraction). Stress effects on allocation (3-PG style) not yet included.",
+                      "Text": "Fraction of daily growth allocated below ground, no Age: max(Mature, Juvenile - (Juvenile - Mature) x Height / HeightAtMature). Falls from 0.45 for seedlings to 0.18 once trees are 3.5 m tall, so fast-growing stands shift to above-ground growth sooner than slow ones. Replaces max(0.2, 0.45 - 0.0625 x Age) (2026-11-14). The floor was lowered from 0.20 to 0.18 because SETRES below-ground biomass (the only root data; taeda, ages 8-16) was over-predicted by 22-42%: with the 0.18 floor below-ground biomass NSE rose from 0.85 to 0.93 and above-ground mass and wood weight improved. Tested heights at which the floor is reached: 2.0-8.0 m; faster declines over-predict young above-ground growth (EM88, Tarpeena), slower ones over-predict SETRES roots. The Age-based form with the same 0.18 floor scored slightly higher (mean NSE 0.838 vs 0.835). Fine/coarse split below ground is set by Leaf.Fn (CoarseRootFraction). Stress effects on allocation (3-PG style) not yet included.\n\nN-dependent allocation (2026-12-04, 3-PG form, Landsberg & Waring 1997): BelowGround = Hr x MaximumShare / (Hr + (MaximumShare - Hr) x Leaf.Fn), where Hr = NRepleteScale x the height-based share above. N-replete trees (Fn = 1) put Hr below ground; N-starved trees (Fn = 0) put MaximumShare (0.45). NRepleteScale 0.8 lowers the N-replete share so fertilised stands grow more above ground. Validation: fertiliser responses at BFG, IMPAC and SETRES moved towards observed; with NRepleteScale 1.0 radiata sites were under-predicted by 17-30%. On the 153-plot PSP sample it costs about 0.03 basal area NSE, because the per-plot soil N inputs do not rank plots by observed productivity and the allocation amplifies that spread.",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
@@ -1431,6 +1431,26 @@
                           "ReadOnly": false
                         }
                       ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.8,
+                      "Units": null,
+                      "Name": "NRepleteScale",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.45,
+                      "Units": null,
+                      "Name": "MaximumShare",
+                      "ResourceName": null,
+                      "Children": [],
                       "Enabled": true,
                       "ReadOnly": false
                     }
@@ -2160,18 +2180,70 @@
                   "ReadOnly": false
                 },
                 {
-                  "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.013,
-                  "Units": "g/g",
+                  "$type": "Models.Functions.MultiplyFunction, Models",
                   "Name": "MaximumNConc",
                   "ResourceName": null,
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "Maximum and minimum N concentration data were guided by those available in some datasets.\r\n\r\n",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false,
+                      "Text": "Leaf maximum N concentration = Mature x JuvenileFactor (radiata only; other species set JuvenileFactor to 1). Small radiata trees carry more foliar N: fertilised EM88 trees had 1.5-2.0% leaf N at 1-2 m height against the mature maximum of 1.3%. Factor 1.4 below 2 m mean height, falling to 1 at 6 m. Validation response error 0.179 -> 0.177; PSP basal area bias +2% -> +1%."
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "Name": "Mature",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "Maximum and minimum N concentration data were guided by those available in some datasets.\r\n\r\n",
+                          "Name": "Memo",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false,
+                      "FixedValue": 0.013,
+                      "Units": "g/g"
+                    },
+                    {
+                      "$type": "Models.Functions.LinearInterpolationFunction, Models",
+                      "Name": "JuvenileFactor",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Functions.XYPairs, Models",
+                          "Name": "XYPairs",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false,
+                          "X": [
+                            2.0,
+                            6.0
+                          ],
+                          "Y": [
+                            1.4,
+                            1.0
+                          ]
+                        },
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "Name": "XValue",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false,
+                          "VariableName": "[Pinus].Stem.Ht"
+                        }
+                      ],
                       "Enabled": true,
                       "ReadOnly": false
                     }
@@ -2502,11 +2574,38 @@
                       "ReadOnly": false
                     },
                     {
-                      "$type": "Models.Functions.VariableReference, Models",
-                      "VariableName": "[Leaf].RadiationIntercepted",
+                      "$type": "Models.Functions.MultiplyFunction, Models",
                       "Name": "RadnInt",
                       "ResourceName": null,
-                      "Children": [],
+                      "Children": [
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "Intercepted radiation x MycorrhizalCostFactor. Ectomycorrhizal N mined from the forest floor costs the tree carbon: the TreeThinning script accrues a debt of MycorrhizalCCost (140 kg C per kg N mined) and repays it from fixation, at most half of a day's fixation. 140 is the high end of a conversion of Hobbie & Hobbie (2006, Ecology 87:816; ectomycorrhizae supplied 61-86% of plant N for 8-17% of photosynthate) to modelled pine fixation and N uptake; no direct pine value was found. Mining is also scaled by crown occupancy (MiningOccupancyExponent 1), so young stands with little crown cover mine little floor. Floor N import (FloorNImportRate) is off. Together these give 153-plot PSP volume bias +1% (NSE 0.69) against +3% (0.68) for free mining with import, and restore the SETRES control.",
+                          "Name": "Memo",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Leaf].RadiationIntercepted",
+                          "Name": "Intercepted",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[TreeThinning].Script.MycCostFactor",
+                          "Name": "MycorrhizalCostFactor",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
                       "Enabled": true,
                       "ReadOnly": false
                     },
@@ -5855,7 +5954,7 @@
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "[#huth_managing_2008] measured a constant root front velocity of 24.3 mm/d down to 1.4 m depth under favourable growing conditions, which was similar to wheat. [#goncalves2013integrating] report eucalypt root front velocities averaging 19 mm/day for the first 1.5 years to 12 mm/day by 3.5 years in conditions of little impedence to root growth. The value of 10 mm/d used here is lower to reflect more common limiting conditions.\r\n\r\n",
+                      "Text": "[#huth_managing_2008] measured a constant root front velocity of 24.3 mm/d down to 1.4 m depth under favourable growing conditions, which was similar to wheat. [#goncalves2013integrating] report eucalypt root front velocities averaging 19 mm/day for the first 1.5 years to 12 mm/day by 3.5 years in conditions of little impedence to root growth. The value of 3 mm/d used here (about 1.1 m a year) follows the young radiata studies on south-east South Australian sands: trees draw water from below 2 m after about two years (Sands & Nambiar 1984) and 80-91% of lateral roots are in the top 30 cm (Nambiar 1983). With 10 mm/d the weedy EM88 treatments over-grew.\r\n\r\n",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
@@ -6396,7 +6495,7 @@
                     "[Stem].WoodWt.WoodWt.WoodWtFactor.F0.FixedValue = 0.819",
                     "[Stem].WoodWt.WoodWt.WoodWtFactor.K.FixedValue = 27700",
                     "",
-                    "[Leaf].Photosynthesis.RUE.FixedValue = 1.25",
+                    "[Leaf].Photosynthesis.RUE.FixedValue = 1.15",
                     "[Leaf].FLAI.XYPairs.X = 0, 3, 4.5",
                     "",
                     "[Pinus].Stem.WoodDensityOfGrowth.Juvenile.FixedValue = 46",
@@ -6408,7 +6507,7 @@
                     "",
                     "",
                     "[Leaf].MinimumNConc.FixedValue = 0.0025",
-                    "[Leaf].MaximumNConc.FixedValue = 0.008",
+                    "[Leaf].MaximumNConc.Mature.FixedValue = 0.008",
                     "[Pinus].StemMortality.MaximumSDI.FixedValue = 1100",
                     "[Pinus].Stem.HeightGrowth.MaximumHeight.FixedValue = 45",
                     "[Pinus].Stem.HeightGrowth.Rate.FixedValue = 0.0406",
@@ -6419,14 +6518,15 @@
                     "[Pinus].Stem.DBH.DBHEquation.VolumeExponent.FixedValue = 0.5",
                     "[Pinus].Stem.DBH.DBHEquation.HeightExponent.FixedValue = -0.5",
                     "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0",
-                    "[Pinus].Stem.BarkThickness.BarkThickness.XYPairs.Y = 0, 0.26, 0.65, 1.04, 1.3, 1.56, 1.82, 2.08, 2.34"
+                    "[Pinus].Stem.BarkThickness.BarkThickness.XYPairs.Y = 0, 0.26, 0.65, 1.04, 1.3, 1.56, 1.82, 2.08, 2.34",
+                    "[Leaf].MaximumNConc.JuvenileFactor.XYPairs.Y = 1, 1"
                   ],
                   "Name": "caribaea",
                   "ResourceName": null,
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "This cultivar was initially developed for the IMPAC site.  \r\n\r\n",
+                      "Text": "This cultivar was initially developed for the IMPAC site. RUE lowered from 1.25 to 1.15 (2026-12-04): on the PSP sample HQP Node2 basal area bias went from +8% to 0% and FCNSW Node1 volume from +6% to -2%; FPQ validation sites +4/0/-6%; no change to the fertiliser response pairs.",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
@@ -6480,7 +6580,8 @@
                     "[Pinus].Stem.DBH.DBHEquation.VolumeExponent.FixedValue = 0.436",
                     "[Pinus].Stem.DBH.DBHEquation.HeightExponent.FixedValue = -0.216",
                     "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0",
-                    "[Pinus].Stem.BarkThickness.BarkThickness.XYPairs.Y = 0, 0.26, 0.65, 1.04, 1.3, 1.56, 1.82, 2.08, 2.34"
+                    "[Pinus].Stem.BarkThickness.BarkThickness.XYPairs.Y = 0, 0.26, 0.65, 1.04, 1.3, 1.56, 1.82, 2.08, 2.34",
+                    "[Leaf].MaximumNConc.JuvenileFactor.XYPairs.Y = 1, 1"
                   ],
                   "Name": "elliottii",
                   "ResourceName": null,
@@ -6535,7 +6636,7 @@
                     "[Stem].WoodWt.WoodWt.WoodWtFactor.F0.FixedValue = 0.819",
                     "[Stem].WoodWt.WoodWt.WoodWtFactor.K.FixedValue = 27700",
                     "",
-                    "[Leaf].Photosynthesis.RUE.FixedValue = 1.25",
+                    "[Leaf].Photosynthesis.RUE.FixedValue = 1.15",
                     "[Leaf].FLAI.XYPairs.X = 0, 3, 4.5",
                     "",
                     "[Pinus].Stem.WoodDensityOfGrowth.Juvenile.FixedValue = 46",
@@ -6547,7 +6648,7 @@
                     "",
                     "",
                     "[Leaf].MinimumNConc.FixedValue = 0.0025",
-                    "[Leaf].MaximumNConc.FixedValue = 0.008",
+                    "[Leaf].MaximumNConc.Mature.FixedValue = 0.008",
                     "[Pinus].StemMortality.MaximumSDI.FixedValue = 1100",
                     "[Pinus].Stem.HeightGrowth.MaximumHeight.FixedValue = 45",
                     "[Pinus].Stem.HeightGrowth.Rate.FixedValue = 0.0406",
@@ -6558,14 +6659,15 @@
                     "[Pinus].Stem.DBH.DBHEquation.VolumeExponent.FixedValue = 0.5",
                     "[Pinus].Stem.DBH.DBHEquation.HeightExponent.FixedValue = -0.5",
                     "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0",
-                    "[Pinus].Stem.BarkThickness.BarkThickness.XYPairs.Y = 0, 0.26, 0.65, 1.04, 1.3, 1.56, 1.82, 2.08, 2.34"
+                    "[Pinus].Stem.BarkThickness.BarkThickness.XYPairs.Y = 0, 0.26, 0.65, 1.04, 1.3, 1.56, 1.82, 2.08, 2.34",
+                    "[Leaf].MaximumNConc.JuvenileFactor.XYPairs.Y = 1, 1"
                   ],
                   "Name": "hybrid",
                   "ResourceName": null,
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "This cultivar was initially developed for the IMPAC site.  \r\n\r\n",
+                      "Text": "This cultivar was initially developed for the IMPAC site. RUE lowered from 1.25 to 1.15 (2026-12-04): on the PSP sample HQP Node2 basal area bias went from +8% to 0% and FCNSW Node1 volume from +6% to -2%; FPQ validation sites +4/0/-6%; no change to the fertiliser response pairs.",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
@@ -6613,7 +6715,7 @@
                     "//[Cone].MaximumNConc.FixedValue = 0.0024",
                     "//[Cone].MinimumNConc.FixedValue = 0.0014",
                     "",
-                    "//[Leaf].MaximumNConc.FixedValue = 0.011",
+                    "//[Leaf].MaximumNConc.Mature.FixedValue = 0.011",
                     "//[Leaf].MinimumNConc.FixedValue = 0.005",
                     "",
                     "//[Branch].MaximumNConc.FixedValue = 0.0024",
@@ -6671,7 +6773,7 @@
                     "//[Cone].MaximumNConc.FixedValue = 0.001",
                     "//[Cone].MinimumNConc.FixedValue = 0.006",
                     "//",
-                    "//[Leaf].MaximumNConc.FixedValue = 0.017",
+                    "//[Leaf].MaximumNConc.Mature.FixedValue = 0.017",
                     "//[Leaf].MinimumNConc.FixedValue = 0.007",
                     "//",
                     "//[Branch].MaximumNConc.FixedValue = 0.0065",
@@ -6735,7 +6837,7 @@
                     "//[Cone].MaximumNConc.FixedValue = 0.0024",
                     "//[Cone].MinimumNConc.FixedValue = 0.0014",
                     "//",
-                    "//[Leaf].MaximumNConc.FixedValue = 0.011",
+                    "//[Leaf].MaximumNConc.Mature.FixedValue = 0.011",
                     "//[Leaf].MinimumNConc.FixedValue = 0.005",
                     "//",
                     "//[Branch].MaximumNConc.FixedValue = 0.0024",
@@ -6808,7 +6910,7 @@
                     "[Cone].MaximumNConc.FixedValue = 0.006",
                     "[Cone].MinimumNConc.FixedValue = 0.0014",
                     "",
-                    "[Leaf].MaximumNConc.FixedValue = 0.013",
+                    "[Leaf].MaximumNConc.Mature.FixedValue = 0.013",
                     "[Leaf].MinimumNConc.FixedValue = 0.003",
                     "",
                     "[Branch].MaximumNConc.FixedValue = 0.0025",
@@ -6868,7 +6970,7 @@
                     "//[Cone].MaximumNConc.FixedValue = 0.0024",
                     "//[Cone].MinimumNConc.FixedValue = 0.0014",
                     "",
-                    "//[Leaf].MaximumNConc.FixedValue = 0.011",
+                    "//[Leaf].MaximumNConc.Mature.FixedValue = 0.011",
                     "//[Leaf].MinimumNConc.FixedValue = 0.005",
                     "",
                     "//[Branch].MaximumNConc.FixedValue = 0.0024",
@@ -6948,7 +7050,7 @@
                     "//[Cone].MaximumNConc.FixedValue = 0.00745",
                     "//[Cone].MinimumNConc.FixedValue = 0.00045",
                     "",
-                    "//[Leaf].MaximumNConc.FixedValue = 0.015",
+                    "//[Leaf].MaximumNConc.Mature.FixedValue = 0.015",
                     "//[Leaf].MinimumNConc.FixedValue = 0.003",
                     "",
                     "//[Branch].MaximumNConc.FixedValue = 0.0019",
@@ -7012,7 +7114,7 @@
                     "//[Cone].MaximumNConc.FixedValue = 0.0024",
                     "//[Cone].MinimumNConc.FixedValue = 0.0014",
                     "",
-                    "//[Leaf].MaximumNConc.FixedValue = 0.011",
+                    "//[Leaf].MaximumNConc.Mature.FixedValue = 0.011",
                     "//[Leaf].MinimumNConc.FixedValue = 0.005",
                     "",
                     "//[Branch].MaximumNConc.FixedValue = 0.0024",
@@ -7098,7 +7200,7 @@
                     "[Cone].MaximumNConc.FixedValue = 0.006",
                     "[Cone].MinimumNConc.FixedValue = 0.0014",
                     "",
-                    "[Leaf].MaximumNConc.FixedValue = 0.015",
+                    "[Leaf].MaximumNConc.Mature.FixedValue = 0.015",
                     "[Leaf].MinimumNConc.FixedValue = 0.003",
                     "",
                     "[Branch].MaximumNConc.FixedValue = 0.0025",
@@ -7161,7 +7263,7 @@
                     "//[Cone].MaximumNConc.FixedValue = 0.0024",
                     "//[Cone].MinimumNConc.FixedValue = 0.0014",
                     "",
-                    "//[Leaf].MaximumNConc.FixedValue = 0.011",
+                    "//[Leaf].MaximumNConc.Mature.FixedValue = 0.011",
                     "//[Leaf].MinimumNConc.FixedValue = 0.005",
                     "",
                     "//[Branch].MaximumNConc.FixedValue = 0.0024",
@@ -7238,7 +7340,7 @@
                     "",
                     "[Pinus].Partitioning.AboveGround.WoodyFraction.Juvenile.FixedValue = .55",
                     "",
-                    "[Pinus].Leaf.MaximumNConc.FixedValue = 0.016",
+                    "[Pinus].Leaf.MaximumNConc.Mature.FixedValue = 0.016",
                     "",
                     "[Stem].WoodWt.WoodWt.WoodWtFactor.Fmax.FixedValue = 0.937",
                     "[Stem].WoodWt.WoodWt.WoodWtFactor.F0.FixedValue = 0.819",
@@ -7266,7 +7368,8 @@
                     "[Pinus].Stem.DBH.DBHEquation.Coefficient.FixedValue = 49.52",
                     "[Pinus].Stem.DBH.DBHEquation.VolumeExponent.FixedValue = 0.444",
                     "[Pinus].Stem.DBH.DBHEquation.HeightExponent.FixedValue = -0.057",
-                    "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0"
+                    "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0",
+                    "[Leaf].MaximumNConc.JuvenileFactor.XYPairs.Y = 1, 1"
                   ],
                   "Name": "taeda",
                   "ResourceName": null,
@@ -7643,13 +7746,47 @@
             "        /// <summary>Forest-floor C:N (standing and lying residue).</summary>",
             "        public double FloorCN { get; private set; }",
             "",
+            "        [Link(Type = LinkType.Path, Path = \"[Pinus].Leaf.CoverGreenFunction.Occupancy\")]",
+            "        private IFunction CrownOccupancy;",
+            "        /// <summary>Exponent on crown occupancy scaling mycorrhizal mining (0 = no scaling).</summary>",
+            "        [Description(\"Exponent on crown occupancy scaling mycorrhizal floor mining (0 = off)\")]",
+            "        public double MiningOccupancyExponent { get; set; } = 0;",
+            "        /// <summary>Crown occupancy seen by mining today.</summary>",
+            "        public double MiningOccupancy { get { return CrownOccupancy == null ? 1 : CrownOccupancy.Value(); } }",
+            "        /// <summary>C cost of mycorrhizal floor N (kg C per kg N mined), paid from fixation (0 = free).</summary>",
+            "        [Description(\"C cost of mycorrhizal floor N, kg C per kg N mined (0 = free)\")]",
+            "        public double MycorrhizalCCost { get; set; } = 0;",
+            "        /// <summary>Multiplier on today's fixation that pays the mycorrhizal C debt.</summary>",
+            "        public double MycCostFactor { get; private set; } = 1;",
+            "        /// <summary>Unpaid mycorrhizal C cost (g DM/m2).</summary>",
+            "        public double MycCostDebt { get; private set; }",
+            "        /// <summary>Mycorrhizal C cost paid yesterday (g DM/m2).</summary>",
+            "        public double MycCostPaid { get; private set; }",
+            "",
             "        [EventSubscribe(\"DoWaterArbitration\")]",
             "        private void OnFloorNAccess(object sender, EventArgs e)",
             "        {",
             "            FloorNAccessed = 0;",
             "            FloorNImport();",
+            "            MineFloor();",
+            "            PayMycCost();",
+            "        }",
+            "",
+            "        private void PayMycCost()",
+            "        {",
+            "            double fix = Pinus.IsAlive ? HeightLeaf.DMSupply.Fixation : 0;   // yesterday's realised fixation (g/m2)",
+            "            double f0 = Math.Max(0.01, MycCostFactor);",
+            "            MycCostPaid = fix * (1 - f0) / f0;",
+            "            MycCostDebt -= MycCostPaid;   // overpayment carries forward as credit",
+            "            MycCostDebt += FloorNAccessed / 10.0 * MycorrhizalCCost / 0.5;",
+            "            double pot = fix / f0;",
+            "            MycCostFactor = (pot > 0 && MycCostDebt > 0) ? 1 - Math.Min(MycCostDebt, 0.5 * pot) / pot : 1;",
+            "        }",
+            "",
+            "        private void MineFloor()",
+            "        {",
             "            if (FloorNAccessRate <= 0 || !Pinus.IsAlive) return;",
-            "            double f = Math.Min(1, FloorNAccessRate * Math.Max(0, 1 - HeightLeaf.Fn));",
+            "            double f = Math.Min(1, FloorNAccessRate * Math.Max(0, 1 - HeightLeaf.Fn) * Math.Pow(Math.Max(0, Math.Min(1, CrownOccupancy.Value())), MiningOccupancyExponent));",
             "            if (f <= 0) return;",
             "            double fc = Math.Min(1, f * FloorCAccessRatio);",
             "            var som = Structure.Find<Models.Surface.SurfaceOrganicMatter>(relativeTo: this);",
@@ -7712,11 +7849,19 @@
             },
             {
               "Key": "FloorNImportRate",
-              "Value": "0.001"
+              "Value": "0"
             },
             {
               "Key": "FloorCriticalCN",
               "Value": "40"
+            },
+            {
+              "Key": "MycorrhizalCCost",
+              "Value": "140"
+            },
+            {
+              "Key": "MiningOccupancyExponent",
+              "Value": "1"
             }
           ],
           "Name": "TreeThinning",
