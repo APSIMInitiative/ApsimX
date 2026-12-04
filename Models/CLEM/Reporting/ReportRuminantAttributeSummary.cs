@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Groupings;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -12,8 +12,9 @@ using System.Linq;
 
 namespace Models.CLEM.Reporting
 {
-    /// <summary>Ruminant Attribute summery reporting</summary>
-    /// <summary>This activity summarises the attribute value statistics for groups of individuals</summary>
+    /// <summary>
+    /// Represents an activity that summarises attribute value statistics for groups of individuals.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.ReportView")]
     [PresenterName("UserInterface.Presenters.CLEMReportResultsPresenter")]
@@ -24,59 +25,60 @@ namespace Models.CLEM.Reporting
     [HelpUri(@"Content/Features/Reporting/RuminantAttributeSummary.htm")]
     public class ReportRuminantAttributeSummary : CLEMModel, ICLEMUI, IValidatableObject
     {
+        /// <summary>Represents the <c>resources</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly ResourcesHolder resources = null;
+        
+        /// <summary>Cached value used for ruminant herd.</summary>
         private RuminantHerd ruminantHerd;
 
         /// <summary>
-        /// Attribute tag to filter by
+        /// Gets or sets the attribute tag to filter by.
         /// </summary>
         [Description("Attribute tag")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Attribute tag must be provided")]
         public string AttributeTag { get; set; }
 
         /// <summary>
-        /// Report at initialisation
+        /// Gets or sets a value specifying whether to report at initialisation.
         /// </summary>
         [Description("Report at start of simulation")]
         [System.ComponentModel.DefaultValue(true)]
         public bool ReportAtStart { get; set; }
 
         /// <summary>
-        /// Report mate values for breeders
+        /// Gets or sets a value specifying whether to report mate values for breeders.
         /// </summary>
         [Description("Report values for last mate")]
         public bool ReportMateValues { get; set; } = true;
 
         /// <summary>
-        /// Number of months since mating to report last mate
+        /// Gets or sets the number of months since mating to report last mate.
         /// </summary>
         [Description("Maximum months since mating to report last mate")]
         public int MaxMonthsToReportMate { get; set; } = 12;
 
         /// <summary>
-        /// Report item was generated event handler
+        /// Report item was generated event handler.
         /// </summary>
         public event EventHandler OnReportItemGenerated;
 
         /// <summary>
-        /// The last individual to be added or removed (for reporting)
+        /// Gets or sets the the last attribute statistics reported.
         /// </summary>
         [JsonIgnore]
         public RuminantAttributeStatisticsEventArgs LastStatistics { get; set; }
 
         /// <summary>
-        /// Report item generated and ready for reporting 
+        /// Reports an item that is generated and ready for reporting.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">The report item event data.</param>
         protected virtual void ReportItemGenerated(RuminantAttributeStatisticsEventArgs e)
         {
             OnReportItemGenerated?.Invoke(this, e);
         }
 
-        /// <summary>
-        /// Connect event handlers.
-        /// </summary>
+        /// <summary>An event handler responding to <c>SubscribeToEvents</c> for handling the event.</summary>
         /// <param name="sender">Sender object..</param>
         /// <param name="args">Event data.</param>
         [EventSubscribe("SubscribeToEvents")]
@@ -107,9 +109,9 @@ namespace Models.CLEM.Reporting
             }
         }
 
-        /// <summary>An event handler to allow us to initialize ourselves.</summary>
-        /// <param name="sender">Event sender</param>
-        /// <param name="e">Event arguments</param>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
+        /// <param name="sender">Event sender.</param>
+        /// <param name="e">Event arguments.</param>
         [EventSubscribe("Commencing")]
         private void OnCommencing(object sender, EventArgs e)
         {
@@ -117,9 +119,7 @@ namespace Models.CLEM.Reporting
             if (ruminantHerd is null) return;
         }
 
-        /// <summary>
-        /// Function to report herd individuals each month
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMHerdSummary</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMHerdSummary")]
@@ -156,9 +156,7 @@ namespace Models.CLEM.Reporting
 
         #endregion
 
-        /// <summary>
-        /// Function to report herd individuals each month
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMValidate</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMValidate")]
@@ -170,10 +168,7 @@ namespace Models.CLEM.Reporting
             }
         }
 
-        /// <summary>
-        /// Do reporting of individuals
-        /// </summary>
-        /// <returns></returns>
+        /// <summary>Reports the attribute values for individuals.</summary>
         private void ReportHerd()
         {
             // warning if the same individual is in multiple filter groups it will be considered more than once
@@ -193,8 +188,12 @@ namespace Models.CLEM.Reporting
         }
 
         /// <summary>
-        /// Return the mean and standard deviation of an attribute value
+        /// Provides the mean and standard deviation of an attribute value.
         /// </summary>
+        /// <param name="tag">The attribute tag to summarise.</param>
+        /// <param name="ignoreNotFound">A value specifying whether individuals missing the attribute should be ignored.</param>
+        /// <param name="herdGroup">The optional herd filter group to apply.</param>
+        /// <returns>The calculated statistics for the selected individuals.</returns>
         public ListStatistics SummariseAttribute(string tag, bool ignoreNotFound, RuminantGroup herdGroup = null)
         {
             ListStatistics listStatistics = new();
@@ -255,19 +254,21 @@ namespace Models.CLEM.Reporting
     }
 
     /// <summary>
-    /// New ruminant report item event args
+    /// Represents ruminant attribute statistics event data for reporting.
     /// </summary>
     [Serializable]
     public class RuminantAttributeStatisticsEventArgs : EventArgs
     {
         /// <summary>
-        /// Name of filter group
+        /// Gets or sets the name of filter group.
         /// </summary>
         public string GroupName { get; set; }
         /// <summary>
-        /// The Attribute statistics from the group of individuals
+        /// Gets or sets the the Attribute statistics from the group of individuals.
         /// </summary>
         public ListStatistics Statistics { get; set; }
     }
 
 }
+
+

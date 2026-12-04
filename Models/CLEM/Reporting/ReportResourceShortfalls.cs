@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
@@ -8,7 +8,7 @@ using System.ComponentModel.DataAnnotations;
 namespace Models.CLEM.Reporting
 {
     /// <summary>
-    /// A report class for writing resource shortfall output to the data store.
+    /// Provides reporting of any shortfall in resources requested to the data store.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.ReportView")]
@@ -23,16 +23,16 @@ namespace Models.CLEM.Reporting
     public class ReportResourceShortfalls : Models.Report
     {
         /// <summary>
-        /// The pasture shortfall as proportion of desired intake before reported
+        /// Gets or sets the the pasture shortfall as proportion of desired intake before being reported.
         /// </summary>
         [Summary]
         [Description("Pasture shortfall as proportion of desired intake before reported")]
         [Required, GreaterThanEqualValue(0), Proportion]
         public double PropPastureShortfallOfDesiredIntake { get; set; } = 0.03;
 
-        /// <summary>An event handler to allow us to initialize ourselves.</summary>
-        /// <param name="sender">Event sender</param>
-        /// <param name="e">Event arguments</param>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
+        /// <param name="sender">Event sender.</param>
+        /// <param name="e">Event arguments.</param>
         [EventSubscribe("Commencing")]
         private void OnCommencing(object sender, EventArgs e)
         {
@@ -52,6 +52,7 @@ namespace Models.CLEM.Reporting
 
             SubscribeToEvents();
         }
-
     }
 }
+
+

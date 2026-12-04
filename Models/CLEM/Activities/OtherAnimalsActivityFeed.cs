@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Groupings;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -12,8 +12,9 @@ using Docker.DotNet.Models;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Other animals feed activity</summary>
-    /// <summary>This activity provides food to specified other animals based on a feeding style</summary>
+    /// <summary>
+    /// Represents performs feeding of other animals based on a feeding style.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -25,13 +26,15 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/OtherAnimals/OtherAnimalsActivityFeed.htm")]
     public class OtherAnimalsActivityFeed : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<OtherAnimalsGroup> filterGroups;
+        /// <summary>Cached value used for other animals.</summary>
         private OtherAnimals otherAnimals;
         int numberToDo = 0;
         double feedEstimated = 0;
 
         /// <summary>
-        /// Name of Feed to use
+        /// Gets or sets the name of Feed to use.
         /// </summary>
         [Description("Feed store to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore) } })]
@@ -39,7 +42,7 @@ namespace Models.CLEM.Activities
         public string FeedTypeName { get; set; }
 
         /// <summary>
-        /// Feeding style to use
+        /// Gets or sets a value specifying the feeding style to use.
         /// </summary>
         [Description("Feeding style to use")]
         [System.ComponentModel.DefaultValueAttribute(OtherAnimalsFeedActivityTypes.SpecifiedDailyAmount)]
@@ -47,23 +50,23 @@ namespace Models.CLEM.Activities
         public OtherAnimalsFeedActivityTypes FeedStyle { get; set; } = OtherAnimalsFeedActivityTypes.SpecifiedDailyAmount;
 
         /// <summary>
-        /// Feed type
+        /// Gets or sets the <c>AnimalFoodStoreType</c> to be used.
         /// </summary>
         [JsonIgnore]
         public IFeed FeedType { get; set; }
 
         /// <summary>
-        /// Provides the predicted other animal name based on filtering 
+        /// Gets or sets the predicted other animal name based on filtering .
         /// </summary>
         public string PredictedAnimalName { get; set; } = "NA";
 
         /// <summary>
-        /// The list of cohorts remaining to be fed in the current timestep
+        /// Gets or sets the list of cohorts remaining to be fed in the current time step.
         /// </summary>
         [JsonIgnore]
         public List<OtherAnimalsTypeCohort> CohortsToBeFed { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]

@@ -13,18 +13,13 @@ using System.Globalization;
 
 namespace Models.CLEM.DataReaders;
 
-///<summary>
-/// Reads in crop growth data from an APSIM SQLite database and makes it available to other models.
-/// Required columns are (you can provide a link to each column name):
-/// Year
-/// Month
-/// Soil id
-/// Crop name
-/// Amount harvested
-/// Percent nitrogen (optional)
-///</summary>
-///<remarks>
-///</remarks>
+/// <summary>
+/// Represents performs importing of crop harvets from APSIM data output in SQLite format and makes it available to activities.
+/// </summary>
+/// <remarks>
+/// Required columns are (you can provide a link to each column name): Year Month Soil id Crop name Amount harvested
+/// Percent nitrogen (optional).
+/// </remarks>
 [Serializable]
 [ViewName("UserInterface.Views.GridView")]
 [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -35,12 +30,16 @@ namespace Models.CLEM.DataReaders;
 [Version(1, 0, 2, "Added ability to define table and columns to use")]
 [HelpUri(@"Content/Features/DataReaders/CropDataReaderSQLite.htm")]
 public class FileSQLiteCrop : CLEMModel, IFileCrop
+
 {
+    /// <summary>Indicates whether the nitrogen column exists.</summary>
     private bool nitrogenColumnExists = false;
+    
+    /// <summary>Indicates whether the harvest type column exists.</summary>
     private bool harvestTypeColumnExists = false;
 
     /// <summary>
-    /// Gets or sets the file name. Should be relative filename where possible.
+    /// Gets or sets the file name.
     /// </summary>
     [Summary]
     [Description("Crop database file name")]
@@ -49,7 +48,7 @@ public class FileSQLiteCrop : CLEMModel, IFileCrop
     public string FileName { get; set; }
 
     /// <summary>
-    /// Defines the name of the table in the database holding the crop data.
+    /// Gets or sets the name of the table in the database holding the crop data.
     /// </summary>
     [Summary]
     [Description("Database table name")]
@@ -57,7 +56,7 @@ public class FileSQLiteCrop : CLEMModel, IFileCrop
     public string TableName { get; set; }
 
     /// <summary>
-    /// Name of column holding crop name data
+    /// Gets or sets the name of column holding crop name data.
     /// </summary>
     [Summary]
     [Description("Column name for crop name")]
@@ -65,7 +64,7 @@ public class FileSQLiteCrop : CLEMModel, IFileCrop
     public string CropNameColumnName { get; set; } = "CropName";
 
     /// <summary>
-    /// Name of column holding soil type data
+    /// Gets or sets the name of column holding soil type data.
     /// </summary>
     [Summary]
     [Description("Column name for land id")]
@@ -73,7 +72,7 @@ public class FileSQLiteCrop : CLEMModel, IFileCrop
     public string SoilTypeColumnName { get; set; } = "LandId";
 
     /// <summary>
-    /// Name of column holding year data
+    /// Gets or sets the name of column holding year data.
     /// </summary>
     [Summary]
     [Description("Column name for date")]
@@ -81,7 +80,7 @@ public class FileSQLiteCrop : CLEMModel, IFileCrop
     public string DateColumnName { get; set; } = "Date";
 
     /// <summary>
-    /// Name of column holding amount data
+    /// Gets or sets the name of column holding amount data.
     /// </summary>
     [Summary]
     [Description("Column name for amount")]
@@ -89,23 +88,21 @@ public class FileSQLiteCrop : CLEMModel, IFileCrop
     public string AmountColumnName { get; set; } = "AMountKg";
 
     /// <summary>
-    /// Name of column holding nitrogen data
+    /// Gets or sets the name of column holding nitrogen data.
     /// </summary>
     [Summary]
     [Description("Column name for percent nitrogen")]
     public string PercentNitrogenColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding harvest details
+    /// Gets or sets the name of column holding harvest details.
     /// </summary>
     [Summary]
     [Description("Column name for harvest type")]
     public string HarvestTypeColumnName { get; set; }
 
     /// <summary>
-    /// Gets or sets the full file name (with path).
-    /// The Commands.ChangeProperty() uses this property to change the model.
-    /// This is done after the user changes the file using the browse button in the View.
+    /// Gets the full file name.
     /// </summary>
     [JsonIgnore]
     public string FullFileName
@@ -126,16 +123,16 @@ public class FileSQLiteCrop : CLEMModel, IFileCrop
     }
 
     /// <summary>
-    /// Does file exist
+    /// Gets a value indicating whether the file exists.
     /// </summary>
     public bool FileExists
     {
         get { return File.Exists(this.FullFileName); }
     }
 
-    /// <summary>
-    /// Overrides the base class method to allow for initialization.
-    /// </summary>
+    /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
+    /// <param name="sender">The sender.</param>
+    /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
     [EventSubscribe("Commencing")]
     private void OnSimulationCommencing(object sender, EventArgs e)
     {
@@ -186,28 +183,22 @@ public class FileSQLiteCrop : CLEMModel, IFileCrop
 
     /// <summary>
     /// Provides an error message to display if something is wrong.
-    /// Used by the UserInterface to give a warning of what is wrong
-    /// When the user selects a file using the browse button in the UserInterface
-    /// and the file can not be displayed for some reason in the UserInterface.
     /// </summary>
     [JsonIgnore]
     public string ErrorMessage = string.Empty;
 
     /// <summary>
-    /// Searches the DataTable created from the Forage File using the specified parameters.
-    /// <returns></returns>
+    /// Searches the DataTable created from the Crop output table using the specified parameters.
     /// </summary>
-    /// <param name="soilId">Name of soil or run name in database</param>
-    /// <param name="cropName">Name of crop in database</param>
-    /// <param name="startDate">Start date of the simulation</param>
-    /// <param name="endDate">End date of the simulation</param>
-    /// <returns>A struct called CropDataType containing the crop data for this month.
-    /// This struct can be null.
+    /// <param name="soilId">Name of soil or run name in database.</param>
+    /// <param name="cropName">Name of crop in database.</param>
+    /// <param name="startDate">Start date of the simulation.</param>
+    /// <param name="endDate">End date of the simulation.</param>
+    /// <returns>A list containing the crop data for the period.
     /// </returns>
     public List<CropDataType> GetCropDataForEntireRun(string soilId, string cropName,
                                     DateTime startDate, DateTime endDate)
     {
-        // check SQL file
         SQLite sQLiteReader = new();
         try
         {
@@ -259,6 +250,9 @@ public class FileSQLiteCrop : CLEMModel, IFileCrop
         return cropDetails;
     }
 
+    /// <summary>Provides a <see cref="CropDataType"/> created from a <see cref="DataRow"/> entry.</summary>
+    /// <param name="dr">The data row containing crop values.</param>
+    /// <returns>The created <see cref="CropDataType"/> instance.</returns>
     private CropDataType DataRow2CropData(DataRow dr)
     {
         CropDataType cropData = new()
@@ -288,3 +282,5 @@ public class FileSQLiteCrop : CLEMModel, IFileCrop
     }
 
 }
+
+

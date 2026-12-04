@@ -1,14 +1,14 @@
-﻿using System;
+using System;
 
 namespace Models.CLEM.Interfaces
 {
     /// <summary>
-    /// Interface for UI parameters associated with models.
+    /// Defines a contract for components that store APSIMNG UI state for CLEM presenters.
     /// </summary>
     public interface ICLEMUI
     {
         /// <summary>
-        /// Selected display tab
+        /// Gets or sets the name of the user selected tab in the interface.
         /// </summary>
         string SelectedTab { get; set; }
     }

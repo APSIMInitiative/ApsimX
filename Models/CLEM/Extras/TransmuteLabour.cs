@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -13,10 +13,9 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Extras
 {
-    ///<summary>
-    /// Resource transmutation labour cost item
-    /// Determines the amount of labour required for the transmutation
-    ///</summary>
+    /// <summary>
+    /// Provides the amount of the Labour resource (B) required for the transmutation of shortfall resource (A).
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -25,11 +24,17 @@ namespace Models.CLEM.Extras
     [HelpUri(@"Content/Features/Transmutation/TransmutationCostLabour.htm")]
     public class TransmuteLabour : CLEMModel, ITransmute, IValidatableObject
     {
+        /// <summary>Represents the <c>resources</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly ResourcesHolder resources = null;
 
+        /// <summary>Current shortfall packet size value.</summary>
         private double shortfallPacketSize = 1;
+        
+        /// <summary>Indicates whether shortfall whole packets.</summary>
         private bool shortfallWholePackets = false;
+        
+        /// <summary>Cached collection of groupings.</summary>
         private List<object> groupings;
 
         /// <inheritdoc/>
@@ -60,11 +65,15 @@ namespace Models.CLEM.Extras
         public string FinanceTypeForTransactionsName { get; set; }
 
         /// <summary>
-        /// Method to determine if direct transmute style will enable the amount property
+        /// Determines whether using a non-direct transmute style with <c>AmountPerPacket</c>.
         /// </summary>
-        public bool AmountPerPacketEnabled() { return TransmuteStyle != TransmuteStyle.Direct; }
+        /// <returns>True if using a non-direct transmute style with <c>AmountPerPacket</c>, otherwise false.</returns>
+        public bool AmountPerPacketEnabled()
+        {
+            return TransmuteStyle != TransmuteStyle.Direct;
+        }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialise")]
@@ -125,3 +134,5 @@ namespace Models.CLEM.Extras
     }
 
 }
+
+
