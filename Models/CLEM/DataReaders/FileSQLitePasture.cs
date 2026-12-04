@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.IO;
@@ -18,7 +18,7 @@ using APSIM.Core;
 namespace Models.CLEM.DataReaders;
 
 ///<summary>
-/// SQLite database reader for access to Pasture database for other models.
+/// Represents performs importing of pasture growth from a SQLite datacube and makes it available to activities.
 ///</summary>
 [Serializable]
 [ViewName("UserInterface.Views.GridView")]
@@ -34,25 +34,33 @@ namespace Models.CLEM.DataReaders;
 [HelpUri(@"Content/Features/DataReaders/PastureDataReaderSQL.htm")]
 public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
 {
+    /// <summary>Represents the <c>clock</c> value.</summary>
     [Link]
     private readonly IClock clock = null;
 
+    /// <summary>Cached collection of validation results.</summary>
     private List<ValidationResult> validationResults;
+    
+    /// <summary>Cached value used for shuffler.</summary>
     private RainfallShuffler shuffler = null;
+    
+    /// <summary>Cached value used for rnd clem.</summary>
     private RandomNumberGenerator rndClem = null;
 
-    /// <summary>
-    /// All the distinct Stocking Rates that were found in the database
-    /// </summary>
+    /// <summary>All the distinct Stocking Rates that were found in the database.</summary>
     [JsonIgnore]
     private double[] distinctStkRates;
+    
+    /// <summary>All the distinct Grass Basal Areas that were found in the database.</summary>
     [JsonIgnore]
     private double[] distinctGBAs;
+    
+    /// <summary>All the distinct Land Conditions that were found in the database.</summary>
     [JsonIgnore]
     private double[] distinctLandConditions;
 
     /// <summary>
-    /// Gets or sets the file name. Should be relative filename where possible.
+    /// Gets or sets the file name.
     /// </summary>
     [Summary]
     [Description("Pasture database file name")]
@@ -61,7 +69,7 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     public string FileName { get; set; }
 
     /// <summary>
-    /// Defines the name of the table in the database holding the pasture data.
+    /// Gets or sets the name of the table holding the pasture data in the database.
     /// </summary>
     [Summary]
     [Description("Database table name")]
@@ -69,7 +77,7 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     public string TableName { get; set; } = "Native_Inputs";
 
     /// <summary>
-    /// Name of column holding region id data
+    /// Gets or sets the name of column holding region id data.
     /// </summary>
     [Summary]
     [Description("Column name for region id")]
@@ -77,7 +85,7 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     public string RegionColumnName { get; set; } = "Region";
 
     /// <summary>
-    /// Name of column holding land id data
+    /// Gets or sets the name of column holding land id data.
     /// </summary>
     [Summary]
     [Description("Column name for land id")]
@@ -85,7 +93,7 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     public string LandIdColumnName { get; set; } = "LandId";
 
     /// <summary>
-    /// Name of column holding grass basal area data
+    /// Gets or sets the name of column holding grass basal area data.
     /// </summary>
     [Summary]
     [Description("Column name for grass basal area")]
@@ -93,7 +101,7 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     public string GrassBAColumnName { get; set; } = "GrassBA";
 
     /// <summary>
-    /// Name of column holding land condition data
+    /// Gets or sets the name of column holding land condition data.
     /// </summary>
     [Summary]
     [Description("Column name for land condition")]
@@ -101,7 +109,7 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     public string LandConColumnName { get; set; } = "LandCon";
 
     /// <summary>
-    /// Name of column holding stocking rate data
+    /// Gets or sets the name of column holding stocking rate data.
     /// </summary>
     [Summary]
     [Description("Column name for stocking rate")]
@@ -109,7 +117,7 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     public string StkRateColumnName { get; set; } = "StkRate";
 
     /// <summary>
-    /// Name of column holding year data
+    /// Gets or sets the name of column holding year data.
     /// </summary>
     [Summary]
     [Description("Column name for year")]
@@ -117,7 +125,7 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     public string YearColumnName { get; set; } = "Year";
 
     /// <summary>
-    /// Name of column holding month data
+    /// Gets or sets the name of column holding month data.
     /// </summary>
     [Summary]
     [Description("Column name for month")]
@@ -125,7 +133,7 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     public string MonthColumnName { get; set; } = "Month";
 
     /// <summary>
-    /// Name of column holding growth data
+    /// Gets or sets the name of column holding growth data.
     /// </summary>
     [Summary]
     [Description("Column name for growth")]
@@ -133,42 +141,42 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     public string GrowthColumnName { get; set; } = "Growth";
 
     /// <summary>
-    /// Name of column holding erosion soilloss data
+    /// Gets or sets the name of column holding erosion soilloss data.
     /// </summary>
     [Summary]
     [Description("Column name for erosion")]
     public string ErosionColumnName { get; set; } = "soilloss";
 
     /// <summary>
-    /// Name of column holding runoff data
+    /// Gets or sets the name of column holding runoff data.
     /// </summary>
     [Summary]
     [Description("Column name for runoff")]
     public string RunoffColumnName { get; set; } = "runoff";
 
     /// <summary>
-    /// Name of column holding rainfall data
+    /// Gets or sets the name of column holding rainfall data.
     /// </summary>
     [Summary]
     [Description("Column name for rainfall")]
     public string RainfallColumnName { get; set; } = "rainfall";
 
     /// <summary>
-    /// Name of column holding cover data
+    /// Gets or sets the name of column holding cover data.
     /// </summary>
     [Summary]
     [Description("Column name for cover")]
     public string CoverColumnName { get; set; } = "cover";
 
     /// <summary>
-    /// Name of column holding tree basal area data
+    /// Gets or sets the name of column holding tree basal area data.
     /// </summary>
     [Summary]
     [Description("Column name for tree basal area")]
     public string TBAColumnName { get; set; } = "treeba";
 
     /// <summary>
-    /// Action to take on missing data
+    /// Gets or sets a value specifying a values indicating what action to take on missing data.
     /// </summary>
     [Summary]
     [System.ComponentModel.DefaultValueAttribute("ReportWarning")]
@@ -176,27 +184,26 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     public OnMissingResourceActionTypes MissingDataAction { get; set; }
 
     /// <summary>
-    /// APSIMx SQLite class
+    /// APSIMx SQLite reader.
     /// </summary>
     [NonSerialized]
     SQLite SQLiteReader = null;
 
     /// <summary>
     /// Provides an error message to display if something is wrong.
-    /// The message is displayed in the warning label of the View.
     /// </summary>
     [JsonIgnore]
     public string ErrorMessage = string.Empty;
 
     /// <summary>
-    /// Does file exist
+    /// Gets a value indicating whether the file exists.
     /// </summary>
     public bool FileExists
     {
         get { return File.Exists(FullFileName); }
     }
 
-    /// <summary>An event handler to allow us to initialise ourselves.</summary>
+    /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
     /// <param name="sender">The sender.</param>
     /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
     [EventSubscribe("CLEMInitialiseResource")]
@@ -210,10 +217,8 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
         }
     }
 
-    /// <summary>
-    /// Opens the SQLite database if necessary
-    /// </summary>
-    /// <returns>true if open succeeded, false if the opening failed </returns>
+    /// <summary>Opens the SQLite database.</summary>
+    /// <returns>True if the SQLite database is opened successfully, otherwise false.</returns>
     private bool OpenSQLiteDB()
     {
         if (SQLiteReader == null)
@@ -252,10 +257,9 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
         }
     }
 
-    /// <summary>
-    /// Searches the DataTable created from the Pasture database for all the distinct values for the specified ColumnName.
-    /// </summary>
-    /// <returns>Sorted array of unique values for the column</returns>
+    /// <summary>Searches the DataTable created from the Pasture database for all the distinct values for the specified ColumnName.</summary>
+    /// <param name="columnName">The column name used to obtain distinct values.</param>
+    /// <returns>Sorted array of unique values for the column.</returns>
     private double[] GetCategories(string columnName)
     {
         //if the SQLite Database can't be opened throw an exception.
@@ -366,9 +370,7 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     }
 
     /// <summary>
-    /// Gets or sets the full file name (with path). The user interface uses this.
-    /// Must be a property so that the Presenter can use a  Commands.ChangeProperty() on it.
-    /// ChangeProperty does not work on fields.
+    /// Gets the full file name.
     /// </summary>
     [JsonIgnore]
     public string FullFileName
@@ -388,18 +390,20 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     }
 
     /// <summary>
-    /// Gets the first year in the SQLite File
+    /// Gets all years in the SQLite database.
     /// </summary>
-    /// <returns></returns>
+    /// <returns>A list of years available.</returns>
     public double[] GetYearsInFile()
     {
         return GetCategories(YearColumnName);
     }
 
     /// <summary>
-    /// Gets a years worth of data from database into table
+    /// Provides provide data from database.
     /// </summary>
-    /// <returns>A data table with pasture growth data</returns>
+    /// <param name="startYear">The first year to include.</param>
+    /// <param name="endYear">The last year to include.</param>
+    /// <returns>A data table with pasture data.</returns>
     public DataTable GetTable(int startYear, int endYear)
     {
         if (OpenSQLiteDB() == false)
@@ -456,7 +460,7 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
         }
     }
 
-    /// <summary>An event handler to allow us to initialise</summary>
+    /// <summary>An event handler responding to <c>CLEMInitialise</c> for handling the event.</summary>
     /// <param name="sender">The sender.</param>
     /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
     [EventSubscribe("CLEMInitialise")]
@@ -490,9 +494,9 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
         distinctLandConditions = GetCategories(LandConColumnName);
     }
 
-    /// <summary>
-    /// Overrides the base class method to allow for clean up
-    /// </summary>
+    /// <summary>An event handler responding to <c>Completed</c> for handling the event.</summary>
+    /// <param name="sender">The sender.</param>
+    /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
     [EventSubscribe("Completed")]
     private void OnSimulationCompleted(object sender, EventArgs e)
     {
@@ -500,16 +504,16 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
         SQLiteReader = null;
     }
 
-    /// <summary>
-    /// Finds the closest Value of categorised lookup values form the database
-    /// This applies to Stocking rates, Grass Basal Area (or use GBA) and Land Condition
-    /// The Pasture database does not have every stocking rate, grass basal area or land condition.
-    /// It will find the category with the next largest value to the actual value supplied.
-    /// So if the value is 0 the category with the next largest value will normally be the first entry
-    /// </summary>
-    /// <param name="category">The name of the district categories to use</param>
-    /// <param name="value">The value to search for</param>
-    /// <returns></returns>
+    /// <summary>Finds the closest Value of categorised lookup values form the database.</summary>
+    /// <remarks>
+    /// This applies to Stocking rates, Grass Basal Area (or use GBA) and Land Condition The Pasture database does not
+    /// have every stocking rate, grass basal area or land condition. It will find the category with the next largest
+    /// value to the actual value supplied. So if the value is 0, the category with the next largest value will normally
+    /// be the first entry.
+    /// </remarks>
+    /// <param name="category">The name of the district categories to use.</param>
+    /// <param name="value">The value to search for.</param>
+    /// <returns>The <see cref="double"/> value.</returns>
     private double FindClosestCategory(string category, double value)
     {
         double[] valuesToUse;
@@ -568,22 +572,22 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     }
 
     /// <summary>
-    /// Queries the the Pasture SQLite database using the specified parameters.
+    /// Provides the pasture data for a ecological calculation interval.
     /// </summary>
-    /// <param name="region"></param>
-    /// <param name="soil"></param>
-    /// <param name="grassBasalArea"></param>
-    /// <param name="landCondition"></param>
-    /// <param name="stockingRate"></param>
-    /// <param name="ecolCalculationDate"></param>
-    /// <param name="ecolCalculationInterval"></param>
-    /// <returns></returns>
+    /// <param name="region">The region id to use.</param>
+    /// <param name="soil">The soil id to use.</param>
+    /// <param name="grassBasalArea">Grass basal area to use.</param>
+    /// <param name="landCondition">Land condition to use.</param>
+    /// <param name="stockingRate">Stocking rate to use.</param>
+    /// <param name="ecolCalculationDate">Date of Ecological indicators calculation.</param>
+    /// <param name="ecolCalculationInterval">Ecological indicators calculation interval.</param>
+    /// <returns>Provides a list of <see cref="PastureDataType"/> values.</returns>
     public List<PastureDataType> GetIntervalsPastureData(int region, string soil, double grassBasalArea, double landCondition, double stockingRate,
                                      DateTime ecolCalculationDate, int ecolCalculationInterval)
     {
         List<PastureDataType> pastureDetails = [];
 
-        if (validationResults.Count > 0) // | ecolCalculationDate > clock.EndDate)
+        if (validationResults.Count > 0) 
         {
             return pastureDetails;
         }
@@ -738,16 +742,14 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
         return pastureDetails;
     }
 
-    /// <summary>
-    /// Do simple error checking to make sure the data retrieved is usable
-    /// </summary>
-    /// <param name="filtered"></param>
-    /// <param name="startDate"></param>
-    /// <param name="region"></param>
-    /// <param name="soil"></param>
-    /// <param name="grassBasalArea"></param>
-    /// <param name="landCondition"></param>
-    /// <param name="stockingRate"></param>
+    /// <summary>Performs simple error checking to make sure the data retrieved is usable and provide warnings to APSIM messages.</summary>
+    /// <param name="filtered">Filtered data to check.</param>
+    /// <param name="startDate">Start date.</param>
+    /// <param name="region">Region id.</param>
+    /// <param name="soil">Soil id.</param>
+    /// <param name="grassBasalArea">Grass basal area.</param>
+    /// <param name="landCondition">Land condition.</param>
+    /// <param name="stockingRate">Stocking rate.</param>
     private void CheckAllMonthsWereRetrieved(List<PastureDataType> filtered, DateTime startDate,
         int region, string soil, double grassBasalArea, double landCondition, double stockingRate)
     {
@@ -778,11 +780,11 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
     }
 
     /// <summary>
-    /// Returned number of records for given column and value
+    /// Provides the number of records for given column and value.
     /// </summary>
-    /// <param name="table"></param>
-    /// <param name="value"></param>
-    /// <returns></returns>
+    /// <param name="table">Column name.</param>
+    /// <param name="value">Value to check.</param>
+    /// <returns>The number of rows.</returns>
     public int RecordsFound(string table, object value)
     {
         //string sql = $"SELECT Year FROM {TableName} WHERE {table} = '{value}'";
@@ -791,6 +793,9 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
         return res.Rows.Count;
     }
 
+    /// <summary>Provides a <see cref="PastureDataType"/> created from a <see cref="DataRowView"/> entry.</summary>
+    /// <param name="dr">The data row view containing pasture values.</param>
+    /// <returns>The created <see cref="PastureDataType"/> instance.</returns>
     private PastureDataType DataRow2PastureDataType(DataRowView dr)
     {
         PastureDataType pasturedata = new()
@@ -809,3 +814,5 @@ public class FileSQLitePasture : CLEMModel, IFilePasture, IValidatableObject
         return pasturedata;
     }
 }
+
+

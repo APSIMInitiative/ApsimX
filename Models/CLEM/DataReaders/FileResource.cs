@@ -1,4 +1,4 @@
-﻿using APSIM.Shared.Utilities;
+using APSIM.Shared.Utilities;
 using Models.CLEM.Activities;
 using Models.Core;
 using Models.Core.Attributes;
@@ -13,7 +13,7 @@ using System.Linq;
 namespace Models.CLEM.DataReaders;
 
 ///<summary>
-/// Reads in external resource input data and makes it available to other models.
+/// Represents reads in external resource input data and makes it available to other models.
 ///</summary>
 ///
 ///<remarks>
@@ -29,14 +29,10 @@ namespace Models.CLEM.DataReaders;
 [HelpUri(@"Content/Features/DataReaders/ResourceDataReader.htm")]
 public class FileResource : CLEMModel, IValidatableObject
 {
-    /// <summary>
-    /// The entire Crop File read in as a DataTable with Primary Keys assigned.
-    /// </summary>
+    /// <summary>The entire Crop File read in as a DataTable with Primary Keys assigned.</summary>
     private DataTable resourceFileAsTable;
 
-    /// <summary>
-    /// A reference to the text file reader object
-    /// </summary>
+    /// <summary>A reference to the text file reader object.</summary>
     [NonSerialized]
     private ApsimTextFile reader = null;
 
@@ -50,14 +46,14 @@ public class FileResource : CLEMModel, IValidatableObject
     public string FileName { get; set; }
 
     /// <summary>
-    /// Used to hold the WorkSheet Name if data retrieved from an Excel file
+    /// Gets or sets the used to hold the WorkSheet Name if data retrieved from an Excel file.
     /// </summary>
     [Summary]
     [Description("Worksheet name if spreadsheet")]
     public string ExcelWorkSheetName { get; set; }
 
     /// <summary>
-    /// Name of column holding year or date data
+    /// Gets or sets the name of column holding year or date data.
     /// </summary>
     [Summary]
     [Description("Column name for date")]
@@ -65,7 +61,7 @@ public class FileResource : CLEMModel, IValidatableObject
     public string DateColumnName { get; set; } = "Year";
 
     /// <summary>
-    /// Name of column holding year or date data
+    /// Gets or sets the name of column holding year or date data.
     /// </summary>
     [Summary]
     [Description("Column name for year")]
@@ -73,7 +69,7 @@ public class FileResource : CLEMModel, IValidatableObject
     public string YearColumnName { get; set; } = "Year";
 
     /// <summary>
-    /// Name of column holding month data
+    /// Gets or sets the name of column holding month data.
     /// </summary>
     [Summary]
     [Description("Column name for month")]
@@ -81,7 +77,7 @@ public class FileResource : CLEMModel, IValidatableObject
     public string MonthColumnName { get; set; } = "Month";
 
     /// <summary>
-    /// Name of column holding resource name data
+    /// Gets or sets the name of column holding resource name data.
     /// </summary>
     [Summary]
     [Description("Column name for resource name")]
@@ -89,7 +85,7 @@ public class FileResource : CLEMModel, IValidatableObject
     public string ResourceNameColumnName { get; set; } = "ResourceName";
 
     /// <summary>
-    /// Name of column holding amount data
+    /// Gets or sets the name of column holding amount data.
     /// </summary>
     [Summary]
     [Description("Column name for amount")]
@@ -97,23 +93,25 @@ public class FileResource : CLEMModel, IValidatableObject
     public string AmountColumnName { get; set; } = "Amount";
 
     /// <summary>
-    /// Style of date input to use
+    /// Gets or sets a value specifying the style of date input to use.
     /// </summary>
     [JsonIgnore]
     public DateStyle StyleOfDateEntry { get; set; }
 
 
     /// <summary>
-    /// Boolean indicating whether the date style is a date stamp or year and month.
+    /// Provides boolean indicating whether the date style is a date stamp or year and month.
     /// </summary>
+    /// <returns>True if the condition is met, otherwise false.</returns>
     public bool IsUsingDateStyle()
     {
         return StyleOfDateEntry == DateStyle.DateStamp;
     }
 
     /// <summary>
-    /// Boolean indicating whether the date style is a date stamp or year and month.
+    /// Provides boolean indicating whether the date style is a date stamp or year and month.
     /// </summary>
+    /// <returns>True if the condition is met, otherwise false.</returns>
     public bool IsUsingMonthYearStyle()
     {
         return StyleOfDateEntry == DateStyle.YearAndMonth;
@@ -121,9 +119,7 @@ public class FileResource : CLEMModel, IValidatableObject
 
 
     /// <summary>
-    /// Gets or sets the full file name (with path).
-    /// The Commands.ChangeProperty() uses this property to change the model.
-    /// This is done after the user changes the file using the browse button in the View.
+    /// Gets the full file name (with path) The Commands.ChangeProperty() uses this property to change the model This is done after the user changes the file using the browse button in the View.
     /// </summary>
     [JsonIgnore]
     public string FullFileName
@@ -150,16 +146,16 @@ public class FileResource : CLEMModel, IValidatableObject
     }
 
     /// <summary>
-    /// Does file exist
+    /// Gets a value indicating whether file exist.
     /// </summary>
     public bool FileExists
     {
         get { return File.Exists(FullFileName); }
     }
 
-    /// <summary>
-    /// Overrides the base class method to allow for initialization.
-    /// </summary>
+    /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
+    /// <param name="sender">The sender.</param>
+    /// <param name="e">The e.</param>
     [EventSubscribe("CLEMInitialiseResource")]
     private void OnCLEMInitialiseResource(object sender, EventArgs e)
     {
@@ -177,9 +173,9 @@ public class FileResource : CLEMModel, IValidatableObject
         resourceFileAsTable = GetAllData();
     }
 
-    /// <summary>
-    /// Overrides the base class method to allow for clean up
-    /// </summary>
+    /// <summary>An event handler responding to <c>Completed</c> for handling the event.</summary>
+    /// <param name="sender">The sender.</param>
+    /// <param name="e">The e.</param>
     [EventSubscribe("Completed")]
     private void OnSimulationCompleted(object sender, EventArgs e)
     {
@@ -188,7 +184,7 @@ public class FileResource : CLEMModel, IValidatableObject
     }
 
     /// <summary>
-    /// Provides an error message to display if something is wrong.
+    /// Provides an error message to display if something is wrong
     /// Used by the UserInterface to give a warning of what is wrong
     ///
     /// When the user selects a file using the browse button in the UserInterface
@@ -198,7 +194,7 @@ public class FileResource : CLEMModel, IValidatableObject
     public string ErrorMessage = string.Empty;
 
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="FileResource"/> class.
     /// </summary>
     public FileResource()
     {
@@ -206,9 +202,9 @@ public class FileResource : CLEMModel, IValidatableObject
     }
 
     /// <summary>
-    /// Read data from data file to DataTable
+    /// Provides read data from data file to DataTable.
     /// </summary>
-    /// <returns></returns>
+    /// <returns>The <see cref="DataTable"/> value.</returns>
     public DataTable GetTable()
     {
         try
@@ -223,9 +219,9 @@ public class FileResource : CLEMModel, IValidatableObject
     }
 
     /// <summary>
-    /// Get the DataTable view of this data
+    /// Provides get the DataTable view of this data.
     /// </summary>
-    /// <returns>The DataTable</returns>
+    /// <returns>The DataTable.</returns>
     public DataTable GetAllData()
     {
         reader = null;
@@ -264,9 +260,9 @@ public class FileResource : CLEMModel, IValidatableObject
     }
 
     /// <summary>
-    /// Collect the
+    /// Provides collect the.
     /// </summary>
-    /// <returns>A list of column names</returns>
+    /// <returns>A list of column names.</returns>
     public IEnumerable<string> GetUniqueResourceTypes()
     {
         DataView dataView = new(resourceFileAsTable);
@@ -275,11 +271,11 @@ public class FileResource : CLEMModel, IValidatableObject
 
     /// <summary>
     /// Searches the DataTable created from the Resource File using the specified parameters.
-    /// <returns></returns>
+    /// <returns>The <see cref="DataView"/> value.</returns>
     /// </summary>
-    /// <param name="startDate">Start of range to consider</param>
-    /// <param name="resourceNames">Ienumerable of strings representing resource columns to include</param>
-    /// <param name="includeZeroAmounts">Include entries where amount equals zero</param>
+    /// <param name="startDate">Start of range to consider.</param>
+    /// <param name="resourceNames">Ienumerable of strings representing resource columns to include.</param>
+    /// <param name="includeZeroAmounts">Include entries where amount equals zero.</param>
     /// <returns>
     /// A DataView with all data for the month.
     /// </returns>
@@ -322,9 +318,9 @@ public class FileResource : CLEMModel, IValidatableObject
     }
 
     /// <summary>
-    /// Open the data file.
+    /// Provides open the data file.
     /// </summary>
-    /// <returns>True if the file was successfully opened</returns>
+    /// <returns>True if the data file was opened successfully, otherwise false.</returns>
     public bool OpenDataFile()
     {
         if (File.Exists(FullFileName))
@@ -402,7 +398,7 @@ public class FileResource : CLEMModel, IValidatableObject
         }
     }
 
-    /// <summary>Close the datafile.</summary>
+    /// <summary>Provides close the datafile.</summary>
     public void CloseDataFile()
     {
         reader?.Close();
@@ -431,5 +427,6 @@ public class FileResource : CLEMModel, IValidatableObject
             yield return new ValidationResult("You must specify a column for month data when using YearAndMonth style date entry", ["MonthColumnName"]);
         }
     } 
+    
     #endregion
 }
