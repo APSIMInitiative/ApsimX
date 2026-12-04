@@ -28,11 +28,22 @@ namespace Models.CLEM.Activities
     [Version(1, 0, 1, "")]
     public class ResourceActivitySell: CLEMActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Current units to do value.</summary>
         private double unitsToDo;
+        
+        /// <summary>Current units to skip value.</summary>
         private double unitsToSkip;
+        
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount;
+        
+        /// <summary>Cached value used for resource to sell.</summary>
         private IResourceType resourceToSell;
+        
+        /// <summary>Cached value used for resource to place.</summary>
         private IResourceType resourceToPlace;
+        
+        /// <summary>Cached value used for price.</summary>
         private ResourcePricing price;
 
         /// <summary>
@@ -52,7 +63,7 @@ namespace Models.CLEM.Activities
         public string ResourceTypeName { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating the style used to sell the resource.
+        /// Gets or sets a value specifying the style used to sell the resource.
         /// </summary>
         [Description("Selling style")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Selling style required")]
@@ -66,8 +77,6 @@ namespace Models.CLEM.Activities
         public double Value { get; set; }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -84,7 +93,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -115,9 +124,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Provides the number of units available for sale.
-        /// </summary>
+        /// <summary>Gets the number of units available for sale.</summary>
         private double UnitsAvailableForSale
         {
             get
@@ -155,8 +162,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             unitsToSkip = 0;
@@ -198,7 +203,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if(MathUtilities.IsPositive(unitsToDo-unitsToSkip))
@@ -239,8 +243,6 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // check that this activity has a parent of type CropActivityManageProduct
@@ -262,3 +264,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

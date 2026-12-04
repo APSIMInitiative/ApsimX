@@ -13,7 +13,7 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Performs controlled burning of pastures.</summary>
+    /// <summary>Represents performs controlled burning of pastures.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -25,11 +25,22 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Pasture/BurnPasture.htm")]
     public class PastureActivityBurn: CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Cached value used for pasture.</summary>
         private GrazeFoodStoreType pasture;
+        
+        /// <summary>Cached value used for methane store.</summary>
         private GreenhouseGasesType methaneStore;
+        
+        /// <summary>Cached value used for n2o store.</summary>
         private GreenhouseGasesType n2oStore;
+        
+        /// <summary>Current area to do value.</summary>
         private double areaToDo;
+        
+        /// <summary>Current pasture to do value.</summary>
         private double pastureToDo;
+        
+        /// <summary>Current area to skip value.</summary>
         private double areaToSkip;
 
         /// <summary>
@@ -76,7 +87,7 @@ namespace Models.CLEM.Activities
         [Units("%")]
         public double CarbonPercent { get; set; } = 46.0;
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -105,8 +116,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -123,8 +132,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             areaToSkip = 0;
@@ -156,7 +163,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if(MathUtilities.IsPositive(areaToDo - areaToSkip))
@@ -186,3 +192,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

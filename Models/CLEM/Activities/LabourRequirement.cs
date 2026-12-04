@@ -26,10 +26,15 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Labour/LabourRequirement.htm")]
     public class LabourRequirement: CLEMActivityBase, IValidatableObject, IActivityCompanionModel, IReportPartialResourceAction
     {
+        /// <summary>Current maximum days per person value.</summary>
         private double maximumDaysPerPerson = 0;
+        /// <summary>Current maximum days per group value.</summary>
         private double maximumDaysPerGroup = 0;
+        /// <summary>Current minimum days per person value.</summary>
         private double minimumDaysPerPerson = 0;
+        /// <summary>Cached value used for labour resource.</summary>
         private Labour labourResource;
+        /// <summary>Represents the <c>resourceList</c> value.</summary>
         private readonly List<ResourceRequest> resourceList = [];
 
         /// <summary>
@@ -67,7 +72,7 @@ namespace Models.CLEM.Activities
         public string Measure { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether labour is only to be provided in whole unit blocks.
+        /// Gets or sets a value specifying whether labour is only to be provided in whole unit blocks.
         /// </summary>
         [Description("Use whole units")]
         [Tooltip("Only supply labour in whole unit blocks")]
@@ -75,7 +80,7 @@ namespace Models.CLEM.Activities
         public bool WholeUnitBlocks { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating the style of providing limits to the amount of labour provided.
+        /// Gets or sets a value specifying the style of providing limits to the amount of labour provided.
         /// </summary>
         [Description("Limit style")]
         [Tooltip("The style of providing limits to the amount of labour provided")]
@@ -108,7 +113,7 @@ namespace Models.CLEM.Activities
         public double MaximumPerPerson { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether labour is applied to all matching labour (everyone performs activity).
+        /// Gets or sets a value specifying whether labour is applied to all matching labour (everyone performs activity).
         /// </summary>
         [Description("Apply to all matching (everyone performs activity)")]
         [Required]
@@ -133,7 +138,7 @@ namespace Models.CLEM.Activities
         [JsonIgnore]
         public double MinimumDaysPerPerson { get { return minimumDaysPerPerson; } }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -173,8 +178,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="activityMetric">Provides the activityMetric value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double activityMetric)
         {
             resourceList.Clear();
@@ -222,7 +225,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (resourceList.Count != 0)
@@ -233,7 +235,7 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <summary>
-        /// Custom validation for the component.
+        /// Provides custom validation for the component.
         /// </summary>
         /// <param name="validationContext">The validation context.</param>
         /// <returns>A list of validation results.</returns>

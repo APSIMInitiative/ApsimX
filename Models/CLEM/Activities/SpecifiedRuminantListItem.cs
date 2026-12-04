@@ -9,11 +9,11 @@ namespace Models.CLEM.Activities
     public class SpecifiedRuminantListItem
     {
         /// <summary>
-        /// Gets or sets list item index.
+        /// Gets or sets the list item index.
         /// </summary>
         public int Index { get; set; }
         /// <summary>
-        /// Gets or sets example ruminant created for this list item.
+        /// Gets or sets the example ruminant created for this list item.
         /// </summary>
         public Ruminant ExampleRuminant { get; set; }
         /// <summary>
@@ -21,7 +21,7 @@ namespace Models.CLEM.Activities
         /// </summary>
         public SpecifyRuminant SpecifyRuminantComponent { get; set; }
         /// <summary>
-        /// Gets or sets cumulative probability of this individual or lower index being selected.
+        /// Gets or sets the cumulative probability of this individual or lower index being selected.
         /// </summary>
         public double CumulativeProbability { get; set; }
     }

@@ -13,7 +13,7 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Performs milking of lactating individuals.</summary>
+    /// <summary>Represents performs milking of lactating individuals.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -27,12 +27,25 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantActivityMilking: CLEMRuminantActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip;
+        
+        /// <summary>Cached value used for milk store.</summary>
         private object milkStore;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<RuminantFemale> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups;
 
         /// <summary>
@@ -44,8 +57,6 @@ namespace Models.CLEM.Activities
         public string ResourceTypeName { get; set; }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -70,14 +81,14 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Initialises a new instance of the <see cref="RuminantActivityMilking"/> class.
+        /// Initialises a new instance of the <see cref="RuminantActivityMilking"/> class with the specified parameters.
         /// </summary>
         public RuminantActivityMilking()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -89,9 +100,7 @@ namespace Models.CLEM.Activities
             milkStore = Resources.FindResourceType<ResourceBaseWithTransactions, IResourceType>(this, ResourceTypeName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop);
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMAnimalMilkProduction</c> for calculation of milk producton.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalMilkProduction</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalMilkProduction")]
@@ -105,11 +114,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMAnimalMilking</c> for performing milking activities.
-        /// </summary>
-        /// <param name="sender">The sender.</param>
-        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+        /// <inheritdoc/>
         [EventSubscribe("CLEMAnimalMilking")]
         protected override void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
@@ -117,8 +122,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             amountToSkip = 0;
@@ -183,7 +186,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (numberToDo - numberToSkip > 0)
@@ -207,3 +209,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

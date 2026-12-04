@@ -45,59 +45,97 @@ namespace Models.CLEM.Activities
     [ModelAssociations(associatedModels: [typeof(RuminantParametersGeneral)], associationStyles: [ModelAssociationStyle.InScope])]
     public class RuminantActivityManage : CLEMRuminantActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Maximum number of breeders permitted in the managed herd.</summary>
         private int maxBreeders;
+        
+        /// <summary>Minimum number of breeders to retain in the managed herd.</summary>
         private int minBreeders;
+        
+        /// <summary>Number of female breeders required to meet target herd size.</summary>
         private int femaleBreedersRequired = 0;
+        
+        /// <summary>Number of male breeders required to meet target herd size.</summary>
         private int maleBreedersRequired = 0;
+        
+        /// <summary>Feed store name assigned to grow-out female cohorts.</summary>
         private string grazeStoreGrowOutFemales = "";
+        
+        /// <summary>Feed store name assigned to grow-out male cohorts.</summary>
         private string grazeStoreGrowOutMales = "";
+        
+        /// <summary>Cached graze store reference used for sires.</summary>
         private IGrazeFoodStoreType grazeStoreSires;
+        
+        /// <summary>Cached graze store reference used for breeding females.</summary>
         private IGrazeFoodStoreType grazeStoreBreeders;
+        
+        /// <summary>Cached breeding parameter set used for herd management decisions.</summary>
         private RuminantParameters breedParameters;
+        
+        /// <summary>Cached purchase specifications used when restocking breeders and sires.</summary>
         private IEnumerable<SpecifiedRuminantListItem> purchaseDetails;
+        
+        /// <summary>Current mortality rate applied during herd adjustment steps.</summary>
         private double mortalityRate = 0;
+        
+        /// <summary>Cached list of herd individuals available for current selection operations.</summary>
         private IEnumerable<Ruminant> selectHerdAvailable = null;
+        
+        /// <summary>Number of male sires currently present in the herd.</summary>
         private int numberMaleSiresInHerd = 0;
+        
+        /// <summary>Number of male sires currently selected in purchase plans.</summary>
         private int numberMaleSiresInPurchases = 0;
+        
+        /// <summary>Number of female breeders currently selected in purchase plans.</summary>
         private int numberFemaleInPurchases = 0;
+        
+        /// <summary>Number of pre-breeding females currently present in the herd.</summary>
         private int numberFemalePreBreedersInHerd = 0;
+        
+        /// <summary>Indicates whether sires are present in the managed herd.</summary>
         private int siresPresent = 0;
+        
+        /// <summary>Number of breeding-age females currently present in the herd.</summary>
         private int numberFemaleBreedingInHerd = 0;
+        
+        /// <summary>Number of breeders above the configured management target.</summary>
         private int excessBreeders = 0;
 
         /// <summary>
-        /// Gets or sets a value indicating whether female breeder numbers are to be managed.
+        /// Gets or sets a value specifying whether female breeder numbers are to be managed.
         /// </summary>
         [Category("Task:Herd size", "Breeding females:Breeding females")]
         [Description("Manage female breeder numbers")]
         public bool ManageFemaleBreederNumbers { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets a value indicating whether female destocking (sales) are to be performed.
+        /// Gets or sets a value specifying whether female destocking (sales) are to be performed.
         /// </summary>
         [Category("Task:Destock", "Breeding females:Breeding females")]
         [Description("Perform female destocking (sale) tasks")]
         public bool PerformFemaleDestocking { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets a value indicating whether female stocking (purchases) are to be performed.
+        /// Gets or sets a value specifying whether female stocking (purchases) are to be performed.
         /// </summary>
         [Category("Task:Restock", "Breeding females:Breeding females")]
         [Description("Perform female stocking (purchase) tasks")]
         public bool PerformFemaleStocking { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets a value indicating whether male destocking (sales) are to be performed.
+        /// Gets or sets a value specifying whether male destocking (sales) are to be performed.
         /// </summary>
         [Description("Perform male destocking (sale) tasks")]
         [Category("Task:Destock", "Breeding males:Breeding males")]
         public bool PerformMaleDestocking { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets a value indicating whether male stocking (purchases) are to be performed.
+        /// Gets or sets a value specifying whether male stocking (purchases) are to be performed.
         /// </summary>
         [Category("Task:Restock", "Breeding males:Breeding males")]
         [Description("Perform male stocking (purchase) tasks")]
@@ -130,7 +168,7 @@ namespace Models.CLEM.Activities
         public double MaxBreedersMultiplierToStop { get; set; } = 2.0;
 
         /// <summary>
-        /// Gets or sets a value indicating whether whether to include marking old breeders for sale.
+        /// Gets or sets a value specifying whether to include marking old breeders for sale.
         /// </summary>
         [Category("Task:Destock", "Breeding females:Breeding females")]
         [Description("Mark old breeding females for sale")]
@@ -156,7 +194,7 @@ namespace Models.CLEM.Activities
         public double MaximumProportionBreedersPerPurchase { get; set; } = 1.0;
 
         /// <summary>
-        /// Gets or sets a value indicating whether to retain pregnant MaxAge individuals if short of breeders.
+        /// Gets or sets a value specifying whether to retain pregnant MaxAge individuals if short of breeders.
         /// </summary>
         [Category("Restock", "Breeding females")]
         [Description("Retain pregnant MaxAge individuals if short of breeders")]
@@ -164,7 +202,7 @@ namespace Models.CLEM.Activities
         public bool ReturnPregnantMaxAgeToHerd { get; set; } = false;
 
         /// <summary>
-        /// Gets or sets a value indicating whether to retain female replacement breeders marked for sale.
+        /// Gets or sets a value specifying whether to retain female replacement breeders marked for sale.
         /// </summary>
         [Category("Restock", "Breeding females")]
         [Description("Retain female replacement breeders marked for sale")]
@@ -172,7 +210,7 @@ namespace Models.CLEM.Activities
         public bool RetainFemaleReplacementBreedersFromSaleHerd { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets a value indicating whether to manage male breeder numbers.
+        /// Gets or sets a value specifying whether to manage male breeder numbers.
         /// </summary>
         [Category("Task:Herd size", "Breeding males:Breeding males")]
         [Description("Manage male breeder numbers")]
@@ -194,7 +232,7 @@ namespace Models.CLEM.Activities
         public int SiresKept { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether to include the marking for sale of old sires.
+        /// Gets or sets a value specifying whether to include the marking for sale of old sires.
         /// </summary>
         [Category("Task:Destock", "Breeding males:Breeding males")]
         [Description("Mark old sires for sale")]
@@ -211,7 +249,7 @@ namespace Models.CLEM.Activities
         public AgeSpecifier MaximumSireAge { get; set; } = new int[] { 20, 0 };
 
         /// <summary>
-        /// Gets or sets a value indicating whether to allow natural herd replacement of sires.
+        /// Gets or sets a value specifying whether to allow natural herd replacement of sires.
         /// </summary>
         [Category("Restock", "Breeding males")]
         [Description("Allow sire replacement from herd")]
@@ -220,7 +258,7 @@ namespace Models.CLEM.Activities
         public bool AllowSireReplacement { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether to stock sires relative to breeder herd size present.
+        /// Gets or sets a value specifying whether to stock sires relative to breeder herd size present.
         /// </summary>
         [Category("Restock", "Breeding males")]
         [Description("Restock sire numbers relative to proportion of breeders")]
@@ -238,7 +276,7 @@ namespace Models.CLEM.Activities
         public int MaximumSiresPerPurchase { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether to retain male replacement breeders marked for sale.
+        /// Gets or sets a value specifying whether to retain male replacement breeders marked for sale.
         /// </summary>
         [Category("Restock", "Breeding males")]
         [Description("Retain male replacement breeders marked for sale")]
@@ -246,7 +284,7 @@ namespace Models.CLEM.Activities
         public bool RetainMaleReplacementBreedersFromSaleHerd { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets a value indicating whether to perform growing out of males.
+        /// Gets or sets a value specifying whether to perform growing out of males.
         /// </summary>
         [Category("Task:Grow out herd", "Grow out herd:Males")]
         [Description("Perform growing out of young males")]
@@ -254,7 +292,7 @@ namespace Models.CLEM.Activities
         public bool GrowOutYoungMales { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether to identify grow out males for sale every time step.
+        /// Gets or sets a value specifying whether to identify grow out males for sale every time step.
         /// </summary>
         [Category("Grow out herd", "General")]
         [Description("Mark those reaching age/weight for sale every time step")]
@@ -263,7 +301,7 @@ namespace Models.CLEM.Activities
         public bool ContinuousGrowOutSales { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether to sell grow out males reaching age or weight.
+        /// Gets or sets a value specifying whether to sell grow out males reaching age or weight.
         /// </summary>
         [Category("Task:Grow out herd", "Grow out herd:Males")]
         [Description("Mark grow out males for sale")]
@@ -271,7 +309,7 @@ namespace Models.CLEM.Activities
         public bool MarkAgeWeightMalesForSale { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets a value indicating whether to castrate grow out males.
+        /// Gets or sets a value specifying whether to castrate grow out males.
         /// </summary>
         [Category("Task:Grow out herd", "Grow out herd:Males")]
         [Description("Castrate young males")]
@@ -297,7 +335,7 @@ namespace Models.CLEM.Activities
         public double MaleSellingWeight { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether to perform selling of young females the same as males.
+        /// Gets or sets a value specifying whether to perform selling of young females the same as males.
         /// </summary>
         [Category("Task:Grow out herd", "Grow out herd:Females")]
         [Description("Perform growing out of young females")]
@@ -323,7 +361,7 @@ namespace Models.CLEM.Activities
         public double FemaleSellingWeight { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether to sell grow out females reaching age or weight.
+        /// Gets or sets a value specifying whether to sell grow out females reaching age or weight.
         /// </summary>
         [Category("Task:Grow out herd", "Grow out herd:Females")]
         [Description("Mark grow out females for sale")]
@@ -372,15 +410,14 @@ namespace Models.CLEM.Activities
         public double MinimumPastureBeforeRestock { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether initial breeding female cohorts are adjusted to required numbers at
-        /// start-up.
+        /// Gets or sets a value specifying whether initial breeding female cohorts are adjusted to required numbers at start-up.
         /// </summary>
         [Category("Task:Start up", "Start up:Breeding females")]
         [Description("Adjust breeding female cohorts at start-up")]
         public bool AdjustBreedingFemalesAtStartup { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether initial non breeding female cohorts are adjusted in proportion to breeding females at start-up.
+        /// Gets or sets a value specifying whether initial non breeding female cohorts are adjusted in proportion to breeding females at start-up.
         /// </summary>
         [Category("Task:Start up", "Start up:Breeding females")]
         [Description("Adjust all cohorts in proportion to breeding females at start-up")]
@@ -388,14 +425,14 @@ namespace Models.CLEM.Activities
         public bool AdjustOthersToFemaleBreedersPropAtStartup { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether initial breeding male cohorts are adjusted to required numbers at start-up.
+        /// Gets or sets a value specifying whether initial breeding male cohorts are adjusted to required numbers at start-up.
         /// </summary>
         [Category("Task:Start up", "Start up:Breeding males")]
         [Description("Adjust breeding sire cohorts at start-up")]
         public bool AdjustBreedingMalesAtStartup { get; set; }
 
         /// <summary>
-        /// A value indicating whether female breeders are being managed.
+        /// Provides a value indicating whether female breeders are being managed.
         /// </summary>
         /// <returns>
         /// True if female breeders are being managed, otherwise false.
@@ -403,67 +440,67 @@ namespace Models.CLEM.Activities
         public bool EnableFemaleNumberProperties() { return ManageFemaleBreederNumbers && (PerformFemaleDestocking || PerformFemaleStocking); }
 
         /// <summary>
-        /// A value indicating whether female breeders are being sold.
+        /// Provides a value indicating whether female breeders are being sold.
         /// </summary>
         /// <returns>True if female breeders are being sold, otherwise false.</returns>
         public bool EnableDestockFemaleProperties() { return ManageFemaleBreederNumbers && PerformFemaleDestocking; }
 
         /// <summary>
-        /// A value indicating whether old female breeders are being sold.
+        /// Provides a value indicating whether old female breeders are being sold.
         /// </summary>
         /// <returns>True if old female breeders are being sold, otherwise false.</returns>
         public bool EnableOldFemaleSellProperties() { return EnableDestockFemaleProperties() & MarkOldBreedersForSale; }
 
         /// <summary>
-        /// A value indicating whether female breeders are being stocked.
+        /// Provides a value indicating whether female breeders are being stocked.
         /// </summary>
         /// <returns>True if female breeders are being stocked, otherwise false.</returns>
         public bool EnableStockFemaleProperties() { return ManageFemaleBreederNumbers && PerformFemaleStocking; }
 
         /// <summary>
-        /// A value indicating whether male breeders are being managed.
+        /// Provides a value indicating whether male breeders are being managed.
         /// </summary>
         /// <returns>True if male breeders are being managed, otherwise false.</returns>
         public bool EnableMaleNumberProperties() { return ManageMaleBreederNumbers && (PerformMaleDestocking || PerformMaleStocking); }
 
         /// <summary>
-        /// A value indicating whether male breeders are being sold.
+        /// Provides a value indicating whether male breeders are being sold.
         /// </summary>
         /// <returns>True if male breeders are being sold, otherwise false.</returns>
         public bool EnableDestockMaleProperties() { return ManageMaleBreederNumbers && PerformMaleDestocking; }
 
         /// <summary>
-        /// A value indicating whether old male breeders are being sold.
+        /// Provides a value indicating whether old male breeders are being sold.
         /// </summary>
         /// <returns>True if old male breeders are being sold, otherwise false.</returns>
         public bool EnableOldMaleSellProperties() { return EnableDestockMaleProperties() & MarkOldSiresForSale; }
 
         /// <summary>
-        /// A value indicating whether male breeders are being stocked.
+        /// Provides a value indicating whether male breeders are being stocked.
         /// </summary>
         /// <returns>True if male breeders are being stocked, otherwise false.</returns>
         public bool EnableStockMaleProperties() { return ManageMaleBreederNumbers && PerformMaleStocking; }
 
         /// <summary>
-        /// A value indicating whether any stocking is performed.
+        /// Provides a value indicating whether any stocking is performed.
         /// </summary>
         /// <returns>True if any stocking is performed, otherwise false.</returns>
         public bool EnableStockProperties() { return EnableStockFemaleProperties() | EnableStockMaleProperties(); }
 
         /// <summary>
-        /// A value indicating whether male grow out is performed.
+        /// Provides a value indicating whether male grow out is performed.
         /// </summary>
         /// <returns>True if male grow out is performed, otherwise false.</returns>
         public bool EnableGrowoutMaleProperties() { return GrowOutYoungMales; }
 
         /// <summary>
-        /// A value indicating whether female grow out is performed.
+        /// Provides a value indicating whether female grow out is performed.
         /// </summary>
         /// <returns>True if female grow out is performed, otherwise false.</returns>
         public bool EnableGrowoutFemaleProperties() { return GrowOutYoungFemales; }
 
         /// <summary>
-        /// A value indicating whether male grow out sales are performed.
+        /// Provides a value indicating whether male grow out sales are performed.
         /// </summary>
         /// <returns>
         /// True if male grow out sales are performed, otherwise false.
@@ -471,19 +508,19 @@ namespace Models.CLEM.Activities
         public bool EnableGrowoutMaleSellProperties() { return MarkAgeWeightMalesForSale & GrowOutYoungMales; }
 
         /// <summary>
-        /// A value indicating whether female grow out sales are performed.
+        /// Provides a value indicating whether female grow out sales are performed.
         /// </summary>
         /// <returns>True if female grow out sales are performed, otherwise false.</returns>
         public bool EnableGrowoutFemaleSellProperties() { return MarkAgeWeightFemalesForSale & GrowOutYoungFemales; }
 
         /// <summary>
-        /// A value indicating whether any grow out is performed.
+        /// Provides a value indicating whether any grow out is performed.
         /// </summary>
         /// <returns>True if any grow out is performed, otherwise false.</returns>
         public bool EnableGrowoutProperties() { return GrowOutYoungFemales | GrowOutYoungMales; }
 
         /// <summary>
-        /// A value indicating whether female numbers are adjusted at start up.
+        /// Provides a value indicating whether female numbers are adjusted at start up.
         /// </summary>
         /// <returns>True if female breeder adjustment at start-up, otherwise false.</returns>
         public bool PerformingFemaleBreederAdjustment() { return AdjustBreedingFemalesAtStartup; }
@@ -497,8 +534,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -548,10 +583,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMInitialise</c> for allow us to reset initial cohort sizes before
-        /// creating the herd.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         /// <remarks>
@@ -707,7 +739,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -793,8 +825,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             // reset for this time-step
@@ -999,18 +1029,14 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler responding to <c>CLEMAnimalManage</c> for perform herd management activities.</summary>
-        /// <param name="sender">The sender.</param>
-        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+        /// <inheritdoc/>
         [EventSubscribe("CLEMAnimalManage")]
         protected override void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
             ManageActivityResourcesAndTasks();
         }
 
-        /// <summary>
-        /// Perform all grow out management for the time step.
-        /// </summary>
+        /// <summary>Provides perform all grow out management for the time step.</summary>
         private void PerformGrowOutManagement()
         {
             // grow out management - extended version if NABSA
@@ -1104,9 +1130,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Identify old individuals for sale.
-        /// </summary>
+        /// <summary>Provides identify old individuals for sale.</summary>
         private void SellOldIndividuals()
         {
             // select old females for sale
@@ -1154,9 +1178,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Performs male castration.
-        /// </summary>
+        /// <summary>Performs male castration.</summary>
         private void PerformMaleCastration()
         {
             // time to castrate any males that have not been assigned as replacement breeders from this years young male pool
@@ -1176,9 +1198,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Perform the management of male breeders.
-        /// </summary>
+        /// <summary>Provides perform the management of male breeders.</summary>
         /// <exception cref="ApsimXException">Invalid cummulative probabilities for detemrining sires.</exception>
         private void PerformMaleBreederManagement()
         {
@@ -1368,9 +1388,7 @@ namespace Models.CLEM.Activities
 
         }
 
-        /// <summary>
-        /// Perform the management of female breeders.
-        /// </summary>
+        /// <summary>Provides perform the management of female breeders.</summary>
         /// <exception cref="ApsimXException">Invalid cummulative probabilities for detemrining breeders.</exception>
         private void PerformFemaleBreederManagement()
         {
@@ -1736,7 +1754,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc />
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             // assumed Timing is OK from base class handling of resource provision.
@@ -1756,7 +1773,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler responding to <c>CLEMAnimalManage</c> for all management actions.</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalManage</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalManage")]
@@ -1812,9 +1829,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Identify any male replacement breeders in the individuals marked for sale.
-        /// </summary>
+        /// <summary>Provides identify any male replacement breeders in the individuals marked for sale.</summary>
         private void IdentifyMaleReplacementBreedersFromSaleHerd()
         {
             if (maleBreedersRequired > 0)
@@ -1832,9 +1847,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Identify any female replacement breeders in the individuals marked for sale.
-        /// </summary>
+        /// <summary>Provides identify any female replacement breeders in the individuals marked for sale.</summary>
         private void IdentifyFemaleReplacementBreedersFromSaleHerd()
         {
             if (femaleBreedersRequired > 0)
@@ -1855,10 +1868,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMEndOfTimeStep</c> for a check of outstanding sales and purchases at
-        /// the end of the time step.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMEndOfTimeStep</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMEndOfTimeStep")]
@@ -1875,8 +1885,6 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // check validity of all purchase individuals specified
@@ -1976,9 +1984,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Validates purchase definitions for sire cohorts.
-        /// </summary>
+        /// <summary>Validates purchase definitions for sire cohorts.</summary>
         /// <returns>Provides a validation result when an issue is found; otherwise, <see langword="null"/>.</returns>
         private ValidationResult ValidateSires()
         {
@@ -2007,9 +2013,7 @@ namespace Models.CLEM.Activities
             return null;
         }
 
-        /// <summary>
-        /// Validates purchase definitions for breeder female cohorts.
-        /// </summary>
+        /// <summary>Validates purchase definitions for breeder female cohorts.</summary>
         /// <returns>Provides a validation result when an issue is found; otherwise, <see langword="null"/>.</returns>
         private ValidationResult ValidateBreeders()
         {
@@ -2041,3 +2045,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

@@ -27,11 +27,20 @@ namespace Models.CLEM.Activities
     [Version(1, 0, 1, "")]
     public class ResourceActivityProcess : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip;
+        
+        /// <summary>Cached value used for resource request.</summary>
         private ResourceRequest resourceRequest;
+        
+        /// <summary>Cached value used for resource type process model.</summary>
         [JsonIgnore]
         private IResourceType resourceTypeProcessModel;
+        
+        /// <summary>Cached value used for resource type created model.</summary>
         [JsonIgnore]
         private IResourceType resourceTypeCreatedModel;
 
@@ -65,7 +74,7 @@ namespace Models.CLEM.Activities
         [Required, GreaterThanEqualValue(0)]
         public double Reserve { get; set; }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -76,8 +85,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -94,8 +101,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             List<ResourceRequest> resourcesNeeded = [];
@@ -163,7 +168,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             // processed resource should already be taken if all was ok
@@ -176,3 +180,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

@@ -9,7 +9,7 @@ using APSIM.Numerics;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Perform interest payments on all <c>FinanceType</c> accounts.
+    /// Represents perform interest payments on all <c>FinanceType</c> accounts.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -22,17 +22,18 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Finances/CalculateInterest.htm")]
     public class FinanceActivityCalculateInterest : CLEMActivityBase
     {
+        /// <summary>Cached value used for finance.</summary>
         private Finance finance;
 
         /// <summary>
-        /// Initialises a new instance of the <see cref="FinanceActivityCalculateInterest"/> class.
+        /// Initialises a new instance of the <see cref="FinanceActivityCalculateInterest"/> class with the specified parameters.
         /// </summary>
         public FinanceActivityCalculateInterest()
         {
             TransactionCategory = "Interest";
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -42,7 +43,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NotNeeded;

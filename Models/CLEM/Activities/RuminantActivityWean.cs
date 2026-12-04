@@ -31,19 +31,33 @@ namespace Models.CLEM.Activities
     [ModelAssociations(associatedModels: [typeof(RuminantParametersGeneral)], associationStyles: [ModelAssociationStyle.DescendentOfRuminantType])]
     public class RuminantActivityWean: CLEMRuminantActivityBase, IHandlesActivityCompanionModels, IValidatableObject
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Text value used for graze store.</summary>
         private string grazeStore;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip = 0;
+        
+        /// <summary>Current suckling to skip value.</summary>
         private int sucklingToSkip = 0;
+        
+        /// <summary>Number to do.</summary>
         private int numberToDo = 0;
+        
+        /// <summary>Current sucklings to check value.</summary>
         private int sucklingsToCheck = 0;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups = [];
 
         /// <summary>
-        /// Gets or sets a value indicating the weaning rules to apply.
+        /// Gets or sets a value specifying the weaning rules to apply.
         /// </summary>
         [Description("Weaning rule")]
         public WeaningStyle Style { get; set; }
@@ -63,7 +77,7 @@ namespace Models.CLEM.Activities
         public double WeaningWeight { get; set; }
 
         /// <summary>
-        /// Gets or sets name of pasture where to place purchased individuals.
+        /// Gets or sets the name of pasture where to place purchased individuals.
         /// </summary>
         [Description("GrazeFoodStore (paddock) to place weaners")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Not specified - general yards", "Leave at current location", typeof(GrazeFoodStore) } })]
@@ -79,8 +93,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -103,9 +115,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -139,9 +149,7 @@ namespace Models.CLEM.Activities
             filterGroups = GetCompanionModelsByIdentifier<RuminantGroup>(false, true);
         }
 
-        /// <summary>An event handler responding to <c>CLEMAnimalMark</c> for weaning actions to occur.</summary>
-        /// <param name="sender">The sender.</param>
-        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+        /// <inheritdoc/>
         [EventSubscribe("CLEMAnimalMark")]
         protected override void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
@@ -149,8 +157,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             numberToSkip = 0;
@@ -207,7 +213,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (numberToDo - numberToSkip > 0 && sucklingsToCheck - sucklingToSkip > 0)
@@ -267,8 +272,6 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (GrazeFoodStoreName.Contains('.'))
@@ -288,3 +291,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

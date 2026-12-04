@@ -3,16 +3,11 @@ namespace Models.CLEM.Activities
     /// <summary>
     /// Provides the details for a labour request.
     /// </summary>
-    /// <remarks>
-    /// Constructor.
-    /// </remarks>
     /// <param name="daysNeeded">Number of days required.</param>
     /// <param name="category">Category of labour.</param>
-    /// <param name="relatesToResource">Resource the labour relates to.</param>
-    /// <returns>Provides the resulting value.</returns>
+    /// <param name="relatesToResource">Name of another resource that this transaction relates to.</param>
     public class LabourRequiredArgs(double daysNeeded, string category, string relatesToResource)
     {
-
         /// <summary>
         /// Gets or sets the calculated days needed.
         /// </summary>

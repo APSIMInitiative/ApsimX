@@ -16,7 +16,7 @@ using System.Linq;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Provide external resources from a resource reader.
+    /// Represents provide external resources from a resource reader.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -29,16 +29,24 @@ namespace Models.CLEM.Activities
     [Version(1, 1, 1, "Implements filtering of resources used and multiplier component")]
     public class ResourceActivityManageExternal : CLEMActivityBase, IHandlesActivityCompanionModels, IValidatableObject
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link]
         private readonly CLEMEvents events = null;
+        /// <summary>Cached value used for amount to do.</summary>
         private double[,] amountToDo;
+        /// <summary>Cached value used for value to do.</summary>
         private double[,] valueToDo;
+        /// <summary>Cached value used for packets to do.</summary>
         private double[,] packetsToDo;
+        /// <summary>Cached value used for file resource.</summary>
         private FileResource fileResource = null;
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount = null;
+        /// <summary>Cached value used for current entries.</summary>
         [JsonIgnore]
         [NonSerialized]
         private DataView currentEntries;
+        /// <summary>Represents the <c>resource</c> value.</summary>
         [JsonIgnore]
         [NonSerialized]
         private List<(IResourceType resource, double amount)> resourcesForMonth;
@@ -72,8 +80,6 @@ namespace Models.CLEM.Activities
         public string ResourceColumnsToUse { get; set; }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -94,7 +100,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -177,8 +183,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             amountToDo = new double[,] { { 0, 0 }, { 0, 0 } };
@@ -288,7 +292,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (resourcesForMonth.Count != 0)
@@ -396,8 +399,6 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (fileResource == null)

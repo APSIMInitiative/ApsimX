@@ -23,26 +23,28 @@ namespace Models.CLEM.Activities
     [ModelAssociations(associatedModels: [typeof(RuminantParametersMethaneCharmley)], associationStyles: [ModelAssociationStyle.DescendentOfRuminantType])]
     public class RuminantActivityEntericCH4: CLEMRuminantActivityBase
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Cached value used for methane emissions.</summary>
         private GreenhouseGasesType methaneEmissions;
 
         /// <summary>
-        /// Gets or sets a value indicating which methane emission equation is used.
+        /// Gets or sets a value specifying the which methane emission equation is used.
         /// </summary>
         [Description("Enteric methane emissions equation")]
         public MethaneEmissionEquations EquationToUse { get; set; } = MethaneEmissionEquations.Charmleyetal2016;
 
         /// <summary>
-        /// Gets or sets a value indicatingthe transaction grouping style for reporting.
+        /// Gets or sets a value specifying a value indicatingthe transaction grouping style for reporting.
         /// </summary>
         [Description("Herd emissions grouping style")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Herd emissions grouping style required")]
         [System.ComponentModel.DefaultValue(RuminantEmissionsGroupingStyle.Combined)]
         public RuminantEmissionsGroupingStyle GroupingStyle { get; set; }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -53,10 +55,7 @@ namespace Models.CLEM.Activities
             InitialiseHerd(false, true);
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMAnimalWeightGain</c> for any this activity to calculate enteric
-        /// methane for each individual.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalWeightGain</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalWeightGain")]
@@ -132,7 +131,7 @@ namespace Models.CLEM.Activities
     }
 
     /// <summary>
-    /// Enteric methane emission equations.
+    /// Represents enteric methane emission equations.
     /// </summary>
     public enum MethaneEmissionEquations
     {
@@ -147,3 +146,5 @@ namespace Models.CLEM.Activities
 
     }
 }
+
+

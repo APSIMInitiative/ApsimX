@@ -13,7 +13,7 @@ using Models.CLEM.Extras;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Performs feeding of (<c>Labour</c>) from the available human food store based on defined nutritional targets.
+    /// Represents performs feeding of (<c>Labour</c>) from the available human food store based on defined nutritional targets.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -27,22 +27,30 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Labour/LabourActivityFeedToTargets.htm")]
     public class LabourActivityFeedToTargets: CLEMActivityBase, IValidatableObject
     {
+        /// <summary>Cached value used for people.</summary>
         private Labour people = null;
+        
+        /// <summary>Cached value used for food.</summary>
         private HumanFoodStore food = null;
+        
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount;
+        
+        /// <summary>Cached value used for resources holder.</summary>
         private ResourcesHolder resourcesHolder = null;
 
+        /// <summary>Represents the <c>clock</c> value.</summary>
         [Link]
         private readonly IClock clock = null;
 
         /// <summary>
-        /// Gets or sets a value indicating whether to feed hired labour as well as the household.
+        /// Gets or sets a value specifying whether to feed hired labour as well as the household.
         /// </summary>
         [Description("Include hired labour")]
         public bool IncludeHiredLabour { get; set; }
 
         /// <summary>
-        /// Gets or setsthe daily intake limit.
+        /// Gets or sets the or setsthe daily intake limit.
         /// </summary>
         [Description("Daily intake limit")]
         [Units("kg/AE/day")]
@@ -58,7 +66,7 @@ namespace Models.CLEM.Activities
         public double DailyIntakeOtherSources { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether to undertake managed sales to a reserve level.
+        /// Gets or sets a value specifying whether to undertake managed sales to a reserve level.
         /// </summary>
         [Description("Sell excess")]
         public bool SellExcess { get; set; }
@@ -84,7 +92,7 @@ namespace Models.CLEM.Activities
         [JsonIgnore]
         public Market Market { get; private set; }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -145,8 +153,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             if (people is null | food is null)
@@ -481,7 +487,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             // add all provided requests to the individuals intake pools.
@@ -519,9 +524,7 @@ namespace Models.CLEM.Activities
 
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMGetResourcesRequired</c> for allow us to sell excess food resources.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMGetResourcesRequired</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMGetResourcesRequired")]
@@ -640,7 +643,7 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <summary>
-        /// Custom validation for the component.
+        /// Provides custom validation for the component.
         /// </summary>
         /// <param name="validationContext">The validation context.</param>
         /// <returns>A list of validation results.</returns>
@@ -676,3 +679,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

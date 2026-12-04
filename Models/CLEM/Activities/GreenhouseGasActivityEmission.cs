@@ -10,7 +10,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Performs a greenhouse gas emission.</summary>
+    /// <summary>Represents performs a greenhouse gas emission.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -24,8 +24,11 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class GreenhouseGasActivityEmission : CLEMModel, IActivityCompanionModel
     {
+        /// <summary>Represents the <c>resources</c> value.</summary>
         [Link]
         private readonly ResourcesHolder resources = null;
+        
+        /// <summary>Cached value used for emission store.</summary>
         private GreenhouseGasesType emissionStore;
 
         /// <summary>
@@ -71,15 +74,12 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="activityMetric">Provides the activityMetric value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public virtual List<ResourceRequest> RequestResourcesForTimestep(double activityMetric)
         {
             return [];
         }
 
         /// <inheritdoc/>
-        /// <param name="activityMetric">Provides the activityMetric value.</param>
         public void PerformTasksForTimestep(double activityMetric)
         {
             double amountOfEmission;
@@ -109,7 +109,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -129,3 +129,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

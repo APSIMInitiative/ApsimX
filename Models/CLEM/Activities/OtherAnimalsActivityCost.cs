@@ -11,7 +11,7 @@ using Models.CLEM.Groupings;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Performs allocation of labour and costs associated with other animals.
+    /// Represents performs allocation of labour and costs associated with other animals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -24,13 +24,14 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/OtherAnimals/OtherAnimalsActivityCost.htm")]
     public class OtherAnimalsActivityCost : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Number to do.</summary>
         private int numberToDo = 0;
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<OtherAnimalsGroup> filterGroups;
+        /// <summary>Cached value used for other animals.</summary>
         private OtherAnimals otherAnimals;
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -52,7 +53,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -71,8 +72,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NotNeeded;

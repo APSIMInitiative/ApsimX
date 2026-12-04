@@ -9,7 +9,7 @@ using System.Linq;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Performs a stand alone labour task.
+    /// Represents performs a stand alone labour task.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -22,11 +22,10 @@ namespace Models.CLEM.Activities
     [Version(1, 0, 1, "")]
     public class LabourActivityTask : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip = 0;
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -42,8 +41,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             amountToSkip = 0;
@@ -74,7 +71,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (ResourceRequestList.Count != 0)

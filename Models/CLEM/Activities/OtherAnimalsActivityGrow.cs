@@ -7,7 +7,7 @@ using System.Collections.Generic;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Performs the growth, aging, and mortality of other animals.
+    /// Represents performs the growth, aging, and mortality of other animals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -20,12 +20,17 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/OtherAnimals/OtherAnimalsActivityGrow.htm")]
     public class OtherAnimalsActivityGrow : CLEMActivityBase
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link]
         private const CLEMEvents events = null;
+        
+        /// <summary>Cached value used for other animals.</summary>
         private OtherAnimals otherAnimals;
+        
+        /// <summary>Cached collection of other animals types.</summary>
         private IEnumerable<OtherAnimalsType> otherAnimalsTypes;
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -43,9 +48,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMAgeResources</c> for perform the aging of <c>OtherAnimalsType</c>.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMAgeResources</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAgeResources")]
@@ -66,3 +69,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

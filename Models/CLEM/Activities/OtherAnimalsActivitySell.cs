@@ -12,7 +12,7 @@ using Newtonsoft.Json;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Performs the sale of other animals.
+    /// Represents performs the sale of other animals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -24,11 +24,17 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/OtherAnimals/OtherAnimalsActivitySell.htm")]
     public class OtherAnimalsActivitySell : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<OtherAnimalsGroup> filterGroups;
+        /// <summary>Number to do.</summary>
         private int numberToDo = 0;
+        /// <summary>Number sold.</summary>
         private int numberSold = 0;
+        /// <summary>Total value.</summary>
         private double totalValue = 0;
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount = null;
+        /// <summary>Cached value used for other animals.</summary>
         private OtherAnimals otherAnimals;
 
         /// <summary>
@@ -41,7 +47,7 @@ namespace Models.CLEM.Activities
         public string BankAccountName { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating the sale flag to use.
+        /// Gets or sets a value specifying the sale flag to use.
         /// </summary>
         [Description("Sale reason to apply")]
         [GreaterThanValue(0, ErrorMessage = "A sale reason must be provided")]
@@ -61,14 +67,14 @@ namespace Models.CLEM.Activities
         public List<OtherAnimalsTypeCohort> CohortsToBeSold { get; set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="OtherAnimalsActivitySell"/> class.
+        /// Initialises a new instance of the <see cref="OtherAnimalsActivitySell"/> class with the specified parameters.
         /// </summary>
         public OtherAnimalsActivitySell()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -93,8 +99,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -118,7 +122,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler responding to <c>CLEMAnimalSell</c> for perform animal sale activities.</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalSell</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalSell")]
@@ -142,8 +146,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NotNeeded;
@@ -192,7 +194,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NotNeeded;

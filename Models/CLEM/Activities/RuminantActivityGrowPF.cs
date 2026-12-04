@@ -49,13 +49,18 @@ namespace Models.CLEM.Activities
         SingleInstance = true)]
     public class RuminantActivityGrowPF : CLEMRuminantActivityBase, IValidatableObject, IRuminantActivityGrow
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
+        
+        /// <summary>Cached value used for manure store.</summary>
         private ProductStoreTypeManure manureStore;
+        
+        /// <summary>Provides the <c>milkProvided</c> operation.</summary>
         private readonly FoodResourceStore milkProvided = new (new FoodResourcePacket() { TypeOfFeed = FeedType.Milk, RumenDegradableProteinPercent = 0, GutFill = 0.04 });
 
         /// <summary>
-        /// Gets or sets a value indicating whether report if animals are unfed.
+        /// Gets or sets a value specifying whether report if animals are unfed.
         /// </summary>
         [Description("Perform unfed individuals warning")]
         public bool ReportUnfed { get; set; } = false;
@@ -73,12 +78,12 @@ namespace Models.CLEM.Activities
         // ========================================================================================================================
 
         /// <summary>
-        /// Gets or sets a value to indicate what action is taken when partial resources are available.
+        /// Gets or sets a value specifying a value to indicate what action is taken when partial resources are available.
         /// </summary>
         [JsonIgnore]
         public new OnPartialResourcesAvailableActionTypes OnPartialResourcesAvailableAction { get; set; }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -88,9 +93,7 @@ namespace Models.CLEM.Activities
             manureStore = Resources.FindResourceType<ProductStore, ProductStoreTypeManure>(this, "Manure", OnMissingResourceActionTypes.Ignore, OnMissingResourceActionTypes.Ignore);
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMAnimalBeforeBreeding</c> for the last of pregnancy in the time step to be handled before births occur.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalBeforeBreeding</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalBeforeBreeding")]
@@ -112,9 +115,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMAnimalBreeding</c> for the natural weaning id sucking individuals.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalBreeding</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalBreeding")]
@@ -147,10 +148,7 @@ namespace Models.CLEM.Activities
         }
 
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMPotentialIntake</c> for the calculation of potential intake and and
-        /// suckling intake after milk consumption from the mother.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMPotentialIntake</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMPotentialIntake")]
@@ -160,7 +158,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Detemine potential intake for each individual in the herd for the time step.
+        /// Provides detemine potential intake for each individual in the herd for the time step.
         /// </summary>
         /// <param name="herd">Enumerable of individuals to consider.</param>
         public static void CalculateHerdPotentialIntake(IEnumerable<Ruminant> herd)
@@ -179,7 +177,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Determine potential intake for an individual in the time step.
+        /// Provides determine potential intake for an individual in the time step.
         /// </summary>
         /// <param name="ind">Individual ruminant to consider.</param>
         public static void PotentialIntake(Ruminant ind)
@@ -198,8 +196,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Determine the potential intake for an individual in the time step scaling for condition, young age, and
-        /// lactation.
+        /// Provides determine the potential intake for an individual in the time step scaling for condition, young age, and lactation.
         /// </summary>
         /// <param name="ind">Individual for which potential intake is determined.</param>
         public static void CalculatePotentialIntake(Ruminant ind)
@@ -282,9 +279,7 @@ namespace Models.CLEM.Activities
             ind.Intake.SolidsDaily.Expected = ind.Intake.SolidsDaily.MaximumExpected * cf * yf * tf * lf;
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMAnimalWeightGain</c> for producing weight gain for each individual.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalWeightGain</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalWeightGain")]
@@ -294,10 +289,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Determine the weight gain for all individuals for the time step.
+        /// Provides determine the weight gain for all individuals for the time step.
         /// </summary>
         /// <param name="herd">Enumerable of individuals to consider.</param>
-        /// <returns>Provides the resulting value.</returns>
+        /// <returns>The resulting value.</returns>
         public ActivityStatus CalculateHerdWeightGain(IEnumerable<Ruminant> herd)
         {
             ActivityStatus status = ActivityStatus.NotNeeded;
@@ -325,9 +320,7 @@ namespace Models.CLEM.Activities
             return status;
         }
 
-        /// <summary>
-        /// Determine the weight gain for an individual.
-        /// </summary>
+        /// <summary>Provides determine the weight gain for an individual.</summary>
         /// <param name="ind">The individual ruminant to consider.</param>
         /// <param name="lactating">A valuie specifying whether lactating.</param>
         private void AnimalWeightGain(Ruminant ind, bool lactating = false)
@@ -338,9 +331,7 @@ namespace Models.CLEM.Activities
             CalculateEnergy(ind);
         }
 
-        /// <summary>
-        /// Determine growth efficiency including lactation effects.
-        /// </summary>
+        /// <summary>Provides determine growth efficiency including lactation effects.</summary>
         /// <param name="ind">The individual ruminant to consider.</param>
         private static void CalculateGrowthEfficiency(Ruminant ind)
         {
@@ -370,7 +361,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Determine energy relations and provide growth for an individual.
+        /// Provides determine energy relations and provide growth for an individual.
         /// </summary>
         /// <remarks>
         /// All energy calculations are per day and multiplied at end to give weight gain for time step (e.g. monthly).
@@ -609,9 +600,7 @@ namespace Models.CLEM.Activities
             ind.Output.Manure = ind.Intake.SolidsDaily.Actual * (100.0 - ind.Intake.DMD) / 100.0 * daysInTimeStep;
         }
 
-        /// <summary>
-        /// Determines any lactation adjustment due to a protein deficit.
-        /// </summary>
+        /// <summary>Determines any lactation adjustment due to a protein deficit.</summary>
         /// <param name="ind">The individual ruminant to consider.</param>
         /// <param name="proteinAvailableForGainFromIntake">Ref to protein available for gain.</param>
         /// <param name="energyEmptyBodyGain">Energy of empty body gain.</param>
@@ -699,9 +688,7 @@ namespace Models.CLEM.Activities
             proteinAvailableForGainFromIntake += indFemale.Weight.Protein.LactationReduction;
         }
 
-        /// <summary>
-        /// Determines maintenance energy and reduces intake based on any rumen protein deficiency.
-        /// </summary>
+        /// <summary>Determines maintenance energy and reduces intake based on any rumen protein deficiency.</summary>
         /// <param name="ind">The individual ruminant.</param>
         /// <param name="km">The maintenance efficiency to use.</param>
         /// <param name="sexEffect">The sex effect to apply.</param>
@@ -759,9 +746,7 @@ namespace Models.CLEM.Activities
             ind.Intake.CalculateDigestibleProteinLeavingStomach(rumenDegradableProteinRequirement, ind.Parameters.GrowPF_CACRD.MilkProteinDigestibility_CA5);
         }
 
-        /// <summary>
-        /// Determine rumen degradable protein of intake for an individual and feeding level.
-        /// </summary>
+        /// <summary>Provides determine rumen degradable protein of intake for an individual and feeding level.</summary>
         /// <param name="ind">The individual ruminant.</param>
         /// <param name="feedingLevel">The feeding level.</param>
         /// <returns>Rumen degradable protein from intake.</returns>
@@ -801,9 +786,7 @@ namespace Models.CLEM.Activities
             return rdpi;
         }
 
-        /// <summary>
-        /// Determine the energy required for wool growth.
-        /// </summary>
+        /// <summary>Provides determine the energy required for wool growth.</summary>
         /// <param name="ind">Ruminant individual.</param>
         /// <param name="daysGrowth">Number of days growth.</param>
         /// <returns>Daily energy required for wool production time step.</returns>
@@ -836,9 +819,7 @@ namespace Models.CLEM.Activities
             ind.Energy.ForWool = (ind.Parameters.GrowPF_CW.EnergyContentCleanWool_CW1 * (pwToday - (ind.Parameters.GrowPF_CW.BasalCleanWoolGrowth_CW2 * ind.Weight.RelativeSize)) / ind.Parameters.GrowPF_CW.CleanToGreasyCRatio_CW3) / ind.Energy.Kw;
         }
 
-        /// <summary>
-        /// Determine the energy required for lactation.
-        /// </summary>
+        /// <summary>Provides determine the energy required for lactation.</summary>
         /// <param name="ind">Female individual.</param>
         /// <param name="timestep">The number of days in current time step.</param>
         /// <param name="updateValues">
@@ -961,9 +942,7 @@ namespace Models.CLEM.Activities
             return MP2 / (0.94 * ind.Energy.Kl) * ind.Parameters.GrowPF_CG.BreedLactationEfficiencyScalar;
         }
 
-        /// <summary>
-        /// Determines the energy required for pregnancy.
-        /// </summary>
+        /// <summary>Determines the energy required for pregnancy.</summary>
         /// <param name="ind">Female individual.</param>
         /// <returns>Energy required per day for pregnancy.</returns>
         private static double CalculatePregnancyEnergy(RuminantFemale ind)
@@ -1079,8 +1058,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="newborn">Provides the newborn value.</param>
-        /// <param name="birthWeight">Provides the birthWeight value.</param>
         public void SetProteinAndFatAtBirth(Ruminant newborn, double birthWeight = 0)
         {
             if ((newborn.Mother?.Weight?.Fetus?.Amount??0) > 0)
@@ -1096,9 +1073,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="individual">Provides the individual value.</param>
-        /// <param name="cohort">Provides the cohort value.</param>
-        /// <param name="initialWeight">Provides the initialWeight value.</param>
         public void SetInitialFatProtein(Ruminant individual, RuminantTypeCohort cohort, double initialWeight)
         {
             double pFat;
@@ -1195,10 +1169,7 @@ namespace Models.CLEM.Activities
             individual.Energy.Protein = new(pProtein * individual.Parameters.General.MJEnergyPerKgProtein);
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMPostRuminantConsumption</c> for the production of manure to be placed in uncollected manure pools of the
-        /// "manure" resource in <c>ProductResources</c>.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMPostRuminantConsumption</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMPostRuminantConsumption")]
@@ -1208,7 +1179,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Perform manure production for herd.
+        /// Provides perform manure production for herd.
         /// </summary>
         /// <param name="manureStore">Store to place manure.</param>
         /// <param name="herd">Individuals to consider.</param>
@@ -1262,8 +1233,6 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // check parameters are available for all ruminants.
@@ -1277,3 +1246,5 @@ namespace Models.CLEM.Activities
 
     }
 }
+
+

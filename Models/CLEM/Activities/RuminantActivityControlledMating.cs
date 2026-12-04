@@ -28,14 +28,22 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantActivityControlledMating : CLEMRuminantActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Cached collection of attribute list.</summary>
         private List<ISetAttribute> attributeList;
+        /// <summary>Cached value used for milking timer.</summary>
         private ActivityTimerBreedForMilking milkingTimer;
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<RuminantFemale> uniqueIndividuals;
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups;
 
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        /// <summary>Current amount to skip value.</summary>
         private int amountToSkip;
+        /// <summary>Current amount to do value.</summary>
         private int amountToDo;
 
         /// <summary>
@@ -69,8 +77,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -93,9 +99,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMInitialise</c> for any early activity initialisation.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialise")]
@@ -104,9 +108,7 @@ namespace Models.CLEM.Activities
             attributeList = [.. Structure.FindChildren<ISetAttribute>(recurse: true)];
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -124,9 +126,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Provides the list of all breeders currently available.
-        /// </summary>
+        /// <summary>Provides the list of all breeders currently available.</summary>
         /// <returns>
         /// A list of breeders available for matingto work with b.
         /// </returns>
@@ -143,8 +143,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             amountToDo = 0;
@@ -248,7 +246,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             int mated = 0;

@@ -11,7 +11,7 @@ using System.IO;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Perform a task associated with a <c>cropActivityManageProduct</c>.
+    /// Represents perform a task associated with a <c>cropActivityManageProduct</c>.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -23,15 +23,18 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Crop/CropTask.htm")]
     public class CropActivityTask: CLEMActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Indicates whether timing issue reported.</summary>
         private bool timingIssueReported = false;
+        
+        /// <summary>Cached value used for parent management activity.</summary>
         private CropActivityManageCrop parentManagementActivity;
+        
+        /// <summary>Cached value used for parent manage product activity.</summary>
         private CropActivityManageProduct parentManageProductActivity;
 
         double amountToSkip = 0;
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -51,7 +54,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -62,8 +65,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             amountToSkip = 0;
@@ -138,7 +139,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (ResourceRequestList.Count != 0)
@@ -150,8 +150,6 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             IModel follow = Parent;
@@ -172,3 +170,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

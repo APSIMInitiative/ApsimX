@@ -10,7 +10,7 @@ using Newtonsoft.Json;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Performs the purchase of other animals.
+    /// Represents performs the purchase of other animals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -23,7 +23,10 @@ namespace Models.CLEM.Activities
     public class OtherAnimalsActivityBuy : CLEMActivityBase, IHandlesActivityCompanionModels
     {
         IEnumerable<OtherAnimalsTypeCohort> cohorts = null;
+        /// <summary>Number to buy.</summary>
         private int numberToBuy = 0;
+        
+        /// <summary>Current purchase value value.</summary>
         private double purchaseValue = 0;
 
         /// <summary>
@@ -32,7 +35,7 @@ namespace Models.CLEM.Activities
         [JsonIgnore]
         public string PredictedAnimalType { get; set; } = "";
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -61,8 +64,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -112,8 +113,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NotNeeded;
@@ -163,7 +162,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler responding to <c>CLEMAnimalBuy</c> for purchases to be performed.</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalBuy</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalBuy")]
@@ -190,3 +189,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

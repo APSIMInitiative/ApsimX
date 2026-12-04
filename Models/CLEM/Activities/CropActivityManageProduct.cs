@@ -16,7 +16,7 @@ using Models.CLEM.DataReaders;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Peform management of a crop product (crop or harvest type) associated with a <c>CropActivityManageCrop</c>.
+    /// Represents peform management of a crop product (crop or harvest type) associated with a <c>CropActivityManageCrop</c>.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -30,22 +30,44 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Crop/ManageCropProduct.htm")]
     public class CropActivityManageProduct: CLEMActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [JsonIgnore]
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
+        
+        /// <summary>Represents the <c>simulation</c> value.</summary>
         [JsonIgnore]
         [Link]
         private readonly Simulation simulation = null;
 
+        /// <summary>Cached value used for file crop.</summary>
         private IFileCrop fileCrop;
+        
+        /// <summary>Cached value used for parent management activity.</summary>
         private CropActivityManageCrop parentManagementActivity;
+        
+        /// <summary>Cached value used for limiter.</summary>
         private ActivityCarryLimiter limiter;
+        
+        /// <summary>Indicates whether rotation ready.</summary>
         private bool rotationReady = false;
+        
+        /// <summary>Text value used for add reason.</summary>
         private string addReason = "Harvest";
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip;
+        
+        /// <summary>Represents the <c>previous</c> value.</summary>
         private (int? previous, int? first, int? current, int? last) harvestOffset;
+        
+        /// <summary>Represents the <c>previous</c> value.</summary>
         private (CropDataType previous, CropDataType first, CropDataType current, CropDataType next, CropDataType last) harvests = (null, null, null, null, null);
+        
+        /// <summary>Current stocking rate summed value.</summary>
         private double stockingRateSummed = 0;
 
         /// <summary>
@@ -72,7 +94,7 @@ namespace Models.CLEM.Activities
         public string StoreItemName { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating the style used to add new product to the store.
+        /// Gets or sets a value specifying the style used to add new product to the store.
         /// </summary>
         [Description("Add new product style")]
         public AddNewCropProductStyle AddProductStyle { get; set; } = AddNewCropProductStyle.Add;
@@ -150,19 +172,19 @@ namespace Models.CLEM.Activities
         public double AmountAvailableForHarvest { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether flagged harvest types have been provided.
+        /// Gets or sets a value specifying whether flagged harvest types have been provided.
         /// </summary>
         [JsonIgnore]
         public bool HarvestTagsUsed { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether currently inside a multi-harvest sequence.
+        /// Gets or sets a value specifying whether currently inside a multi-harvest sequence.
         /// </summary>
         [JsonIgnore]
         public bool InsideMultiHarvestSequence { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether this crop is currently being managed in cropping system e.g. rotation.
+        /// Gets or sets a value specifying whether this crop is currently being managed in cropping system e.g. rotation.
         /// </summary>
         [JsonIgnore]
         public bool CurrentlyManaged { get; set; } = true;
@@ -176,8 +198,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -197,7 +217,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -242,10 +262,7 @@ namespace Models.CLEM.Activities
             HarvestTagsUsed = HarvestData.Any(a => a.HarvestType != "");
         }
 
-        /// <summary>
-        /// An event handler responding to <c>FinalInitialise</c> for arrange any final checks after resources and
-        /// activities have been initialised.
-        /// </summary>
+        /// <summary>An event handler responding to <c>FinalInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("FinalInitialise")]
@@ -285,10 +302,7 @@ namespace Models.CLEM.Activities
         public (CropDataType previous, CropDataType first, CropDataType current, CropDataType last) Harvests { get; set; }
         // ToDo: check that this property is needed. It might have been added for reporting.
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMEndOfTimeStep</c> for arrange any outstanding rotation at the end of
-        /// the current time step.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMEndOfTimeStep</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMEndOfTimeStep")]
@@ -301,10 +315,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMStartOfTimeStep</c> for get the next harvest date from the the harvest
-        /// data list.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMStartOfTimeStep")]
@@ -420,7 +431,7 @@ namespace Models.CLEM.Activities
             return date.Year * 12 + date.Month;
         }
 
-        /// <summary>An event handler responding to <c>CLEMUpdatePasture</c> for perform this activitty.</summary>
+        /// <summary>An event handler responding to <c>CLEMUpdatePasture</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMUpdatePasture")]
@@ -433,9 +444,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMDoCutAndCarry</c> for undertake cut and carry for the harvest.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMDoCutAndCarry</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMDoCutAndCarry")]
@@ -449,9 +458,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMCalculateEcologicalState</c> for calculate ecological indicators.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMCalculateEcologicalState</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         /// <remarks>
@@ -479,8 +486,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             AmountHarvested = 0;
@@ -584,7 +589,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NoTask;
@@ -653,8 +657,6 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (Parent.GetType() != typeof(CropActivityManageCrop) && Parent.GetType() != typeof(CropActivityManageProduct))
@@ -687,7 +689,7 @@ namespace Models.CLEM.Activities
     }
 
     /// <summary>
-    /// Style for adding new product from input files.
+    /// Represents style for adding new product from input files.
     /// </summary>
     public enum AddNewCropProductStyle
     {
@@ -701,3 +703,5 @@ namespace Models.CLEM.Activities
         Replace
     }
 }
+
+

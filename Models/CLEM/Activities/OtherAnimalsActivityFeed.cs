@@ -13,7 +13,7 @@ using Docker.DotNet.Models;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Performs feeding of other animals based on a feeding style.
+    /// Represents performs feeding of other animals based on a feeding style.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -26,7 +26,9 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/OtherAnimals/OtherAnimalsActivityFeed.htm")]
     public class OtherAnimalsActivityFeed : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<OtherAnimalsGroup> filterGroups;
+        /// <summary>Cached value used for other animals.</summary>
         private OtherAnimals otherAnimals;
         int numberToDo = 0;
         double feedEstimated = 0;
@@ -40,7 +42,7 @@ namespace Models.CLEM.Activities
         public string FeedTypeName { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating the feeding style to use.
+        /// Gets or sets a value specifying the feeding style to use.
         /// </summary>
         [Description("Feeding style to use")]
         [System.ComponentModel.DefaultValueAttribute(OtherAnimalsFeedActivityTypes.SpecifiedDailyAmount)]
@@ -64,7 +66,7 @@ namespace Models.CLEM.Activities
         [JsonIgnore]
         public List<OtherAnimalsTypeCohort> CohortsToBeFed { get; set; }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -76,8 +78,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -113,8 +113,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NotNeeded;
@@ -150,7 +148,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (feedEstimated > 0)

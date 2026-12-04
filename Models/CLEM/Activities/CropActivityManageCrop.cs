@@ -12,7 +12,7 @@ using Models.CLEM.Extras;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Performs management of a crop or rotation of crops in a specified area of the farm.
+    /// Provides management of a crop, or rotation of crops, in a specified area of the farm.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -28,7 +28,10 @@ namespace Models.CLEM.Activities
         associationStyles: [ModelAssociationStyle.Child])]
     public class CropActivityManageCrop: CLEMActivityBase, IValidatableObject, IPastureManager
     {
+        /// <summary>Current current crop index value.</summary>
         private int currentCropIndex = 0;
+        
+        /// <summary>Number of crops.</summary>
         private int numberOfCrops = 0;
 
         /// <summary>
@@ -47,7 +50,7 @@ namespace Models.CLEM.Activities
         public double AreaRequested { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether unallocated land should be used for this field.
+        /// Gets or sets a value specifying whether unallocated land should be used for this field.
         /// </summary>
         [Description("Use unallocated land")]
         public bool UseAreaAvailable { get; set; }
@@ -67,7 +70,7 @@ namespace Models.CLEM.Activities
         [JsonIgnore]
         public LandType LinkedLandItem { get; set; }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -85,9 +88,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>FinalInitialise</c> for perform any final initialisation of the activity.
-        /// </summary>
+        /// <summary>An event handler responding to <c>FinalInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("FinalInitialise")]
@@ -141,9 +142,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Performs adjustment of the area planted if the crop has an area planted multiplier.
-        /// </summary>
+        /// <summary>Performs adjustment of the area planted if the crop has an area planted multiplier.</summary>
         /// <param name="cropProduct">The crop product details to define final land area.</param>
         private void AdjustLand(CropActivityManageProduct cropProduct)
         {
@@ -198,10 +197,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>Completed</c> for override the base class method to allow for clean up of
-        /// event handlers.
-        /// </summary>
+        /// <summary>An event handler responding to <c>Completed</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Completed")]
@@ -211,10 +207,7 @@ namespace Models.CLEM.Activities
                 LinkedLandItem.TransactionOccurred -= LinkedLandItem_TransactionOccurred;
         }
 
-        /// <summary>
-        /// Event handlerresponding to land type transactions to adjusts the area of land available for this
-        /// crop when <c>UseAreaAvailable</c> is set to true.
-        /// </summary>
+        /// <summary>Provides event handlerresponding to land type transactions to adjusts the area of land available for this crop when <c>UseAreaAvailable</c> is set to true.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void LinkedLandItem_TransactionOccurred(object sender, EventArgs e)
@@ -223,7 +216,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NoTask;
@@ -233,8 +225,6 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             var cropProductChildren = Children.OfType<CropActivityManageProduct>();
@@ -246,3 +236,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

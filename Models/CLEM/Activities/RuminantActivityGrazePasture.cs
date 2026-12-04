@@ -28,14 +28,21 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Ruminant/RuminantGraze.htm")]
     public class RuminantActivityGrazePasture : CLEMRuminantActivityBase, IValidatableObject
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link]
         private readonly CLEMEvents events = null;
+        
+        /// <summary>Cached collection of graze herd children.</summary>
         private IEnumerable<RuminantActivityGrazePastureHerd> grazeHerdChildren;
+        
+        /// <summary>Cached value used for total needed daily.</summary>
         private double[] totalNeededDaily;
+        
+        /// <summary>Cached value used for total requested time step.</summary>
         private double[] totalRequestedTimeStep;
 
         /// <summary>
-        /// Gets or sets number of hours grazed.
+        /// Gets or sets the number of hours grazed.
         /// </summary>
         /// <remarks>
         /// Number of hours grazed based on 8 hour grazing days.
@@ -87,9 +94,7 @@ namespace Models.CLEM.Activities
             Resources = grazeAll.Resources;
         }
 
-        /// <summary>
-        /// An event handler responding to <c>Commencing</c> for the dynamic creation of herd grazing activity components.
-        /// </summary>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         /// <remarks>
@@ -166,8 +171,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             // generate pool groups based on available pasture in the graze food store pools
@@ -218,7 +221,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (Status != ActivityStatus.Partial && Status != ActivityStatus.Critical)
@@ -230,8 +232,6 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (GrazeFoodStoreTypeName.Contains('.'))
@@ -246,3 +246,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

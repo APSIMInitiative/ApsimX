@@ -21,16 +21,22 @@ namespace Models.CLEM.Activities
     [Description("This is the Ruminant specific version of the CLEM Activity Base Class and should not be used directly.")]
     public abstract class CLEMRuminantActivityBase : CLEMActivityBase
     {
+        /// <summary>Represents the <c>reportedRestrictedBreed</c> value.</summary>
         private readonly bool reportedRestrictedBreed = false;
+        
+        /// <summary>Indicates whether reported restricted herd.</summary>
         private bool reportedRestrictedHerd = false;
+        
+        /// <summary>Indicates whether allow multiple breeds.</summary>
         private bool allowMultipleBreeds;
+        
+        /// <summary>Indicates whether allow multiple herds.</summary>
         private bool allowMultipleHerds;
+        
+        /// <summary>Indicates whether multiple herds.</summary>
         private bool multipleHerds = false;
 
-        /// <summary>
-        /// Gets or sets the list of filters (<c>RuminantActivityGroup</c>) that define the herd at the
-        /// location of this activity in the simulation tree.
-        /// </summary>
+        /// <summary>Gets or sets the list of filters (<c>RuminantActivityGroup</c>) that define the herd at the location of this activity in the simulation tree.</summary>
         [JsonIgnore]
         private List<RuminantActivityGroup> HerdFilters { get; set; }
 
@@ -73,9 +79,7 @@ namespace Models.CLEM.Activities
             DetermineHerdName();
         }
 
-        /// <summary>
-        /// Provides the set herd filters relating to the activity storing them in the HerdFilters property.
-        /// </summary>
+        /// <summary>Provides the set herd filters relating to the activity storing them in the HerdFilters property.</summary>
         private void GetHerdFilters()
         {
             HerdFilters = [];
@@ -189,7 +193,7 @@ namespace Models.CLEM.Activities
         /// <param name="includeCheckHerdMeetsCriteria">
         /// A value specifying whether to perform check and report issues. Only once per activity. Default is false.
         /// </param>
-        /// <returns>Provides the resulting value.</returns>
+        /// <returns>The resulting value.</returns>
         public IEnumerable<Ruminant> CurrentHerd(bool includeCheckHerdMeetsCriteria = false)
         {
             if (HerdFilters == null)
@@ -216,9 +220,7 @@ namespace Models.CLEM.Activities
             return herd;
         }
 
-        /// <summary>
-        /// Determines the herd name from individuals available, filter details or resources.
-        /// </summary>
+        /// <summary>Determines the herd name from individuals available, filter details or resources.</summary>
         private void DetermineHerdName()
         {
             // This approach currently assumes the herd is defined in initial cohorts or the activity filter groups provided.
@@ -310,9 +312,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Performs checks on the single breed and herd status of herd.
-        /// </summary>
+        /// <summary>Performs checks on the single breed and herd status of herd.</summary>
         private void CheckHerd()
         {
             IEnumerable<Ruminant> herd = CurrentHerd(false);

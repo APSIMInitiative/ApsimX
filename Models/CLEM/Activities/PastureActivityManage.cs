@@ -29,18 +29,31 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Pasture/ManagePasture.htm")]
     public class PastureActivityManage: CLEMActivityBase, IValidatableObject, IPastureManager, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
+        
+        /// <summary>Represents the <c>zoneCLEM</c> value.</summary>
         [Link]
         private readonly ZoneCLEM zoneCLEM = null;
 
+        /// <summary>Current units of area2 ha value.</summary>
         private double unitsOfArea2Ha;
+        
+        /// <summary>Cached value used for file pasture.</summary>
         private IFilePasture filePasture = null;
+        
+        /// <summary>Text value used for soil index.</summary>
         private string soilIndex = "0"; // obtained from LandType used
+        /// <summary>Current stocking rate summed value.</summary>
         private double stockingRateSummed;  //summed since last Ecological Calculation.
+        /// <summary>Represents the <c>ha2sqkm</c> value.</summary>
         private readonly double ha2sqkm = 0.01; //convert ha to square km
+        /// <summary>Cached collection of pasture data list.</summary>
         private List<PastureDataType> pastureDataList;
+        /// <summary>Cached value used for relationship lc.</summary>
         private Relationship relationshipLC;
+        /// <summary>Cached value used for relationship gba.</summary>
         private Relationship relationshipGBA;
 
         /// <summary>
@@ -49,6 +62,7 @@ namespace Models.CLEM.Activities
         [Description("Land type to use")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Land type where pasture is located required")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(Land) } })]
+        
         public string LandTypeNameToUse { get; set; }
 
         /// <summary>
@@ -59,7 +73,7 @@ namespace Models.CLEM.Activities
         public double AreaRequested { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether to use all unallocated land.
+        /// Gets or sets a value specifying whether to use all unallocated land.
         /// </summary>
         [Description("Use Land type's unallocated land")]
         public bool UseAreaAvailable { get; set; }
@@ -126,8 +140,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -143,9 +155,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMInitialiseResource</c> for the initialisation of this activity.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseResource")]
@@ -266,9 +276,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>Completed</c> for allow for clean up.
-        /// </summary>
+        /// <summary>An event handler responding to <c>Completed</c> for handling the event.</summary>
         /// <param name="sender">Provides the sender value.</param>
         /// <param name="e">Provides the e value.</param>
         [EventSubscribe("Completed")]
@@ -280,7 +288,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler responding to <c>CLEMUpdatePasture</c> for allow us to get next supply of pasture.</summary>
+        /// <summary>An event handler responding to <c>CLEMUpdatePasture</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMUpdatePasture")]
@@ -340,10 +348,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMCalculateEcologicalState</c> for the calculation of
-        /// ecological indicators.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMCalculateEcologicalState</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMCalculateEcologicalState")]
@@ -448,9 +453,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Provides all the Pasture Data from today to the next Ecological Calculation from the Pasture File.
-        /// </summary>
+        /// <summary>Provides all the Pasture Data from today to the next Ecological Calculation from the Pasture File.</summary>
         private void GetPastureDataList_TodayToNextEcologicalCalculation()
         {
             // In IAT it only updates the GrassBA, LandCon and StockingRate (Ecological Indicators)
@@ -461,15 +464,13 @@ namespace Models.CLEM.Activities
                LinkedNativeFoodType.CurrentEcologicalIndicators.GrassBasalArea, LinkedNativeFoodType.CurrentEcologicalIndicators.LandConditionIndex, LinkedNativeFoodType.CurrentEcologicalIndicators.StockingRate, events.Clock.Today.AddDays(1), events.EcologicalIndicatorsCalculationInterval);
         }
 
-        /// <summary>
-        /// An event handler to listen for changes in land area.
-        /// </summary>
+        /// <summary>Provides an event handler to listen for changes in land area.</summary>
         /// <remarks>
         /// This allows this activity to dynamically respond to changes in land available when use available area is
         /// selected.
         /// </remarks>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         private void LinkedLandItem_TransactionOccurred(object sender, EventArgs e)
         {
             Area = LinkedLandItem.AmountAvailable;
@@ -477,8 +478,6 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (relationshipLC == null)
@@ -517,3 +516,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

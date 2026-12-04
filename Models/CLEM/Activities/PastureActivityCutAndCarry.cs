@@ -26,12 +26,23 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Pasture/CutAndCarry.htm")]
     public class PastureActivityCutAndCarry : CLEMRuminantActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
+        
+        /// <summary>Cached value used for pasture.</summary>
         private GrazeFoodStoreType pasture;
+        
+        /// <summary>Cached value used for food store.</summary>
         private AnimalFoodStoreType foodStore;
+        
+        /// <summary>Cached value used for limiter.</summary>
         private ActivityCarryLimiter limiter;
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip;
 
         /// <summary>
@@ -51,7 +62,7 @@ namespace Models.CLEM.Activities
         public string AnimalFoodStoreName { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating the style to determine amount to cut and carry.
+        /// Gets or sets a value specifying the style to determine amount to cut and carry.
         /// </summary>
         [System.ComponentModel.DefaultValueAttribute(RuminantFeedActivityTypes.SpecifiedDailyAmount)]
         [Description("Cut and carry amount type")]
@@ -85,7 +96,7 @@ namespace Models.CLEM.Activities
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -112,8 +123,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -129,11 +138,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMDoCutAndCarry</c> for the actions of performing cut and carry.
-        /// </summary>
-        /// <param name="sender">The sender.</param>
-        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+        /// <inheritdoc/>
         [EventSubscribe("CLEMDoCutAndCarry")]
         protected override void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
@@ -141,8 +146,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             amountToSkip = 0;
@@ -217,7 +220,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (amountToDo > 0)
@@ -246,3 +248,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

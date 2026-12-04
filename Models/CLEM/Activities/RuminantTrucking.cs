@@ -26,11 +26,22 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantTrucking : CLEMRuminantActivityBase, IHandlesActivityCompanionModels, IActivityCompanionModel
     {
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Current parent number to do value.</summary>
         private int parentNumberToDo;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups;
+        
+        /// <summary>Cached collection of individuals to be trucked.</summary>
         private List<Ruminant> individualsToBeTrucked;
+        
+        /// <summary>Cached value used for parent buy sell activity.</summary>
         private RuminantActivityBuySell parentBuySellActivity;
+        
+        /// <summary>Represents the <c>trucks</c> value.</summary>
         private (double trucks, double loadUnits, double vehicleMass, double payload, int individualsTransported) truckDetails;
 
         /// <inheritdoc/>
@@ -121,10 +132,7 @@ namespace Models.CLEM.Activities
         [JsonIgnore]
         public string Measure { get; set; }
 
-        /// <summary>
-        /// The relationship to calculate proportion of load per individual loading unit load limit (individuals,
-/// weight, floor area).
-        /// </summary>
+        /// <summary>The relationship to calculate proportion of load per individual loading unit load limit (individuals, weight, floor area).</summary>
         [JsonIgnore]
         private Relationship weightToNumberPerLoadUnit;
 
@@ -143,8 +151,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -193,9 +199,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMInitialiseActivity</c> for activity initialisation.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -215,8 +219,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             ResourceRequestList.Clear();
@@ -281,9 +283,7 @@ namespace Models.CLEM.Activities
             return ResourceRequestList;
         }
 
-        /// <summary>
-        /// Calculate trucks and loads required.
-        /// </summary>
+        /// <summary>Calculate trucks and loads required.</summary>
         /// <returns>
         /// A tuple with transport details (# trucks, # loadUnits, vehicle mass, payload, # individuals transported).
         /// </returns>
@@ -428,7 +428,6 @@ namespace Models.CLEM.Activities
 
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (parentNumberToDo > 0)
@@ -462,3 +461,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

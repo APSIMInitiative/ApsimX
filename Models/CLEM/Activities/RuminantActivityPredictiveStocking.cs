@@ -15,7 +15,7 @@ using APSIM.Numerics;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Performs herd destocking using forecast pasture availability.
+    /// Represents performs herd destocking using forecast pasture availability.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -32,20 +32,36 @@ namespace Models.CLEM.Activities
     [ModelAssociations(associatedModels: [typeof(RuminantParametersGeneral)], associationStyles: [ModelAssociationStyle.DescendentOfRuminantType])]
     public class RuminantActivityPredictiveStocking: CLEMRuminantActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Number to skip.</summary>
         private int numberToSkip = 0;
+        
+        /// <summary>Number to do.</summary>
         private int numberToDo = 0;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip = 0;
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo = 0;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups = [];
+        
+        /// <summary>Represents the <c>paddockName</c> value.</summary>
         private List<(string paddockName, double number, double AE, double AeShortfall)> paddockShortfalls;
+        
+        /// <summary>Cached collection of paddocks.</summary>
         private IEnumerable<GrazeFoodStoreType> paddocks;
 
         /// <summary>
-        /// Gets or sets the last month for assessing dry season feed requirements.
+        /// Gets or sets a value specifying the last month for assessing dry season feed requirements.
         /// </summary>
         [Description("Last month for assessing dry season feed requirements")]
         [Required, Month]
@@ -82,7 +98,7 @@ namespace Models.CLEM.Activities
         public double AeDestocked { get; private set; }
 
         /// <summary>
-        /// Gets destock shortfall.
+        /// Gets the destock shortfall.
         /// </summary>
         public double AeShortfall { get {return AeToDestock - AeDestocked; } }
 
@@ -95,8 +111,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -117,7 +131,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -136,9 +150,7 @@ namespace Models.CLEM.Activities
             paddockShortfalls = [];
         }
 
-        /// <summary>An event handler responding to <c>CLEMAnimalStock</c> for any stock changes.</summary>
-        /// <param name="sender">The sender.</param>
-        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+        /// <inheritdoc/>
         [EventSubscribe("CLEMAnimalStock")]
         protected override void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
@@ -146,8 +158,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             paddockShortfalls.Clear();
@@ -279,7 +289,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             double amountDone = amountToDo - amountToSkip;
@@ -327,10 +336,11 @@ namespace Models.CLEM.Activities
         public event EventHandler ReportStatus;
 
         /// <inheritdoc/>
-        /// <param name="e">Provides the e value.</param>
         protected void OnReportStatus(EventArgs e)
         {
             ReportStatus?.Invoke(this, e);
         }
     }
 }
+
+

@@ -11,7 +11,7 @@ using Models.CLEM.Interfaces;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Perform off-farm work.
+    /// Represents perform off-farm work.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -25,6 +25,7 @@ namespace Models.CLEM.Activities
     [Version(1, 0, 1, "")]
     public class LabourActivityOffFarm: CLEMActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Cached value used for bank type.</summary>
         private FinanceType bankType;
 
         /// <summary>
@@ -35,8 +36,6 @@ namespace Models.CLEM.Activities
         public string BankAccountName { get; set; }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -51,7 +50,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -61,8 +60,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             // provide updated measure for companion models
@@ -78,7 +75,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             // days provided from labour set in the requests in the resourceRequestList
@@ -92,8 +88,6 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (bankType == null && Resources.FindResource<Finance>() != null)
@@ -117,3 +111,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

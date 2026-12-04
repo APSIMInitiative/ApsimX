@@ -32,18 +32,30 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Ruminant/RuminantPurchase.htm")]
     public class RuminantActivityPurchase : CLEMRuminantActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Text value used for graze store.</summary>
         private string grazeStore = "";
+        
+        /// <summary>Cached value used for number to stock.</summary>
         private Relationship numberToStock;
+        
+        /// <summary>Cached value used for food store.</summary>
         private GrazeFoodStoreType foodStore;
+        
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        
+        /// <summary>Cached value used for rum type to use.</summary>
         private RuminantType rumTypeToUse;
 
         /// <summary>
-        /// Gets or sets name of pasture where to place purchased individuals.
+        /// Gets or sets the name of pasture where to place purchased individuals.
         /// </summary>
         [Description("GrazeFoodStore (paddock) to place purchases in")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Not specified - general yards", typeof(GrazeFoodStore) } })]
@@ -51,7 +63,7 @@ namespace Models.CLEM.Activities
         public string GrazeFoodStoreName { get; set; }
 
         /// <summary>
-        /// Gets or sets tag label to assign to these purchases.
+        /// Gets or sets the tag label to assign to these purchases.
         /// </summary>
         [Description("Label of tag to assign")]
         public string TagLabel { get; set; }
@@ -76,8 +88,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -101,7 +111,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -132,11 +142,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMAnimalManage</c> for arrange purchase requests.
-        /// </summary>
-        /// <param name="sender">The sender.</param>
-        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+        /// <inheritdoc/>
         [EventSubscribe("CLEMAnimalManage")]
         protected override void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
@@ -144,8 +150,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             numberToSkip = 0;
@@ -190,7 +194,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (numberToDo - numberToSkip > 0)
@@ -225,8 +228,6 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // check that a RuminantTypeCohort is supplied to identify trade individuals.
@@ -277,3 +278,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

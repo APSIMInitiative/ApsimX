@@ -12,7 +12,7 @@ using System.Linq;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Manages all activities available.
+    /// Provides management for all activities available to the farm.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -26,8 +26,13 @@ namespace Models.CLEM.Activities
     [ModelAssociations(singleInstance: true)]
     public class ActivitiesHolder: CLEMModel, IValidatableObject
     {
+        /// <summary>Provides the time step folder for activities performed reporting.</summary>
         private readonly ActivityFolder timeStep = new() { Name = "TimeStep", Status = ActivityStatus.NoTask };
+
+        /// <summary>Next unique activity Id.</summary>
         private int nextUniqueID = 1;
+
+        /// <summary>A value indicating whether activities performed reporting occurs.</summary>
         private bool foundReportActivitiesPerformed = false;
 
         /// <summary>
@@ -56,7 +61,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Gets or sets arguments used by the previous activity performed event call.
+        /// Gets or sets the arguments used by the previous activity performed event call.
         /// </summary>
         [JsonIgnore]
         public ActivityPerformedEventArgs LastActivityPerformed { get; set; }
@@ -105,9 +110,7 @@ namespace Models.CLEM.Activities
         }
 
 
-        /// <summary>
-        /// An event handler responding to <c>Commencing</c> for assign CLEM GuID and reset status of all activities.
-        /// </summary>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Commencing")]
@@ -122,10 +125,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMEndOfTimeStep</c> for call the <c>ReportAllActivityStatus</c> method
-        /// at the end of a CLEM time step.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMEndOfTimeStep</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMEndOfTimeStep")]
@@ -137,10 +137,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMValidate</c> for calling the <c>ReportAllActivityStatus</c> method
-        /// after CLEM has completed its initialisation.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMValidate</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMValidate")]
@@ -153,9 +150,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Performs reporting of activity status and details for ActivityPerformed events.
-        /// </summary>
+        /// <summary>Performs reporting of activity status and details for ActivityPerformed events.</summary>
         /// <param name="fromSetup">A value specifying whether this is being called from the setup phase.</param>
         private void ReportAllActivityStatus(bool fromSetup = false)
         {
@@ -181,7 +176,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Raise an activity performed event.
+        /// Provides raise an activity performed event.
         /// </summary>
         /// <param name="e">The <see cref="ActivityPerformedEventArgs"/> instance containing the event data.</param>
         public void ReportActivityPerformed(ActivityPerformedEventArgs e)
@@ -191,7 +186,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Raise an activity shortfall event.
+        /// Provides raise an activity shortfall event.
         /// </summary>
         /// <param name="e">The <see cref="ResourceRequestEventArgs"/> instance containing the event data.</param>
         public void ReportActivityShortfall(ResourceRequestEventArgs e)
@@ -203,8 +198,6 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // ensure all folders are not APSIM folders

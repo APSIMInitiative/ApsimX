@@ -14,7 +14,7 @@ using APSIM.Core;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Performs the feeding of people (<c>Labour</c>) based on a feeding style.
+    /// Represents performs the feeding of people (<c>Labour</c>) based on a feeding style.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -27,15 +27,29 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Labour/LabourActivityFeed.htm")]
     public class LabourActivityFeed : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<LabourFeedGroup> filterGroups;
+        
+        /// <summary>Cached collection of population.</summary>
         private IEnumerable<LabourType> population;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<LabourType> uniqueIndividuals;
+        
+        /// <summary>Represents the <c>LabourType</c> value.</summary>
         private List<(LabourType, double)> indFed;
+        
+        /// <summary>Cached value used for resource request.</summary>
         private ResourceRequest resourceRequest;
 
         /// <summary>
@@ -47,7 +61,7 @@ namespace Models.CLEM.Activities
         public string FeedTypeName { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating the feeding style to use.
+        /// Gets or sets a value specifying the feeding style to use.
         /// </summary>
         [System.ComponentModel.DefaultValueAttribute(LabourFeedActivityTypes.SpecifiedDailyAmountPerAE)]
         [Description("Feeding style to use")]
@@ -67,8 +81,6 @@ namespace Models.CLEM.Activities
         public IEnumerable<LabourType> IndividualsToBeFed { get; private set; }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -96,7 +108,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -160,8 +172,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             List<ResourceRequest> resourceRequests = [];
@@ -246,7 +256,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             // check for shortfall in request to apply to feeding
@@ -269,3 +278,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

@@ -41,30 +41,32 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantActivityBreed : CLEMRuminantActivityBase
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Cached value used for controlled mating.</summary>
         private RuminantActivityControlledMating controlledMating = null;
+        
+        /// <summary>Provides the <c>conceptionArgs</c> operation.</summary>
         private readonly ConceptionStatusChangedEventArgs conceptionArgs = new();
 
-        /// <summary>
-        /// Provides a value indicating if Controlled Mating is in use.
-        /// </summary>
+        /// <summary>Gets a value indicating whether a value indicating if Controlled Mating is in use.</summary>
         private bool UseControlledMating { get { return (controlledMating != null && controlledMating.ActivityEnabled); } }
 
         /// <summary>
-        /// Gets or sets the number of individuals that conceived in the time step.
+        /// Gets the number of individuals that conceived in the time step.
         /// </summary>
         public int NumberConceived { get; private set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether to infer pregnancy status at startup.
+        /// Gets or sets a value specifying whether to infer pregnancy status at startup.
         /// </summary>
         [Description("Infer pregnancy status at startup")]
         [Required]
         public bool InferStartupPregnancy { get; set; }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -210,7 +212,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for reset activity-determined conception rates.</summary>
+        /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMStartOfTimeStep")]
@@ -223,7 +225,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler responding to <c>CLEMAnimalBreeding</c> for perform herd breeding.</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalBreeding</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalBreeding")]
@@ -427,11 +429,10 @@ namespace Models.CLEM.Activities
             }
         }
 
+        /// <summary>Current last join index value.</summary>
         private int lastJoinIndex = 0;
 
-        /// <summary>
-        /// Determines whether a new joining male is needed based on servicing count.
-        /// </summary>
+        /// <summary>Determines whether a new joining male is needed based on servicing count.</summary>
         /// <param name="joiningsPerMale">Number of joinings permitted for each male.</param>
         /// <param name="numberServiced">Number of females already serviced.</param>
         /// <returns>True if a different joining male is required for the current servicing index, otherwise false.</returns>
@@ -449,9 +450,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Add the available male attributes to the female store at mating using attributes supplied by controlled mating.
-        /// </summary>
+        /// <summary>Provides add the available male attributes to the female store at mating using attributes supplied by controlled mating.</summary>
         /// <param name="female">The female breeder successfully mated.</param>
         /// <param name="maleAttributes">A list of available male attributes setters.</param>
         /// <param name="newMale">Create new instance (T) or use last created (F).</param>
@@ -464,9 +463,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Add the male attributes to the female attribute store at mating.
-        /// </summary>
+        /// <summary>Provides add the male attributes to the female attribute store at mating.</summary>
         /// <param name="female">The female breeder successfully mated.</param>
         /// <param name="male">The mated male.</param>
         private void AddMalesAttributeDetails(RuminantFemale female, Ruminant male)
@@ -480,9 +477,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Set female attributes.
-        /// </summary>
+        /// <summary>Provides set female attributes.</summary>
         /// <param name="female">The female individual ruminant.</param>
         /// <param name="femaleAttribute">The attribute from female.</param>
         /// <param name="maleAttribute">The attribute from male.</param>
@@ -529,9 +524,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Determine the conception rate for a female.
-        /// </summary>
+        /// <summary>Provides determine the conception rate for a female.</summary>
         /// <param name="female">The individual female ruminant.</param>
         /// <param name="status">Returns conception status.</param>
         /// <returns>Conception rate.</returns>
@@ -573,3 +566,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

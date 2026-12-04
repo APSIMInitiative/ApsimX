@@ -26,11 +26,22 @@ namespace Models.CLEM.Activities
     [Version(1, 0, 1, "")]
     public class ResourceActivityBuy : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Current units to do value.</summary>
         private double unitsToDo;
+        
+        /// <summary>Current units to skip value.</summary>
         private double unitsToSkip;
+        
+        /// <summary>Cached value used for price.</summary>
         private ResourcePricing price;
+        
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount;
+        
+        /// <summary>Cached value used for resource to buy.</summary>
         private IResourceType resourceToBuy;
+        
+        /// <summary>Cached value used for market request.</summary>
         private ResourceRequest marketRequest = null;
 
         /// <summary>
@@ -56,7 +67,7 @@ namespace Models.CLEM.Activities
         [Required, GreaterThanEqualValue(0)]
         public double Units { get; set; }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -82,8 +93,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -101,8 +110,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             unitsToSkip = 0;
@@ -186,7 +193,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (unitsToDo - unitsToSkip > 0)
@@ -197,3 +203,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

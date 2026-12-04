@@ -11,7 +11,7 @@ using System.Linq;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Performs payment for all hired labour undertaken.
+    /// Represents performs payment for all hired labour undertaken.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -24,11 +24,20 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Labour/PayHiredLabour.htm")]
     public class LabourActivityPayHired : CLEMActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>clock</c> value.</summary>
         [Link]
         private readonly IClock clock = null;
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip;
+        
+        /// <summary>Text value used for task.</summary>
         private string task = "";
+        
+        /// <summary>Cached value used for labour.</summary>
         private Labour labour;
 
         /// <summary>
@@ -40,8 +49,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -62,9 +69,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -73,10 +78,7 @@ namespace Models.CLEM.Activities
             labour = Resources.FindResourceGroup<Labour>();
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMStartOfTimeStep</c> for initialise details at the start of the time
-        /// step.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMStartOfTimeStep")]
@@ -87,10 +89,7 @@ namespace Models.CLEM.Activities
             ManageActivityResourcesAndTasks("labour available");
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMHerdSummary</c> for initialise details after labour has been allocated
-        /// during the time step.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMHerdSummary</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMHerdSummary")]
@@ -102,8 +101,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             amountToSkip = 0;
@@ -160,7 +157,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (amountToDo > 0)
@@ -169,7 +165,7 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <summary>
-        /// Custom validation for the component.
+        /// Provides custom validation for the component.
         /// </summary>
         /// <param name="validationContext">The validation context.</param>
         /// <returns>A list of validation results.</returns>
@@ -205,3 +201,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

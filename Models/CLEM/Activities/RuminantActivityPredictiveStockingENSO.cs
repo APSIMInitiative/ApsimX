@@ -17,7 +17,7 @@ using APSIM.Numerics;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Performs herd adjustments using predictive stocking and ENSO predictions.
+    /// Represents performs herd adjustments using predictive stocking and ENSO predictions.
     /// </summary>
     /// <remarks>
     /// Note: This component is not fully checked and should be fully tested before use.
@@ -33,29 +33,52 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Ruminant/RuminantPredictiveStockingENSO.htm")]
     public class RuminantActivityPredictiveStockingENSO: CLEMRuminantActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>clock</c> value.</summary>
         [Link]
         private readonly IClock clock = null;
+        
+        /// <summary>Cached value used for pasture to stocking change el nino.</summary>
         private Relationship pastureToStockingChangeElNino;
+        
+        /// <summary>Cached value used for pasture to stocking change la nina.</summary>
         private Relationship pastureToStockingChangeLaNina;
 
+        /// <summary>Current restock to skip value.</summary>
         private double restockToSkip = 0;
+        
+        /// <summary>Current restock to do value.</summary>
         private double restockToDo = 0;
+        
+        /// <summary>Current destock to skip value.</summary>
         private double destockToSkip = 0;
+        
+        /// <summary>Current destock to do value.</summary>
         private double destockToDo = 0;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups = [];
+        
+        /// <summary>Represents the <c>paddockName</c> value.</summary>
         private List<(string paddockName, double AE, double AeChange)> paddockChanges;
+        
+        /// <summary>Cached collection of paddocks.</summary>
         private IEnumerable<GrazeFoodStoreType> paddocks;
+        
+        /// <summary>Name used for full file.</summary>
         private string fullFilename;
+        
+        /// <summary>Represents the <c>DateTime</c> value.</summary>
         private Dictionary<DateTime, double> ForecastSequence;
 
         /// <summary>
-        /// Gets or sets name of file containing SOI measure from BOM http://www.bom.gov.au/climate/influences/timeline/.
+        /// Gets or sets the name of file containing SOI measure from BOM http://www.bom.gov.au/climate/influences/timeline/.
         /// </summary>
         /// <remarks>
-        /// The file should contain monthly SOI values with the format:
-        /// Year Jan Feb Mar
-/// 1876 11  0.2 -3  +ve LaNina -ve El Nino.
+        /// The file should contain monthly SOI values with the format: Year Jan Feb Mar 1876 11 0.2 -3 +ve LaNina -ve
+        /// El Nino.
         /// </remarks>
         [Description("SOI monthly data file")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "SOI monthly data filename required")]
@@ -127,10 +150,8 @@ namespace Models.CLEM.Activities
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>
-        /// Predict the ENSO measures.
-        /// </summary>
-        /// <returns>Provides the <see cref="ENSOState"/> value.</returns>
+        /// <summary>Provides predict the ENSO measures.</summary>
+        /// <returns>The <see cref="ENSOState"/> value.</returns>
         private ENSOState GetENSOMeasure()
         {
             // gets the average monthly Southern Oscillation Index from last six months
@@ -159,8 +180,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -190,7 +209,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -247,9 +266,7 @@ namespace Models.CLEM.Activities
             paddockChanges = [];
         }
 
-        /// <summary>An event handler responding to <c>CLEMAnimalStock</c> for any stock changes.</summary>
-        /// <param name="sender">The sender.</param>
-        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+        /// <inheritdoc/>
         [EventSubscribe("CLEMAnimalStock")]
         protected override void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
@@ -257,8 +274,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             paddockChanges.Clear();
@@ -392,7 +407,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             // TODO: allow movement of animals between paddocks if this will solve the problem
@@ -486,7 +500,7 @@ namespace Models.CLEM.Activities
     }
 
     /// <summary>
-    /// El Niño-Southern Oscillation (ENSO) state.
+    /// Represents el Niño-Southern Oscillation (ENSO) state.
     /// </summary>
     public enum ENSOState
     {
@@ -506,3 +520,5 @@ namespace Models.CLEM.Activities
     }
 
 }
+
+

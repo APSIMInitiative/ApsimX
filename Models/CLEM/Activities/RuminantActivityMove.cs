@@ -12,7 +12,7 @@ using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Performs moving ruminants to a given pasture.</summary>
+    /// <summary>Represents performs moving ruminants to a given pasture.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -27,15 +27,25 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantActivityMove: CLEMRuminantActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        
+        /// <summary>Name used for pasture.</summary>
         private string pastureName = "";
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups;
+        
         [Link] readonly CLEMEvents events = null;
 
         /// <summary>
-        /// Gets or sets name of pasture where to move individuals.
+        /// Gets or sets the name of pasture where to move individuals.
         /// </summary>
         [Description("Managed pasture to move to")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Not specified - general yards", typeof(GrazeFoodStore) } })]
@@ -43,30 +53,27 @@ namespace Models.CLEM.Activities
         public string ManagedPastureName { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether this move should be performed on herds at the start of the
-        /// simulation.
+        /// Gets or sets a value specifying whether this move should be performed on herds at the start of the simulation.
         /// </summary>
         [Description("Move at start of simulation")]
         [Required]
         public bool PerformAtStartOfSimulation { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether sucklings are automatically moved with the mother or separated.
+        /// Gets or sets a value specifying whether sucklings are automatically moved with the mother or separated.
         /// </summary>
         [Description("Move sucklings with mother")]
         [Required]
         public bool MoveSucklings { get; set; }
 
         /// <summary>
-        /// Gets or sets the position within time step to perform the move.
+        /// Gets or sets a value specifying the position within time step to perform the move.
         /// </summary>
         [Description("Within time step timing of move")]
         [Required]
         public WithinTimeStepTimingStyle TimeStepTiming { get; set; } = WithinTimeStepTimingStyle.Late;
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -86,7 +93,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -111,7 +118,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -132,7 +139,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler responding to <c>CLEMPreFinalise</c> for movement late in the time step.</summary>
+        /// <summary>An event handler responding to <c>CLEMPreFinalise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMPreFinalise")]
@@ -144,9 +151,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler responding to <c>CLEMGetResourcesRequired</c> for movement in the middle of the time step.</summary>
-        /// <param name="sender">The sender.</param>
-        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+        /// <inheritdoc/>
         [EventSubscribe("CLEMGetResourcesRequired")]
         protected override void OnGetResourcesPerformActivity(object sender, EventArgs e)
         {
@@ -156,9 +161,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMDoCutAndCarry</c> for movement at the start of the time step.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMDoCutAndCarry</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMDoCutAndCarry")]
@@ -171,8 +174,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             numberToDo = 0;
@@ -216,7 +217,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (numberToDo - numberToSkip > 0)
@@ -242,3 +242,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

@@ -33,19 +33,38 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantActivityBuySell : CLEMRuminantActivityBase, IHandlesActivityCompanionModels, IValidatableObject
     {
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount = null;
+        
+        /// <summary>Cached collection of trucking options.</summary>
         private IEnumerable<RuminantTrucking> truckingOptions;
+        
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        
+        /// <summary>Number trucks to skip individuals.</summary>
         private int numberTrucksToSkipIndividuals;
+        
+        /// <summary>Current funds needed purchase skip individuals value.</summary>
         private int fundsNeededPurchaseSkipIndividuals;
+        
+        /// <summary>Represents the <c>herdValue</c> value.</summary>
         private readonly double herdValue = 0;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups;
+        
+        /// <summary>Indicates whether trucking with implications.</summary>
         private bool truckingWithImplications = false;
 
         /// <summary>
-        /// Gets or sets a value indicating whether this is a Sell or Buy activity.
+        /// Gets or sets the this is a Sell or Buy activity.
         /// </summary>
         [Description("Activity style")]
         [Core.Display(Type = DisplayType.DropDown, Values = "ActivityStyleList")]
@@ -83,8 +102,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -108,7 +125,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -136,7 +153,7 @@ namespace Models.CLEM.Activities
             truckingWithImplications = truckingOptions?.Where(a => a.OnPartialResourcesAvailableAction == OnPartialResourcesAvailableActionTypes.UseAvailableWithImplications).Any()??false;
         }
 
-        /// <summary>An event handler responding to <c>CLEMAnimalBuy</c> for any purchases to be arranged.</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalBuy</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalBuy")]
@@ -150,7 +167,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler responding to <c>CLEMAnimalSell</c> for any sales to be arranged.</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalSell</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalSell")]
@@ -202,8 +219,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             List<ResourceRequest> requestResources = [];
@@ -439,9 +454,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Performs all sales or purchases.
-        /// </summary>
+        /// <summary>Performs all sales or purchases.</summary>
         private void ProcessAnimals()
         {
             int head = 0;
@@ -487,8 +500,8 @@ namespace Models.CLEM.Activities
             }
             SetStatusSuccessOrPartial(head < numberToDo);
         }
+        
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (numberToDo - numberToSkip > 0)
@@ -500,8 +513,6 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // check that all or none of children are ShortfallsWithImplications
@@ -514,3 +525,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

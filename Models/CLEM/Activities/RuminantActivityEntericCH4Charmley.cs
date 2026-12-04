@@ -21,20 +21,22 @@ namespace Models.CLEM.Activities
     [ModelAssociations(associatedModels: [typeof(RuminantParametersMethaneCharmley)], associationStyles: [ModelAssociationStyle.DescendentOfRuminantType])]
     public class RuminantActivityEntericCH4Charmley: CLEMRuminantActivityBase
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Cached value used for methane emissions.</summary>
         private GreenhouseGasesType methaneEmissions;
 
         /// <summary>
-        /// Gets or sets a value indicating the transaction grouping style.
+        /// Gets or sets a value specifying the transaction grouping style.
         /// </summary>
         [Description("Herd emissions grouping style")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Herd emissions grouping style required")]
         [System.ComponentModel.DefaultValue(RuminantEmissionsGroupingStyle.Combined)]
         public RuminantEmissionsGroupingStyle GroupingStyle { get; set; }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -46,7 +48,7 @@ namespace Models.CLEM.Activities
                 InitialiseHerd(false, true);
         }
 
-        /// <summary>An event handler responding to <c>CLEMAnimalWeightGain</c> for calculate enteric methane emissions.</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalWeightGain</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalWeightGain")]
@@ -96,3 +98,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

@@ -30,7 +30,7 @@ namespace Models.CLEM.Activities
     public class RuminantActivityGrazeAll : CLEMRuminantActivityBase, IValidatableObject
     {
         /// <summary>
-        /// Gets or sets number of hours grazed.
+        /// Gets or sets the number of hours grazed.
         /// </summary>
         /// <remarks>
         /// Number of hours grazed based on 8 hour grazing days.
@@ -39,10 +39,7 @@ namespace Models.CLEM.Activities
         [Required, Range(0, 8, ErrorMessage = "Value based on maximum 8 hour grazing day"), GreaterThanValue(0)]
         public double HoursGrazed { get; set; } = 8;
 
-        /// <summary>
-        /// An event handler responding to <c>Commencing</c> for the dynamic creation of paddock grazing activity
-        /// components.
-        /// </summary>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         /// <remarks>
@@ -87,7 +84,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (Status != ActivityStatus.Partial && Status != ActivityStatus.Critical)
@@ -100,8 +96,6 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             // single grazeall
@@ -113,3 +107,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

@@ -36,11 +36,22 @@ namespace Models.CLEM.Activities
         [NonSerialized]
         public ActivitiesHolder ActivitiesHolder = null;
 
+        /// <summary>Indicates whether enabled.</summary>
         private bool enabled = true;
+        
+        /// <summary>Cached value used for parent zone.</summary>
         private ZoneCLEM parentZone = null;
+        
+        /// <summary>Represents the <c>string</c> value.</summary>
         private readonly Dictionary<string, object> companionModelsPresent = [];
+        
+        /// <summary>Represents the <c>type</c> value.</summary>
         private protected Dictionary<(string type, string identifier, string unit), double?> valuesForCompanionModels = [];
+        
+        /// <summary>Represents the <c>string</c> value.</summary>
         private readonly Dictionary<string, LabelsForCompanionModels> companionModelLabels = [];
+        
+        /// <summary>Represents the <c>statusMessageList</c> value.</summary>
         private readonly List<string> statusMessageList = [];
 
         /// <summary>
@@ -82,7 +93,7 @@ namespace Models.CLEM.Activities
         public ResourceAllocationStyle AllocationStyle { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the activity is currently enabled and should be performed.
+        /// Gets a value indicating whether the activity is currently enabled and should be performed.
         /// </summary>
         /// <remarks>
         /// This is a cascade property and is defined by ancestors.
@@ -131,7 +142,7 @@ namespace Models.CLEM.Activities
         /// <summary>
         /// Gets a value indicating whether all checks to determine if the activity should be performed are met.
         /// </summary>
-        /// <returns>True if timing is OK, false otherwise.</returns>
+        /// <returns>True if timing is OK, otherwise false.</returns>
         public virtual new bool TimingOK
         {
             get
@@ -330,9 +341,7 @@ namespace Models.CLEM.Activities
             return transCat;
         }
 
-        /// <summary>
-        /// An event handler responding to <c>DoInitialSummary</c> for initialise transaction category and set initial status.
-        /// </summary>
+        /// <summary>An event handler responding to <c>DoInitialSummary</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("DoInitialSummary")] 
@@ -343,9 +352,7 @@ namespace Models.CLEM.Activities
             Status = ActivityStatus.NoTask; 
         }
 
-        /// <summary>
-        /// An event handler responding to <c>DoInitialSummary</c> for identify and check all companion models.
-        /// </summary>
+        /// <summary>An event handler responding to <c>DoInitialSummary</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("DoInitialSummary")]
@@ -578,10 +585,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMGetResourcesRequired</c> for arrange the automatic management of
-        /// resources required for the activity in a time step.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMGetResourcesRequired</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMGetResourcesRequired")]
@@ -621,8 +625,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Perform the activity based on the availablity of required resources if the timer if ok while interacting
-        /// with companion models and other tools.
+        /// Provides perform the activity based on the availablity of required resources if the timer if ok while interacting with companion models and other tools.
         /// </summary>
         /// <param name="identifier">An optional identifier to filter companion models.</param>
         protected virtual void ManageActivityResourcesAndTasks(string identifier = "")
@@ -772,10 +775,7 @@ namespace Models.CLEM.Activities
             return [];
         }
 
-        /// <summary>
-        /// An event handler responding to <c>CLEMInitialiseResource</c> for validating identifiers and units of all
-        /// companion child models and reporting errors and warnings if any are found.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <remarks>
         /// This is a check to ensure that the parent activity has provided the correct identifiers and units for
         /// All companion child models.
@@ -1277,9 +1277,7 @@ namespace Models.CLEM.Activities
             return amountProvided;
         }
 
-        /// <summary>
-        /// Performs removal of non-labour resource based on a request.
-        /// </summary>
+        /// <summary>Performs removal of non-labour resource based on a request.</summary>
         /// <param name="request">Resource request details.</param>
         /// <param name="removeFromResource">
         /// A value specifying whether non-labour resources are only calculated or removed.
@@ -1337,7 +1335,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Trigger an Activity Performed event with defined status.
+        /// Provides trigger an Activity Performed event with defined status.
         /// </summary>
         /// <param name="status">The status of the activity to be reported.</param>
         public void TriggerOnActivityPerformed(ActivityStatus status)
@@ -1347,3 +1345,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

@@ -12,7 +12,7 @@ using Models.CLEM.Extras;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Performs breeding in other animals.
+    /// Represents performs breeding in other animals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -25,7 +25,10 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/OtherAnimals/OtherAnimalsActivityBreed.htm")]
     public class OtherAnimalsActivityBreed : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Current male breeders value.</summary>
         private int maleBreeders = 0;
+        
+        /// <summary>Current breeders value.</summary>
         private int breeders = 0;
 
         /// <summary>
@@ -44,14 +47,14 @@ namespace Models.CLEM.Activities
         public double OffspringPerBreeder { get; set; }
 
         /// <summary>
-        /// Gets or sets age from which females are considered breeders.
+        /// Gets or sets the age from which females are considered breeders.
         /// </summary>
         [Description("Breeding age")]
         [Units("years, months, days")]
         public AgeSpecifier BreedingAge { get; set; } = new int[] { 18, 0 };
 
         /// <summary>
-        /// Gets or sets a value indicating whether to only use local males for breeding.
+        /// Gets or sets a value specifying whether to only use local males for breeding.
         /// </summary>
         [Description("Use local males for breeding")]
         [Required]
@@ -64,20 +67,20 @@ namespace Models.CLEM.Activities
         public OtherAnimalsType SelectedOtherAnimalsType;
 
         /// <summary>
-        /// Gets or sets when the next breeding is due based on timers.
+        /// Gets or sets the when the next breeding is due based on timers.
         /// </summary>
         [JsonIgnore]
         public DateTime NextDueDate { get; set; }
 
         /// <summary>
-        /// Initialises a new instance of the <see cref="OtherAnimalsActivityBreed"/> class.
+        /// Initialises a new instance of the <see cref="OtherAnimalsActivityBreed"/> class with the specified parameters.
         /// </summary>
         public OtherAnimalsActivityBreed()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -87,8 +90,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -120,8 +121,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NotNeeded;
@@ -160,7 +159,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler responding to <c>CLEMAnimalBreeding</c> for perform breeding and add newborn cohorts.</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalBreeding</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalBreeding")]
@@ -235,3 +234,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

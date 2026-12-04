@@ -13,7 +13,7 @@ using System.IO;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Performs payment of a fee based on a metric value provided by the parent activity.
+    /// Represents performs payment of a fee based on a metric value provided by the parent activity.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -26,8 +26,10 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class ActivityFee : CLEMActivityBase, IActivityCompanionModel
     {
+        /// <summary>Represents the <c>resources</c> value.</summary>
         [Link]
         private readonly ResourcesHolder resources = null;
+        /// <summary>Cached value used for resource request.</summary>
         private ResourceRequest resourceRequest;
 
         /// <summary>
@@ -70,14 +72,14 @@ namespace Models.CLEM.Activities
         public ResourceBaseWithTransactions ResourceStore;
 
         /// <summary>
-        /// Initialises a new instance of the <see cref="ActivityFee"/> class.
+        /// Initialises a new instance of the <see cref="ActivityFee"/> class with the specified parameters.
         /// </summary>
         public ActivityFee()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]

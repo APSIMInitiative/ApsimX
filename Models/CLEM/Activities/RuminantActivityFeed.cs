@@ -32,21 +32,42 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantActivityFeed : CLEMRuminantActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups;
+        
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip;
+        
+        /// <summary>Current wasted value.</summary>
         private double wasted;
+        
+        /// <summary>Current excess fed value.</summary>
         private double excessFed;
+        
+        /// <summary>Current feed estimated value.</summary>
         private double feedEstimated = 0;
+        
+        /// <summary>Current excess reduction value.</summary>
         private double excessReduction = 1;
 
         /// <summary>
-        /// Gets or sets name of feed to use.
+        /// Gets or sets the name of feed to use.
         /// </summary>
         [Description("Feed to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore), typeof(HumanFoodStore) } })]
@@ -64,14 +85,14 @@ namespace Models.CLEM.Activities
         public double ProportionTramplingWastage { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating the feeding style to use.
+        /// Gets or sets a value specifying the feeding style to use.
         /// </summary>
         [Description("Feeding style to use")]
         [Required]
         public RuminantFeedActivityTypes FeedStyle { get; set; } = RuminantFeedActivityTypes.SpecifiedDailyAmount;
 
         /// <summary>
-        /// Gets or sets a value indicating whether to stop feeding when animals are satisfied.
+        /// Gets or sets a value specifying whether to stop feeding when animals are satisfied.
         /// </summary>
         [Description("Stop feeding when all satisfied")]
         [Core.Display(VisibleCallback = "RestrictIntakeAllowed")]
@@ -79,7 +100,7 @@ namespace Models.CLEM.Activities
         public bool StopFeedingWhenSatisfied { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether to force feed the amount specified.
+        /// Gets or sets a value specifying whether to force feed the amount specified.
         /// </summary>
         /// <remarks>
         /// This will override any individual potential intake limits.
@@ -123,7 +144,7 @@ namespace Models.CLEM.Activities
 
         /// <inheritdoc/>
         /// <param name="type">Provides the type value.</param>
-        /// <returns>Provides the resulting value.</returns>
+        /// <returns>The resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
             return type switch
@@ -147,7 +168,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for any activity initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -189,8 +210,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             Status = ActivityStatus.NotNeeded;
@@ -375,7 +394,6 @@ namespace Models.CLEM.Activities
         }
 
         /// <inheritdoc/>
-        /// <param name="argument">Provides the argument value.</param>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             double overfed = 0;
@@ -447,8 +465,6 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <inheritdoc/>
-        /// <param name="validationContext">Provides the validationContext value.</param>
-        /// <returns>Provides the resulting value.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (filterGroups != null && filterGroups.Where(a => a.GetType() != typeof(RuminantFeedGroup) && a.GetType() != typeof(RuminantFeedGroupMonthly)).Any())
@@ -471,3 +487,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+
