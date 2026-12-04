@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
@@ -15,7 +15,7 @@ using Display = Models.Core.DisplayAttribute;
 namespace Models.CLEM.Groupings
 {
     ///<summary>
-    /// Filter using property or method (without arguments) of the IFilterable individual
+    /// Represents filter using property or method (without arguments) of the IFilterable individual.
     ///</summary> 
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -27,24 +27,28 @@ namespace Models.CLEM.Groupings
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class FilterByProperty : Filter, IValidatableObject
     {
+        /// <summary>Cached collection of property info.</summary>
         [NonSerialized]
         private IEnumerable<PropertyInfo> propertyInfo = [];
+        /// <summary>Indicates whether valid operator.</summary>
         private bool validOperator = true;
         
+        /// <summary>Provides support for the <c>GetParameters</c> operation.</summary>
+        /// <returns>The resulting value.</returns>
         private IEnumerable<string> GetParameters() => Parent?.GetParameterNames();
 
         /// <summary>
-        /// The current enumerable of properties initialised for the filter
+        /// Gets the current enumerable of properties initialised for the filter.
         /// </summary>
         public IEnumerable<PropertyInfo> AllPropertyInfoFound { get { return propertyInfo; } }
 
         /// <summary>
-        /// The current enumerable of properties initialised for the filter
+        /// Gets a value indicating whether the current enumerable of properties initialised for the filter.
         /// </summary>
         public bool IsOperatorValid { get { return validOperator; } }
 
         /// <summary>
-        /// The property or method to filter by
+        /// Gets or sets the property or method to filter by.
         /// </summary>
         [Description("Property or method")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Property or method to filter by required")]
@@ -99,6 +103,7 @@ namespace Models.CLEM.Groupings
             return CompileComplex<T>();
         }
 
+        /// <summary>Cached value used for t.</summary>
         private Func<T, bool> CompileComplex<T>()
         {
             // Check that the filter applies to objects of type T
@@ -174,11 +179,11 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// Check if the specified operator is valid for the selected property
+        /// Provides check if the specified operator is valid for the selected property.
         /// </summary>
-        /// <param name="property">PropertyInfo of the property</param>
-        /// <param name="errorMessage">Error message returned for reporting</param>
-        /// <returns>True if operator is valid</returns>
+        /// <param name="property">PropertyInfo of the property.</param>
+        /// <param name="errorMessage">Error message returned for reporting.</param>
+        /// <returns>True if the operator is valid for the selected property, otherwise false.</returns>
         public bool CheckValidOperator(PropertyInfo property, out string errorMessage)
         {
             errorMessage = "";
