@@ -47204,7 +47204,7 @@
               "Children": [
                 {
                   "$type": "Models.Memo, Models",
-                  "Text": "Young *P. radiata* (second rotation, planted June 1984, 1587 stems/ha) on a podzolised sand 35 km NE of Mount Gambier, SA. Treatments: no (NWC), strip (SWC, 1 m strip on the tree row) and total (TWC) weed control, and TWC plus 100 kg N/ha ammonium nitrate in September 1985 (TWCN). Weeds are not simulated, so NWC and SWC are run as weed-free. Data from [Smethurst & Nambiar 1989 New Forests 3:203-224] and [Smethurst & Nambiar 1995 For. Ecol. Manage. 73:145-155], supplied by Philip Smethurst.",
+                  "Text": "Young *P. radiata* (second rotation, planted June 1984, 1587 stems/ha) on a podzolised sand 35 km NE of Mount Gambier, SA. Treatments: no (NWC), strip (SWC, 1 m strip on the tree row) and total (TWC) weed control, and TWC plus 100 kg N/ha ammonium nitrate in September 1985 (TWCN). Weeds are simulated with the AGPRyegrass understorey set up as at Tarpeena, sown at planting: ReferencePhotosyntheticRate 0.636 for NWC (full weed cover, the Tarpeena value) and 0.426 for SWC (a third of the inter-row kept weed-free). TWC and TWCN are weed-free. Simulated weed biomass (about 10 g/m2) is well below the observed 70-200 g/m2 because the weeds run short of N on this soil, so the weed-control response is still under-predicted (TWC/NWC tree biomass 1.55 vs 4.83 observed; 1.00 when weeds were not simulated). Data from [Smethurst & Nambiar 1989 New Forests 3:203-224] and [Smethurst & Nambiar 1995 For. Ecol. Manage. 73:145-155], supplied by Philip Smethurst.",
                   "Name": "Memo",
                   "ResourceName": null,
                   "Children": [],
@@ -47230,7 +47230,22 @@
                           "Children": [
                             {
                               "$type": "Models.Operations, Models",
-                              "OperationsList": [],
+                              "OperationsList": [
+                                {
+                                  "$type": "Models.Operation, Models",
+                                  "Enabled": true,
+                                  "Date": "1984-06-15",
+                                  "Action": "[AGPRyegrass].Sow(cultivar: \"\", population: 1, depth: 10, rowSpacing: 0)",
+                                  "Line": "1984-06-15 [AGPRyegrass].Sow(cultivar: \"\", population: 1, depth: 10, rowSpacing: 0)"
+                                },
+                                {
+                                  "$type": "Models.Operation, Models",
+                                  "Enabled": true,
+                                  "Date": "1984-06-15",
+                                  "Action": "[AGPRyegrass].PastureSpeciesConstants.ReferencePhotosyntheticRate = 0.636",
+                                  "Line": "1984-06-15 [AGPRyegrass].PastureSpeciesConstants.ReferencePhotosyntheticRate = 0.636"
+                                }
+                              ],
                               "Name": "NWC",
                               "ResourceName": null,
                               "Children": [],
@@ -47239,7 +47254,22 @@
                             },
                             {
                               "$type": "Models.Operations, Models",
-                              "OperationsList": [],
+                              "OperationsList": [
+                                {
+                                  "$type": "Models.Operation, Models",
+                                  "Enabled": true,
+                                  "Date": "1984-06-15",
+                                  "Action": "[AGPRyegrass].Sow(cultivar: \"\", population: 1, depth: 10, rowSpacing: 0)",
+                                  "Line": "1984-06-15 [AGPRyegrass].Sow(cultivar: \"\", population: 1, depth: 10, rowSpacing: 0)"
+                                },
+                                {
+                                  "$type": "Models.Operation, Models",
+                                  "Enabled": true,
+                                  "Date": "1984-06-15",
+                                  "Action": "[AGPRyegrass].PastureSpeciesConstants.ReferencePhotosyntheticRate = 0.426",
+                                  "Line": "1984-06-15 [AGPRyegrass].PastureSpeciesConstants.ReferencePhotosyntheticRate = 0.426"
+                                }
+                              ],
                               "Name": "SWC",
                               "ResourceName": null,
                               "Children": [],
@@ -47474,6 +47504,47 @@
                                       "KLMetadata": null,
                                       "XFMetadata": null,
                                       "Name": "PinusSoil",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false
+                                    },
+                                    {
+                                      "$type": "Models.Soils.SoilCrop, Models",
+                                      "LL": [
+                                        0.025,
+                                        0.02,
+                                        0.02,
+                                        0.02,
+                                        0.04,
+                                        0.18,
+                                        0.2,
+                                        0.2
+                                      ],
+                                      "KL": [
+                                        0.08,
+                                        0.08,
+                                        0.06,
+                                        0.05,
+                                        0.04,
+                                        0.03,
+                                        0.02,
+                                        0.01
+                                      ],
+                                      "XF": [
+                                        1.0,
+                                        1.0,
+                                        1.0,
+                                        1.0,
+                                        0.6,
+                                        0.5,
+                                        0.3,
+                                        0.2
+                                      ],
+                                      "LLMetadata": null,
+                                      "KLMetadata": null,
+                                      "XFMetadata": null,
+                                      "Name": "AGPRyegrassSoil",
                                       "ResourceName": null,
                                       "Children": [],
                                       "Enabled": true,
@@ -48096,6 +48167,37 @@
                               ],
                               "GroupByVariableName": null,
                               "Name": "AnnualReport",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.AgPasture.PastureSpecies, Models",
+                              "InitialisePlantAtStartOfSimulation": false,
+                              "InitialShootDM": 0.0,
+                              "InitialRootDM": 0.0,
+                              "InitialRootDepth": 0.0,
+                              "PotentialRootingDepth": -1.0,
+                              "Name": "AGPRyegrass",
+                              "ResourceName": "AGPRyegrass",
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Report, Models",
+                              "VariableNames": [
+                                "[Clock].Today",
+                                "[AGPRyegrass].AboveGroundWt/10 as WeedWt",
+                                "[AGPRyegrass].AboveGroundN/10 as WeedN",
+                                "[AGPRyegrass].LAI as WeedLAI"
+                              ],
+                              "EventNames": [
+                                "[Clock].DoReport"
+                              ],
+                              "GroupByVariableName": null,
+                              "Name": "WeedReport",
                               "ResourceName": null,
                               "Children": [],
                               "Enabled": true,
@@ -52781,7 +52883,7 @@
               "Children": [
                 {
                   "$type": "Models.Memo, Models",
-                  "Text": "Young *P. radiata* (planted July 1985, 1300 stems/ha) near Tarpeena, SA, on a podzolised sand after a 1983 wildfire. From May 1987 (22 months) weed-free strips of 0 (W0), 1, 2 m and complete (W3) control were combined with 0 or 150 kg N/ha/yr ammonium sulphate (Sep-Oct 1987 and 1988, three doses). Weeds are not simulated, so all W levels are run as weed-free. Data from [Woods, Nambiar & Smethurst 1992 For. Ecol. Manage. 48:145-163], supplied by Philip Smethurst.",
+                  "Text": "Young *P. radiata* (planted July 1985, 1300 stems/ha) near Tarpeena, SA, on a podzolised sand after a 1983 wildfire. From May 1987 (22 months) weed-free strips of 0 (W0), 1, 2 m and complete (W3) control were combined with 0 or 150 kg N/ha/yr ammonium sulphate (Sep-Oct 1987 and 1988, three doses). Weeds are simulated with an AGPRyegrass understorey sown at planting (ReferencePhotosyntheticRate 0.636); from May 1987 W0 raises it to 0.95, the 1 m strip keeps 0.636, the 2 m strip kills half and halves the rate, and W3 kills the weeds. Data from [Woods, Nambiar & Smethurst 1992 For. Ecol. Manage. 48:145-163], supplied by Philip Smethurst.",
                   "Name": "Memo",
                   "ResourceName": null,
                   "Children": [],
