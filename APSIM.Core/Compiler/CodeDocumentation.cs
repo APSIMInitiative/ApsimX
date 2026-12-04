@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Xml;
@@ -29,6 +30,7 @@ namespace APSIM.Core
         public static string GetSummary(Type t)
         {
             string text = GetCustomTag(t, summaryTagName);
+            text = WebUtility.HtmlDecode(text);
             if (text != null)
                 return text;
             else
@@ -42,6 +44,7 @@ namespace APSIM.Core
         public static string GetRemarks(Type t)
         {
             string text = GetCustomTag(t, remarksTagName);
+            text = WebUtility.HtmlDecode(text);
             if (text != null)
                 return text;
             else
