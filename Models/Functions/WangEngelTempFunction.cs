@@ -27,8 +27,7 @@ namespace Models.Functions
         /// <summary>Maximum Temperature</summary>
         [Description("Maximum Temperature")]
         public double MaxTemp { get; set; }
-        /// <summary>The met data</summary>
-
+        /// <summary>Reference temperature at which the function returns 1; ignored if outside MinTemp to MaxTemp.</summary>
         [Description("Reference Temperature (MinTemp<RefTemp<MaxTemp)")]
         public double RefTemp { get; set; }
 
