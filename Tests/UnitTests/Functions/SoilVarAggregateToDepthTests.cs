@@ -21,10 +21,10 @@ namespace UnitTests.Functions
             DataTable reportData = RunSVAggFunctionExample();
 
             // StartDate begins on 1-Jan-1901.
-            double function1Value = GetValue(reportData, "Simulation", new DateTime(1901, 1, 3), "Soil.Function1");
-            double function2Value = GetValue(reportData, "Simulation", new DateTime(1901, 1, 3), "Soil.Function2");
-            double function3Value = GetValue(reportData, "Simulation", new DateTime(1901, 1, 3), "Soil.Function2");
-            double SWSValue = GetValue(reportData, "Simulation", new DateTime(1901, 1, 3), "Soil.SoilWaterScale");
+            double function1Value = GetValue(reportData, "Simulation", new DateTime(1900, 1, 3), "Soil.Function1");
+            double function2Value = GetValue(reportData, "Simulation", new DateTime(1900, 1, 3), "Soil.Function2");
+            double function3Value = GetValue(reportData, "Simulation", new DateTime(1900, 1, 3), "Soil.Function3");
+            double SWSValue = GetValue(reportData, "Simulation", new DateTime(1900, 1, 3), "Soil.SoilWaterScale");
             
             Assert.That(function3Value, Is.GreaterThan(function1Value));
             Assert.That(function1Value, Is.GreaterThan(function2Value));

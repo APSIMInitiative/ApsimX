@@ -12,7 +12,7 @@ namespace Models.Functions
     /// <summary>
     /// Return child function value aggregated to a specified depth (mm).
     /// The layer structure should match the simulations [Soil].Physical component.
-    /// Partial (top & bottom) layers are respected 
+    /// Partial (top &amp; bottom) layers are respected 
     /// </summary>
     [Serializable]
     [Description("Return child function value aggregated to a specified depth.")]
@@ -99,6 +99,7 @@ namespace Models.Functions
             if (aggregationMethod == AggregationMethod.Sum)
             {
                 double depthWeightedSum = 0;
+                double accumDepth = 0;
                 for (int i = topLayer; i <= bottomLayer; i++)
                 {
                     accumDepth += soilPhysical.Thickness[i];
