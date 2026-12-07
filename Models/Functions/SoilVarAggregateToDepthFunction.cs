@@ -12,8 +12,7 @@ namespace Models.Functions
     /// <summary>
     /// Return child function value aggregated to a specified depth (mm).
     /// The layer structure should match the simulations [Soil].Physical component.
-    /// No partial layers are considered - the entire layer containing the bottom 
-    /// depth is used.
+    /// Partial (top & bottom) layers are respected 
     /// </summary>
     [Serializable]
     [Description("Return child function value aggregated to a specified depth.")]
@@ -27,6 +26,11 @@ namespace Models.Functions
         /// <summary>The child functions</summary>
         [Link(Type = LinkType.Child)]
         IFunction ValueInLayer = null;
+
+        /// <summary>The depth of the bottom of the slice</summary>
+        [Units("mm")]
+        [Description("Depth of the bottom of profile slice to aggregate")]
+        public double TopDepth { get; set; }
 
         /// <summary>The depth of the bottom of the slice</summary>
         [Units("mm")]
@@ -46,15 +50,17 @@ namespace Models.Functions
             Sum
         }
 
+        private int topLayer = 0;
         private int bottomLayer = 0;
 
         [EventSubscribe("StartOfSimulation")]
         private void OnStartOfSimulation(object sender, EventArgs e)
         {
-            if (BottomDepth < 0)
+            if (BottomDepth < 0 | TopDepth < 0 | TopDepth >= BottomDepth)
             {
-                throw new ArgumentException($"{Name}: Depth must be greater than 0 (found {BottomDepth} mm).");
+                throw new ArgumentException($"{Name}: Depth must be greater than 0 and increasing (found top={TopDepth}, bottom={BottomDepth} mm).");
             }
+            topLayer = SoilUtilities.LayerIndexOfDepth(soilPhysical.Thickness, TopDepth);
             bottomLayer = SoilUtilities.LayerIndexOfDepth(soilPhysical.Thickness, BottomDepth);
         }
 
@@ -69,14 +75,20 @@ namespace Models.Functions
                 double depthWeightedSum = 0;
                 double accumDepth = 0;
 
-                for (int i = 0; i <= bottomLayer; i++)
+                for (int i = topLayer; i <= bottomLayer; i++)
                 {
                     accumDepth += soilPhysical.Thickness[i];
-                    if (accumDepth > BottomDepth)
+                    if (i == topLayer)
+                    {
+                        var frac = (accumDepth - TopDepth) / soilPhysical.Thickness[i];
+                        depthWeightedSum += ValueInLayer.Value(i) * soilPhysical.Thickness[i] * frac;
+                    } 
+                    else if (accumDepth > BottomDepth)
                     {
                         var frac = (accumDepth - BottomDepth) / soilPhysical.Thickness[i];
                         depthWeightedSum += ValueInLayer.Value(i) * soilPhysical.Thickness[i] * frac;
-                    } else
+                    } 
+                    else
                     {
                         depthWeightedSum += ValueInLayer.Value(i) * soilPhysical.Thickness[i];
                     }
@@ -86,12 +98,26 @@ namespace Models.Functions
 
             if (aggregationMethod == AggregationMethod.Sum)
             {
-                double accumVar = 0;
-                for (int i = 0; i <= bottomLayer; i++)
+                double depthWeightedSum = 0;
+                for (int i = topLayer; i <= bottomLayer; i++)
                 {
-                    accumVar += ValueInLayer.Value(i);
+                    accumDepth += soilPhysical.Thickness[i];
+                    if (i == topLayer)
+                    {
+                        var frac = (accumDepth - TopDepth) / soilPhysical.Thickness[i];
+                        depthWeightedSum += ValueInLayer.Value(i) * soilPhysical.Thickness[i] * frac;
+                    } 
+                    else if (accumDepth > BottomDepth)
+                    {
+                        var frac = (accumDepth - BottomDepth) / soilPhysical.Thickness[i];
+                        depthWeightedSum += ValueInLayer.Value(i) * soilPhysical.Thickness[i] * frac;
+                    } 
+                    else
+                    {
+                        depthWeightedSum += ValueInLayer.Value(i) * soilPhysical.Thickness[i];
+                    }
                 }
-                return accumVar;
+                return depthWeightedSum;
             }
 
             else { throw new Exception("Select aggregation method"); }

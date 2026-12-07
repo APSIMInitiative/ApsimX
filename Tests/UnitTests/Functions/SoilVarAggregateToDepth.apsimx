@@ -101,6 +101,7 @@
                 "[Soil].SoilWater.SW",
                 "[Soil].Function1",
                 "[Soil].Function2",
+                "[Soil].Function3",
                 "[Soil].SoilWaterScale"
               ],
               "EventNames": [
@@ -524,6 +525,7 @@
                 },
                 {
                   "$type": "Models.Functions.SoilVarAggregateToDepthFunction, Models",
+                  "TopDepth": 0.0,
                   "BottomDepth": 600.0,
                   "aggregationMethod": 0,
                   "Name": "Function1",
@@ -544,6 +546,7 @@
                 },
                 {
                   "$type": "Models.Functions.SoilVarAggregateToDepthFunction, Models",
+                  "TopDepth": 0.0,
                   "BottomDepth": 200.0,
                   "aggregationMethod": 0,
                   "Name": "Function2",
@@ -564,6 +567,7 @@
                 },
                 {
                   "$type": "Models.Functions.SoilVarAggregateToDepthFunction, Models",
+                  "TopDepth": 0.0,
                   "BottomDepth": 300.0,
                   "aggregationMethod": 1,
                   "Name": "Function3",
