@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -6,34 +6,37 @@ using System.IO;
 using System.Linq;
 using System.Text.Json.Serialization;
 
-namespace Models.CLEM
+namespace Models.CLEM.Extras
 {
     /// <summary>
-    /// A  class to allow the user to easily define the age of individuals in a convenient y,m,d format
+    /// Provides age of individuals using a convenient y,m,d entry format.
     /// </summary>
     [Serializable]
     public class AgeSpecifier: ICloneable
     {
+        /// <summary>Represents the <c>daysPerYear</c> value.</summary>
         private const decimal daysPerYear = 365.25M;
+        
+        /// <summary>Represents the <c>daysPerMonth</c> value.</summary>
         private const decimal daysPerMonth = 30.4M;
 
         int age = -1;
-        int[] parts = new int[] { 0 };
+        int[] parts = [0];
 
         /// <summary>
-        /// The number of days per year
+        /// Gets the number of days in the year.
         /// </summary>
         [JsonIgnore]
         public static decimal DaysPerYear { get { return daysPerYear; } }
 
         /// <summary>
-        /// The number of days per month
+        /// Gets the number of days per month.
         /// </summary>
         [JsonIgnore]
         public static decimal DaysPerMonth { get { return daysPerMonth; } }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="AgeSpecifier"/> class.
         /// </summary>
         public AgeSpecifier()
         {
@@ -41,19 +44,20 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Method to add days to the age
+        /// Provides add days to the age.
         /// </summary>
-        /// <param name="days"></param>
+        /// <param name="days">The days.</param>
         public void AddDays(int days)
         {
             age += days;
-            Parts = new int[] { 0, 0, age };
+            Parts = [0, 0, age];
         }
 
         /// <summary>
-        /// Convert from string "y,m,d"
+        /// Provides convert from string "y,m,d".
         /// </summary>
-        /// <param name="age">Age string representing integers y,m,d</param>
+        /// <param name="age">An AgeSpecifier based on the string.</param>
+        /// <returns>The resulting value.</returns>
         public static implicit operator AgeSpecifier(String age)
         {
             var parts = Array.ConvertAll(age.Split(','), int.Parse);
@@ -62,9 +66,10 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Convert from decimal (months)
+        /// Provides convert from decimal (months).
         /// </summary>
-        /// <param name="age">Decimal age in months</param>
+        /// <param name="age">An AgeSpecifier based on decimal months.</param>
+        /// <returns>The resulting value.</returns>
         public static implicit operator AgeSpecifier(decimal age)
         {
             AgeSpecifier temp = new(age);
@@ -72,9 +77,10 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Convert from integer array {y,m,d}
+        /// Provides convert from integer array {y,m,d}.
         /// </summary>
-        /// <param name="age">An integer array of y,m,d</param>
+        /// <param name="age">An AgeSpecifier based on the integer array of y,m,d.</param>
+        /// <returns>The resulting value.</returns>
         public static implicit operator AgeSpecifier(int[] age)
         {
             AgeSpecifier temp = new() { Parts = age};
@@ -82,9 +88,9 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Create instance based on age
+        /// Initialises a new instance of the <see cref="AgeSpecifier"/> class with the specified parameters.
         /// </summary>
-        /// <param name="months">Age in months</param>
+        /// <param name="months">Age in months.</param>
         public AgeSpecifier(decimal months)
         {
             if(months >= 12)
@@ -92,32 +98,31 @@ namespace Models.CLEM
                 decimal years = Math.Floor(months / 12);
                 decimal remainingMonths = months - (years * 12);
                 decimal partMonths = months - decimal.Floor(months);
-                Parts = new int[] { Convert.ToInt32(years), Convert.ToInt32(remainingMonths), Convert.ToInt32(partMonths*30.4M) };
+                Parts = [ Convert.ToInt32(years), Convert.ToInt32(remainingMonths), Convert.ToInt32(partMonths*30.4M) ];
             }
             else
             {
                 decimal partMonths = months - decimal.Floor(months);
-                Parts = new int[] { 0, Convert.ToInt32(months), Convert.ToInt32(partMonths * 30.4M) };
+                Parts = [ 0, Convert.ToInt32(months), Convert.ToInt32(partMonths * 30.4M) ];
             }
-            //Parts = new int[] { Convert.ToInt32(months), Convert.ToInt32(30.4m * (months - Convert.ToDecimal(Math.Floor(months)))) };
         }
 
         /// <summary>
-        /// Values have been provided by user
+        /// Gets a value indicating whether values have been provided by user.
         /// </summary>
         public bool ValuesProvided {  get { return parts.Sum() > 0; } }
 
         /// <summary>
-        /// Set by array of integers (y,m,d)
+        /// Initialises a new instance of the <see cref="AgeSpecifier"/> class by array of integers (y,m,d).
         /// </summary>
-        /// <param name="inVal"></param>
+        /// <param name="inVal">The inVal.</param>
         public void SetAgeSpecifier(int[] inVal)
         {
             Parts = inVal;
         }
 
         /// <summary>
-        /// Age in days
+        /// Gets the age in days.
         /// </summary>
         [JsonIgnore]
         public int InDays
@@ -137,7 +142,7 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// An array specifying age in years, months, days
+        /// Gets the age parts in years, months, and days.
         /// </summary>
         [Description("Age")]
         [Units("y,m,d")]
@@ -152,21 +157,21 @@ namespace Models.CLEM
             set
             {
                 parts = value;
-                if (Parts is not null && Parts.Any())
+                if (Parts is not null && Parts.Length != 0)
                     age = CalculateAgeInDays(Parts);
             }
         }
 
         /// <summary>
-        /// Converts the AgeSpecifier to a string  
+        /// Converts the AgeSpecifier to a string.
         /// </summary>
-        /// <returns>Comma separated string of years, months, days values</returns>
+        /// <returns>Comma separated string of years, months, days values.</returns>
         public override string ToString() => string.Join(", ", Parts);
 
         /// <summary>
-        /// Converts the AgeSpecifier to a full description string
+        /// Converts the AgeSpecifier to a full description string.
         /// </summary>
-        /// <returns>Comma separated string of number of years, months, days values</returns>
+        /// <returns>Comma separated string of number of years, months, days values.</returns>
         public string ToDescriptionString()
         {
             StringWriter sw = new();
@@ -188,15 +193,15 @@ namespace Models.CLEM
                 }
                 index++;
             }
-            return sw.ToString().TrimEnd(new char[] { ',', ' '});
+            return sw.ToString().TrimEnd([',', ' ']);
         }
 
         /// <summary>
-        /// A method to calculate age in days from user provided age in years,months,days array
+        /// Provides calculate age in days from user provided age in years,months,days array.
         /// </summary>
-        /// <param name="ageComponents">The array of 1 to 3 items representing age (y,m,d)</param>
-        /// <returns>Age in days</returns>
-        /// <exception cref="InvalidOperationException">The array passed has too many items</exception>
+        /// <param name="ageComponents">The array of 1 to 3 items representing age (y,m,d).</param>
+        /// <returns>Age in days.</returns>
+        /// <exception cref="InvalidOperationException">The array passed has too many items.</exception>
         public int CalculateAgeInDays(IEnumerable<int> ageComponents)
         {
             int age = 0;
@@ -216,14 +221,13 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Create clone of this AgeSpecifier
+        /// Provides create clone of this AgeSpecifier.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The <see cref="object"/> value.</returns>
         /// <exception cref="NotImplementedException"></exception>
         public object Clone()
         {
-            AgeSpecifier cloned = new();
-            cloned = Parts;
+            AgeSpecifier cloned = Parts;
             return cloned;
         }
     }

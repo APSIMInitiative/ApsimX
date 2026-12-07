@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Extras;
+using Models.CLEM.Activities;
 using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
@@ -10,9 +11,9 @@ using System.Linq;
 
 namespace Models.CLEM.Groupings
 {
-    ///<summary>
-    /// Contains a group of filters to identify individual ruminants for feeding
-    ///</summary>
+    /// <summary>
+    /// Represents defines the amount fed to individuals from <c href="Ruminant">Ruminants</c> based on a list of filters.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -23,27 +24,37 @@ namespace Models.CLEM.Groupings
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantFeedGroup : RuminantGroup
     {
+        /// <summary>Represents the <c>summary</c> value.</summary>
         [Link]
-        private Summary summary = null;
+        private readonly Summary summary = null;
+        
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Cached value used for feed activity parent.</summary>
         private RuminantActivityFeed feedActivityParent;
+        
+        /// <summary>Cached value used for current feed request.</summary>
         private ResourceRequest currentFeedRequest;
+        
+        /// <summary>Cached collection of individuals to be fed.</summary>
         private List<Ruminant> individualsToBeFed;
+        
+        /// <summary>Indicates whether count needed.</summary>
         private bool countNeeded = false;
+        
+        /// <summary>Indicates whether weight needed.</summary>
         private bool weightNeeded = false;
 
         /// <summary>
-        /// Value to supply for each month
+        /// Gets or sets the amount to feed each month based on parent activity feeding style.
         /// </summary>
         [Description("Value to supply")]
         [GreaterThanEqualValue(0)]
         public double Value { get; set; }
 
-        /// <summary>
-        /// Payment style
-        /// </summary>
+        /// <inheritdoc/>
         public override string Measure
         {
             get { return "Feed provided"; }
@@ -51,24 +62,24 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// Get the value for the current month
+        /// Gets the amount to feed.
         /// </summary>
         [JsonIgnore]
         public virtual double CurrentValue { get { return Value; } }
 
         /// <summary>
-        /// The current feed resource request calculated for this feed group
+        /// Gets the current feed resource request calculated for this feed group.
         /// </summary>
         [JsonIgnore]
         public ResourceRequest CurrentResourceRequest { get { return currentFeedRequest; } }
 
         /// <summary>
-        /// Amount of feed required to satisfy the animals
+        /// Gets or sets the amount of feed required to satisfy the animals.
         /// </summary>
         public double FeedToSatisfy { get; set; }
 
         /// <summary>
-        /// The current individuals being fed for this feed group
+        /// Gets or sets the current individuals being fed for this feed group.
         /// </summary>
         [JsonIgnore]
         public List<Ruminant> CurrentIndividualsToFeed
@@ -89,7 +100,7 @@ namespace Models.CLEM.Groupings
         [Models.Core.Display(Order = 500)]
         public string TransactionCategory { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -138,7 +149,6 @@ namespace Models.CLEM.Groupings
                 summary.WriteMessage(this, error, MessageType.Warning);
             }
 
-            // warning that any take filters will be ignored.
             if (Structure.FindChildren<TakeFromFiltered>(recurse: true).Any())
             {
                 string warnMessage = $"The [TakeFiltered] component of [f={this.NameWithParent}] is not valid for [OtherAnimalFeedGroup].Take or Skip will be ignored.";
@@ -150,7 +160,7 @@ namespace Models.CLEM.Groupings
         public override void PrepareForTimestep()
         {
             // remember individuals and request details for later adjustment based on shortfalls
-            individualsToBeFed = Filter(feedActivityParent.IndividualsToBeFed).ToList();
+            individualsToBeFed = [.. Filter(feedActivityParent.IndividualsToBeFed)];
 
             // get copy of food store details in case they are dynamically changing.
             currentFeedRequest.AdditionalDetails = new FoodResourcePacket(feedActivityParent.FeedDetails);
@@ -164,18 +174,18 @@ namespace Models.CLEM.Groupings
         /// <inheritdoc/>
         public override List<ResourceRequest> RequestResourcesForTimestep(double activityMetric)
         {
-            return new List<ResourceRequest> { currentFeedRequest };
+            return [currentFeedRequest];
         }
 
         /// <summary>
-        /// Method to update the feed request details based on the current animals to feed
+        /// Updates the feed request details based on the current animals to feed.
         /// </summary>
+        /// <param name="feedActivityParent">The parent feed activity providing the individuals to process.</param>
         public void UpdateCurrentFeedDemand(RuminantActivityFeed feedActivityParent)
         {
             double value = CurrentValue;
             currentFeedRequest.Required = 0;
             FeedToSatisfy = 0;
-            //FeedToOverSatisfy = 0;
             double feedNeeded = 0;
 
             var selectedIndividuals = Filter(individualsToBeFed).GroupBy(i => 1).Select(a => new
@@ -228,3 +238,5 @@ namespace Models.CLEM.Groupings
         }
     }
 }
+
+

@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Extras;
+using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
@@ -9,7 +10,7 @@ using System.IO;
 namespace Models.CLEM.Groupings
 {
     ///<summary>
-    /// A component to determine how many of the filtered group to use
+    /// Provides a sub-set of individuals from a filtered group.
     ///</summary> 
     [Serializable]
     [ViewName("UserInterface.Views.GridView")]
@@ -22,30 +23,30 @@ namespace Models.CLEM.Groupings
     public class TakeFromFiltered : CLEMModel, IValidatableObject
     {
         /// <summary>
-        /// Take style
+        /// Gets or sets a value specifying the take style.
         /// </summary>
         [Description("Style")]
         [Required]
         public TakeFromFilterStyle TakeStyle { get; set; }
 
         /// <summary>
-        /// Take position
+        /// Gets or sets a value specifying the take position.
         /// </summary>
         [Description("From")]
         [Required]
         public TakeFromFilteredPositionStyle TakePositionStyle { get; set; } = TakeFromFilteredPositionStyle.Start;
 
         /// <summary>
-        /// Value to take
+        /// Gets or sets the number to take or skip.
         /// </summary>
         [Description("Value")]
         public float Value { get; set; } = 1.0f;
 
         /// <summary>
-        /// Method to calculate the number required based on style and population size
+        /// Calculates the number required based on style and population size.
         /// </summary>
-        /// <param name="groupSize">The number of individuals in the group</param>
-        /// <returns>Number to take</returns>
+        /// <param name="groupSize">The number of individuals in the group.</param>
+        /// <returns>Number to take.</returns>
         public int NumberToTake(int groupSize)
         {
             int numberToTake;
@@ -63,7 +64,7 @@ namespace Models.CLEM.Groupings
             bool isProportion = (TakeStyle == TakeFromFilterStyle.TakeProportion || TakeStyle == TakeFromFilterStyle.SkipProportion);
             if (Value == 0)
             {
-                yield return new ValidationResult($"Provide a {((isProportion) ? "proportion" : "number of individuals")} greater than 0 for [f={Name}] in [f={(Parent as CLEMModel).NameWithParent}]", new string[] { "Invalid value to take from filter" });
+                yield return new ValidationResult($"Provide a {((isProportion) ? "proportion" : "number of individuals")} greater than 0 for [f={Name}] in [f={(Parent as CLEMModel).NameWithParent}]", ["Invalid value to take from filter"]);
             }
 
             if (isProportion)
@@ -72,7 +73,7 @@ namespace Models.CLEM.Groupings
                 {
                     bool isTake = (TakeStyle.ToString().Contains("Take"));
 
-                    yield return new ValidationResult($"The proportion to {(isTake ? "take" : "skip")} from [f={Name}] in [f={(Parent as CLEMModel).NameWithParent}] must be less than or equal to 1", new string[] { $"Invalid proportion to {(isTake ? "take" : "skip")} from filter" });
+                    yield return new ValidationResult($"The proportion to {(isTake ? "take" : "skip")} from [f={Name}] in [f={(Parent as CLEMModel).NameWithParent}] must be less than or equal to 1", [$"Invalid proportion to {(isTake ? "take" : "skip")} from filter"]);
                 }
             }
         }

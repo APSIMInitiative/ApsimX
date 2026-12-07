@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Extras;
+using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
@@ -10,9 +11,9 @@ using Models.CLEM.Interfaces;
 
 namespace Models.CLEM.Groupings
 {
-    ///<summary>
-    /// Contains a group of filters to identify individual ruminants in a set price group
-    ///</summary>
+    /// <summary>
+    /// Provides price details for a group of ruminants.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -25,31 +26,31 @@ namespace Models.CLEM.Groupings
     public class AnimalPriceGroup : FilterGroup<Ruminant>, IResourcePricing, IReportPricingChange
     {
         /// <summary>
-        /// Style of pricing animals
+        /// Gets or sets a value specifying the pricing style.
         /// </summary>
-        [Description("Style of pricing animals")]
+        [Description("Style of pricing")]
         [Required]
         public PricingStyleType PricingStyle { get; set; }
 
         /// <summary>
-        /// Value of individual
+        /// Gets or sets the value of the individual.
         /// </summary>
         [Description("Value")]
         [Required, GreaterThanEqualValue(0)]
         public double Value { get; set; }
 
         /// <summary>
-        /// Determine whether this is a purchase or sale price, or both
+        /// Gets or sets a value specifying the this is a purchase or sale price, or both.
         /// </summary>
         [Description("Purchase or sale price")]
         [System.ComponentModel.DefaultValueAttribute(PurchaseOrSalePricingStyleType.Both)]
         public PurchaseOrSalePricingStyleType PurchaseOrSale { get; set; }
 
         /// <summary>
-        /// Calculate the value of an individual
+        /// Determines the value of an individual ruminant.
         /// </summary>
-        /// <param name="ind"></param>
-        /// <returns></returns>
+        /// <param name="ind">The individual ruminant.</param>
+        /// <returns>The calculated value for the specified ruminant.</returns>
         public double CalculateValue(object ind)
         {
             if(ind is Ruminant)
@@ -107,10 +108,7 @@ namespace Models.CLEM.Groupings
             PreviousPrice = CurrentPrice;
             Value = amount;
 
-            if (LastPriceChange is null)
-            {
-                LastPriceChange = new ResourcePriceChangeDetails();
-            }
+            LastPriceChange ??= new ResourcePriceChangeDetails();
             LastPriceChange.ChangedBy = model;
             LastPriceChange.PriceChanged = this;
 
@@ -119,9 +117,9 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// Price changed event
+        /// Raises the price changed event.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">The event data for the price change notification.</param>
         protected void OnPriceChanged(PriceChangeEventArgs e)
         {
             PriceChangeOccurred?.Invoke(this, e);

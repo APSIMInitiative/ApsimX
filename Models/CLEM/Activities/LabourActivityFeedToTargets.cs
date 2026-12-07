@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Groupings;
+using Models.CLEM.Groupings;
 using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
@@ -8,12 +8,13 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Linq;
+using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Labour feed to specified targets activity</summary>
-    /// <summary>This activity provides food to people from the whole available human food store based on defined nutritional targets</summary>
-    /// <version>1.0</version>
+    /// <summary>
+    /// Represents performs feeding of (<c>Labour</c>) from the available human food store based on defined nutritional targets.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -26,22 +27,30 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Labour/LabourActivityFeedToTargets.htm")]
     public class LabourActivityFeedToTargets: CLEMActivityBase, IValidatableObject
     {
+        /// <summary>Cached value used for people.</summary>
         private Labour people = null;
+        
+        /// <summary>Cached value used for food.</summary>
         private HumanFoodStore food = null;
+        
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount;
+        
+        /// <summary>Cached value used for resources holder.</summary>
         private ResourcesHolder resourcesHolder = null;
 
+        /// <summary>Represents the <c>clock</c> value.</summary>
         [Link]
-        private IClock clock = null;
+        private readonly IClock clock = null;
 
         /// <summary>
-        /// Feed hired labour as well as household
+        /// Gets or sets a value specifying whether to feed hired labour as well as the household.
         /// </summary>
         [Description("Include hired labour")]
         public bool IncludeHiredLabour { get; set; }
 
         /// <summary>
-        /// Daily intake limit
+        /// Gets or sets the or setsthe daily intake limit.
         /// </summary>
         [Description("Daily intake limit")]
         [Units("kg/AE/day")]
@@ -49,7 +58,7 @@ namespace Models.CLEM.Activities
         public double DailyIntakeLimit { get; set; }
 
         /// <summary>
-        /// Daily intake from sources other than modelled in Human Food Store
+        /// Gets or sets the daily intake from sources other than provided in the <c>HumanFoodStore</c>.
         /// </summary>
         [Description("Intake from sources not modelled")]
         [Units("kg/AE/day")]
@@ -57,20 +66,20 @@ namespace Models.CLEM.Activities
         public double DailyIntakeOtherSources { get; set; }
 
         /// <summary>
-        /// Undertake managed sales to reserve level
+        /// Gets or sets a value specifying whether to undertake managed sales to a reserve level.
         /// </summary>
         [Description("Sell excess")]
         public bool SellExcess { get; set; }
 
         /// <summary>
-        /// Bank account to use
+        /// Gets or sets the bank account to use.
         /// </summary>
         [Description("Bank account to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(Finance), "Not provided" } })]
         public string AccountName { get; set; }
 
         /// <summary>
-        /// Storage reserves to maintain before sales
+        /// Gets or sets the storage reserves to maintain before sales measured in months.
         /// </summary>
         [Description("Months storage for reserves")]
         [Units("months")]
@@ -78,12 +87,12 @@ namespace Models.CLEM.Activities
         public int MonthsStorage { get; set; }
 
         /// <summary>
-        /// Name of market if present.
+        /// Gets the <c>Market</c> if present.
         /// </summary>
         [JsonIgnore]
         public Market Market { get; private set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -103,7 +112,7 @@ namespace Models.CLEM.Activities
             // set the food store linked in any TargetPurchase if target proportion set > 0
             // check that all purchase resources have transmutation or recalculate the proportion
             var targetPurchases = Structure.FindChildren<LabourActivityFeedTargetPurchase>().Where(a => a.TargetProportion > 0).ToList();
-            if (targetPurchases.Any())
+            if (targetPurchases.Count != 0)
             {
                 double checkPropAvailable = 0;
                 double totPropAvailable = 0;
@@ -151,8 +160,11 @@ namespace Models.CLEM.Activities
                 return null;
             }
 
-            List<LabourType> peopleList = people.Items.Where(a => IncludeHiredLabour || a.IsHired == false).ToList();
-            peopleList.Select(a => { a.FeedToTargetIntake = 0; return a; }).ToList();
+            List<LabourType> peopleList = [.. people.Items.Where(a => IncludeHiredLabour || a.IsHired == false)];
+            foreach (LabourType person in peopleList)
+            {
+                person.FeedToTargetIntake = 0;
+            }
 
             // determine AEs to be fed
             double aE = peopleList.Sum(a => a.TotalAdultEquivalents);
@@ -171,21 +183,14 @@ namespace Models.CLEM.Activities
             double otherIntake = this.DailyIntakeOtherSources * aE * daysInMonth;
             otherIntake += peopleList.Sum(a => a.GetAmountConsumed());
 
-            List<LabourActivityFeedTarget> labourActivityFeedTargets = Structure.FindChildren<LabourActivityFeedTarget>().ToList();
+            List<LabourActivityFeedTarget> labourActivityFeedTargets = [.. Structure.FindChildren<LabourActivityFeedTarget>()];
 
             // determine targets
             foreach (LabourActivityFeedTarget target in labourActivityFeedTargets)
             {
-                // calculate target
                 target.Target = target.TargetValue * aE * daysInMonth;
-
-                // calculate target maximum
                 target.TargetMaximum = target.TargetMaximumValue * aE * daysInMonth;
-
-                // set initial level based on off store inputs
                 target.CurrentAchieved = target.OtherSourcesValue * aE * daysInMonth;
-
-                // calculate current level from previous intake this month (LabourActivityFeed)
                 target.CurrentAchieved += people.GetDietaryValue(target.Metric, IncludeHiredLabour, false); // * aE; // * daysInMonth;
 
                 // add sources outside of this activity to peoples' diets
@@ -193,9 +198,11 @@ namespace Models.CLEM.Activities
                 {
                     foreach (var person in peopleList)
                     {
-                        LabourDietComponent outsideEat = new LabourDietComponent();
-                        // TODO: might need to add consumed here
-                        outsideEat.AmountConsumed = this.DailyIntakeOtherSources * person.TotalAdultEquivalents * daysInMonth;
+                        LabourDietComponent outsideEat = new()
+                        {
+                            // TODO: might need to add consumed here
+                            AmountConsumed = this.DailyIntakeOtherSources * person.TotalAdultEquivalents * daysInMonth
+                        };
                         outsideEat.AddOtherSource(target.Metric, target.OtherSourcesValue * person.TotalAdultEquivalents * daysInMonth);
                         // track this consumption by people here.
                         person.AddIntake(outsideEat);
@@ -208,7 +215,7 @@ namespace Models.CLEM.Activities
             int maxFoodAge = Structure.FindChildren<HumanFoodStoreType>(relativeTo: food).Max(a => a.Pools.Select(b => a.UseByAge - b.Age).DefaultIfEmpty(0).Max());
 
             // create list of all food parcels
-            List<HumanFoodParcel> foodParcels = new List<HumanFoodParcel>();
+            List<HumanFoodParcel> foodParcels = [];
 
             foreach (HumanFoodStoreType foodStore in Structure.FindChildren<HumanFoodStoreType>(relativeTo: food).ToList())
             {
@@ -223,7 +230,7 @@ namespace Models.CLEM.Activities
                 }
             }
 
-            foodParcels = foodParcels.OrderBy(a => a.Expires).ToList();
+            foodParcels = [.. foodParcels.OrderBy(a => a.Expires)];
 
             // if a market exists add the available market produce to the list below that ordered above.
             // order market food by price ascending
@@ -232,7 +239,7 @@ namespace Models.CLEM.Activities
             // We can check if the parent of the human food store used is a market and charge accordingly.
 
             // for each market
-            List<HumanFoodParcel> marketFoodParcels = new List<HumanFoodParcel>();
+            List<HumanFoodParcel> marketFoodParcels = [];
             ResourcesHolder resources = Market?.Resources;
             if (resources != null)
             {
@@ -273,7 +280,7 @@ namespace Models.CLEM.Activities
             {
                 foodParcels[parcelIndex].Proportion = 0;
                 var isHousehold = foodParcels[parcelIndex].FoodStore.CLEMParentName == this.CLEMParentName;
-                if (intake < intakeLimit & (labourActivityFeedTargets.Where(a => ((isHousehold)? !a.TargetMaximumAchieved: !a.TargetAchieved)).Count() > 0 | foodParcels[parcelIndex].Expires == 0))
+                if (intake < intakeLimit & (labourActivityFeedTargets.Where(a => ((isHousehold) ? !a.TargetMaximumAchieved : !a.TargetAchieved)).Any() | foodParcels[parcelIndex].Expires == 0))
                 {
                     // still able to eat and target not met or food about to expire this timestep
                     // reduce by amount that can be eaten
@@ -343,7 +350,7 @@ namespace Models.CLEM.Activities
             }
 
             // fill resource requests
-            List<ResourceRequest> requests = new List<ResourceRequest>();
+            List<ResourceRequest> requests = [];
             foreach (var item in foodParcels.GroupBy(a => a.FoodStore))
             {
                 double amount = item.Sum(a => a.Pool.Amount * a.Proportion);
@@ -356,7 +363,7 @@ namespace Models.CLEM.Activities
                     if (bankAccount != null && marketIsSource && price.PricePerPacket > 0)
                     {
                         // finance transaction to buy food from market
-                        ResourceRequest marketRequest = new ResourceRequest
+                        ResourceRequest marketRequest = new()
                         {
                             ActivityModel = this,
                             Required = amount / price.PacketSize * price.PricePerPacket,
@@ -434,7 +441,7 @@ namespace Models.CLEM.Activities
                                 {
                                     if (price.PricePerPacket > 0)
                                     {
-                                        ResourceRequest marketRequest = new ResourceRequest
+                                        ResourceRequest marketRequest = new()
                                         {
                                             ActivityModel = this,
                                             Required = amountPurchased / price.PacketSize * price.PricePerPacket,
@@ -517,7 +524,7 @@ namespace Models.CLEM.Activities
 
         }
 
-        /// <summary>An event handler to allow us to sell excess resources.</summary>
+        /// <summary>An event handler responding to <c>CLEMGetResourcesRequired</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMGetResourcesRequired")]
@@ -590,7 +597,7 @@ namespace Models.CLEM.Activities
                         double amountSold = amountAvailable - amountStored;
                         if (amountSold > 0)
                         {
-                            ResourcePricing priceToUse = new ResourcePricing()
+                            ResourcePricing priceToUse = new()
                             {
                                 PacketSize = 1
                             };
@@ -602,7 +609,7 @@ namespace Models.CLEM.Activities
                                 units = Math.Truncate(units);
 
                             // remove resource
-                            ResourceRequest purchaseRequest = new ResourceRequest
+                            ResourceRequest purchaseRequest = new()
                             {
                                 ActivityModel = this,
                                 Required = units * priceToUse.PacketSize,
@@ -616,7 +623,7 @@ namespace Models.CLEM.Activities
                             // transfer money earned
                             if (bankAccount != null)
                             {
-                                ResourceRequest purchaseFinance = new ResourceRequest
+                                ResourceRequest purchaseFinance = new()
                                 {
                                     ActivityModel = this,
                                     Required = units * priceToUse.PacketSize,
@@ -636,10 +643,10 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <summary>
-        /// Validate component
+        /// Provides custom validation for the component.
         /// </summary>
-        /// <param name="validationContext"></param>
-        /// <returns></returns>
+        /// <param name="validationContext">The validation context.</param>
+        /// <returns>A list of validation results.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             var results = new List<ValidationResult>();
@@ -649,21 +656,21 @@ namespace Models.CLEM.Activities
             {
                 if (bankAccount is null)
                 {
-                    string[] memberNames = new string[] { "AccountName" };
+                    string[] memberNames = ["AccountName"];
                     results.Add(new ValidationResult($"A valid bank account must be supplied as sales of excess food is enabled and [r=Finance] resources are available.", memberNames));
                 }
             }
 
             if (Resources.FoundMarket != null & bankAccount is null)
             {
-                string[] memberNames = new string[] { "AccountName" };
+                string[] memberNames = ["AccountName"];
                 results.Add(new ValidationResult($"A valid bank account must be supplied for purchases of food from the market used by [a=" + this.Name + "].", memberNames));
             }
 
             // check that at least one target has been provided.
-            if (Structure.FindChildren<LabourActivityFeedTarget>().Count() == 0)
+            if (!Structure.FindChildren<LabourActivityFeedTarget>().Any())
             {
-                string[] memberNames = new string[] { "LabourActivityFeedToTargets" };
+                string[] memberNames = ["LabourActivityFeedToTargets"];
                 results.Add(new ValidationResult(String.Format("At least one [LabourActivityFeedTarget] component is required below the feed activity [{0}]", this.Name), memberNames));
             }
 
@@ -672,3 +679,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

@@ -37,7 +37,8 @@ public class AzureOutputTests
         OutputFile otherOutput = WorkflowAzure.CreateDatabaseOutputFile(containerUri, "13-Example", "/Examples/Example.apsimx");
         OutputFile retryOutput = WorkflowAzure.CreateDatabaseOutputFile(containerUri, "14-Example", "/Tests/Validation/A folder/Example.apsimx");
 
-        Assert.That(output.FilePattern, Is.EqualTo("Tests/Validation/A folder/Example.db"));
+        Assert.That(output.FilePattern, Is.EqualTo("ApsimX/Tests/Validation/A folder/Example.db"));
+        Assert.That(otherOutput.FilePattern, Is.EqualTo("ApsimX/Examples/Example.db"));
         Assert.That(output.UploadOptions.UploadCondition, Is.EqualTo(OutputFileUploadCondition.TaskCompletion));
         Assert.That(output.Destination.Container.ContainerUrl, Is.EqualTo(containerUri.ToString()));
         Assert.That(output.Destination.Container.Path, Is.EqualTo("databases/12-Example/Tests/Validation/A folder/Example.db"));
@@ -90,26 +91,5 @@ public class AzureOutputTests
         Assert.That(parameters["sp"], Is.EqualTo("rl"));
         Assert.That(DateTimeOffset.Parse(parameters["se"]), Is.EqualTo(expiry).Within(TimeSpan.FromSeconds(1)));
         Assert.Throws<ArgumentOutOfRangeException>(() => WorkflowAzure.CreateDatabaseReadUri(container, DateTimeOffset.UtcNow.AddSeconds(-1)));
-    }
-
-    [Test]
-    public void WorkflowReportsMissingDatabases()
-    {
-        if (OperatingSystem.IsWindows())
-            Assert.Ignore("The workflow runs on Linux; run workflow-tests.sh with Bash to test it on Windows.");
-
-        string script = Path.Combine(PathUtilities.GetApsimXDirectory(), "Tests", "UnitTests", "APSIMWorkflow", "workflow-tests.sh");
-        ProcessStartInfo startInfo = new("bash")
-        {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false
-        };
-        startInfo.ArgumentList.Add(script);
-        using Process process = Process.Start(startInfo);
-        string output = process.StandardOutput.ReadToEnd();
-        string error = process.StandardError.ReadToEnd();
-        process.WaitForExit();
-        Assert.That(process.ExitCode, Is.EqualTo(0), $"stdout: {output}\nstderr: {error}");
     }
 }

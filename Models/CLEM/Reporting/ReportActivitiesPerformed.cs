@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml.Bibliography;
+using Models.CLEM.Extras;
+using DocumentFormat.OpenXml.Bibliography;
 using Models.CLEM.Activities;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -15,7 +16,7 @@ using System.Linq;
 namespace Models.CLEM.Reporting
 {
     /// <summary>
-    /// A report class for writing output to the data store.
+    /// Provides reporting of the status of all activities at the end of the time step to the data store.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.CLEMView")]
@@ -34,31 +35,31 @@ namespace Models.CLEM.Reporting
     public class ReportActivitiesPerformed : Report, ICLEMUI, ISpecificOutputFilename
     {
         /// <summary>
-        /// Includes folders in simulation as placeholders in output
+        /// Gets or sets a value specifying whether to include folders in simulation as placeholders in the output.
         /// </summary>
         [Description("Include folders in output")]
         public bool IncludeFolders { get; set; } = true;
 
         /// <summary>
-        /// The style timers are handled in report
+        /// Gets or sets a value specifying the style of handling timers in the report.
         /// </summary>
         [Description("Style of handling timers")]
         public ReportActivitiesPerformedTimerHandleStyle HandleTimers { get; set; } = ReportActivitiesPerformedTimerHandleStyle.InPosition;
 
         /// <summary>
-        /// Create html version of summary
+        /// Gets or sets a value specifying whether to create an HTML version of the summary.
         /// </summary>
         [Description("Create HTML version")]
         public bool CreateHTML { get; set; }
 
         /// <summary>
-        /// Rotate report so months are columns
+        /// Gets or sets a value specifying whether to rotate the report so months are columns.
         /// </summary>
         [Description("Rotate report for HTML version")]
         public bool RotateReport { get; set; }
 
         /// <summary>
-        /// Automatically create html version of summary at end of simulation
+        /// Gets or sets a value specifying whether to automatically create an HTML version of the summary at the end of the simulation.
         /// </summary>
         [Description("Automatically create HTML report at end of simulation")]
         public bool AutoCreateHTML { get; set; }
@@ -67,7 +68,7 @@ namespace Models.CLEM.Reporting
         public string SelectedTab { get; set; }
 
         /// <summary>
-        /// Name of filename to save labour report
+        /// Gets the output file name for the HTML report.
         /// </summary>
         public string HtmlOutputFilename { get { return "ActivitiesPerformedSummary.html"; } }
 
@@ -75,31 +76,28 @@ namespace Models.CLEM.Reporting
         [JsonIgnore]
         public DescriptiveSummaryMemoReportingType ReportMemosType { get; set; } = DescriptiveSummaryMemoReportingType.InPlace;
 
-        /// <summary>An event handler to allow us to initialize ourselves.</summary>
-        /// <param name="sender">Event sender</param>
-        /// <param name="e">Event arguments</param>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
+        /// <param name="sender">Event sender.</param>
+        /// <param name="e">Event arguments.</param>
         [EventSubscribe("Commencing")]
         private void OnCommencing(object sender, EventArgs e)
         {
-            base.VariableNames = new string[]
-            {
+            base.VariableNames = [
                 "[Clock].Today as Date",
                 "[Activities].LastActivityPerformed.Name as Name",
                 "[Activities].LastActivityPerformed.Status as Status",
                 "[Activities].LastActivityPerformed.Id as UniqueID",
                 "[Activities].LastActivityPerformed.StatusMessage as Message",
                 "[Activities].LastActivityPerformed.ModelType as Type",
-            };
+            ];
 
-            EventNames = new string[] { "[Activities].ActivityPerformed" };
+            EventNames = ["[Activities].ActivityPerformed"];
             SubscribeToEvents();
         }
 
-        /// <summary>
-        /// Get the data for display
-        /// </summary>
-        /// <param name="dataStore">The datastore to use</param>
-        /// <returns>Data as a datatable</returns>
+        /// <summary>Gets the data for display.</summary>
+        /// <param name="dataStore">The datastore to use.</param>
+        /// <returns>Data as a datatable.</returns>
         private DataTable GetData(IDataStore dataStore)
         {
             DataTable data = null;
@@ -133,7 +131,7 @@ namespace Models.CLEM.Reporting
 
                         // identify any timer or event that did not occur
                         string currentID = "";
-                        List<string> list = new List<string>() { "Ignored", "Folder" };
+                        List<string> list = ["Ignored", "Folder"];
                         foreach (var item in filteredData)
                         {
                             if (item.Field<string>("UniqueID") != currentID)
@@ -174,14 +172,12 @@ namespace Models.CLEM.Reporting
             return data;
         }
 
-        /// <summary>
-        /// Method to transpose columns
-        /// </summary>
-        /// <param name="dt">Data as DataTable</param>
-        /// <returns>Transposed DataTable</returns>
-        private DataTable Transpose(DataTable dt)
+        /// <summary>Transposes columns.</summary>
+        /// <param name="dt">Data as DataTable.</param>
+        /// <returns>Transposed DataTable.</returns>
+        private static DataTable Transpose(DataTable dt)
         {
-            DataTable dtNew = new DataTable();
+            DataTable dtNew = new();
 
             //adding columns
             for (int i = 0; i <= dt.Rows.Count; i++)
@@ -219,95 +215,93 @@ namespace Models.CLEM.Reporting
         }
 
         /// <summary>
-        /// Method to create data table
+        /// Creates the data table.
         /// </summary>
+        /// <param name="dataStore">The data store used to load report data.</param>
+        /// <param name="directoryPath">The output directory path.</param>
+        /// <param name="darkTheme">A value specifying whether dark theme output is used.</param>
+        /// <returns>The generated data table.</returns>
         public DataTable CreateDataTable(IDataStore dataStore, string directoryPath, bool darkTheme)
         {
-            using (DataTable data = GetData(dataStore))
+            using DataTable data = GetData(dataStore);
+            DataTable tbl = null;
+            if (data != null && data.Rows.Count > 0)
             {
-                DataTable tbl = null;
-                if (data != null && data.Rows.Count > 0)
+                // get unique rows
+                List<string> activities = HandleTimers switch
                 {
-                    // get unique rows
-                    List<string> activities;
-                    switch (HandleTimers)
+                    ReportActivitiesPerformedTimerHandleStyle.PlaceAtStart => [.. data.AsEnumerable().OrderByDescending(a => a.Field<int>("Type") == (int)ActivityPerformedType.Timer).ThenBy(a => a.Field<string>("UniqueID")).Select(a => a.Field<string>("UniqueID")).Distinct()],
+                    ReportActivitiesPerformedTimerHandleStyle.PlaceAtEnd => [.. data.AsEnumerable().OrderBy(a => a.Field<int>("Type") == (int)ActivityPerformedType.Timer).ThenBy(a => a.Field<string>("UniqueID")).Select(a => a.Field<string>("UniqueID")).Distinct()],
+                    _ => [.. data.AsEnumerable().Select(a => a.Field<string>("UniqueID")).Distinct()]
+                };
+                string timeStepUID = data.AsEnumerable().Where(a => a.Field<string>("Name") == "TimeStep").FirstOrDefault().Field<string>("UniqueID");
+
+                // get unique columns
+                List<DateTime> dates = [.. data.AsEnumerable().Select(a => a.Field<DateTime>("Date")).Distinct()];
+
+                DateTime first = dates.First();
+
+                // create table
+                tbl = new DataTable();
+                tbl.Columns.Add("Activity");
+                foreach (var item in dates)
+                {
+                    if (item == first)
                     {
-                        case ReportActivitiesPerformedTimerHandleStyle.PlaceAtStart:
-                            activities = data.AsEnumerable().OrderByDescending(a => a.Field<int>("Type") == (int)ActivityPerformedType.Timer).ThenBy(a => a.Field<string>("UniqueID")).Select(a => a.Field<string>("UniqueID")).Distinct().ToList<string>();
-                            break;
-                        case ReportActivitiesPerformedTimerHandleStyle.PlaceAtEnd:
-                            activities = data.AsEnumerable().OrderBy(a => a.Field<int>("Type") == (int)ActivityPerformedType.Timer).ThenBy(a => a.Field<string>("UniqueID")).Select(a => a.Field<string>("UniqueID")).Distinct().ToList<string>();
-                            break;
-                        default:
-                            activities = data.AsEnumerable().Select(a => a.Field<string>("UniqueID")).Distinct().ToList(); //.OrderBy(a => a).ToList<string>();
-                            break;
+                        tbl.Columns.Add("00\r\n" + item.ToString("yy"));
                     }
-                    string timeStepUID = data.AsEnumerable().Where(a => a.Field<string>("Name") == "TimeStep").FirstOrDefault().Field<string>("UniqueID");
-
-                    // get unique columns
-                    List<DateTime> dates = data.AsEnumerable().Select(a => a.Field<DateTime>("Date")).Distinct().ToList<DateTime>();
-
-                    DateTime first = dates.First();
-
-                    // create table
-                    tbl = new DataTable();
-                    tbl.Columns.Add("Activity");
-                    foreach (var item in dates)
+                    else
                     {
-                        if (item == first)
-                        {
-                            tbl.Columns.Add("00\r\n" + item.ToString("yy"));
-                        }
-                        else
-                        {
-                            tbl.Columns.Add(item.Month.ToString("00") + "\r\n" + item.ToString("yy"));
-                        }
+                        tbl.Columns.Add(item.Month.ToString("00") + "\r\n" + item.ToString("yy"));
                     }
-                    // add blank column for resize row height of pixelbuf with font size change
-                    tbl.Columns.Add(" ");
+                }
+                // add blank column for resize row height of pixelbuf with font size change
+                tbl.Columns.Add(" ");
 
-                    foreach (var item in activities)
+                foreach (var item in activities)
+                {
+                    if (item != timeStepUID)
                     {
-                        if (item != timeStepUID)
-                        {
-                            DataRow dr = tbl.NewRow();
-                            string name = data.AsEnumerable().Where(a => a.Field<string>("UniqueID") == item).FirstOrDefault()["Name"].ToString();
-                            dr["Activity"] = name;
+                        DataRow dr = tbl.NewRow();
+                        string name = data.AsEnumerable().Where(a => a.Field<string>("UniqueID") == item).FirstOrDefault()["Name"].ToString();
+                        dr["Activity"] = name;
 
-                            foreach (var activityTick in data.AsEnumerable().Where(a => a.Field<string>("UniqueID") == item))
+                        foreach (var activityTick in data.AsEnumerable().Where(a => a.Field<string>("UniqueID") == item))
+                        {
+                            DateTime dte = (DateTime)activityTick["Date"];
+                            string status = activityTick["Status"].ToString();
+                            string tooltip = activityTick["Message"].ToString();
+
+                            string monthID = "00";
+                            if (dte.Day == DateTime.DaysInMonth(dte.Year, dte.Month))
                             {
-                                DateTime dte = (DateTime)activityTick["Date"];
-                                string status = activityTick["Status"].ToString();
-                                string tooltip = activityTick["Message"].ToString();
-
-                                string monthID = "00";
-                                if (dte.Day == DateTime.DaysInMonth(dte.Year, dte.Month))
-                                {
-                                    monthID = dte.Month.ToString("00");
-                                }
-
-                                if (!(monthID == "00" && status == "Timer"))
-                                {
-                                    dr[monthID + "\r\n" + dte.ToString("yy")] = $"{status}:{tooltip}";
-                                }
+                                monthID = dte.Month.ToString("00");
                             }
-                            dr[" "] = " ";
-                            tbl.Rows.Add(dr);
+
+                            if (!(monthID == "00" && status == "Timer"))
+                            {
+                                dr[monthID + "\r\n" + dte.ToString("yy")] = $"{status}:{tooltip}";
+                            }
                         }
+                        dr[" "] = " ";
+                        tbl.Rows.Add(dr);
                     }
                 }
-                if (CreateHTML)
-                {
-                    CreateHTMLVersion(tbl, directoryPath, darkTheme);
-                }
-
-                return tbl;
             }
+            if (CreateHTML)
+            {
+                CreateHTMLVersion(tbl, directoryPath, darkTheme);
+            }
+
+            return tbl;
         }
 
         /// <summary>
-        /// Create a html rendered version of this report
+        /// Creates an HTML-rendered version of this report.
         /// </summary>
+        /// <param name="data">The data table to render.</param>
+        /// <param name="directoryPath">The output directory path.</param>
+        /// <param name="darkTheme">A value specifying whether dark theme output is used.</param>
         public void CreateHTMLVersion(DataTable data, string directoryPath, bool darkTheme = false)
         {
             string html = "<!DOCTYPE html>\r\n" +
@@ -405,133 +399,114 @@ namespace Models.CLEM.Reporting
                 html = html.Replace("[ContDefaultBanner]", "#686868");
             }
 
-            using (StringWriter htmlString = new StringWriter())
+            using StringWriter htmlString = new();
+            htmlString.WriteLine(html);
+            htmlString.WriteLine("\r\n<div class=\"wrapper\">");
+            htmlString.WriteLine("\r\n<div class=\"r1\"><span style=\"font-size:0.8em; font-weight:bold\">You will need to keep refreshing this page after each run of the simulation to see changes relating to the activities performed status</span></div>");
+
+            htmlString.Write("\r\n<div class=\"r2\"><div class=\"clearfix defaultbanner\">");
+            htmlString.Write($"<div class=\"namediv\">Report activities performed</div><br />");
+            htmlString.Write($"<div class=\"typediv\">Details</div>");
+            htmlString.Write("</div>");
+            htmlString.Write("\r\n<div class=\"defaultcontent\">");
+            htmlString.Write($"\r\n<div class=\"activityentry\">Summary last created on {DateTime.Now:d} at {DateTime.Now:t}<br />");
+            htmlString.WriteLine("\r\n</div>");
+            htmlString.WriteLine("\r\n</div>");
+            htmlString.WriteLine("\r\n</div>");
+
+            if (data != null)
             {
-                htmlString.WriteLine(html);
-                htmlString.WriteLine("\r\n<div class=\"wrapper\">");
-                htmlString.WriteLine("\r\n<div class=\"r1\"><span style=\"font-size:0.8em; font-weight:bold\">You will need to keep refreshing this page after each run of the simulation to see changes relating to the activities performed status</span></div>");
-
-                htmlString.Write("\r\n<div class=\"r2\"><div class=\"clearfix defaultbanner\">");
-                htmlString.Write($"<div class=\"namediv\">Report activities performed</div><br />");
-                htmlString.Write($"<div class=\"typediv\">Details</div>");
-                htmlString.Write("</div>");
-                htmlString.Write("\r\n<div class=\"defaultcontent\">");
-                htmlString.Write($"\r\n<div class=\"activityentry\">Summary last created on {DateTime.Now.ToShortDateString()} at {DateTime.Now.ToShortTimeString()}<br />");
-                htmlString.WriteLine("\r\n</div>");
-                htmlString.WriteLine("\r\n</div>");
-                htmlString.WriteLine("\r\n</div>");
-
-                if (data != null)
+                if (RotateReport)
                 {
-                    if (RotateReport)
+                    data = Transpose(data);
+                }
+                htmlString.WriteLine($"<div class=\"r3 scrollcontainer\"><table><tr>");
+                bool first = true;
+                foreach (DataColumn col in data.Columns)
+                {
+                    if (col.ColumnName != " ")
                     {
-                        data = Transpose(data);
+                        string splitter = (RotateReport) ? "\\" : "<br />";
+                        htmlString.Write($"<th>{((RotateReport & !first) ? "<span>" : "")}{col.ColumnName.Replace("\r\n", splitter)}{((RotateReport & !first) ? "</span>" : "")}</th>");
+                        first = false;
                     }
-                    htmlString.WriteLine($"<div class=\"r3 scrollcontainer\"><table><tr>");
-                    bool first = true;
-                    foreach (DataColumn col in data.Columns)
+                }
+                htmlString.WriteLine($"</tr>");
+
+                foreach (DataRow row in data.Rows)
+                {
+                    string rowClass = "";
+                    if (row.ItemArray.Where(a => a.ToString().StartsWith("Folder")).Any())
                     {
-                        if (col.ColumnName != " ")
+                        rowClass = "class=\"folder\"";
+                    }
+
+                    if (row.ItemArray.Where(a => a.ToString().StartsWith("Controller")).Any())
+                    {
+                        rowClass = "class=\"controller\"";
+                    }
+
+                    htmlString.WriteLine($"<tr {rowClass}>");
+                    foreach (var item in row.ItemArray)
+                    {
+                        if (item.ToString() != " ")
                         {
-                            string splitter = (RotateReport) ? "\\" : "<br />";
-                            htmlString.Write($"<th>{((RotateReport & !first) ? "<span>" : "")}{col.ColumnName.Replace("\r\n", splitter)}{((RotateReport & !first) ? "</span>" : "")}</th>");
-                            first = false;
+                            string splitter = "\\";
+                            var statusParts = item.ToString().Replace(" ", "&nbsp;").Split(':');
+
+                            string image = "";
+                            image = statusParts[0] switch
+                            {
+                                "Success" or "NoTask" or "NotNeeded" or "Calculation" or "Critical" or "Partial" or "Timer" or "Ignore" or "Skipped" => $"ActivitiesReport{statusParts[0]}Web",
+                                "Warning" => $"ActivitiesReportIgnoreWeb",
+                                "Ignored" or "Folder" or "Controller" => "ActivitiesReportBlankWeb",
+                                _ => "",
+                            };
+                            if (image == "")
+                            {
+                                htmlString.Write($"<td>{statusParts[0].Replace("\r\n", splitter)}</td>");
+                            }
+                            else
+                            {
+                                htmlString.Write($"<td title=\"{statusParts[1]}\" class=\"{(statusParts[1].Length != 0 ? "note" : "")}\"><img src=\"http:////www.apsim.info/clem/Content/Resources/Images/IconsSVG/{image}.png\" alt=\"{statusParts[0]}\"/></td>");
+                            }
+
                         }
                     }
                     htmlString.WriteLine($"</tr>");
-
-                    foreach (DataRow row in data.Rows)
-                    {
-                        string rowClass = "";
-                        if (row.ItemArray.Where(a => a.ToString().StartsWith("Folder")).Any())
-                        {
-                            rowClass = "class=\"folder\"";
-                        }
-
-                        if (row.ItemArray.Where(a => a.ToString().StartsWith("Controller")).Any())
-                        {
-                            rowClass = "class=\"controller\"";
-                        }
-
-                        htmlString.WriteLine($"<tr {rowClass}>");
-                        foreach (var item in row.ItemArray)
-                        {
-                            if (item.ToString() != " ")
-                            {
-                                string splitter = "\\";
-                                var statusParts = item.ToString().Replace(" ", "&nbsp;").Split(':');
-
-                                string image = "";
-                                switch (statusParts[0])
-                                {
-                                    case "Success":
-                                    case "NoTask":
-                                    case "NotNeeded":
-                                    case "Calculation":
-                                    case "Critical":
-                                    case "Partial":
-                                    case "Timer":
-                                    case "Ignore":
-                                    case "Skipped":
-                                        image = $"ActivitiesReport{statusParts[0]}Web";
-                                        break;
-                                    case "Warning":
-                                        image = $"ActivitiesReportIgnoreWeb";
-                                        break;
-                                    case "Ignored":
-                                    case "Folder":
-                                    case "Controller":
-                                        image = "ActivitiesReportBlankWeb";
-                                        break;
-                                    default:
-                                        image = "";
-                                        break;
-                                }
-
-                                if (image == "")
-                                {
-                                    htmlString.Write($"<td>{statusParts[0].Replace("\r\n", splitter)}</td>");
-                                }
-                                else
-                                {
-                                    htmlString.Write($"<td title=\"{statusParts[1]}\" class=\"{(statusParts[1].Any() ? "note" : "")}\"><img src=\"http:////www.apsim.info/clem/Content/Resources/Images/IconsSVG/{image}.png\" alt=\"{statusParts[0]}\"/></td>");
-                                }
-
-                            }
-                        }
-                        htmlString.WriteLine($"</tr>");
-                    }
-                    htmlString.WriteLine($"</table></div></div>");
                 }
+                htmlString.WriteLine($"</table></div></div>");
+            }
 
-                if (CreateHTML | AutoCreateHTML)
-                {
-                    File.WriteAllText(Path.Combine(directoryPath, this.HtmlOutputFilename), htmlString.ToString());
-                }
+            if (CreateHTML | AutoCreateHTML)
+            {
+                File.WriteAllText(Path.Combine(directoryPath, this.HtmlOutputFilename), htmlString.ToString());
             }
         }
     }
 
     /// <summary>
-    /// Style of reporting timers
+    /// Represents style of reporting timers.
     /// </summary>
     public enum ReportActivitiesPerformedTimerHandleStyle
     {
         /// <summary>
-        /// Do not include timers in report
+        /// Do not include timers in report.
         /// </summary>
         Ignore,
         /// <summary>
-        /// Place timers are position in tree
+        /// Place timers are position in tree.
         /// </summary>
         InPosition,
         /// <summary>
-        /// Place all timers at start
+        /// Place all timers at start.
         /// </summary>
         PlaceAtStart,
         /// <summary>
-        /// Place all timers at end
+        /// Place all timers at end.
         /// </summary>
         PlaceAtEnd
     }
 }
+
+

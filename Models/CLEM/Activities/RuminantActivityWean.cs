@@ -10,11 +10,13 @@ using Models.CLEM.Reporting;
 using System.IO;
 using Models.CLEM.Interfaces;
 using APSIM.Core;
+using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Ruminant wean activity</summary>
-    /// <summary>This activity will wean the herd</summary>
+    /// <summary>
+    /// Provides the weaning of ruminant suckling individuals based on age and/or weight.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -26,42 +28,56 @@ namespace Models.CLEM.Activities
     [Version(1, 0, 2, "Weaning style added. Allows decision rule (age, weight, or both to be considered.")]
     [Version(1, 0, 1, "")]
     [HelpUri(@"Content/Features/Activities/Ruminant/RuminantWean.htm")]
-    [ModelAssociations(associatedModels: new Type[] { typeof(RuminantParametersGeneral) }, associationStyles: new ModelAssociationStyle[] { ModelAssociationStyle.DescendentOfRuminantType })]
+    [ModelAssociations(associatedModels: [typeof(RuminantParametersGeneral)], associationStyles: [ModelAssociationStyle.DescendentOfRuminantType])]
     public class RuminantActivityWean: CLEMRuminantActivityBase, IHandlesActivityCompanionModels, IValidatableObject
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Text value used for graze store.</summary>
         private string grazeStore;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip = 0;
+        
+        /// <summary>Current suckling to skip value.</summary>
         private int sucklingToSkip = 0;
+        
+        /// <summary>Number to do.</summary>
         private int numberToDo = 0;
+        
+        /// <summary>Current sucklings to check value.</summary>
         private int sucklingsToCheck = 0;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
-        private IEnumerable<RuminantGroup> filterGroups = new List<RuminantGroup>();
+        
+        /// <summary>Cached collection of filter groups.</summary>
+        private IEnumerable<RuminantGroup> filterGroups = [];
 
         /// <summary>
-        /// Style of weaning rule
+        /// Gets or sets a value specifying the weaning rules to apply.
         /// </summary>
         [Description("Weaning rule")]
         public WeaningStyle Style { get; set; }
 
         /// <summary>
-        /// Weaning age
+        /// Gets or sets the age at which weaning occurs.
         /// </summary>
         [Description("Weaning age")]
         [Units("years, months, days")]
         public AgeSpecifier WeaningAge { get; set; } = new int[] { 6, 0 };
 
         /// <summary>
-        /// Weaning weight (kg)
+        /// Gets or sets the weight at which weaning occurs.
         /// </summary>
         [Description("Weaning weight (kg)")]
         [Required, GreaterThanEqualValue(0)]
         public double WeaningWeight { get; set; }
 
         /// <summary>
-        /// Name of GrazeFoodStore (paddock) to place weaners (leave blank for general yards)
+        /// Gets or sets the name of pasture where to place purchased individuals.
         /// </summary>
         [Description("GrazeFoodStore (paddock) to place weaners")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Not specified - general yards", "Leave at current location", typeof(GrazeFoodStore) } })]
@@ -69,7 +85,7 @@ namespace Models.CLEM.Activities
         public string GrazeFoodStoreName { get; set; } = "Leave at current location";
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityWean"/> class.
         /// </summary>
         public RuminantActivityWean()
         {
@@ -79,31 +95,27 @@ namespace Models.CLEM.Activities
         /// <inheritdoc/>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "RuminantGroup":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>(),
-                        measures: new List<string>()
-                        );
-                case "ActivityFee":
-                case "LabourRequirement":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>() {
-                            "Number sucklings checked",
-                            "Number weaned"
-                        },
-                        measures: new List<string>() {
-                            "fixed",
-                            "per head"
-                        }
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                "RuminantGroup" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: []
+                                        ),
+                "ActivityFee" or "LabourRequirement" => new LabelsForCompanionModels(
+                                        identifiers: [
+                                            "Number sucklings checked",
+                                            "Number weaned"
+                                        ],
+                                        measures: [
+                                            "fixed",
+                                            "per head"
+                                        ]
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -111,10 +123,8 @@ namespace Models.CLEM.Activities
         {
             InitialiseHerd(true, true);
 
-            // activity is performed in ManageAnimals
             AllocationStyle = ResourceAllocationStyle.Manual;
 
-            // check GrazeFoodStoreExists
             grazeStore = "";
             if (GrazeFoodStoreName != null)
             {
@@ -165,17 +175,12 @@ namespace Models.CLEM.Activities
                     number = sucklingsToCheck;
                 }
 
-                switch (valueToSupply.Key.unit)
+                valuesForCompanionModels[valueToSupply.Key] = valueToSupply.Key.unit switch
                 {
-                    case "fixed":
-                        valuesForCompanionModels[valueToSupply.Key] = 1;
-                        break;
-                    case "per head":
-                        valuesForCompanionModels[valueToSupply.Key] = number;
-                        break;
-                    default:
-                        throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                }
+                    "fixed" => 1,
+                    "per head" => number,
+                    _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                };
             }
             return null;
         }
@@ -238,7 +243,6 @@ namespace Models.CLEM.Activities
                     {
                         ind.Wean(true, reason, events.TimeStepEnd);
 
-                        // leave where weaned or move to specified location
                         if (GrazeFoodStoreName != "Leave at current location")
                         {
                             if (GrazeFoodStoreName == "Not specified - general yards")
@@ -251,12 +255,7 @@ namespace Models.CLEM.Activities
                             }
                         }
 
-                        // report wean. If mother has died create temp female with the mother's ID for reporting only
-
-                        //conceptionArgs.Update(ConceptionStatus.Weaned, ind.Mother ?? new RuminantFemale(ind.MotherID), events.TimeStepEnd, ind);
-                        //DateTime weanerConceptionDate = ind.DateOfBirth.AddDays(-1 * Convert.ToInt32(ind.Mother?.Parameters.General.GestationLength.InDays, System.Globalization.CultureInfo.InvariantCulture));
-                        conceptionArgs.Update(ConceptionStatus.Weaned, ind.Mother ?? new RuminantFemale(ind.MotherID), events.TimeStepEnd, ind, false, events);
-
+                        conceptionArgs.Update(ConceptionStatus.Weaned, ind.Mother ?? new RuminantFemale(ind.MotherID), events.TimeStepEnd, ind, events);
                         ind.Parameters.Details.OnConceptionStatusChanged(conceptionArgs);
 
                         weaned++;
@@ -277,10 +276,9 @@ namespace Models.CLEM.Activities
         {
             if (GrazeFoodStoreName.Contains('.'))
             {
-                var grazeStore = Resources.FindResourceType<GrazeFoodStore, IResourceType>(this, GrazeFoodStoreName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop) as IGrazeFoodStoreType;
-                if (grazeStore is null)
+                if (Resources.FindResourceType<GrazeFoodStore, IResourceType>(this, GrazeFoodStoreName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop) is not IGrazeFoodStoreType)
                 {
-                    yield return new ValidationResult($"The location where ruminants are to be moved [r={GrazeFoodStoreName}] is not found.{Environment.NewLine}Ensure [r=GrazeFoodStore] is present and the [GrazeFoodStoreType] is present", new string[] { "Location is not valid" });
+                    yield return new ValidationResult($"The location where ruminants are to be moved [r={GrazeFoodStoreName}] is not found.{Environment.NewLine}Ensure [r=GrazeFoodStore] is present and the [GrazeFoodStoreType] is present", ["Location is not valid"]);
                 }
 
                 //ResourcesHolder resHolder = Structure.Find<ResourcesHolder>();
@@ -293,3 +291,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

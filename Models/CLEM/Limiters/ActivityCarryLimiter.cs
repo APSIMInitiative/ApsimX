@@ -1,4 +1,5 @@
-﻿using APSIM.Core;
+using Models.CLEM.Extras;
+using APSIM.Core;
 using Models.CLEM.Activities;
 using Models.Core;
 using Models.Core.Attributes;
@@ -9,7 +10,7 @@ using System.Linq;
 namespace Models.CLEM.Limiters
 {
     /// <summary>
-    /// Limits the total carried across a range of activities
+    /// Provides limits to the total that can be carried across a range of activities.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -21,10 +22,11 @@ namespace Models.CLEM.Limiters
     [Version(1, 0, 1, "")]
     public class ActivityCarryLimiter : CLEMModel
     {
+        /// <summary>Current amount used this month value.</summary>
         private double amountUsedThisMonth = 0;
 
         /// <summary>
-        /// Monthly weight limit (kg/day)
+        /// Gets or sets the monthly weight limit (kg/day).
         /// </summary>
         [Description("Monthly weight limit (kg/day)")]
         [ArrayItemCount(12)]
@@ -32,25 +34,25 @@ namespace Models.CLEM.Limiters
         public double[] WeightLimitPerDay { get; set; }
 
         /// <summary>
-        /// Get the amount of cut and carry available.
+        /// Adds an amount of cut and carry.
         /// </summary>
-        /// <param name="weight"></param>
+        /// <param name="weight">The amount carried.</param>
         public void AddWeightCarried(double weight)
         {
             amountUsedThisMonth += weight;
         }
 
         /// <summary>
-        /// Method to get the amount still available
+        /// Provides the amount still available.
         /// </summary>
-        /// <param name="month"></param>
-        /// <returns></returns>
+        /// <param name="month">Index of the month (1-12).</param>
+        /// <returns>The amount still available.</returns>
         public double GetAmountAvailable(int month)
         {
             return (WeightLimitPerDay[month - 1] * 30.4) - amountUsedThisMonth;
         }
 
-        /// <summary>An event handler to allow us to initialise</summary>
+        /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMStartOfTimeStep")]
@@ -60,14 +62,13 @@ namespace Models.CLEM.Limiters
         }
 
         /// <summary>
-        /// Method to locate a ActivityCutAndCarryLimiter from a specified model
+        /// Locates a <c href="ActivityCarryLimiter">ActivityCarryLimiter</c> from a specified component.
         /// </summary>
-        /// <param name="model">Model looking for limiter</param>
-        /// <param name="structure">Structure instance</param>
-        /// <returns></returns>
+        /// <param name="model">Model looking for limiter.</param>
+        /// <param name="structure">Structure instance.</param>
+        /// <returns>The located <see cref="ActivityCarryLimiter"/> instance, or null if not found.</returns>
         public static ActivityCarryLimiter Locate(IModel model, IStructure structure)
         {
-            // search children
             ActivityCarryLimiter limiterFound = structure.FindChildren<ActivityCarryLimiter>(relativeTo: model as INodeModel).Cast<ActivityCarryLimiter>().FirstOrDefault();
             if (limiterFound == null)
             {
@@ -80,3 +81,5 @@ namespace Models.CLEM.Limiters
         }
     }
 }
+
+

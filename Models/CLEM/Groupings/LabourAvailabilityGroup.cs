@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Extras;
+using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
 using Newtonsoft.Json;
@@ -10,7 +11,7 @@ using System.Linq;
 namespace Models.CLEM.Groupings
 {
     /// <summary>
-    /// An individual labour availability item with the same days available every month
+    /// Represents specifes the days available for individuals in <c href="Labour">Labour</c> based on a list of filters.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -22,7 +23,7 @@ namespace Models.CLEM.Groupings
     public class LabourAvailabilityGroup : FilterGroup<LabourType>, ILabourSpecificationItem
     {
         /// <summary>
-        /// Single values
+        /// Gets or sets the monthly number of days of labour available.
         /// </summary>
         [System.ComponentModel.DefaultValue(20)]
         [Description("Availability")]
@@ -30,10 +31,10 @@ namespace Models.CLEM.Groupings
         public double Value { get; set; }
 
         /// <summary>
-        /// Provide the labour availability
+        /// Provides the labour availability for a specified month.
         /// </summary>
-        /// <param name="month">Month for labour</param>
-        /// <returns></returns>
+        /// <param name="month">Month to consider.</param>
+        /// <returns>The days availabile.</returns>
         public double GetAvailability(int month)
         {
             return Value;

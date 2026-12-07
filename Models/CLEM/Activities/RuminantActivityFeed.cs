@@ -1,7 +1,8 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Groupings;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
+using Models.CLEM.Extras;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -12,8 +13,9 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Ruminant feed activity</summary>
-    /// <summary>This activity provides food to specified ruminants based on a feeding style</summary>
+    /// <summary>
+    /// Provides the feeding of ruminants a feed type (<c>AnimalFoodStoreType</c>) by a feeding style.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -30,22 +32,42 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantActivityFeed : CLEMRuminantActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups;
+        
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip;
+        
+        /// <summary>Current wasted value.</summary>
         private double wasted;
+        
+        /// <summary>Current excess fed value.</summary>
         private double excessFed;
+        
+        /// <summary>Current feed estimated value.</summary>
         private double feedEstimated = 0;
+        
+        /// <summary>Current excess reduction value.</summary>
         private double excessReduction = 1;
 
         /// <summary>
-        /// Name of Feed to use (with Resource Group name appended to the front [separated with a '.'])
-        /// eg. AnimalFoodStore.RiceStraw
+        /// Gets or sets the name of feed to use.
         /// </summary>
         [Description("Feed to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore), typeof(HumanFoodStore) } })]
@@ -53,21 +75,24 @@ namespace Models.CLEM.Activities
         public string FeedTypeName { get; set; }
 
         /// <summary>
-        /// Proportion wasted (e.g. trampling, 0 = feed trough present)
+        /// Gets or sets the proportion of feed fed that is wasted (e.g. trampling).
         /// </summary>
+        /// <remarks>
+        /// A value of 0 represents no waste such as fed through a trough.
+        /// </remarks>
         [Description("Proportion wasted (e.g. trampling, 0 = feed trough present)")]
         [Required, Proportion]
         public double ProportionTramplingWastage { get; set; }
 
         /// <summary>
-        /// Feeding style to use
+        /// Gets or sets a value specifying the feeding style to use.
         /// </summary>
         [Description("Feeding style to use")]
         [Required]
         public RuminantFeedActivityTypes FeedStyle { get; set; } = RuminantFeedActivityTypes.SpecifiedDailyAmount;
 
         /// <summary>
-        /// Stop feeding when animals are satisfied
+        /// Gets or sets a value specifying whether to stop feeding when animals are satisfied.
         /// </summary>
         [Description("Stop feeding when all satisfied")]
         [Core.Display(VisibleCallback = "RestrictIntakeAllowed")]
@@ -75,74 +100,75 @@ namespace Models.CLEM.Activities
         public bool StopFeedingWhenSatisfied { get; set; }
 
         /// <summary>
-        /// Force feed the amount specified (do not obey potential intake limits)
+        /// Gets or sets a value specifying whether to force feed the amount specified.
         /// </summary>
+        /// <remarks>
+        /// This will override any individual potential intake limits.
+        /// </remarks>
         [Description("Force feed all provided")]
         [Core.Display(VisibleCallback = "ForceIntakeAllowed")]
         [Required]
         public bool ForceFeed { get; set; }
 
         /// <summary>
-        /// Feed resource
+        /// Gets or sets the feed resource being used.
         /// </summary>
         [JsonIgnore]
         public IResourceType FeedResource { get; set; }
 
         /// <summary>
-        /// Feed quality
+        /// Gets or sets the feed quality of the feed resource being used.
         /// </summary>
         [JsonIgnore]
         public IFeed FeedDetails { get; set; }
 
         /// <summary>
-        /// The list of individuals remaining to be fed in the current timestep
+        /// Gets or sets the list of individuals remaining to be fed in the time step.
         /// </summary>
         [JsonIgnore]
         public IEnumerable<Ruminant> IndividualsToBeFed { get; set; }
 
         /// <summary>
-        /// Determines if style needs the restrict intake property displayed
+        /// Provides a value indicating whether the style needs the restrict intake
+        /// displayed.
         /// </summary>
-        /// <returns>True or false</returns>
+        /// <returns>True if the selected feed style supports restricting intake, otherwise false.</returns>
         public bool RestrictIntakeAllowed() => FeedStyle == RuminantFeedActivityTypes.ProportionOfFeedAvailable || FeedStyle == RuminantFeedActivityTypes.SpecifiedDailyAmount || FeedStyle == RuminantFeedActivityTypes.SpecifiedDailyAmountPerIndividual || FeedStyle == RuminantFeedActivityTypes.ProportionOfWeight;
 
         /// <summary>
-        /// Determines if style needs the restrict intake property displayed
+        /// Provides a value indicating whether the style needs the force intake.
         /// </summary>
-        /// <returns>True or false</returns>
+        /// <returns>True if the selected feed style supports force intake, otherwise false.</returns>
         public bool ForceIntakeAllowed() => FeedStyle == RuminantFeedActivityTypes.SpecifiedDailyAmountPerIndividual || FeedStyle == RuminantFeedActivityTypes.ProportionOfWeight;
 
 
         /// <inheritdoc/>
+        /// <param name="type">Provides the type value.</param>
+        /// <returns>The resulting value.</returns>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "RuminantFeedGroup":
-                case "RuminantFeedGroupMonthly":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>(),
-                        measures: new List<string>() { "Feed provided" }
-                        );
-                case "ActivityFee":
-                case "LabourRequirement":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>() {
-                            "Number fed",
-                            "Feed provided"
-                        },
-                        measures: new List<string>() {
-                            "fixed",
-                            "per head",
-                            "per kg feed"
-                        }
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                "RuminantFeedGroup" or "RuminantFeedGroupMonthly" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: ["Feed provided"]
+                                        ),
+                "ActivityFee" or "LabourRequirement" => new LabelsForCompanionModels(
+                                        identifiers: [
+                                            "Number fed",
+                                            "Feed provided"
+                                        ],
+                                        measures: [
+                                            "fixed",
+                                            "per head",
+                                            "per kg feed"
+                                        ]
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -162,7 +188,6 @@ namespace Models.CLEM.Activities
                 StopFeedingWhenSatisfied = false;
             }
 
-            // locate FeedType resource
             FeedDetails = Resources.FindResourceType<ResourceBaseWithTransactions, IResourceType>(this, FeedTypeName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop) as IFeed;
             FeedResource = Resources.FindResourceType<ResourceBaseWithTransactions, IResourceType>(this, FeedTypeName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop);
         }
@@ -204,17 +229,12 @@ namespace Models.CLEM.Activities
                         switch (valueToSupply.Key.identifier)
                         {
                             case "Number fed":
-                                switch (valueToSupply.Key.unit)
+                                valuesForCompanionModels[valueToSupply.Key] = valueToSupply.Key.unit switch
                                 {
-                                    case "fixed":
-                                        valuesForCompanionModels[valueToSupply.Key] = 1;
-                                        break;
-                                    case "per head":
-                                        valuesForCompanionModels[valueToSupply.Key] = number;
-                                        break;
-                                    default:
-                                        throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                                }
+                                    "fixed" => 1,
+                                    "per head" => number,
+                                    _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                                };
                                 break;
                             case "Feed provided":
                                 switch (valueToSupply.Key.unit)
@@ -290,7 +310,7 @@ namespace Models.CLEM.Activities
                     // calculate feed not needed for removed individuals
                     double previouslyRequired = iChild.CurrentResourceRequest.Required;
 
-                    iChild.CurrentIndividualsToFeed = iChild.CurrentIndividualsToFeed.SkipLast(numberToRemove).ToList();
+                    iChild.CurrentIndividualsToFeed = [.. iChild.CurrentIndividualsToFeed.SkipLast(numberToRemove)];
                     iChild.UpdateCurrentFeedDemand(this);
 
                     // remove from amountToSkip 
@@ -431,7 +451,7 @@ namespace Models.CLEM.Activities
 
                     totalNeeded += amountNeeded;
 
-                    FoodResourceStore foodStore = new FoodResourceStore(details, amount: amountNeeded, request: iChild.CurrentResourceRequest, daysInTimeStep: events.Interval);
+                    FoodResourceStore foodStore = new(details, amount: amountNeeded, request: iChild.CurrentResourceRequest, daysInTimeStep: events.Interval);
 
                     // try to feed. excess will be returned.
                     overfed += ind.Intake.AddFeed(foodStore, bypassPotIntakeLimits: ForceFeed);
@@ -444,7 +464,7 @@ namespace Models.CLEM.Activities
         }
 
         #region validation
-            /// <inheritdoc/>
+        /// <inheritdoc/>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (filterGroups != null && filterGroups.Where(a => a.GetType() != typeof(RuminantFeedGroup) && a.GetType() != typeof(RuminantFeedGroupMonthly)).Any())
@@ -460,10 +480,12 @@ namespace Models.CLEM.Activities
                 double propOfFeed = Structure.FindChildren<RuminantFeedGroup>().Sum(a => a.Value);
                 if(MathUtilities.IsGreaterThan(propOfFeed, 1.0))
                 {
-                    yield return new ValidationResult($"The sum of Proportions of total feed available exceeds 1 across all [RuminantFeedGroups] in [a={Name}].{Environment.NewLine}Choose a different feeding style or ensure the sum of proportions specified do not exceed 1 when using ProportionOfFeedAvailable feeding style", new string[] { "Total proportion exceeds 1" });
+                    yield return new ValidationResult($"The sum of Proportions of total feed available exceeds 1 across all [RuminantFeedGroups] in [a={Name}].{Environment.NewLine}Choose a different feeding style or ensure the sum of proportions specified do not exceed 1 when using ProportionOfFeedAvailable feeding style", ["Total proportion exceeds 1"]);
                 }
             }
         }
         #endregion
     }
 }
+
+

@@ -1,3 +1,4 @@
+using Models.CLEM.Extras;
 using Models.CLEM.Activities;
 using Models.Core;
 using Models.Core.Attributes;
@@ -11,9 +12,9 @@ using System.Linq;
 
 namespace Models.CLEM.Groupings
 {
-    ///<summary>
-    /// Contains a group of filters and sorts to identify individual ruminants
-    ///</summary>
+    /// <summary>
+    /// Represents defines the amount fed to individuals from <c href="Ruminant">Ruminants</c> each month based on a list of filters.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -23,11 +24,12 @@ namespace Models.CLEM.Groupings
     [HelpUri(@"Content/Features/Filters/Groups/RuminantFeedGroupMonthly.htm")]
     public class RuminantFeedGroupMonthly : RuminantFeedGroup, IValidatableObject
     {
+        /// <summary>Represents the <c>clock</c> value.</summary>
         [Link]
-        private IClock clock = null;
+        private readonly IClock clock = null;
 
         /// <summary>
-        /// Daily value to supply for each month
+        /// Gets or sets the amount to feed each month based on parent activity feeding style.
         /// </summary>
         [Description("Daily value to supply for each month")]
         [Required, ArrayItemCount(12)]
@@ -40,7 +42,7 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="RuminantFeedGroupMonthly"/> class with the specified parameters.
         /// </summary>
         public RuminantFeedGroupMonthly()
         {

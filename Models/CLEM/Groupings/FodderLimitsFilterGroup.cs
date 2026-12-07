@@ -1,13 +1,14 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Extras;
+using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
 
 namespace Models.CLEM.Groupings
 {
-    ///<summary>
-    /// Contains a group of filters to identify individual ruminants
-    ///</summary> 
+    /// <summary>
+    /// Represents specifies the restricted intake as a proportion of intake each month for individuals based on a list of filters.
+    /// </summary> 
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -15,14 +16,14 @@ namespace Models.CLEM.Groupings
     public class FodderLimitsFilterGroup : FilterGroup<Ruminant>
     {
         /// <summary>
-        /// Monthly values to supply selected individuals
+        /// Gets or sets the monthly values to supply selected individuals.
         /// </summary>
         [Description("Monthly proportion of intake that can come from each pool")]
         [ArrayItemCount(12)]
         public double[] PoolValues { get; set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="FodderLimitsFilterGroup"/> class.
         /// </summary>
         public FodderLimitsFilterGroup()
         {
@@ -30,7 +31,7 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// Are set limits strict, or can individual continue eating if food available? 
+        /// Gets or sets a value specifying whether strict limits are set, or an individual can continue eating if food is available.
         /// </summary>
         public bool StrictLimits { get; set; }
     }

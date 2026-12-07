@@ -1,5 +1,6 @@
 using Models.Core;
 using Models.CLEM.Resources;
+using Models.CLEM.Extras;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -13,7 +14,12 @@ using APSIM.Core;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Add individual ruminants to the purchase request list</summary>
+    /// <summary>
+    /// Provides ruminants to be purchased.
+    /// </summary>
+    /// <remarks>
+    /// That actual purchases are undertaken in <see cref="RuminantActivityBuySell"/>.
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -26,18 +32,30 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Ruminant/RuminantPurchase.htm")]
     public class RuminantActivityPurchase : CLEMRuminantActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Text value used for graze store.</summary>
         private string grazeStore = "";
+        
+        /// <summary>Cached value used for number to stock.</summary>
         private Relationship numberToStock;
+        
+        /// <summary>Cached value used for food store.</summary>
         private GrazeFoodStoreType foodStore;
+        
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        
+        /// <summary>Cached value used for rum type to use.</summary>
         private RuminantType rumTypeToUse;
 
         /// <summary>
-        /// GrazeFoodStore (paddock) to place purchases in for grazing
+        /// Gets or sets the name of pasture where to place purchased individuals.
         /// </summary>
         [Description("GrazeFoodStore (paddock) to place purchases in")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Not specified - general yards", typeof(GrazeFoodStore) } })]
@@ -45,24 +63,24 @@ namespace Models.CLEM.Activities
         public string GrazeFoodStoreName { get; set; }
 
         /// <summary>
-        /// Tag label
+        /// Gets or sets the tag label to assign to these purchases.
         /// </summary>
         [Description("Label of tag to assign")]
         public string TagLabel { get; set; }
 
         /// <summary>
-        /// Number to purchase
+        /// Gets or sets the number of individuals to purchase.
         /// </summary>
         [Description("Number to purchase")]
         [Required, GreaterThanEqualValue(0)]
         public int NumberToPurchase { get; set; }
 
-        // TODO: decide how many to stock.
+        // TODO: automatically decide how many to stock with a relationship.
         // stocking rate for paddock
         // fixed number
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityPurchase"/> class.
         /// </summary>
         public RuminantActivityPurchase()
         {
@@ -72,34 +90,28 @@ namespace Models.CLEM.Activities
         /// <inheritdoc/>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "RuminantGroup":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>(),
-                        measures: new List<string>()
-                        );
-                case "Relationship":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>() { "Number to stock vs pasture" },
-                        measures: new List<string>()
-                        );
-                case "ActivityFee":
-                case "LabourRequirement":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>() {
-                        },
-                        measures: new List<string>() {
-                            "fixed",
-                            "per head"
-                        }
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                "RuminantGroup" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: []
+                                        ),
+                "Relationship" => new LabelsForCompanionModels(
+                                        identifiers: ["Number to stock vs pasture"],
+                                        measures: []
+                                        ),
+                "ActivityFee" or "LabourRequirement" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: [
+                                            "fixed",
+                                            "per head"
+                                        ]
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -109,7 +121,6 @@ namespace Models.CLEM.Activities
 
             rumTypeToUse = Resources.FindResourceType<RuminantHerd, RuminantType>(this, PredictedHerdName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop);
 
-            // check GrazeFoodStoreExists
             grazeStore = "";
             if (GrazeFoodStoreName != null && !GrazeFoodStoreName.StartsWith("Not specified"))
                 grazeStore = GrazeFoodStoreName.Split('.').Last();
@@ -152,17 +163,12 @@ namespace Models.CLEM.Activities
             // provide updated measure for companion models
             foreach (var valueToSupply in valuesForCompanionModels)
             {
-                switch (valueToSupply.Key.unit)
+                valuesForCompanionModels[valueToSupply.Key] = valueToSupply.Key.unit switch
                 {
-                    case "fixed":
-                        valuesForCompanionModels[valueToSupply.Key] = 1;
-                        break;
-                    case "per head":
-                        valuesForCompanionModels[valueToSupply.Key] = numberToDo;
-                        break;
-                    default:
-                        throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                }
+                    "fixed" => 1,
+                    "per head" => numberToDo,
+                    _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                };
             }
             return null;
         }
@@ -173,7 +179,6 @@ namespace Models.CLEM.Activities
             IEnumerable<ResourceRequest> shortfalls = MinimumShortfallProportion();
             if (shortfalls.Any())
             {
-                // find shortfall by identifiers as these may have different influence on outcome
                 var purchaseShort = shortfalls.Where(a => a.CompanionModelDetails.identifier == "Number to purchase").FirstOrDefault();
                 if (purchaseShort != null)
                 {
@@ -201,7 +206,7 @@ namespace Models.CLEM.Activities
                     if (number > 0)
                     {
                         RuminantTypeCohort purchasetype = Structure.FindChild<RuminantTypeCohort>(relativeTo: purchaseSpecific);
-                        var purchaseIndividuals = purchasetype.CreateIndividuals(number, Structure.FindChildren<ISetAttribute>(relativeTo: purchasetype).ToList(), events.TimeStepStart, rumTypeToUse, false);
+                        var purchaseIndividuals = purchasetype.CreateIndividuals(number, [.. Structure.FindChildren<ISetAttribute>(relativeTo: purchasetype)], events.TimeStepStart, rumTypeToUse, false);
 
                         foreach (var ind in purchaseIndividuals)
                         {
@@ -227,9 +232,9 @@ namespace Models.CLEM.Activities
         {
             // check that a RuminantTypeCohort is supplied to identify trade individuals.
             var specifyRuminants = Structure.FindChildren<SpecifyRuminant>();
-            if (specifyRuminants.Count() == 0)
+            if (!specifyRuminants.Any())
             {
-                string[] memberNames = new string[] { "PurchaseDetails" };
+                string[] memberNames = ["PurchaseDetails"];
                 yield return new ValidationResult($"You must specify details for the individuals to be purchased.{Environment.NewLine}Provide a [r=SpecifyRuminant] component below this activity specifying the breed and details of individuals to be purchased.", memberNames);
             }
             else
@@ -240,12 +245,12 @@ namespace Models.CLEM.Activities
                     var items = Structure.FindChildren<RuminantTypeCohort>(relativeTo: specRumItem);
                     if (items.Count() > 1)
                     {
-                        string[] memberNames = new string[] { "SpecifyRuminant cohort" };
+                        string[] memberNames = ["SpecifyRuminant cohort"];
                         yield return new ValidationResult("Each [r=SpecifyRuminant] can only contain one [r=RuminantTypeCohort]. Additional components will be ignored!", memberNames);
                     }
                     if (items.First().Suckling)
                     {
-                        string[] memberNames = new string[] { "PurchaseDetails[Suckling]" };
+                        string[] memberNames = ["PurchaseDetails[Suckling]"];
                         yield return new ValidationResult("Suckling individuals are not permitted as ruminant purchases.", memberNames);
                     }
                 }
@@ -255,17 +260,17 @@ namespace Models.CLEM.Activities
                 double cumulativeProp = specifyRuminants.Select(a => a.Proportion).Sum();
                 if(MathUtilities.FloatsAreEqual(cumulativeProp, 1.0) == false)
                 {
-                    string[] memberNames = new string[] { "SpecifyRuminant proportions" };
+                    string[] memberNames = ["SpecifyRuminant proportions"];
                     yield return new ValidationResult("The proportions specified for all [r=SpecifyRuminant] must add up to 1", memberNames);
                 }
             }
 
-            if (GrazeFoodStoreName.Contains("."))
+            if (GrazeFoodStoreName.Contains('.'))
             {
                 ResourcesHolder resHolder = Structure.Find<ResourcesHolder>();
                 if (resHolder is null || resHolder.FindResourceType<GrazeFoodStore, GrazeFoodStoreType>(this, GrazeFoodStoreName) is null)
                 {
-                    string[] memberNames = new string[] { "Location is not valid" };
+                    string[] memberNames = ["Location is not valid"];
                     yield return new ValidationResult($"The location where ruminants are to be placed [r={GrazeFoodStoreName}] is not found.{Environment.NewLine}Ensure [r=GrazeFoodStore] is present and the [GrazeFoodStoreType] is present", memberNames);
                 }
             }
@@ -273,3 +278,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

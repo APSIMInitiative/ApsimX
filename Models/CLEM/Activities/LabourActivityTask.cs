@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using Models.CLEM.Interfaces;
 using System;
@@ -8,8 +8,9 @@ using System.Linq;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Labour activity task</summary>
-    /// <summary>Defines a labour activity task with associated costs</summary>
+    /// <summary>
+    /// Represents performs a stand alone labour task.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -21,23 +22,22 @@ namespace Models.CLEM.Activities
     [Version(1, 0, 1, "")]
     public class LabourActivityTask : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip = 0;
 
         /// <inheritdoc/>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "LabourRequirement":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>(),
-                        measures: new List<string>() {
-                            "fixed"
-                        }
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                "LabourRequirement" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: [
+                                            "fixed"
+                                        ]
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
         /// <inheritdoc/>
@@ -48,14 +48,11 @@ namespace Models.CLEM.Activities
             // provide updated measure for companion models
             foreach (var valueToSupply in valuesForCompanionModels)
             {
-                switch (valueToSupply.Key.unit)
+                valuesForCompanionModels[valueToSupply.Key] = valueToSupply.Key.unit switch
                 {
-                    case "fixed":
-                        valuesForCompanionModels[valueToSupply.Key] = 1;
-                        break;
-                    default:
-                        throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                }
+                    "fixed" => 1,
+                    _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                };
             }
             return null;
         }

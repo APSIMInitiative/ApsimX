@@ -1,6 +1,6 @@
 {
   "$type": "Models.Core.Simulations, Models",
-  "Version": 222,
+  "Version": 224,
   "Name": "Simulations",
   "ResourceName": null,
   "Children": [
@@ -551,13 +551,92 @@
               "ReadOnly": false
             },
             {
-              "$type": "Models.PMF.Phen.GerminatingPhase, Models",
+              "$type": "Models.PMF.Phen.GerminatingPhaseHydroThermal, Models",
               "Start": "Sowing",
               "End": "Germination",
               "IsEmerged": false,
               "Name": "Germinating",
               "ResourceName": null,
               "Children": [
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 0.73,
+                  "Units": "d",
+                  "Name": "DaysToGerminationAtOptimum",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.WangEngelTempFunction, Models",
+                  "MinTemp": -4.5,
+                  "OptTemp": 27.5,
+                  "MaxTemp": 38.3,
+                  "RefTemp": 27.5,
+                  "Beta": 1.0,
+                  "MaximumTemperatureWeighting": 0.5,
+                  "Units": null,
+                  "Name": "WangEngelTempFunction",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.GerminatingWaterPotentialResponse, Models",
+                  "Curvature": 1.81,
+                  "Name": "GerminatingWaterPotentialResponse",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.LinearInterpolationFunction, Models",
+                      "Name": "BaseWaterPotential",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Functions.XYPairs, Models",
+                          "X": [
+                            0.0,
+                            30.0
+                          ],
+                          "Y": [
+                            -4.61,
+                            -1.22
+                          ],
+                          "Name": "XYPairs",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Phenology].Germinating.SoilTemperatureSeed",
+                          "Name": "XValue",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 0.0,
+                  "Units": "d",
+                  "Name": "DormancyPhase",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
                 {
                   "$type": "Models.Functions.Constant, Models",
                   "FixedValue": 0.0,
@@ -1248,6 +1327,45 @@
                 {
                   "$type": "Models.Memo, Models",
                   "Text": "\nA function is used to provide maturity date as days after sowing(DAS).",
+                  "Name": "memo",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 0.0,
+                  "Units": null,
+                  "Name": "PreEventValue",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.VariableReference, Models",
+                  "VariableName": "[Plant].DaysAfterSowing",
+                  "Name": "PostEventValue",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                }
+              ],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Functions.OnEventFunction, Models",
+              "SetEvent": "Germination",
+              "ReSetEvent": "never",
+              "Name": "GerminationDAS",
+              "ResourceName": null,
+              "Children": [
+                {
+                  "$type": "Models.Memo, Models",
+                  "Text": "\nA function is used to provide germination date as days after sowing(DAS).\n",
                   "Name": "memo",
                   "ResourceName": null,
                   "Children": [],
@@ -3708,8 +3826,6 @@
           "TipsAtEmergence": 0,
           "CohortsAtInitialisation": 0,
           "FractionDied": 0.0,
-          "MostRecentLeafMaxSize": 0.0,
-          "MostRecentLeafSize": 0.0,
           "MostRecentlyExpandedPosition": 0,
           "MostRecentlyExpandedSize": 0.0,
           "MostRecentlyExpandedPotentialSize": 0.0,

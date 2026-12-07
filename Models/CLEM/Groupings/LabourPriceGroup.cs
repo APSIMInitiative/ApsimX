@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Extras;
+using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
 using Newtonsoft.Json;
@@ -9,9 +10,9 @@ using System.Linq;
 
 namespace Models.CLEM.Groupings
 {
-    ///<summary>
-    /// Contains a group of filters to identify individual labour in a set price group
-    ///</summary>
+    /// <summary>
+    /// Represents specifies the pay rate for individuals from <c href="Labour">Labour</c> based on a group of filters.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -22,7 +23,7 @@ namespace Models.CLEM.Groupings
     public class LabourPriceGroup : FilterGroup<LabourType>
     {
         /// <summary>
-        /// Pay rate
+        /// Gets or sets the pay rate.
         /// </summary>
         [Description("Daily pay rate")]
         [Required, GreaterThanEqualValue(0)]

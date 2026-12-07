@@ -7,59 +7,69 @@ using Models.CLEM.Groupings;
 using Newtonsoft.Json;
 using Models.CLEM.Interfaces;
 using APSIM.Core;
+using Models.CLEM.Extras;
+
 
 namespace Models.CLEM.Activities
 {
-    ///<summary>
-    /// CLEM ruminant specific activity base model
-    /// This has the ability of identify herd to be used.
-    ///</summary>
+    /// <summary>
+    /// Provides common functionality for all CLEM ruminant specific activities.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
     [Description("This is the Ruminant specific version of the CLEM Activity Base Class and should not be used directly.")]
     public abstract class CLEMRuminantActivityBase : CLEMActivityBase
     {
-        private bool reportedRestrictedBreed = false;
+        /// <summary>Represents the <c>reportedRestrictedBreed</c> value.</summary>
+        private readonly bool reportedRestrictedBreed = false;
+        
+        /// <summary>Indicates whether reported restricted herd.</summary>
         private bool reportedRestrictedHerd = false;
+        
+        /// <summary>Indicates whether allow multiple breeds.</summary>
         private bool allowMultipleBreeds;
+        
+        /// <summary>Indicates whether allow multiple herds.</summary>
         private bool allowMultipleHerds;
+        
+        /// <summary>Indicates whether multiple herds.</summary>
         private bool multipleHerds = false;
 
-        /// <summary>
-        /// List of filters that define the herd
-        /// </summary>
+        /// <summary>Gets or sets the list of filters (<c>RuminantActivityGroup</c>) that define the herd at the location of this activity in the simulation tree.</summary>
         [JsonIgnore]
         private List<RuminantActivityGroup> HerdFilters { get; set; }
 
         /// <summary>
-        /// Herd name determined for this activity
+        /// Gets the name of the herd determined for this activity.
         /// </summary>
         [JsonIgnore]
         public string PredictedHerdName { get; private set; }
 
         /// <summary>
-        /// Herd name determined for this activity to be used in display
-        /// Returns empty string if only one herd in use
+        /// Gets the name of the herd determined for this activity to be used in display.
         /// </summary>
         [JsonIgnore]
         public string PredictedHerdNameToDisplay { get {return (multipleHerds?PredictedHerdName:""); }  }
 
         /// <summary>
-        /// Breed determined for this activity
+        /// Gets the breed determined for this activity.
         /// </summary>
         [JsonIgnore]
         public string PredictedHerdBreed { get; private set; }
 
         /// <summary>
-        /// The herd resource for this simulation zone
+        /// Gets or sets the herd resource for this simulation zone.
         /// </summary>
         [JsonIgnore]
         protected private RuminantHerd HerdResource { get; set; }
 
         /// <summary>
-        /// Required method setup herd details, get the set herd filters, and perform checks used during initialisation of ruminant activities
+        /// Provides functionality to setup herd details such as getting the set herd filters and performing all checks
+        /// used during initialisation of the activity.
         /// </summary>
+        /// <param name="allowMultipleBreeds">If set to <c>true</c> allows multiple breeds.</param>
+        /// <param name="allowMultipleHerds">If set to <c>true</c> allows multiple herds.</param>
         public void InitialiseHerd(bool allowMultipleBreeds, bool allowMultipleHerds)
         {
             HerdResource = Resources.FindResourceGroup<RuminantHerd>();
@@ -69,12 +79,10 @@ namespace Models.CLEM.Activities
             DetermineHerdName();
         }
 
-        /// <summary>
-        /// Method to get the set herd filters
-        /// </summary>
+        /// <summary>Provides the set herd filters relating to the activity storing them in the HerdFilters property.</summary>
         private void GetHerdFilters()
         {
-            HerdFilters = new List<RuminantActivityGroup>();
+            HerdFilters = [];
             IModel current = this as IModel;
             while (current.GetType() != typeof(ZoneCLEM))
             {
@@ -94,14 +102,24 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Get individuals of specified type in current herd
+        /// Provides individuals of specified type (T) in current herd based on current herd filters and any additional
+        /// filter criteria provided.
         /// </summary>
-        /// <typeparam name="T">The type of individuals to return</typeparam>
-        /// <param name="herdStyle">Overall style of individuals selected. Default NotForSale</param>
-        /// <param name="excludeFlags">A list of HerdChangeReasons to exclude individuals matching flag. Default null</param>
-        /// <param name="includeCheckHerdMeetsCriteria">Perform check and report issues. Only expected once per activity or if herd changing. Default false</param>
-        /// <param name="individualsToConsider">Provides the base herd to use instead of the default CurrentHerd object</param>
-        /// <returns>A list of individuals in the herd</returns>
+        /// <typeparam name="T">The type of individuals to return (i.e. RuminantMale, RuminantFemale)</typeparam>
+        /// <param name="herdStyle">
+        /// A value specifying the herd selection style. Default NotForSale.
+        /// </param>
+        /// <param name="excludeFlags">
+        /// A list of HerdChangeReasons to exclude individuals matching flag. Default null.
+        /// </param>
+        /// <param name="includeCheckHerdMeetsCriteria">
+        /// A value to specify whether to perform checks and report issues. Only expected once per activity or if herd
+        /// changing. Default false.
+        /// </param>
+        /// <param name="individualsToConsider">
+        /// Provides the base herd to use instead of the default CurrentHerd object.
+        /// </param>
+        /// <returns>A list of individuals in the herd.</returns>
         protected private IEnumerable<T> GetIndividuals<T>(GetRuminantHerdSelectionStyle herdStyle = GetRuminantHerdSelectionStyle.NotMarkedForSale, List<HerdChangeReason> excludeFlags = null, bool includeCheckHerdMeetsCriteria = false, List<Ruminant> individualsToConsider = null) where T: Ruminant
         {
             if (herdStyle == GetRuminantHerdSelectionStyle.ForPurchase)
@@ -123,12 +141,12 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A method to return the unique individuals from a list and multiple potentially overlapping filter groups
+        /// Provides the unique individuals from a list where there are multiple, potentially overlapping filter groups.
         /// </summary>
-        /// <param name="filters">The filter groups to include</param>
-        /// <param name="herd">the individuals to filter</param>
-        /// <param name="structure">Structure instance</param>
-        /// <returns>A list of unique individuals</returns>
+        /// <param name="filters">The filter groups to include.</param>
+        /// <param name="herd">The individuals to filter.</param>
+        /// <param name="structure">Structure instance.</param>
+        /// <returns>A list of unique individuals.</returns>
         public static IEnumerable<T> GetUniqueIndividuals<T>(IEnumerable<RuminantGroup> filters, IEnumerable<T> herd, IStructure structure) where T: Ruminant
         {
             // no filters provided
@@ -153,7 +171,7 @@ namespace Models.CLEM.Activities
                 // get unique individuals across all filters
                 if (filters.Count() > 1)
                 {
-                    IEnumerable<T> unique = new List<T>();
+                    IEnumerable<T> unique = [];
                     foreach (var selectFilter in filters)
                     {
                         unique = unique.Union(selectFilter.Filter(herd)).DistinctBy(a => a.ID);
@@ -170,9 +188,12 @@ namespace Models.CLEM.Activities
 
 
         /// <summary>
-        /// Gets the current herd from all herd filters above
+        /// Provides the current herd from all herd filters at or above the current activity.
         /// </summary>
-        /// <param name="includeCheckHerdMeetsCriteria">Perform check and report issues. Only once per activity. Default is false.</param>
+        /// <param name="includeCheckHerdMeetsCriteria">
+        /// A value specifying whether to perform check and report issues. Only once per activity. Default is false.
+        /// </param>
+        /// <returns>The resulting value.</returns>
         public IEnumerable<Ruminant> CurrentHerd(bool includeCheckHerdMeetsCriteria = false)
         {
             if (HerdFilters == null)
@@ -199,9 +220,7 @@ namespace Models.CLEM.Activities
             return herd;
         }
 
-        /// <summary>
-        /// Determines the herd name from individuals available, filter details or resources
-        /// </summary>
+        /// <summary>Determines the herd name from individuals available, filter details or resources.</summary>
         private void DetermineHerdName()
         {
             // This approach currently assumes the herd is defined in initial cohorts or the activity filter groups provided.
@@ -293,9 +312,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Method to check single breed status of herd for activities.
-        /// </summary>
+        /// <summary>Performs checks on the single breed and herd status of herd.</summary>
         private void CheckHerd()
         {
             IEnumerable<Ruminant> herd = CurrentHerd(false);

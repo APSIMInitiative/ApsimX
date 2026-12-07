@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Extras;
+using Models.CLEM.Activities;
 using Models.CLEM.Reporting;
 using Models.Core;
 using System;
@@ -10,7 +11,7 @@ using System.Linq;
 namespace Models.CLEM.Groupings
 {
     ///<summary>
-    /// Provides a link to an existing ruminant group to identify individual ruminants
+    /// Provides a link to an existing ruminant group to identify individual ruminants.
     ///</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -36,31 +37,38 @@ namespace Models.CLEM.Groupings
     [HelpUri(@"Content/Features/Filters/Groups/RuminantGroupLinked.htm")]
     public class RuminantGroupLinked : RuminantGroup, IValidatableObject
     {
+        /// <summary>Cached collection of groups available.</summary>
         [NonSerialized]
         private IEnumerable<RuminantGroup> groupsAvailable;
+        
+        /// <summary>Cached value used for linked group.</summary>
         [NonSerialized]
         private RuminantGroup linkedGroup;
 
         /// <summary>
-        /// Linked existing timer
+        /// Gets or sets the name of an existing ruminant group to use.
         /// </summary>
         [Description("Existing ruminant group to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetAllRuminantGroupNames")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "An existing group must be selected")]
         public string ExistingGroupName { get; set; }
 
+        /// <summary>Retrieves all available ruminant groups.</summary>
         private void GetAllRuminantGroupsAvailable()
         {
             var zone = Structure.FindParent<Zone>(recurse: true);
             groupsAvailable = Structure.FindChildren<RuminantGroup>(relativeTo: zone, recurse: true).Where(a => a.Enabled);
         }
+        
+        /// <summary>Provides all available ruminant group names.</summary>
+        /// <returns>Provides the available ruminant group names.</returns>
         private List<string> GetAllRuminantGroupNames()
         {
             GetAllRuminantGroupsAvailable();
-            return groupsAvailable.Cast<Model>().Select(a => $"{a.Parent.Name}.{a.Name}").ToList();
+            return [.. groupsAvailable.Cast<Model>().Select(a => $"{a.Parent.Name}.{a.Name}")];
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialise")]
@@ -99,9 +107,11 @@ namespace Models.CLEM.Groupings
                     errorMsg = $"The filter group [f={ExistingGroupName}] could not be found.{Environment.NewLine}Ensure the name matches the name of an enabled group in the simulation tree below the same ZoneCLEM";
                 }
 
-                yield return new ValidationResult(errorMsg, new string[] { "Linked filter group" });
+                yield return new ValidationResult(errorMsg, ["Linked filter group"]);
             }
         }
         #endregion
     }
 }
+
+

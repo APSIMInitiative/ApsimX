@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,12 +6,13 @@ using Models.CLEM.Interfaces;
 using System.ComponentModel.DataAnnotations;
 using Models.CLEM.Groupings;
 using Models.CLEM.Resources;
+using Models.CLEM.Extras;
 using Newtonsoft.Json;
 
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Activity to price and sell other animals
+    /// Represents performs the sale of other animals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -23,15 +24,21 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/OtherAnimals/OtherAnimalsActivitySell.htm")]
     public class OtherAnimalsActivitySell : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<OtherAnimalsGroup> filterGroups;
+        /// <summary>Number to do.</summary>
         private int numberToDo = 0;
+        /// <summary>Number sold.</summary>
         private int numberSold = 0;
+        /// <summary>Total value.</summary>
         private double totalValue = 0;
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount = null;
-        private OtherAnimals otherAnimals { get; set; }
+        /// <summary>Cached value used for other animals.</summary>
+        private OtherAnimals otherAnimals;
 
         /// <summary>
-        /// Bank account to use
+        /// Gets or sets the bank account to use.
         /// </summary>
         [Description("Bank account to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "No finance required", typeof(Finance) } })]
@@ -40,7 +47,7 @@ namespace Models.CLEM.Activities
         public string BankAccountName { get; set; }
 
         /// <summary>
-        /// Sale flag to use
+        /// Gets or sets a value specifying the sale flag to use.
         /// </summary>
         [Description("Sale reason to apply")]
         [GreaterThanValue(0, ErrorMessage = "A sale reason must be provided")]
@@ -48,26 +55,26 @@ namespace Models.CLEM.Activities
         public HerdChangeReason SaleFlagToUse { get; set; } = HerdChangeReason.MarkedSale;
 
         /// <summary>
-        /// The name of the animal type.
+        /// Gets or sets the name of the animal type.
         /// </summary>
         [JsonIgnore]
         public string PredictedAnimalType { get; set; } = "";
 
         /// <summary>
-        /// The list of cohorts remaining to be sold in the current time-step
+        /// Gets or sets the list of cohorts remaining to be sold in the current time step.
         /// </summary>
         [JsonIgnore]
         public List<OtherAnimalsTypeCohort> CohortsToBeSold { get; set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="OtherAnimalsActivitySell"/> class with the specified parameters.
         /// </summary>
         public OtherAnimalsActivitySell()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -94,32 +101,30 @@ namespace Models.CLEM.Activities
         /// <inheritdoc/>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "OtherAnimalsGroup":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>(),
-                        measures: new List<string>()
-                        );
-                case "ActivityFee":
-                case "LabourRequirement":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>() {
-                            "Number to sell",
-                            "Value of sales"
-                        },
-                        measures: new List<string>() {
-                            "fixed",
-                            "per head",
-                            "total"
-                        }
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                "OtherAnimalsGroup" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: []
+                                        ),
+                "ActivityFee" or "LabourRequirement" => new LabelsForCompanionModels(
+                                        identifiers: [
+                                            "Number to sell",
+                                            "Value of sales"
+                                        ],
+                                        measures: [
+                                            "fixed",
+                                            "per head",
+                                            "total"
+                                        ]
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
-        /// <inheritdoc/>
+        /// <summary>An event handler responding to <c>CLEMAnimalSell</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalSell")]
         private void OnCLEMAnimalBuyPerformActivity(object sender, EventArgs e)
         {
@@ -132,7 +137,7 @@ namespace Models.CLEM.Activities
         /// <inheritdoc/>
         public override void PrepareForTimestep()
         {
-            CohortsToBeSold = otherAnimals.GetCohorts(filterGroups, true).ToList();
+            CohortsToBeSold = [.. otherAnimals.GetCohorts(filterGroups, true)];
             // number to sell
             numberToDo = CohortsToBeSold.Sum(a => a.AdjustedNumber);
             numberSold = 0;
@@ -146,48 +151,27 @@ namespace Models.CLEM.Activities
             Status = ActivityStatus.NotNeeded;
             foreach (var valueToSupply in valuesForCompanionModels)
             {
-                switch (valueToSupply.Key.type)
+                valuesForCompanionModels[valueToSupply.Key] = valueToSupply.Key.type switch
                 {
-                    case "OtherAnimalsGroup":
-                        valuesForCompanionModels[valueToSupply.Key] = numberToDo;
-                        break;
-                    case "LabourRequirement":
-                    case "ActivityFee":
-                        switch (valueToSupply.Key.identifier)
+                    "OtherAnimalsGroup" => numberToDo,
+                    "LabourRequirement" or "ActivityFee" => valueToSupply.Key.identifier switch
+                    {
+                        "Number to sell" => valueToSupply.Key.unit switch
                         {
-                            case "Number to sell":
-                                switch (valueToSupply.Key.unit)
-                                {
-                                    case "fixed":
-                                        valuesForCompanionModels[valueToSupply.Key] = 1;
-                                        break;
-                                    case "per head":
-                                        valuesForCompanionModels[valueToSupply.Key] = numberToDo;
-                                        break;
-                                    default:
-                                        throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                                }
-                                break;
-                            case "Value of sales":
-                                switch (valueToSupply.Key.unit)
-                                {
-                                    case "fixed":
-                                        valuesForCompanionModels[valueToSupply.Key] = 1;
-                                        break;
-                                    case "total":
-                                        valuesForCompanionModels[valueToSupply.Key] = totalValue;
-                                        break;
-                                    default:
-                                        throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                                }
-                                break;
-                            default:
-                                throw new NotImplementedException(UnknownCompanionModelErrorText(this, valueToSupply.Key));
-                        }
-                        break;
-                    default:
-                        throw new NotImplementedException(UnknownCompanionModelErrorText(this, valueToSupply.Key));
-                }
+                            "fixed" => 1,
+                            "per head" => numberToDo,
+                            _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                        },
+                        "Value of sales" => valueToSupply.Key.unit switch
+                        {
+                            "fixed" => 1,
+                            "total" => (double?)totalValue,
+                            _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                        },
+                        _ => throw new NotImplementedException(UnknownCompanionModelErrorText(this, valueToSupply.Key)),
+                    },
+                    _ => throw new NotImplementedException(UnknownCompanionModelErrorText(this, valueToSupply.Key)),
+                };
             }
             return null;
         }

@@ -1,3 +1,4 @@
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -11,7 +12,7 @@ using System.Linq;
 namespace Models.CLEM.Reporting
 {
     /// <summary>
-    /// A report class for writing pasture pool output to the data store.
+    /// Provides reporting of pasture by total and individual pool details to the data store.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.ReportView")]
@@ -25,121 +26,119 @@ namespace Models.CLEM.Reporting
     public class ReportPasturePoolDetails : Report, ICLEMUI
     {
         /// <summary>
-        /// Per ha
+        /// Gets or sets a value specifying whether to report per hectare.
         /// </summary>
         [Category("Report", "Units")]
         [Description("Report per hectare")]
         public bool ReportPerHectare { get; set; }
 
         /// <summary>
-        /// Report in tonnes
+        /// Gets or sets a value specifying whether to report in tonnes.
         /// </summary>
         [Category("Report", "Units")]
         [Description("Report in tonnes")]
         public bool ReportInTonnes { get; set; }
 
         /// <summary>
-        /// Amount (kg)
+        /// Gets or sets a value specifying whether to report the total amount.
         /// </summary>
         [Category("Report", "By pasture")]
         [Description("Total")]
         public bool ReportTotal { get; set; }
 
         /// <summary>
-        /// Pasture growth in timestep (kg)
+        /// Gets or sets a value specifying whether to report pasture growth.
         /// </summary>
         [Category("Report", "By pasture")]
         [Description("New growth")]
         public bool ReportGrowth { get; set; }
 
         /// <summary>
-        /// Pasture consumed in timestep
+        /// Gets or sets a value specifying whether to report pasture consumed.
         /// </summary>
         [Category("Report", "By pasture")]
         [Description("Consumed")]
         public bool ReportConsumed { get; set; }
 
         /// <summary>
-        /// Pasture detached in timestep
+        /// Gets or sets a value specifying whether to report pasture detached.
         /// </summary>
         [Category("Report", "By pasture")]
         [Description("Detached")]
         public bool ReportDetached { get; set; }
 
         /// <summary>
-        /// Pasture Nitrogen (%)
+        /// Gets or sets a value specifying whether to report pasture Nitrogen (%).
         /// </summary>
         [Category("Report", "By pasture")]
         [Description("Nitrogen (%)")]
         public bool ReportNitrogen { get; set; }
 
         /// <summary>
-        /// Dry Matter Digestibility (DMD, %)
+        /// Gets or sets a value specifying whether to report Dry Matter Digestibility (DMD, %).
         /// </summary>
         [Category("Report", "By pasture")]
-        [Description("Dry matter digestibility (%, DMD)")]
+        [Description("Dry Matter Digestibility (%, DMD)")]
         public bool ReportDMD { get; set; }
 
         /// <summary>
-        /// Average age in timestep
+        /// Gets or sets a value specifying whether to report average age of pasture.
         /// </summary>
         [Category("Report", "By pasture")]
         [Description("Average pasture age")]
         public bool ReportAge { get; set; }
 
         /// <summary>
-        /// Pools Amount (kg)
+        /// Gets or sets a value specifying whether to report the amount in each pool.
         /// </summary>
         [Category("Report", "By pools")]
         [Description("Total in each pool")]
         public bool ReportPoolsTotal { get; set; }
 
         /// <summary>
-        /// Pools consumed in timestep (kg)
+        /// Gets or sets a value specifying whether to report the amount consumed from each pool.
         /// </summary>
         [Category("Report", "By pools")]
         [Description("Consumed from each pool")]
         public bool ReportPoolsConsumed { get; set; }
 
         /// <summary>
-        /// Pools detached in timestep (kg)
+        /// Gets or sets a value specifying whether to report the amount detached from each pool.
         /// </summary>
         [Category("Report", "By pools")]
         [Description("Detached from each pool")]
         public bool ReportPoolsDetached { get; set; }
 
         /// <summary>
-        /// Pools nitrogen content (%)
+        /// Gets or sets a value specifying whether to report the nitrogen content (%) of each pool.
         /// </summary>
         [Category("Report", "By pools")]
         [Description("Nitrogen (%) of each pool")]
         public bool ReportPoolsNitrogen { get; set; }
 
         /// <summary>
-        /// Pools dry matter digestibility (%)
+        /// Gets or sets a value specifying whether to report the dry matter digestibility (%) of each pool.
         /// </summary>
         [Category("Report", "By pools")]
-        [Description("Dry matter digestibility (DMD) of each pool")]
+        [Description("Dry Matter Digestibility (DMD) of each pool")]
         public bool ReportPoolsDMD { get; set; }
 
         /// <inheritdoc/>
         public string SelectedTab { get; set; }
 
-        /// <summary>An event handler to allow us to initialize ourselves.</summary>
-        /// <param name="sender">Event sender</param>
-        /// <param name="e">Event arguments</param>
+        /// <summary>An event handler responding to <c>FinalInitialise</c> for handling the event.</summary>
+        /// <param name="sender">Event sender.</param>
+        /// <param name="e">Event arguments.</param>
         [EventSubscribe("FinalInitialise")]
         private void OnCommencing(object sender, EventArgs e)
         {
-            List<string> variableNames = new List<string>();
-
-            // for each graze food store
+            List<string> variableNames = [];
 
             ResourcesHolder resHolder = Structure.Find<ResourcesHolder>();
             if (resHolder is null)
                 return;
 
-            List<string> pastureEntries = new();
+            List<string> pastureEntries = [];
             if (ReportTotal) pastureEntries.Add("Amount");
             if (ReportGrowth) pastureEntries.Add("Growth");
             if (ReportConsumed) pastureEntries.Add("Consumed");
@@ -148,7 +147,7 @@ namespace Models.CLEM.Reporting
             if (ReportDMD) pastureEntries.Add("DMD");
             if (ReportAge) pastureEntries.Add("Age");
 
-            List<string> poolEntries = new();
+            List<string> poolEntries = [];
             if (ReportPoolsTotal) poolEntries.Add("Amount");
             if (ReportPoolsConsumed) poolEntries.Add("Consumed");
             if (ReportPoolsDetached) poolEntries.Add("Detached");
@@ -200,16 +199,18 @@ namespace Models.CLEM.Reporting
                 }
             }
 
-            variableNames = variableNames.OrderBy(a => a).ToList();
+            variableNames = [.. variableNames.OrderBy(a => a)];
             variableNames.Insert(0, "[Clock].Today as Date");
-            VariableNames = variableNames.ToArray();
+            VariableNames = [.. variableNames];
 
-            if (EventNames == null || EventNames.Count() == 0)
+            if (EventNames == null || EventNames.Length == 0)
             {
-                EventNames = new string[] { "[Clock].CLEMEvents.CLEMAnimalSell" }; 
+                EventNames = ["[Clock].CLEMEvents.CLEMAnimalSell"];
             }
 
             SubscribeToEvents();
         }
     }
 }
+
+

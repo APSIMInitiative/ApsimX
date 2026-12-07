@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Extras;
+using Models.CLEM.Activities;
 using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
@@ -7,9 +8,9 @@ using System.IO;
 
 namespace Models.CLEM.Groupings
 {
-    ///<summary>
-    /// Contains a group of filters to identify individual in labour pool
-    ///</summary>
+    /// <summary>
+    /// Represents defines the amount fed to individuals from <c href="Labour">Labour</c> based on a list of filters.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -20,7 +21,7 @@ namespace Models.CLEM.Groupings
     public class LabourFeedGroup : LabourGroup
     {
         /// <summary>
-        /// Value to supply for each month
+        /// Gets or sets the value to supply for each month.
         /// </summary>
         [Description("Value to supply")]
         [GreaterThanValue(0)]

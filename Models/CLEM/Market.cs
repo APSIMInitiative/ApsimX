@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -15,7 +15,7 @@ using APSIM.Core;
 namespace Models.CLEM
 {
     /// <summary>
-    /// CLEM Zone to control simulation
+    /// Represents a CLEM Zone component acting as a Market.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -27,21 +27,27 @@ namespace Models.CLEM
     [Version(1, 0, 1, "Early implementation of market place for multi-farm simulations. This is a major addition and is not checked for full functionality.")]
     public class Market : Zone, IValidatableObject, ICLEMUI, IScopedModel, IStructureDependency
     {
-        /// <summary>Structure instance supplied by APSIM.core.</summary>
+        /// <summary>Gets or sets the structure instance supplied by APSIM.core.</summary>
         [field: NonSerialized]
         [JsonIgnore]
         public new IStructure Structure { get; set; }
 
+        /// <summary>Represents the Summary component.</summary>
         [Link]
-        private Summary summary = null;
+        private readonly Summary summary = null;
+        
+        /// <summary>Represents the Simulation component.</summary>
         [Link]
-        private Simulation simulation = null;
+        private readonly Simulation simulation = null;
+        
+        /// <summary>Represents the DataStore component.</summary>
         [Link]
         private readonly DataStore dataStore = null;
 
+        /// <summary>Cached value used for resources.</summary>
         private ResourcesHolder resources;
 
-        /// <summary>Area of the zone.</summary>
+        /// <summary>Gets or sets the area of the zone.</summary>
         /// <value>The area.</value>
         [JsonIgnore]
         public new double Area { get; set; }
@@ -52,23 +58,21 @@ namespace Models.CLEM
         public new double Slope { get; set; }
 
         /// <summary>
-        /// not used in CLEM
+        /// Gets or sets the aspect angle not used in CLEM.
         /// </summary>
         [JsonIgnore]
         public new double AspectAngle { get; set; }
 
-        /// <summary>Local altitude (meters above sea level).</summary>
+        /// <summary>Gets or sets the local altitude (meters above sea level).</summary>
         [JsonIgnore]
         public new double Altitude { get; set; } = 50;
 
-        /// <summary>
-        /// Identifies the last selected tab for display
-        /// </summary>
+        /// <inheritdoc/>
         [JsonIgnore]
         public string SelectedTab { get; set; }
 
         /// <summary>
-        /// ResourceHolder for the market
+        /// Gets the resourceHolder for the market.
         /// </summary>
         public ResourcesHolder Resources
         {
@@ -83,9 +87,11 @@ namespace Models.CLEM
             }
         }
 
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount;
+        
         /// <summary>
-        /// Default (first) bank account for the market
+        /// Gets the default (first) bank account for the market.
         /// </summary>
         public FinanceType BankAccount
         {
@@ -103,7 +109,7 @@ namespace Models.CLEM
             }
         }
 
-        /// <summary>An event handler to allow us to perform validation</summary>
+        /// <summary>An event handler responding to <c>CLEMValidate</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMValidate")]
@@ -119,7 +125,7 @@ namespace Models.CLEM
             }
         }
 
-        /// <summary>An event handler to catch file association errors before moving to initialisation of resources and activities</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialise")]
@@ -137,28 +143,30 @@ namespace Models.CLEM
             int holderCount = Structure.FindChildren<ResourcesHolder>().Count();
             if (holderCount == 0)
             {
-                string[] memberNames = new string[] { "CLEM.Resources" };
+                string[] memberNames = ["CLEM.Resources"];
                 yield return new ValidationResult("A market place must contain a Resources Holder to manage resources", memberNames);
             }
             if (holderCount > 1)
             {
-                string[] memberNames = new string[] { "CLEM.Resources" };
+                string[] memberNames = ["CLEM.Resources"];
                 yield return new ValidationResult("A market place must contain only one (1) Resources Holder to manage resources", memberNames);
             }
             holderCount = Structure.FindChildren<ActivitiesHolder>().Count();
             if (holderCount > 1)
             {
-                string[] memberNames = new string[] { "CLEM.Activities" };
+                string[] memberNames = ["CLEM.Activities"];
                 yield return new ValidationResult("A market place must contain only one (1) Activities Holder to manage activities", memberNames);
             }
             // only one market
             holderCount = Structure.FindChildren<Market>(relativeTo: Structure.FindParent<Simulation>(recurse: true)).Count();
             if (holderCount > 1)
             {
-                string[] memberNames = new string[] { "CLEM.Markets" };
+                string[] memberNames = ["CLEM.Markets"];
                 yield return new ValidationResult("Only one [m=Market] place is allowed in a CLEM [Simulation]", memberNames);
             }
         }
         #endregion
     }
 }
+
+

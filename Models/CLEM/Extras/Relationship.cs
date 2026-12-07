@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
@@ -11,10 +11,10 @@ using System.Xml.Serialization;
 using Models.CLEM.Resources;
 using APSIM.Numerics;
 
-namespace Models.CLEM
+namespace Models.CLEM.Extras
 {
     /// <summary>
-    /// This determines a relationship
+    /// Provides a relationship.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -33,7 +33,7 @@ namespace Models.CLEM
     public class Relationship : CLEMModel, IValidatableObject, IActivityCompanionModel
     {
         /// <summary>
-        /// An identifier for this Relationship based on parent requirements
+        /// Gets or sets an identifier for this Relationship based on parent requirements.
         /// </summary>
         [Description("Relationship identifier")]
         [Core.Display(Type = DisplayType.DropDown, Values = "ParentSuppliedIdentifiers", VisibleCallback = "ParentSuppliedIdentifiersPresent")]
@@ -48,7 +48,7 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// X values of relationship
+        /// Gets or sets the X values of the relationship.
         /// </summary>
         [Description("X values of relationship")]
         [Required]
@@ -56,7 +56,7 @@ namespace Models.CLEM
         public double[] XValues { get; set; }
 
         /// <summary>
-        /// Y values of relationship
+        /// Gets or sets the Y values of the relationship.
         /// </summary>
         [Description("Y values of relationship")]
         [Required]
@@ -64,22 +64,22 @@ namespace Models.CLEM
         public double[] YValues { get; set; }
 
         /// <summary>
-        /// Method to solving relationship
+        /// Gets or sets a value specifying the how to solve the relationship.
         /// </summary>
         [Description("Method for solving relationship")]
         [Required]
         public RelationshipCalculationMethod CalculationMethod { get; set; }
 
         /// <summary>
-        /// Name of the x variable
+        /// Gets or sets the name of the X variable.
         /// </summary>
-        [Description("Label for x variable")]
+        [Description("Label for X variable")]
         public string NameOfXVariable { get; set; }
 
         /// <summary>
-        /// Name of the y variable
+        /// Gets or sets the name of the Y variable.
         /// </summary>
-        [Description("Label for y variable")]
+        [Description("Label for Y variable")]
         public string NameOfYVariable { get; set; }
 
         /// <inheritdoc/>
@@ -87,10 +87,10 @@ namespace Models.CLEM
         public string TransactionCategory { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
         /// <summary>
-        /// Solve equation for y given x
+        /// Provides solve equation for Y given X.
         /// </summary>
-        /// <param name="xValue">x value to solve y</param>
-        /// <returns>y value for given x</returns>
+        /// <param name="xValue">X value to solve Y.</param>
+        /// <returns>Y value for given X.</returns>
         public double SolveY(double xValue)
         {
             if (MathUtilities.IsLessThanOrEqual(xValue, XValues[0]))
@@ -98,9 +98,9 @@ namespace Models.CLEM
                 return YValues[0];
             }
 
-            if (MathUtilities.IsGreaterThanOrEqual(xValue, XValues[XValues.Length - 1]))
+            if (MathUtilities.IsGreaterThanOrEqual(xValue, XValues[^1]))
             {
-                return YValues[YValues.Length - 1];
+                return YValues[^1];
             }
 
             int k = 0;
@@ -147,27 +147,27 @@ namespace Models.CLEM
         {
             if (XValues == null)
             {
-                string[] memberNames = new string[] { "XValues" };
+                string[] memberNames = ["XValues"];
                 yield return new ValidationResult("X values are required for relationship", memberNames);
             }
             if (YValues == null)
             {
-                string[] memberNames = new string[] { "YValues" };
+                string[] memberNames = ["YValues"];
                 yield return new ValidationResult("Y values are required for relationship", memberNames);
             }
             if (XValues.Length != YValues.Length)
             {
-                string[] memberNames = new string[] { "XValues and YValues" };
+                string[] memberNames = ["XValues and YValues"];
                 yield return new ValidationResult("The same number of X and Y values are required for relationship", memberNames);
             }
             if (XValues.Length == 0)
             {
-                string[] memberNames = new string[] { "XValues" };
+                string[] memberNames = ["XValues"];
                 yield return new ValidationResult("No data points were provided for relationship", memberNames);
             }
             if (XValues.Length < 2)
             {
-                string[] memberNames = new string[] { "XValues" };
+                string[] memberNames = ["XValues"];
                 yield return new ValidationResult("At least two data points are required for relationship", memberNames);
             }
         }

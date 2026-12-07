@@ -1,84 +1,82 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 
 namespace Models.CLEM.Interfaces
 {
     /// <summary>
-    /// Interface of a Resource Type.
+    /// Defines a contract for CLEM resource type components.
     /// </summary>
     public interface IResourceType
     {
         /// <summary>
-        /// Add to this resource with transactions and checking.
+        /// Adds to this resource with transaction recording and checks.
         /// </summary>
-        /// <param name="resourceAmount">Object to add. This object can be double or contain additional information (e.g. Nitrogen) of food being added</param>
-        /// <param name="activity">Activity requesting the resource</param>
-        /// <param name="relatesToResource">The resource the transaction relates to, not uses</param>
-        /// <param name="category">Category of the resource</param>
+        /// <param name="resourceAmount">
+        /// Object provided to add. This object provides the details to add.
+        /// </param>
+        /// <param name="activity">Activity requesting the resource.</param>
+        /// <param name="relatesToResource">Name of another resource that this transaction relates to.</param>
+        /// <param name="category">Category of the resource.</param>
         void AddToResource(object resourceAmount, CLEMModel activity, string relatesToResource, string category);
 
         /// <summary>
-        /// Remove this Amount from the existing Amount
+        /// Removes an amount from the existing store.
         /// </summary>
         /// <param name="request">Request to remove.</param>
         void RemoveFromResource(ResourceRequest request);
 
         /// <summary>
-        /// Reduce the current pending amount by a specified amount
+        /// Decreases the current pending amount by a specified amount.
         /// </summary>
-        /// <param name="request">Associated resource request</param>
-        /// <param name="amountToReduce">Amount by which to reduce pending amount</param>
+        /// <param name="request">Associated resource request.</param>
+        /// <param name="amountToReduce">Amount by which to reduce store pending amount.</param>
         public void DecreasePending(ResourceRequest request, double amountToReduce);
 
-        ///// <summary>
-        ///// Reduce the current pending amount by a specified amount
-        ///// </summary>
-        ///// <param name="request">Associated resource request</param>
-        ///// <param name="proportion">The proportion of the pending amount to reduce</param>
-        //public void DecreasePendingByProportion(ResourceRequest request, double proportion);
-
         /// <summary>
-        /// Set the amount to this new value.
+        /// Sets the amount to a new value.
         /// </summary>
         void Set(double newAmount);
 
         /// <summary>
-        /// Amount of resource currently available
+        /// Gets the amount of resource currently available.
         /// </summary>
         double AmountAvailable { get; }
 
         /// <summary>
-        /// Total resource in store inclusing pending amounts
+        /// Gets the total resource in store including pending amounts.
         /// </summary>
         double AmountTotal { get; }
 
         /// <summary>
-        /// Total resource currently pending.
+        /// Gets the total resource currently pending.
         /// </summary>
         double AmountPending { get; }
 
         /// <summary>
-        /// Get the amount of the last gain in this resource 
+        /// Gets or sets the amount of the last gain in this resource.
         /// </summary>
         double LastGain { get; set; }
 
         /// <summary>
-        /// Get the current price of this resource.
+        /// Provides the current price of this resource.
         /// </summary>
+        /// <param name="priceType">A value specifying the pricing style to apply.</param>
+        /// <returns>The resource pricing details.</returns>
         ResourcePricing Price(PurchaseOrSalePricingStyleType priceType);
 
         /// <summary>
-        /// Value of the resource
+        /// Gets the value of the resource.
         /// </summary>
         double? Value { get; }
 
         /// <summary>
-        /// Get the units of measure this resource.
+        /// Gets the units of measure for this resource.
         /// </summary>
         string Units { get; }
 
         /// <summary>
-        /// Name of model
+        /// Gets or sets the component name.
         /// </summary>
         string Name { get; set; }
     }
 }
+

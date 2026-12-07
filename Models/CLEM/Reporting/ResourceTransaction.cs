@@ -1,33 +1,36 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 using System;
 
-namespace Models.CLEM
+namespace Models.CLEM.Reporting
 {
     /// <summary>
-    /// Class for tracking Resource transactions
+    /// Represents a resource transaction used for reporting.
     /// </summary>
     [Serializable]
     public class ResourceTransaction
     {
         /// <summary>
-        /// Resource type in transaction
+        /// Gets or sets the resource type in transaction.
         /// </summary>
         public CLEMResourceTypeBase ResourceType { get; set; }
+
         /// <summary>
-        /// Sender activity
+        /// Gets or sets the sender activity.
         /// </summary>
         public CLEMModel Activity { get; set; }
+
         /// <summary>
-        /// Category for data analysis and summary
+        /// Gets or sets the category for data analysis and summary.
         /// </summary>
         public string Category { get; set; }
+
         /// <summary>
-        /// Resource this transaction relates to for data analysis and summary
+        /// Gets or sets the resource this transaction relates to for data analysis and summary.
         /// </summary>
         public string RelatesToResource { get; set; }
 
         /// <summary>
-        /// Amount added
+        /// Gets the amount added.
         /// </summary>
         public double Gain
         {
@@ -38,7 +41,7 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Amount removed
+        /// Gets the amount removed.
         /// </summary>
         public double Loss
         {
@@ -49,20 +52,20 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Transaction type
+        /// Gets or sets a value specifying the transaction type.
         /// </summary>
         public TransactionType TransactionType { get; set; }
 
         /// <summary>
-        /// The amount of the transaction
+        /// Gets or sets the the amount of the transaction.
         /// </summary>
         public double Amount { get; set; }
 
         /// <summary>
-        /// Method to return the specified substring of the category based on "." delimited levels
+        /// Provides the specified substring of the category based on "." delimited levels.
         /// </summary>
-        /// <param name="level">The index of the level to return</param>
-        /// <returns>The sub string</returns>
+        /// <param name="level">The index of the level to return.</param>
+        /// <returns>Category by level string.</returns>
         public string CategoryByLevel(int level)
         {
             if (level == 0)
@@ -83,10 +86,10 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Allows inclusion of -ve in losses
+        /// Allows inclusion of -ve in losses.
         /// </summary>
-        /// <param name="lossesAsNegative">convert losses to negative</param>
-        /// <returns>The modified amount</returns>
+        /// <param name="lossesAsNegative">A value indicating whether to convert losses to negative.</param>
+        /// <returns>The modified amount.</returns>
         public double AmountModifiedForLoss(bool lossesAsNegative)
         {
             double amount = Amount;
@@ -98,17 +101,17 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Object to store specific extra information such as cohort details
+        /// Gets or sets the object to store specific extra information such as cohort details.
         /// </summary>
         public object ExtraInformation { get; set; }
 
         /// <summary>
-        /// Convert transaction to another value using ResourceType supplied converter
+        /// Converts transaction to another value using ResourceType supplied converter.
         /// </summary>
-        /// <param name="converterName">Name of converter to use</param>
-        /// <param name="transactionType">Indicates if it is a Gain or Loss to convert</param>
-        /// <param name="reportLossesAsNegative">report losses as negative values</param>
-        /// <returns>Value to report</returns>
+        /// <param name="converterName">Name of converter to use.</param>
+        /// <param name="transactionType">A value indicating whether it is a Gain or Loss to convert.</param>
+        /// <param name="reportLossesAsNegative">A value indicating whether to report losses as negative values.</param>
+        /// <returns>Value to report.</returns>
         public object ConvertTo(string converterName, string transactionType, bool reportLossesAsNegative)
         {
             if (ResourceType != null)
@@ -136,11 +139,11 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Convert transaction to another value using ResourceType supplied converter and using the TransactionType
+        /// Converts transaction to another value using ResourceType supplied converter and the transaction type.
         /// </summary>
-        /// <param name="converterName">Name of converter to use</param>
-        /// <param name="reportLossesAsNegative">Report losses as negative</param>
-        /// <returns>Value to report</returns>
+        /// <param name="converterName">Name of converter to use.</param>
+        /// <param name="reportLossesAsNegative">A value indicating whether to report losses as negative.</param>
+        /// <returns>Value to report.</returns>
         public object ConvertTo(string converterName, bool reportLossesAsNegative)
         {
             if (ResourceType != null)
@@ -153,13 +156,13 @@ namespace Models.CLEM
     }
 
     /// <summary>
-    /// Class for reporting transaction details in OnTransactionEvents
+    /// Represents transaction details supplied in transaction events.
     /// </summary>
     [Serializable]
     public class TransactionEventArgs : EventArgs
     {
         /// <summary>
-        /// Transaction details
+        /// Gets or sets the transaction details.
         /// </summary>
         public ResourceTransaction Transaction { get; set; }
     }

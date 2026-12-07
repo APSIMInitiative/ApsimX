@@ -1,32 +1,32 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 using System;
 using System.Globalization;
 
 namespace Models.CLEM.Reporting
 {
     /// <summary>
-    /// Class for reporting conception status change details
+    /// Represents conception status change details for reporting.
     /// </summary>
     [Serializable]
     public class ConceptionStatusChangedEventArgs : EventArgs
     {
         /// <summary>
-        /// Current status to report
+        /// Gets or sets a value specifying the current conception status.
         /// </summary>
         public ConceptionStatus Status { get; set; }
 
         /// <summary>
-        /// Female being reported
+        /// Gets or sets the female being reported.
         /// </summary>
         public RuminantFemale Female { get; set; }
 
         /// <summary>
-        /// Date of conception
+        /// Gets or sets the date of conception.
         /// </summary>
         public DateTime ConceptionDate { get; set; }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="ConceptionStatusChangedEventArgs"/> class.
         /// </summary>
         public ConceptionStatusChangedEventArgs()
         {
@@ -34,28 +34,27 @@ namespace Models.CLEM.Reporting
         }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="ConceptionStatusChangedEventArgs"/> class with the specified parameters.
         /// </summary>
-        /// <param name="status">Change status</param>
-        /// <param name="female">Individual being reported</param>
-        /// <param name="dateTime">Current clock</param>
-        /// <param name="offspring">The offspring related to</param>
-        /// <param name="events"></param>
+        /// <param name="status">Conception status.</param>
+        /// <param name="female">Individual being reported.</param>
+        /// <param name="dateTime">Date of reporting.</param>
+        /// <param name="offspring">The offspring the conception status relates to.</param>
+        /// <param name="events">The CLEMEvents component to determine time step ranges.</param>
         public ConceptionStatusChangedEventArgs(ConceptionStatus status, RuminantFemale female, DateTime dateTime, Ruminant offspring = null, CLEMEvents events = null)
         {
-            Update(status, female, dateTime, offspring, false, events);
+            Update(status, female, dateTime, offspring, events);
         }
 
         /// <summary>
-        /// Update the conception status of an individual for reporting
+        /// Updates the conception status of an individual for reporting.
         /// </summary>
-        /// <param name="status">Status to use</param>
-        /// <param name="female">Female this change applies to</param>
-        /// <param name="date">Date of change</param>
-        /// <param name="offspring">Offspring included</param>
-        /// <param name="calculateFromAge">Use female age and age at last conception to calculate conception date assuming Clock.Today passed as date</param>
-        /// <param name="events"></param>
-        public void Update(ConceptionStatus status, RuminantFemale female, DateTime date, Ruminant offspring = null, bool calculateFromAge = true, CLEMEvents events = null)
+        /// <param name="status">Conception status.</param>
+        /// <param name="female">Individual being reported.</param>
+        /// <param name="date">Date of reporting.</param>
+        /// <param name="offspring">The offspring the conception status relates to.</param>
+        /// <param name="events">The CLEMEvents component to determine time step ranges.</param>
+        public void Update(ConceptionStatus status, RuminantFemale female, DateTime date, Ruminant offspring = null, CLEMEvents events = null)
         {
             Status = status;
             Female = female;
@@ -75,7 +74,6 @@ namespace Models.CLEM.Reporting
                             throw new ArgumentException("Code logic error: An offspring must be supplied in ConceptionStatusChangedEventArgs when status is Weaned");
                         DateTime conceived = offspring.DateOfBirth.AddDays(-1 * Convert.ToInt32(offspring.Parameters.General.GestationLength.InDays, CultureInfo.InvariantCulture)+1);
                         ConceptionDate = events.GetTimeStepRangeContainingDate(conceived).start;
-                        //ConceptionDate = date.AddDays(-1 * Convert.ToInt32(offspringAge + Female.Parameters.General.GestationLength.InDays, CultureInfo.InvariantCulture));
                         break;
                     case ConceptionStatus.Unsuccessful:
                     case ConceptionStatus.NotMated:
@@ -85,44 +83,7 @@ namespace Models.CLEM.Reporting
                     default:
                         break;
                 }
-                //UpdateConceptionDate(date, offspring?.AgeInDays, calculateFromAge);
             }
         }
-
-        ///// <summary>
-        ///// Performs the update of conception dates based on events such as birth
-        ///// </summary>
-        ///// <param name="date">Current date conception change</param>
-        ///// <param name="offspringAge">Age of offspring in days</param>
-        ///// <param name="calculateFromAge">Use female age and age at last conception to calculate conception date assuming Clock.Today passed as date</param>
-        ///// <exception cref="ArgumentException"></exception>
-        //public void UpdateConceptionDate(DateTime date, double? offspringAge = null, bool calculateFromAge = true)
-        //{
-        //    switch (Status)
-        //    {
-        //        case ConceptionStatus.Conceived:
-        //        case ConceptionStatus.Failed:
-        //        case ConceptionStatus.Birth:
-        //            if(calculateFromAge)
-        //                ConceptionDate = date.AddDays(-1 * Convert.ToInt32(Female.DaysSince(RuminantTimeSpanTypes.Conceived, 0.0), CultureInfo.InvariantCulture));
-        //            else ConceptionDate = date;
-
-        //            //ConceptionDate = new DateTime(ConceptionDate.Year, ConceptionDate.Month, DateTime.DaysInMonth(ConceptionDate.Year, ConceptionDate.Month));
-        //            break;
-        //        case ConceptionStatus.Weaned:
-        //            if (offspringAge is null)
-        //                throw new ArgumentException("Code logic error: An offspring must be supplied in ConceptionStatusChangedEventArgs when status is Weaned");
-
-        //            ConceptionDate = date.AddDays(-1 * Convert.ToInt32(offspringAge + Female.Parameters.General.GestationLength.InDays, CultureInfo.InvariantCulture));
-        //            break;
-        //        case ConceptionStatus.Unsuccessful:
-        //        case ConceptionStatus.NotMated:
-        //        case ConceptionStatus.NotReady:
-        //            ConceptionDate = date;
-        //            break;
-        //        default:
-        //            break;
-        //    }
-        //}
     }
 }

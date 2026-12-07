@@ -1,11 +1,11 @@
-﻿using Models.Core;
+using Models.Core;
 using System;
 using APSIM.Core;
 
-namespace Models.CLEM
+namespace Models.CLEM.Extras
 {
     /// <summary>
-    /// A CLEM specific folder model
+    /// Represents a CLEM specific folder component that transfers CLEM logic and functionality through the simulation tree structure.
     /// </summary>
     [ViewName("UserInterface.Views.FolderView")]
     [PresenterName("UserInterface.Presenters.FolderPresenter")]

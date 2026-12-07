@@ -1,5 +1,6 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using Models.CLEM.Activities;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -13,18 +14,21 @@ using System.Linq;
 namespace Models.CLEM.Groupings
 {
     /// <summary>
-    /// Manages the death of ruminants each time step based using the original IAT/NABSA approach The base mortality
-    /// rate is modified by adult body condition or the mother's body condition for sucklings
+    /// Represents applies mortality to ruminants using the original IAT/NABSA approach based on a group of filters.
     /// </summary>
+    /// <remarks>
+    /// The base mortality rate is modified by adult body condition or the mother's body condition for sucklings.
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
     [ValidParent(ParentType = typeof(RuminantActivityDeath))]
     [Description("Manages the death of specified ruminants based on their condition.")]
     [HelpUri(@"Content/Features/Filters/Groups/Ruminant/RuminantDeathGroup.htm")]
-    [ModelAssociations(associatedModels: new Type[] { typeof(RuminantParametersGrow), typeof(RuminantParametersGrowMortality) }, associationStyles: new ModelAssociationStyle[] { ModelAssociationStyle.DescendentOfRuminantType, ModelAssociationStyle.DescendentOfRuminantType })]
+    [ModelAssociations(associatedModels: [typeof(RuminantParametersGrow), typeof(RuminantParametersGrowMortality)], associationStyles: [ModelAssociationStyle.DescendentOfRuminantType, ModelAssociationStyle.DescendentOfRuminantType])]
     public class RuminantDeathGroup : RuminantGroup, IRuminantDeathGroup, IValidatableObject
     {
+        /// <summary>The <see cref="CLEMEvents"/> component.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
 
@@ -74,17 +78,17 @@ namespace Models.CLEM.Groupings
         #region validation
 
         /// <summary>
-        /// Validate model
+        /// Validates the component.
         /// </summary>
-        /// <param name="validationContext"></param>
-        /// <returns></returns>
+        /// <param name="validationContext">The validation context.</param>
+        /// <returns>The validation results for the current component.</returns>
         public virtual IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             var results = new List<ValidationResult>();
 
             if (Structure.Find<RuminantParametersGrow>() is null)
             {
-                string[] memberNames = new string[] { "Missing Ruminant.Grow parameters" };
+                string[] memberNames = ["Missing Ruminant.Grow parameters"];
                 results.Add(new ValidationResult($"[a=RuminantActivityDeath] requires parameters defined in [r=Ruminant.Parameters.RuminantParametersGrow].{Environment.NewLine}Ensure [r=Ruminant.Parameters.RuminantParametersGrow] is present and has the parameters for your breed provided..", memberNames));
             }
             return results;

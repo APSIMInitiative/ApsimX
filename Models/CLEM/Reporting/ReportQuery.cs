@@ -1,4 +1,5 @@
-﻿using APSIM.Core;
+using Models.CLEM.Extras;
+using APSIM.Core;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
@@ -11,7 +12,7 @@ using System.Linq;
 namespace Models.CLEM.Reporting
 {
     /// <summary>
-    /// Provides utility to quickly summarise data from a report
+    /// Provides utility to quickly summarise data from a report using an SQL query.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.CLEMView")]
@@ -22,15 +23,16 @@ namespace Models.CLEM.Reporting
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class ReportQuery : Model, ICLEMUI, IPostSimulationTool, IStructureDependency
     {
-        /// <summary>Structure instance supplied by APSIM.core.</summary>
+        /// <summary>Gets or sets the structure instance supplied by APSIM.core.</summary>
         [field: NonSerialized]
         public IStructure Structure { private get; set; }
 
+        /// <summary>The DataStore to use.</summary>
         [Link]
-        private IDataStore dataStore = null;
+        private readonly IDataStore dataStore = null;
 
         /// <summary>
-        /// The line by line SQL query, separated for display purposes
+        /// Gets or sets the the line by line SQL query, separated for display purposes.
         /// </summary>
         [Description("SQL statement")]
         [Display(Type = DisplayType.MultiLineText)]
@@ -41,11 +43,12 @@ namespace Models.CLEM.Reporting
         public string SelectedTab { get; set; }
 
         /// <inheritdoc/>
-        public void Run() => SaveView(dataStore);
+        public void Run() => SaveView();
 
         /// <summary>
-        /// Runs the query
+        /// Runs the SQL query on the Table created by the parent report.
         /// </summary>
+        /// <returns>A <see cref="DataTable"/> containing the query results.</returns>
         public DataTable RunQuery()
         {
             var storage = Structure.Find<IDataStore>() ?? dataStore;
@@ -58,7 +61,8 @@ namespace Models.CLEM.Reporting
             return new DataTable();
         }
 
-        private void SaveView(IDataStore store)
+        /// <summary>Saves the configured SQL view to the data store.</summary>
+        private void SaveView()
         {
             if (Name.Any(c => c == ' '))
             {
@@ -71,7 +75,7 @@ namespace Models.CLEM.Reporting
                 var storage = Structure.Find<IDataStore>() ?? dataStore;
 
                 string viewSQL = storage.GetViewSQL(Name);
-                if (!viewSQL.EndsWith(SQL.TrimEnd(new char[] { '\r', '\n' })))
+                if (!viewSQL.EndsWith(SQL.TrimEnd(['\r', '\n'])))
                 {
                     // We assume any sql errors are thrown when data is retreived
                     storage.AddView($"{Name}", SQL);

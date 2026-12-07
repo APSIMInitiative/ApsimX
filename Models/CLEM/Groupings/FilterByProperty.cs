@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Extras;
+using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
 using Newtonsoft.Json;
@@ -14,7 +15,7 @@ using Display = Models.Core.DisplayAttribute;
 namespace Models.CLEM.Groupings
 {
     ///<summary>
-    /// Filter using property or method (without arguments) of the IFilterable individual
+    /// Represents filter using property or method (without arguments) of the IFilterable individual.
     ///</summary> 
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -26,24 +27,28 @@ namespace Models.CLEM.Groupings
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class FilterByProperty : Filter, IValidatableObject
     {
+        /// <summary>Cached collection of property info.</summary>
         [NonSerialized]
-        private IEnumerable<PropertyInfo> propertyInfo = new List<PropertyInfo>();
+        private IEnumerable<PropertyInfo> propertyInfo = [];
+        /// <summary>Indicates whether valid operator.</summary>
         private bool validOperator = true;
         
+        /// <summary>Provides support for the <c>GetParameters</c> operation.</summary>
+        /// <returns>The resulting value.</returns>
         private IEnumerable<string> GetParameters() => Parent?.GetParameterNames();
 
         /// <summary>
-        /// The current enumerable of properties initialised for the filter
+        /// Gets the current enumerable of properties initialised for the filter.
         /// </summary>
         public IEnumerable<PropertyInfo> AllPropertyInfoFound { get { return propertyInfo; } }
 
         /// <summary>
-        /// The current enumerable of properties initialised for the filter
+        /// Gets a value indicating whether the current enumerable of properties initialised for the filter.
         /// </summary>
         public bool IsOperatorValid { get { return validOperator; } }
 
         /// <summary>
-        /// The property or method to filter by
+        /// Gets or sets the property or method to filter by.
         /// </summary>
         [Description("Property or method")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Property or method to filter by required")]
@@ -98,6 +103,7 @@ namespace Models.CLEM.Groupings
             return CompileComplex<T>();
         }
 
+        /// <summary>Cached value used for t.</summary>
         private Func<T, bool> CompileComplex<T>()
         {
             // Check that the filter applies to objects of type T
@@ -173,11 +179,11 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// Check if the specified operator is valid for the selected property
+        /// Provides check if the specified operator is valid for the selected property.
         /// </summary>
-        /// <param name="property">PropertyInfo of the property</param>
-        /// <param name="errorMessage">Error message returned for reporting</param>
-        /// <returns>True if operator is valid</returns>
+        /// <param name="property">PropertyInfo of the property.</param>
+        /// <param name="errorMessage">Error message returned for reporting.</param>
+        /// <returns>True if the operator is valid for the selected property, otherwise false.</returns>
         public bool CheckValidOperator(PropertyInfo property, out string errorMessage)
         {
             errorMessage = "";
@@ -259,13 +265,13 @@ namespace Models.CLEM.Groupings
 
                 if((Value is null || Value.ToString() == "") & !(Operator == ExpressionType.IsTrue | Operator == ExpressionType.IsFalse))
                 {
-                    string[] memberNames = new string[] { "Missing filter compare value" };
+                    string[] memberNames = ["Missing filter compare value"];
                     yield return new ValidationResult($"A value to compare with the Property [{PropertyOfIndividual}] is required for [f={Name}] in [f={(Parent as CLEMModel).NameWithParent}]", memberNames);
                 }
 
                 if (propertyInfo is null || !propertyInfo.Any())
                 {
-                    string[] memberNames = new string[] { "Invalid property name" };
+                    string[] memberNames = ["Invalid property name"];
                     yield return new ValidationResult($"The property name [{PropertyOfIndividual}] was not found for [f={Name}] in [f={(Parent as CLEMModel).NameWithParent}]", memberNames);
                 }
                 else
@@ -274,7 +280,7 @@ namespace Models.CLEM.Groupings
                     // check valid operator
                     if (!CheckValidOperator(propertyInfo.Last(), out _))
                     {
-                        string[] memberNames = new string[] { "Invalid operator" };
+                        string[] memberNames = ["Invalid operator"];
                         yield return new ValidationResult($"The operator provided for [f={Name}] in [f={(Parent as CLEMModel).NameWithParent}] is not valid for the property type [{propertyInfo.Last().Name}]", memberNames);
                     }
 
@@ -284,7 +290,7 @@ namespace Models.CLEM.Groupings
                     {
                         if (!Enum.TryParse(propertyInfo.Last().PropertyType, Value.ToString(), out _))
                         {
-                            string[] memberNames = new string[] { "Invalid compare value" };
+                            string[] memberNames = ["Invalid compare value"];
                             yield return new ValidationResult($"The value to compare [{Value}] provided for [f={Name}] in [f={(Parent as CLEMModel).NameWithParent}] is not valid for the property type [{propertyInfo.Last().Name}]{System.Environment.NewLine}Valid entries are [{String.Join(",", Enum.GetNames(propertyInfo.Last().PropertyType))}]", memberNames);
                         }
                     }
@@ -297,7 +303,7 @@ namespace Models.CLEM.Groupings
                         {
                             if (!bool.TryParse(Value.ToString(), out _))
                             {
-                                string[] memberNames = new string[] { "Invalid compare value" };
+                                string[] memberNames = ["Invalid compare value"];
                                 yield return new ValidationResult($"The value to compare [{Value}] provided for [f={Name}] in [f={(Parent as CLEMModel).NameWithParent}] is not valid for the property type [Boolean]{System.Environment.NewLine}Valid entries are [True, true, False, false, 1, 0]", memberNames);
                             }
                         }
@@ -308,7 +314,7 @@ namespace Models.CLEM.Groupings
                     {
                         if (!bool.TryParse(Value.ToString(), out _))
                         {
-                            string[] memberNames = new string[] { "Invalid compare value" };
+                            string[] memberNames = ["Invalid compare value"];
                             yield return new ValidationResult($"The value to compare [{Value}] provided for [f={Name}] in [f={(Parent as CLEMModel).NameWithParent}] is not valid for the property type [Boolean]{System.Environment.NewLine}Valid entries are [True, true, False, false, 1, 0]", memberNames);
                         }
                     }

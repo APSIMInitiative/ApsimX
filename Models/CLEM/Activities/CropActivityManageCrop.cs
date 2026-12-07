@@ -7,11 +7,13 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Newtonsoft.Json;
 using Models.Core.Attributes;
+using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Grow management activity</summary>
-    /// <summary>This activity sets aside land for the crop(s)</summary>
+    /// <summary>
+    /// Provides management of a crop, or rotation of crops, in a specified area of the farm.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -26,11 +28,14 @@ namespace Models.CLEM.Activities
         associationStyles: [ModelAssociationStyle.Child])]
     public class CropActivityManageCrop: CLEMActivityBase, IValidatableObject, IPastureManager
     {
+        /// <summary>Current current crop index value.</summary>
         private int currentCropIndex = 0;
+        
+        /// <summary>Number of crops.</summary>
         private int numberOfCrops = 0;
 
         /// <summary>
-        /// Land type where crop is to be grown
+        /// Gets or sets the land type where the crop is to be grown.
         /// </summary>
         [Description("Land type where crop is to be grown")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new Type[] { typeof(Land) } })]
@@ -38,31 +43,34 @@ namespace Models.CLEM.Activities
         public string LandItemNameToUse { get; set; }
 
         /// <summary>
-        /// Area of land requested
+        /// Gets or sets the area of land requested.
         /// </summary>
         [Description("Area of crop")]
         [Required, GreaterThanEqualValue(0)]
         public double AreaRequested { get; set; }
 
         /// <summary>
-        /// Use unallocated available
+        /// Gets or sets a value specifying whether unallocated land should be used for this field.
         /// </summary>
         [Description("Use unallocated land")]
         public bool UseAreaAvailable { get; set; }
 
         /// <summary>
-        /// Area of land actually received (maybe less than requested)
+        /// Gets or sets the area of land actually received and available for the crop.
         /// </summary>
+        /// <remarks>
+        /// This may be less than the area requested if there is insufficient land available.
+        /// </remarks>
         [JsonIgnore]
         public double Area { get; set; }
 
         /// <summary>
-        /// Land item
+        /// Gets or sets the land type associated with the crop.
         /// </summary>
         [JsonIgnore]
         public LandType LinkedLandItem { get; set; }
 
-        /// <summary>An event handler to allow us to initialise</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -78,10 +86,9 @@ namespace Models.CLEM.Activities
                     LinkedLandItem.TransactionOccurred += LinkedLandItem_TransactionOccurred;
                 }
             }
-
         }
 
-        /// <summary>An event handler to allow us to make checks after resources and activities initialised.</summary>
+        /// <summary>An event handler responding to <c>FinalInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("FinalInitialise")]
@@ -109,7 +116,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Method to rotate to the next crop in the list
+        /// Performs rotation to the next crop in the list.
         /// </summary>
         public void RotateCrop()
         {
@@ -135,10 +142,8 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Method to adjust area planted if crop has a area planted multiplier
-        /// </summary>
-        /// <param name="cropProduct">The crop product details to define final land area</param>
+        /// <summary>Performs adjustment of the area planted if the crop has an area planted multiplier.</summary>
+        /// <param name="cropProduct">The crop product details to define final land area.</param>
         private void AdjustLand(CropActivityManageProduct cropProduct)
         {
             // is this using available land and not yet assigned, or not using available land
@@ -167,7 +172,7 @@ namespace Models.CLEM.Activities
                         if (!UseAreaAvailable & LinkedLandItem != null)
                         {
                             CheckResources(ResourceRequestList, Guid.NewGuid());
-                            TakeResources(ResourceRequestList, false);
+                            TakeResources(ResourceRequestList);
                             //Now the Land has been allocated we have an Area
                             //Assign the area actually got after taking it. It might be less than AreaRequested (if partial)
                             Area += ResourceRequestList.FirstOrDefault().Provided;
@@ -192,9 +197,9 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Overrides the base class method to allow for clean up
-        /// </summary>
+        /// <summary>An event handler responding to <c>Completed</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Completed")]
         private void OnSimulationCompleted(object sender, EventArgs e)
         {
@@ -202,9 +207,9 @@ namespace Models.CLEM.Activities
                 LinkedLandItem.TransactionOccurred -= LinkedLandItem_TransactionOccurred;
         }
 
-        // Method to listens for land use transactions
-        // This allows this activity to dynamically respond when use available area is selected
-        // only listens when use available is set for parent
+        /// <summary>Provides event handlerresponding to land type transactions to adjusts the area of land available for this crop when <c>UseAreaAvailable</c> is set to true.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void LinkedLandItem_TransactionOccurred(object sender, EventArgs e)
         {
             Area = LinkedLandItem.AmountAvailable;
@@ -231,3 +236,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

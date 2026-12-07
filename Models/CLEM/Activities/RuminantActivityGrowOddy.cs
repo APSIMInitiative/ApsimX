@@ -1,5 +1,6 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using DocumentFormat.OpenXml.Wordprocessing;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -13,30 +14,51 @@ using System.Text.Json.Serialization;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Ruminant growth activity (Oddy et al, 2023 model phase ver RAAN)
-    /// This class represents the functionality of a ruminant growth model (see RuminantActivityGrowPF).
+    /// Determines the intake, growth, and aging of ruminants using the Oddy et al. approach.
     /// </summary>
-    /// <authors>Animal physiology and equations for this methodology based on Oddy V.H., Dougherty, J.C.H., Evered, M., Clayton, E.H. and Oltjen, J.W. (2024) A revised model of energy transactions and body composition in sheep. Journal of Animal Science, Volume 102, https://doi.org/10.1093/jas/skad403</authors>
-    /// <authors>CLEM implementation to include R script based equations and approach, Adam Liedloff, CSIRO</authors>
-    /// <authors>Quality control, Thomas Keogh, CSIRO</authors>
-    /// <acknowledgements>This animal production component is based upon the equations developed by V.H. Oddy and J.W. Oltjen</acknowledgements>
+    /// <remarks>
+    /// <para>
+    /// This version represent the ruminant growth functionaility provided in Oddy _et al_, 2024 model phase. Ver RAAN
+    /// </para>
+    /// <para>
+    /// This version currently used for developmentis and is not publicly available for users.
+    /// </para>
+    /// <para>
+    /// This version only considers actively growing individuals and does not support breeding.
+    /// </para>
+    /// </remarks>
+    /// <authors>
+    /// Animal physiology and equations for this methodology based on Oddy V.H., Dougherty, J.C.H., Evered, M., Clayton,
+    /// E.H. and Oltjen, J.W. (2024) A revised model of energy transactions and body composition in sheep. Journal of
+    /// Animal Science, Volume 102, https://doi.org/10.1093/jas/skad403
+    /// </authors>
+    /// <authors>
+    /// CLEM implementation to include R script based equations and approach, Adam Liedloff, CSIRO
+    /// </authors>
+    /// <acknowledgements>
+    /// This animal production component is based upon the equations developed by V.H. Oddy and J.W. Oltjen
+    /// </acknowledgements>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
     [ValidParent(ParentType = typeof(CLEMActivityBase))]
     [ValidParent(ParentType = typeof(ActivitiesHolder))]
     [ValidParent(ParentType = typeof(ActivityFolder))]
-    [Description("Performs growth and aging of all ruminants based on Oddy et al (2024) ruminant energetics model.")]
+    // Disabled to remove from Add Model in UI
+    //[Description("Performs growth and aging of all ruminants based on Oddy et al (2024) ruminant energetics model.")] // disable to remove from Add Model in UI
     [HelpUri(@"Content/Features/Activities/Ruminant/RuminantGrowOddy.htm")]
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
-    [ModelAssociations(associatedModels: new Type[] { typeof(RuminantParametersGeneral), typeof(RuminantParametersGrowPFCG), typeof(RuminantParametersGrowPFCI), typeof(RuminantParametersGrowPFCKCL) },
-        associationStyles: new ModelAssociationStyle[] { ModelAssociationStyle.DescendentOfRuminantType, ModelAssociationStyle.DescendentOfRuminantType, ModelAssociationStyle.DescendentOfRuminantType, ModelAssociationStyle.DescendentOfRuminantType },
+    [ModelAssociations(associatedModels: [typeof(RuminantParametersGeneral), typeof(RuminantParametersGrowPFCG), typeof(RuminantParametersGrowPFCI), typeof(RuminantParametersGrowPFCKCL)],
+        associationStyles: [ModelAssociationStyle.DescendentOfRuminantType, ModelAssociationStyle.DescendentOfRuminantType, ModelAssociationStyle.DescendentOfRuminantType, ModelAssociationStyle.DescendentOfRuminantType],
         SingleInstance = true)]
     public class RuminantActivityGrowOddy : CLEMRuminantActivityBase, IValidatableObject, IRuminantActivityGrow
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
+        /// <summary>Cached value used for manure store.</summary>
         private ProductStoreTypeManure manureStore;
+        /// <summary>Current dwdt value.</summary>
         private double dwdt = 0;
 
         /// <inheritdoc/>
@@ -47,12 +69,12 @@ namespace Models.CLEM.Activities
         #region Common ruminant grow templating
 
         /// <summary>
-        /// Perform Activity with partial resources available.
+        /// Gets or sets a value specifying the perform Activity with partial resources available.
         /// </summary>
         [JsonIgnore]
         public new OnPartialResourcesAvailableActionTypes OnPartialResourcesAvailableAction { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -63,7 +85,7 @@ namespace Models.CLEM.Activities
             manureStore = Resources.FindResourceType<ProductStore, ProductStoreTypeManure>(this, "Manure", OnMissingResourceActionTypes.Ignore, OnMissingResourceActionTypes.Ignore);
 
             // warn about a couple settings that may have been missed and have an influence of outcomes. These are designed for expert use such as feedlot validation.
-            ISummary summary = null;
+            Summary summary = null;
             foreach (var indgrp in CurrentHerd(false).GroupBy(a => a.HerdName))
             {
                 // condition-based intake reduction
@@ -81,7 +103,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>Function to naturally wean individuals at start of timestep.</summary>
+        /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMStartOfTimeStep")]
@@ -96,7 +118,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>Function to determine all individuals potential intake and suckling intake after milk consumption from mother.</summary>
+        /// <summary>An event handler responding to <c>CLEMPotentialIntake</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMPotentialIntake")]
@@ -105,7 +127,7 @@ namespace Models.CLEM.Activities
             RuminantActivityGrowPF.CalculateHerdPotentialIntake(CurrentHerd(false));
         }
 
-        /// <summary>Function to calculate growth of herd for the time-step</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalWeightGain</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalWeightGain")]
@@ -138,6 +160,8 @@ namespace Models.CLEM.Activities
             return;
         }
 
+        /// <summary>Provides calculate energy for individuals.</summary>
+        /// <param name="ind">The ind.</param>
         private void GetReadyAndCalculateEnergy(Ruminant ind)
         {
             // spin-up to get change in mass working. 
@@ -151,12 +175,13 @@ namespace Models.CLEM.Activities
             CalculateEnergy(ind);
         }
 
-        /// <summary>
-        /// Function to calculate manure production and place in uncollected manure pools of the "manure" resource in ProductResources.
-        /// This is called at the end of CLEMAnimalWeightGain so after intake determined and before deaths and sales.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMPostRuminantConsumption</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+        /// <remarks>
+        /// This is performed during the <c>CLEMEvents.CLEMPostRuminantConsumption</c> event to ensure final intake dry
+/// matter is known.
+        /// </remarks>
         [EventSubscribe("CLEMPostRuminantConsumption")]
         private void OnCLEMCalculateManure(object sender, EventArgs e)
         {
@@ -166,27 +191,28 @@ namespace Models.CLEM.Activities
         #endregion
 
         /// <summary>
-        /// Function to calculate energy from intake and subsequent growth using Oddy ruminant energy, fat and protein model.
+        /// Determines energy relations and subsequent growth using Oddy ruminant energy, fat and protein model.
         /// </summary>
         /// <remarks>
-        /// B model with combined data file now used for MODNUT and ISEP phase simulations
-        /// Based on version as of Dec 1, new kp and kf, new v*, new pv, new lp and lf
+        /// B model with combined data file now used for MODNUT and ISEP phase simulations Based on version as of Dec 1,
+        /// new kp and kf, new v*, new pv, new lp and lf.
         /// </remarks>
         /// <param name="ind">Individual ruminant for calculation.</param>
-        /// <param name="performSetupOnly">Allows the calculations to fill the change in fat, protein energy from timestep before simulation.</param>
+        /// <param name="performSetupOnly">
+        /// A value indicating whether to fill the change in fat, protein energy from time step before simulation.
+        /// </param>
         public virtual void CalculateEnergy(Ruminant ind, bool performSetupOnly = false)
         {
             // eulerStep function in R code.
-
-            double alphaM = ind.Weight.StandardReferenceWeight * ind.Parameters.GrowOddy.shrink * ind.Parameters.GrowOddy.leanM * ind.Parameters.GrowOddy.pPrpM * ind.Parameters.GrowOddy.pMusc * ind.Parameters.General.MJEnergyPerKgProtein;
-            double alphaV = ind.Parameters.GrowOddy.cs1 * ind.Intake.ME + ind.Parameters.GrowOddy.cs2 * Math.Pow(ind.Energy.Protein.Amount, 0.41) - ind.Parameters.GrowOddy.cs3 * ind.Intake.MDSolid;
+            double alphaM = ind.Weight.StandardReferenceWeight * ind.Parameters.GrowOddy.Shrink * ind.Parameters.GrowOddy.LeanM * ind.Parameters.GrowOddy.PPrpM * ind.Parameters.GrowOddy.PMusc * ind.Parameters.General.MJEnergyPerKgProtein;
+            double alphaV = ind.Parameters.GrowOddy.Cs1 * ind.Intake.ME + ind.Parameters.GrowOddy.Cs2 * Math.Pow(ind.Energy.Protein.Amount, 0.41) - ind.Parameters.GrowOddy.Cs3 * ind.Intake.MDSolid;
             double NEG = CalculateNEG(ind);
 
             // Pool energy change by time-step
             double dcdt = 0;
             double dldt = 0;
-            double dmdt = (NEG * ind.Parameters.GrowOddy.pm + ind.Parameters.GrowOddy.e0) * (1 - ind.Energy.Protein.Amount / alphaM);
-            double dvdt = ind.Parameters.GrowOddy.pv * (alphaV - ind.Energy.ProteinViscera.Amount);
+            double dmdt = (NEG * ind.Parameters.GrowOddy.Pm + ind.Parameters.GrowOddy.E0) * (1 - ind.Energy.Protein.Amount / alphaM);
+            double dvdt = ind.Parameters.GrowOddy.Pv * (alphaV - ind.Energy.ProteinViscera.Amount);
             double dfdt = NEG - dmdt - dvdt - dcdt - dldt - dwdt;
 
             if (performSetupOnly)
@@ -223,17 +249,15 @@ namespace Models.CLEM.Activities
             // no urine production in Oddy model
         }
 
-        /// <summary>
-        /// The Oddy Ruminant model method to calculate net t energy gain.
-        /// </summary>
-        /// <param name="ind">The individual being acted upon</param>
-        /// <returns>Net energy gain</returns>
+        /// <summary>Provides the Oddy Ruminant model method to calculate net energy gain.</summary>
+        /// <param name="ind">The individual being acted upon.</param>
+        /// <returns>Net energy gain.</returns>
         private double CalculateNEG(Ruminant ind)
         {
             // for conceptus when added
-            double bc = 1 / ind.Parameters.GrowOddy.kc - 1;
+            double bc = 1 / ind.Parameters.GrowOddy.Kc - 1;
             // for lactation when added
-            double bl = 1 / ind.Parameters.GrowOddy.kl - 1;
+            double bl = 1 / ind.Parameters.GrowOddy.Kl - 1;
 
             dwdt = 0;
             if (ind.Parameters.General.IncludeWool)
@@ -249,39 +273,35 @@ namespace Models.CLEM.Activities
                 }
             }
 
-            double bf = 1 / ind.Parameters.GrowOddy.kf - 1;
-            double bpm = 1 / ind.Parameters.GrowOddy.kp - 1;
+            double bf = 1 / ind.Parameters.GrowOddy.Kf - 1;
+            double bpm = 1 / ind.Parameters.GrowOddy.Kp - 1;
             double bpv = bpm;
             double bpw = bpm;
 
-            if (ind.Energy.Fat.Change < 0) bf = ind.Parameters.GrowOddy.lf;  // lf = 0
-            if (ind.Energy.Protein.Change < 0) bpm = ind.Parameters.GrowOddy.lp; // lp = 0
-            if (ind.Energy.ProteinViscera.Change < 0) bpv = ind.Parameters.GrowOddy.lp; // lp = 0
+            if (ind.Energy.Fat.Change < 0) bf = ind.Parameters.GrowOddy.Lf;  // lf = 0
+            if (ind.Energy.Protein.Change < 0) bpm = ind.Parameters.GrowOddy.Lp; // lp = 0
+            if (ind.Energy.ProteinViscera.Change < 0) bpv = ind.Parameters.GrowOddy.Lp; // lp = 0
 
             // change in energy is from previous timestep and will be updated in parent function
-            ind.Energy.ForBasalMetabolism = ind.Parameters.GrowOddy.bm * ind.Energy.Protein.Amount + ind.Parameters.GrowOddy.bv * ind.Energy.ProteinViscera.Amount;
-            ind.Energy.ForHPViscera = (1 - ind.Parameters.GrowOddy.km) * ind.Intake.ME;
+            ind.Energy.ForBasalMetabolism = ind.Parameters.GrowOddy.Bm * ind.Energy.Protein.Amount + ind.Parameters.GrowOddy.Bv * ind.Energy.ProteinViscera.Amount;
+            ind.Energy.ForHPViscera = (1 - ind.Parameters.GrowOddy.Km) * ind.Intake.ME;
             ind.Energy.ForProductFormation = (bpm * (ind.Energy.Protein.Change / events.Interval)) + (bpv * (ind.Energy.ProteinViscera.Change / events.Interval)) + (bf * (ind.Energy.Fat.Change / events.Interval)) + (bpw * dwdt) + (bc * 0) + (bl * 0);
             ind.Energy.UpdateProductFormationAverage();
             ind.Intake.UpdateMEAverage();
             return ind.Intake.MEAverage - ind.Energy.ForHeatProduction;
         }
 
-        /// <summary>
-        /// The Oddy Ruminant model method to calculate empty body weight.
-        /// </summary>
-        /// <param name="ind">The individual being acted upon</param>
-        /// <returns>EmptyBodyWeight</returns>
+        /// <summary>Provides the Oddy Ruminant model method to calculate empty body weight.</summary>
+        /// <param name="ind">The individual being acted upon.</param>
+        /// <returns>EmptyBodyWeight.</returns>
         private static double CalculateEBW(Ruminant ind)
         {
             // uses wet protein 
             return ind.Weight.ProteinWetTotal + ind.Weight.Fat.Amount;
         }
 
-        /// <summary>
-        /// The Oddy Ruminant model method to calculate wool.
-        /// </summary>
-        /// <param name="ind">The individual being acted upon</param>
+        /// <summary>Provides the Oddy Ruminant model method to calculate wool.</summary>
+        /// <param name="ind">The individual being acted upon.</param>
         /// <returns>Determine the energy required for wool growth.</returns>
         private static double CalculateWool(Ruminant ind)
         {
@@ -314,7 +334,7 @@ namespace Models.CLEM.Activities
             // check parameters are available for all ruminants.
             foreach (var item in Structure.FindAll<RuminantType>().Where(a => a.Parameters.GrowPF is null))
             {
-                yield return new ValidationResult($"No [RuminantParametersGrowSCA] parameters are provided for [{item.NameWithParent}]", new string[] { "RuminantParametersGrowSCA" });
+                yield return new ValidationResult($"No [RuminantParametersGrowSCA] parameters are provided for [{item.NameWithParent}]", ["RuminantParametersGrowSCA"]);
             }
         }
 

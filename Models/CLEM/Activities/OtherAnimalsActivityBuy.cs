@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Wordprocessing;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -10,7 +10,7 @@ using Newtonsoft.Json;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Activity to purchase other animals
+    /// Represents performs the purchase of other animals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -23,16 +23,19 @@ namespace Models.CLEM.Activities
     public class OtherAnimalsActivityBuy : CLEMActivityBase, IHandlesActivityCompanionModels
     {
         IEnumerable<OtherAnimalsTypeCohort> cohorts = null;
+        /// <summary>Number to buy.</summary>
         private int numberToBuy = 0;
+        
+        /// <summary>Current purchase value value.</summary>
         private double purchaseValue = 0;
 
         /// <summary>
-        /// The name of the animal type.
+        /// Gets or sets the name of the animal type.
         /// </summary>
         [JsonIgnore]
         public string PredictedAnimalType { get; set; } = "";
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -63,37 +66,34 @@ namespace Models.CLEM.Activities
         /// <inheritdoc/>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "ActivityFee":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>() {
-                            "Number to buy",
-                            "Purchase value"
-                        },
-                        measures: new List<string>() {
-                            "fixed",
-                            "per head",
-                            "value of individuals"
-                        }
-                        );
-                case "LabourRequirement":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>() {
-                            "Number purchased"
-                        },
-                        measures: new List<string>() {
-                            "fixed",
-                            "per head"
-                        }
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                "ActivityFee" => new LabelsForCompanionModels(
+                                        identifiers: [
+                                            "Number to buy",
+                                            "Purchase value"
+                                        ],
+                                        measures: [
+                                            "fixed",
+                                            "per head",
+                                            "value of individuals"
+                                        ]
+                                        ),
+                "LabourRequirement" => new LabelsForCompanionModels(
+                                        identifiers: [
+                                            "Number purchased"
+                                        ],
+                                        measures: [
+                                            "fixed",
+                                            "per head"
+                                        ]
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="OtherAnimalsActivityBuy"/> class.
         /// </summary>
         public OtherAnimalsActivityBuy()
         {
@@ -118,53 +118,28 @@ namespace Models.CLEM.Activities
             Status = ActivityStatus.NotNeeded;
             foreach (var valueToSupply in valuesForCompanionModels)
             {
-                switch (valueToSupply.Key.type)
+                valuesForCompanionModels[valueToSupply.Key] = valueToSupply.Key.type switch
                 {
-                    case "OtherAnimalsGroup":
-                        valuesForCompanionModels[valueToSupply.Key] = numberToBuy;
-                        break;
-                    case "LabourRequirement":
-                    case "ActivityFee":
-                        switch (valueToSupply.Key.identifier)
+                    "OtherAnimalsGroup" => numberToBuy,
+                    "LabourRequirement" or "ActivityFee" => valueToSupply.Key.identifier switch
+                    {
+                        "Number to buy" => valueToSupply.Key.unit switch
                         {
-                            case "Number to buy":
-                                switch (valueToSupply.Key.unit)
-                                {
-                                    case "fixed":
-                                        valuesForCompanionModels[valueToSupply.Key] = 1;
-                                        break;
-                                    case "per head":
-                                        valuesForCompanionModels[valueToSupply.Key] = numberToBuy;
-                                        break;
-                                    default:
-                                        throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                                }
-                                break;
-                            case "Purchase value":
-                                switch (valueToSupply.Key.unit)
-                                {
-                                    case "fixed":
-                                        valuesForCompanionModels[valueToSupply.Key] = purchaseValue;
-                                        break;
-                                    case "per head":
-                                        // calculate value
-                                        valuesForCompanionModels[valueToSupply.Key] = purchaseValue/numberToBuy;
-                                        break;
-                                    case "value of individuals":
-                                        // calculate value
-                                        valuesForCompanionModels[valueToSupply.Key] = purchaseValue;
-                                        break;
-                                    default:
-                                        throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                                }
-                                break;
-                            default:
-                                throw new NotImplementedException(UnknownCompanionModelErrorText(this, valueToSupply.Key));
-                        }
-                        break;
-                    default:
-                        throw new NotImplementedException(UnknownCompanionModelErrorText(this, valueToSupply.Key));
-                }
+                            "fixed" => 1,
+                            "per head" => numberToBuy,
+                            _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                        },
+                        "Purchase value" => valueToSupply.Key.unit switch
+                        {
+                            "fixed" => purchaseValue,
+                            "per head" => purchaseValue / numberToBuy,// calculate value
+                            "value of individuals" => (double?)purchaseValue,// calculate value
+                            _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                        },
+                        _ => throw new NotImplementedException(UnknownCompanionModelErrorText(this, valueToSupply.Key)),
+                    },
+                    _ => throw new NotImplementedException(UnknownCompanionModelErrorText(this, valueToSupply.Key)),
+                };
             }
             return null;
         }
@@ -187,7 +162,9 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <inheritdoc/>
+        /// <summary>An event handler responding to <c>CLEMAnimalBuy</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalBuy")]
         private void OnCLEMAnimalBuyPerformActivity(object sender, EventArgs e)
         {
@@ -212,3 +189,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

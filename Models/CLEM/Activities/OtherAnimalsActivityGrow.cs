@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using System;
 using Models.Core.Attributes;
@@ -6,8 +6,9 @@ using System.Collections.Generic;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Other animals grow activity</summary>
-    /// <summary>This activity grows other animals and includes aging</summary>
+    /// <summary>
+    /// Represents performs the growth, aging, and mortality of other animals.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -19,12 +20,17 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/OtherAnimals/OtherAnimalsActivityGrow.htm")]
     public class OtherAnimalsActivityGrow : CLEMActivityBase
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link]
         private const CLEMEvents events = null;
-        private OtherAnimals otherAnimals { get; set; }
-        private IEnumerable<OtherAnimalsType> otherAnimalsTypes { get; set; }
+        
+        /// <summary>Cached value used for other animals.</summary>
+        private OtherAnimals otherAnimals;
+        
+        /// <summary>Cached collection of other animals types.</summary>
+        private IEnumerable<OtherAnimalsType> otherAnimalsTypes;
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -42,10 +48,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Method to age other animals
-        /// This needs to be undertaken prior to herd management
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMAgeResources</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAgeResources")]
@@ -66,3 +69,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

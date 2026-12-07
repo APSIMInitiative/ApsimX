@@ -1,4 +1,5 @@
-﻿using APSIM.Core;
+using APSIM.Core;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
@@ -10,7 +11,7 @@ using System.Linq;
 namespace Models.CLEM.Groupings
 {
     ///<summary>
-    /// Randomises the order of any unsorted parameters. Must be the last element in its group.
+    /// Represents ensures individuals are randomly shuffled to remove any inherant order based on the creation of individuals.
     ///</summary>
     [Serializable]
     [ViewName("UserInterface.Views.GridView")]
@@ -35,7 +36,7 @@ namespace Models.CLEM.Groupings
         {
             if (Structure.FindChildren<CLEMModel>(relativeTo: Parent as INodeModel).Last() != this)
             {
-                yield return new ValidationResult($"The sort item [f={Name}] must be the last component in its group", new string[] { "RandomSort" });
+                yield return new ValidationResult($"The sort item [f={Name}] must be the last component in its group", ["RandomSort"]);
             }
         }
         #endregion

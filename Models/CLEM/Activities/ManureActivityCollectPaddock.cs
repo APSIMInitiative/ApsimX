@@ -1,7 +1,8 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Limiters;
 using Models.CLEM.Resources;
 using Models.CLEM.Interfaces;
+using Models.CLEM.Extras;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +14,7 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Collect ruminant manure from specified paddock activity</summary>
+    /// <summary>Represents performs the collection of manure from a specified paddock.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -26,29 +27,39 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class ManureActivityCollectPaddock: CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>clock</c> value.</summary>
         [Link]
         private readonly IClock clock = null;
+        
+        /// <summary>Cached value used for manure store.</summary>
         private ProductStoreTypeManure manureStore;
+        
+        /// <summary>Cached value used for limiter.</summary>
         private ActivityCarryLimiter limiter;
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip;
 
         /// <summary>
-        /// Name of paddock or pasture to collect from (blank is yards)
+        /// Gets or sets the name of paddock or pasture (<c>GrazeFoodStoreType</c>) to collect from.
         /// </summary>
         [Description("Name of paddock (GrazeFoodStoreType) to collect from (blank is yards)")]
+        [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Not specified - general yards", typeof(GrazeFoodStore) } })]
         [Required]
         public string GrazeFoodStoreTypeName { get; set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="ManureActivityCollectPaddock"/> class with the specified parameters.
         /// </summary>
         public ManureActivityCollectPaddock()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -61,23 +72,20 @@ namespace Models.CLEM.Activities
         /// <inheritdoc/>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "ActivityFee":
-                case "LabourRequirement":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>(),
-                        measures: new List<string>() {
-                            "fixed",
-                            "per kg collected",
-                        }
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                "ActivityFee" or "LabourRequirement" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: [
+                                            "fixed",
+                                            "per kg collected",
+                                        ]
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
-        /// <summary>An event handler to allow us to collect manure</summary>
+        /// <summary>An event handler responding to <c>CLEMCollectManure</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMCollectManure")]
@@ -91,7 +99,11 @@ namespace Models.CLEM.Activities
         {
             amountToSkip = 0;
 
-            amountToDo = manureStore?.UncollectedStores.Where(a => a.Name == manureStore.Name).Sum(a => a.Pools.Sum(b => b.WetWeight)) ?? 0;
+            amountToDo = manureStore?.UncollectedStores.Where(a => a.Name == manureStore.Name).Sum(a =>
+            {
+                static double getPoolWeight(ManurePool b) => b.WetWeight;
+                return a.Pools.Sum(getPoolWeight);
+            }) ?? 0;
 
             // reduce amount by limiter if present.
             if (limiter != null)
@@ -105,17 +117,12 @@ namespace Models.CLEM.Activities
             // provide updated measure for companion models
             foreach (var valueToSupply in valuesForCompanionModels)
             {
-                switch (valueToSupply.Key.unit)
+                valuesForCompanionModels[valueToSupply.Key] = valueToSupply.Key.unit switch
                 {
-                    case "fixed":
-                        valuesForCompanionModels[valueToSupply.Key] = 1;
-                        break;
-                    case "per kg collected":
-                        valuesForCompanionModels[valueToSupply.Key] = amountToDo;
-                        break;
-                    default:
-                        throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                }
+                    "fixed" => 1,
+                    "per kg collected" => amountToDo,
+                    _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                };
             }
             return null;
         }
@@ -162,3 +169,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

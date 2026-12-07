@@ -1,6 +1,7 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
+using Models.CLEM.Extras;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -9,7 +10,9 @@ using System.Linq;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Ruminant enteric methane calculator</summary>
+    /// <summary>
+    /// Provides ruminant enteric methane production.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -17,29 +20,31 @@ namespace Models.CLEM.Activities
     [Description("Produces enteric methane emissions based on Charmley et al equations")]
     [HelpUri(@"Content/Features/Activities/Ruminant/RuminantEntericCH4Charmley.htm")]
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
-    [ModelAssociations(associatedModels: new Type[] { typeof(RuminantParametersMethaneCharmley) }, associationStyles: new ModelAssociationStyle[] { ModelAssociationStyle.DescendentOfRuminantType })]
+    [ModelAssociations(associatedModels: [typeof(RuminantParametersMethaneCharmley)], associationStyles: [ModelAssociationStyle.DescendentOfRuminantType])]
     public class RuminantActivityEntericCH4: CLEMRuminantActivityBase
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Cached value used for methane emissions.</summary>
         private GreenhouseGasesType methaneEmissions;
 
         /// <summary>
-        /// Methane emission equation
+        /// Gets or sets a value specifying the which methane emission equation is used.
         /// </summary>
         [Description("Enteric methane emissions equation")]
         public MethaneEmissionEquations EquationToUse { get; set; } = MethaneEmissionEquations.Charmleyetal2016;
 
         /// <summary>
-        /// Transaction grouping style
+        /// Gets or sets a value specifying a value indicatingthe transaction grouping style for reporting.
         /// </summary>
         [Description("Herd emissions grouping style")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Herd emissions grouping style required")]
         [System.ComponentModel.DefaultValue(RuminantEmissionsGroupingStyle.Combined)]
         public RuminantEmissionsGroupingStyle GroupingStyle { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -50,7 +55,7 @@ namespace Models.CLEM.Activities
             InitialiseHerd(false, true);
         }
 
-        /// <summary>Function to calculate enteric methane from values saved to each individual by Grow activities</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalWeightGain</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalWeightGain")]
@@ -126,18 +131,20 @@ namespace Models.CLEM.Activities
     }
 
     /// <summary>
-    /// Methane emission equations
+    /// Represents enteric methane emission equations.
     /// </summary>
     public enum MethaneEmissionEquations
     {
         /// <summary>
-        /// Charmley et al (2016)
+        /// Charmley et al (2016).
         /// </summary>
         Charmleyetal2016,
         /// <summary>
-        /// Blaxter and Claperton (1965)
+        /// Blaxter and Claperton (1965).
         /// </summary>
         BlaxterAndClaperton1965
 
     }
 }
+
+

@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Extras;
+using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
 using Newtonsoft.Json;
@@ -11,9 +12,9 @@ using Display = Models.Core.DisplayAttribute;
 
 namespace Models.CLEM.Groupings
 {
-    ///<summary>
-    /// Individual sort rule based on value of property or method
-    ///</summary> 
+    /// <summary>
+    /// Provides sorting of individuals based on the value of a property or method.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -24,6 +25,8 @@ namespace Models.CLEM.Groupings
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class SortByProperty : CLEMModel, ISort
     {
+        /// <summary>Provides the property names available from the parent filter group.</summary>
+        /// <returns>Provides the available property names.</returns>
         private IEnumerable<string> GetParameters() => Parent?.GetParameterNames().OrderBy(k => k);
 
         /// <inheritdoc/>
@@ -35,7 +38,7 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// Name of property to sort by
+        /// Gets or sets the name of the property to sort by.
         /// </summary>
         [Description("Property or method to use")]
         [Required]

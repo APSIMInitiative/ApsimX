@@ -1,3 +1,4 @@
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -10,9 +11,13 @@ using System.Linq;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Ruminant graze activity</summary>
-    /// <summary>This activity determines how a ruminant group will graze</summary>
-    /// <summary>It is designed to request food via a food store arbitrator</summary>
+    /// <summary>Provides grazing for all ruminants.</summary>
+    /// <remarks>
+    /// <para>This activity will manage all grazing by dynamically creating the range of <c>
+    /// RuminantActivityGrazePastureHerd</c> activities needed to represent the system.</para>
+    /// <para>Individuals will graze based on their location defined by other activities such as <c>
+    /// RuminantActivityMove</c>.</para>
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -25,17 +30,22 @@ namespace Models.CLEM.Activities
     public class RuminantActivityGrazeAll : CLEMRuminantActivityBase, IValidatableObject
     {
         /// <summary>
-        /// Number of hours grazed
-        /// Based on 8 hour grazing days
-        /// Could be modified to account for rain/heat walking to water etc.
+        /// Gets or sets the number of hours grazed.
         /// </summary>
+        /// <remarks>
+        /// Number of hours grazed based on 8 hour grazing days.
+        /// </remarks>
         [Description("Number of hours grazed")]
         [Required, Range(0, 8, ErrorMessage = "Value based on maximum 8 hour grazing day"), GreaterThanValue(0)]
         public double HoursGrazed { get; set; } = 8;
 
-        /// <summary>An event handler to allow us to add dynamic components prior to simulation start</summary>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+        /// <remarks>
+        /// This is performed early in the model initialisation process during the <c>Clock.Commencing</c> event to
+        /// ensure components are created before needing to be initialised.
+        /// </remarks>
         [EventSubscribe("Commencing")]
         private void OnCommencing(object sender, EventArgs e)
         {
@@ -52,14 +62,16 @@ namespace Models.CLEM.Activities
             foreach (IGrazeFoodStoreType pastureType in Structure.FindChildren<IGrazeFoodStoreType>(relativeTo: grazeFoodStore).Where(a => a is not CommonLandFoodStoreType))  //grazeFoodStore.Children.Where(a => a.GetType().isin == typeof(IGrazeFoodStoreType) || a.GetType() == typeof(CommonLandFoodStoreType)))
             {
                 newPastureAdded = true;
-                var newGrazePasture = new RuminantActivityGrazePasture(this, pastureType, "", nextUID);
-                newGrazePasture.OnPartialResourcesAvailableAction = OnPartialResourcesAvailableAction;
+                var newGrazePasture = new RuminantActivityGrazePasture(this, pastureType, "", nextUID)
+                {
+                    OnPartialResourcesAvailableAction = OnPartialResourcesAvailableAction
+                };
                 Structure.AddChild(newGrazePasture);
                 Links links = new();
                 links.Resolve(newGrazePasture as IModel, true, recurse: false);
                 var apsimEvents = new Events(newGrazePasture);
                 apsimEvents.ConnectEvents();
-                apsimEvents.PublishToModelAndChildren("Commencing", new object[] { newGrazePasture, new EventArgs() });
+                apsimEvents.PublishToModelAndChildren("Commencing", [newGrazePasture, new EventArgs()]);
                 nextUID = ActivitiesHolder.AddToGuID(nextUID, 1);
             }
 
@@ -89,9 +101,11 @@ namespace Models.CLEM.Activities
             // single grazeall
             if(Structure.FindChildren<RuminantActivityGrazeAll>(relativeTo: ActivitiesHolder, recurse: true).Count() > 1)
             {
-                yield return new ValidationResult($"Only one [a=RuminantActivityGrazeAll] is permitted per [CLEM] component{Environment.NewLine}The GrazeAll activity will manage all possible grazing on the farm", new string[] { "Ruminant graze all activity" });
+                yield return new ValidationResult($"Only one [a=RuminantActivityGrazeAll] is permitted per [CLEM] component{Environment.NewLine}The GrazeAll activity will manage all possible grazing on the farm", ["Ruminant graze all activity"]);
             }
         }
         #endregion
     }
 }
+
+

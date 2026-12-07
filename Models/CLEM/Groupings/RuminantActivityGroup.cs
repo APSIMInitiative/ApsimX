@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Extras;
+using Models.CLEM.Activities;
 using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
@@ -8,9 +9,9 @@ using System.Linq;
 
 namespace Models.CLEM.Groupings
 {
-    ///<summary>
-    /// Defines a group of individual ruminants for which all activities below the implementation consider
-    ///</summary>
+    /// <summary>
+    /// Provides individuals from <c href="Ruminant">Ruminant</c> based on a list of filters.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]

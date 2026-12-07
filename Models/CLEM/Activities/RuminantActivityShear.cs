@@ -1,5 +1,6 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
+using Models.CLEM.Extras;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
@@ -13,8 +14,9 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Ruminant shear activity</summary>
-    /// <summary>This activity shears the specified ruminants and placed clip in a store</summary>
+    /// <summary>
+    /// Represents performs shearing of ruminants.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -27,15 +29,26 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Ruminant/RuminantShear.htm")]
     public class RuminantActivityShear : CLEMRuminantActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip;
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups;
 
         /// <summary>
-        /// Name of Product store to place wool clip (with Resource Group name appended to the front [separated with a '.'])
+        /// Gets or sets the name of product store where to place wool.
         /// </summary>
         [Description("Store to place wool clip")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(ProductStore) } })]
@@ -43,28 +56,31 @@ namespace Models.CLEM.Activities
         public string WoolProductStoreName { get; set; }
 
         /// <summary>
-        /// Name of Product store to place cashmere clip (with Resource Group name appended to the front [separated with a '.'])
+        /// Gets or sets the name of product store where to place cashmere.
         /// </summary>
+        /// <remarks>
+        /// NOTE: not currently implemented in CLEM.
+        /// </remarks>
         [Description("Store to place cashmere clip")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(ProductStore) } })]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Product store type required")]
         public string CashmereProductStoreName { get; set; }
 
         /// <summary>
-        /// The proportion of the fleece weight clipped and removed (i.e. fleece taken)
+        /// Gets or sets the proportion of the fleece weight to be clipped and removed.
         /// </summary>
         [Description("Proportion fleece clipped")]
         [Required, Proportion]
         public double ProportionFleeceRemoved { get; set; } = 1.0;
 
         /// <summary>
-        /// Product store for wool clip
+        /// Gets or sets the product store for wool clip.
         /// </summary>
         [JsonIgnore]
         public ProductStoreType WoolStoreType { get; set; }
 
         /// <summary>
-        /// Product store for cashmere clip
+        /// Gets or sets the product store for cashmere clip.
         /// </summary>
         [JsonIgnore]
         public ProductStoreType CashmereStoreType { get; set; }
@@ -72,42 +88,36 @@ namespace Models.CLEM.Activities
         /// <inheritdoc/>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "RuminantGroup":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>(),
-                        measures: new List<string>()
-                        );
-                case "ActivityFee":
-                case "LabourRequirement":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>() {
-                            "Number shorn",
-                            "Fleece weight"
-                        },
-                        measures: new List<string>() {
-                            "fixed",
-                            "per head",
-                            "per kg fleece"
-                        }
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                "RuminantGroup" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: []
+                                        ),
+                "ActivityFee" or "LabourRequirement" => new LabelsForCompanionModels(
+                                        identifiers: [
+                                            "Number shorn",
+                                            "Fleece weight"
+                                        ],
+                                        measures: [
+                                            "fixed",
+                                            "per head",
+                                            "per kg fleece"
+                                        ]
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
-            // get all ui tree herd filters that relate to this activity
             InitialiseHerd(true, true);
             filterGroups = GetCompanionModelsByIdentifier<RuminantGroup>( false, true);
 
-            // locate StoreType resource
             WoolStoreType = Resources.FindResourceType<ProductStore, ProductStoreType>(this, WoolProductStoreName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop);
             CashmereStoreType = Resources.FindResourceType<ProductStore, ProductStoreType>(this, CashmereProductStoreName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop);
         }
@@ -120,7 +130,7 @@ namespace Models.CLEM.Activities
             numberToDo = 0;
             numberToSkip = 0;
 
-            // no filters applied here as we don't want to assume anything. User can filter based on ruminant.ProportionFleeceAttained or fleece weight and allow MarkedForSale in time-step.
+            // no filters applied here as we don't want to assume anything. User can filter based on ruminant.ProportionFleeceAttained or fleece weight and allow MarkedForSale in time step.
             IEnumerable<Ruminant> herd = GetIndividuals<Ruminant>();
             uniqueIndividuals = GetUniqueIndividuals<Ruminant>(filterGroups, herd, Structure);
             numberToDo = uniqueIndividuals?.Count() ?? 0;
@@ -132,17 +142,12 @@ namespace Models.CLEM.Activities
                 switch (valueToSupply.Key.identifier)
                 {
                     case "Number shorn":
-                        switch (valueToSupply.Key.unit)
+                        valuesForCompanionModels[valueToSupply.Key] = valueToSupply.Key.unit switch
                         {
-                            case "fixed":
-                                valuesForCompanionModels[valueToSupply.Key] = 1;
-                                break;
-                            case "per head":
-                                valuesForCompanionModels[valueToSupply.Key] = number;
-                                break;
-                            default:
-                                throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                        }
+                            "fixed" => 1,
+                            "per head" => number,
+                            _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                        };
                         break;
                     case "Fleece weight":
                         switch (valueToSupply.Key.unit)
@@ -223,7 +228,6 @@ namespace Models.CLEM.Activities
                         break;
                     }
                 }
-                // add clip to stores
                 (WoolStoreType as IResourceType).AddToResource(kgWoolShorn, this, this.PredictedHerdNameToDisplay, TransactionCategory);
                 (CashmereStoreType as IResourceType).AddToResource(kgCashmereShorn, this, this.PredictedHerdNameToDisplay, TransactionCategory);
 
@@ -232,3 +236,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

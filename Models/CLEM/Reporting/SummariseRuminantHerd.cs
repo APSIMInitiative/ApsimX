@@ -1,3 +1,4 @@
+using Models.CLEM.Extras;
 using Models.CLEM.Activities;
 using Models.CLEM.Groupings;
 using Models.CLEM.Resources;
@@ -7,14 +8,13 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Linq;
 
-namespace Models.CLEM
+namespace Models.CLEM.Reporting
 {
-    /// <summary>Ruminant summary</summary>
-    /// <summary>This activity summarizes ruminant herds for reporting</summary>
-    /// <summary>Remove if you do not need monthly herd summaries</summary>
+    /// <summary>
+    /// Provides summarised reporting of the ruminant herd to the data store.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -27,65 +27,70 @@ namespace Models.CLEM
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class SummariseRuminantHerd : CLEMModel
     {
+        /// <summary>Link to the ResourceHolder.</summary>
         [Link(IsOptional = true)]
-        private ResourcesHolder resources = null;
+        private readonly ResourcesHolder resources = null;
+        
+        /// <summary>Link to the CLEMEvents component.</summary>
         [Link(IsOptional = true)]
-        private CLEMEvents events = null;
+        private readonly CLEMEvents events = null;
+
+        /// <summary>The time step index.</summary>
         private int timestep = 0;
+
+        /// <summary>The RuminantHerd component to use.</summary>
         private RuminantHerd ruminantHerd;
 
         /// <summary>
-        /// Tracks the active selection in the value box
+        /// Gets or sets a value specifying the grouping style used for herd summary.
         /// </summary>
         [Description("Grouping style")]
         public SummarizeRuminantHerdStyle GroupStyle { get; set; }
 
         /// <summary>
-        /// Include location group
+        /// Gets or sets a value specifying whether include location group.
         /// </summary>
         [Description("Include location in grouping")]
         public bool AddGroupByLocation { get; set; }
 
         /// <summary>
-        /// Include total population column
+        /// Gets or sets a value specifying whether include total population column.
         /// </summary>
         [Description("Include total population column")]
         public bool IncludeTotalColumn { get; set; }
 
         /// <summary>
-        /// Report item was generated event handler
+        /// Report item was generated event handler.
         /// </summary>
         public event EventHandler OnReportItemGenerated;
 
         /// <summary>
-        /// The details of the summary group for reporting
+        /// Gets or sets the the details of the summary group for reporting.
         /// </summary>
         [JsonIgnore]
         public HerdReportItemGeneratedEventArgs ReportDetails { get; set; }
 
-        /// <summary>
-        /// List of filters that define the herd
-        /// </summary>
+        /// <summary>A list of filters that define the herd.</summary>
         [JsonIgnore]
-        private List<RuminantGroup> herdFilters { get; set; }
+        private List<RuminantGroup> herdFilters = null;
 
         /// <summary>
-        /// Report item generated and ready for reporting 
+        /// Reports an item that is generated and ready for reporting.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">The report item event data.</param>
         protected virtual void ReportItemGenerated(HerdReportItemGeneratedEventArgs e)
         {
             OnReportItemGenerated?.Invoke(this, e);
         }
 
         /// <summary>
-        /// List of filters that define the herd
+        /// Gets or sets the list of filters that define the herd.
         /// </summary>
         public List<RuminantGroup> HerdFilters { get; set; }
 
-        /// <summary>An event handler to allow us to initialize ourselves.</summary>
-        /// <param name="sender">Event sender</param>
-        /// <param name="e">Event arguments</param>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
+        /// <param name="sender">Event sender.</param>
+        /// <param name="e">Event arguments.</param>
         [EventSubscribe("Commencing")]
         private void OnCommencing(object sender, EventArgs e)
         {
@@ -93,7 +98,7 @@ namespace Models.CLEM
             ruminantHerd = resources.FindResourceGroup<RuminantHerd>();
 
             // determine any herd filtering
-            herdFilters = new List<RuminantGroup>();
+            herdFilters = [];
             IModel current = this;
             while (current.GetType() != typeof(ZoneCLEM))
             {
@@ -120,9 +125,7 @@ namespace Models.CLEM
             }
         }
 
-        /// <summary>
-        /// Function to summarise the herd based on cohorts each month
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMHerdSummary</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMHerdSummary")]
@@ -176,7 +179,6 @@ namespace Models.CLEM
                             SummarizeRuminantHerdStyle.ByAgeYearsClass => $"{group.Key.Item4}.{group.Key.Item5}.{group.Key.Item1}",
                             _ => $"{group.Key.Item4}.{group.Key.Item5}",
                         },
-                        //Group = (GroupStyle == SummarizeRuminantHerdStyle.BySexClass | GroupStyle == SummarizeRuminantHerdStyle.ByAgeYearsClass) ? $"{group.Key.Item4}.{group.Key.Item5}" : group.Key.Item5,
                         Number = group.Count(),
                         Age = group.Average(a => a.AgeInDays),
                         AgeInYears = group.Average(a => a.AgeInWholeYears),
@@ -300,140 +302,164 @@ namespace Models.CLEM
 
 
     /// <summary>
-    /// Style for reporting groups in Summarize ruminant herd
+    /// Represents style for reporting groups in Summarize ruminant herd.
     /// </summary>
     public enum SummarizeRuminantHerdStyle
     {
         /// <summary>
-        /// Use original method with age in years
+        /// Use original method with age in years.
         /// </summary>
         Classic,
         /// <summary>
-        /// Group by class
+        /// Group by class.
         /// </summary>
         ByClass,
         /// <summary>
-        /// Group by sex and class
+        /// Group by sex and class.
         /// </summary>
         BySexClass,
         /// <summary>
-        /// Group by age in whole years
+        /// Group by age in whole years.
         /// </summary>
         ByAgeYears,
         /// <summary>
-        /// Group by age in months 
+        /// Group by age in months .
         /// </summary>
         ByAgeMonths,
         /// <summary>
-        /// Group by age in whole years and class 
+        /// Group by age in whole years and class .
         /// </summary>
         ByAgeYearsClass
     }
 
 
     /// <summary>
-    /// New herd report item generated event args
+    /// Represents herd report item event data.
     /// </summary>
     [Serializable]
     public class HerdReportItemGeneratedEventArgs : EventArgs
     {
         /// <summary>
-        /// Timestep
+        /// Gets or sets the time step index.
         /// </summary>
         public int TimeStep { get; set; }
+
         /// <summary>
-        /// Breed of individuals
+        /// Gets or sets the breed of individuals.
         /// </summary>
         public string Breed { get; set; }
+
         /// <summary>
-        /// Herd of individuals
+        /// Gets or sets the herd of individuals.
         /// </summary>
         public string Herd { get; set; }
+
         /// <summary>
-        /// Provides value of age or class specified
+        /// Gets or sets the value of age or class specified.
         /// </summary>
         public string Group { get; set; }
+
         /// <summary>
-        /// Age of individuals (lower bound of year class)
+        /// Gets or sets the age of individuals (lower bound of year class).
         /// </summary>
         public double Age { get; set; }
+
         /// <summary>
-        /// Age of individuals in whole years
+        /// Gets or sets the age of individuals in whole years.
         /// </summary>
         public double AgeInYears { get; set; }
+
         /// <summary>
-        /// Sex of individuals
+        /// Gets or sets the sex of individuals.
         /// </summary>
         public string Sex { get; set; }
+
         /// <summary>
-        /// Location of individuals
+        /// Gets or sets the location of individuals.
         /// </summary>
         public string Location { get; set; }
 
         /// <summary>
-        /// Number of individuals
+        /// Gets or sets the number of individuals.
         /// </summary>
         public double Number { get; set; }
+
         /// <summary>
-        /// Average weight of individuals
+        /// Gets or sets the average weight of individuals.
         /// </summary>
         public double AverageWeight { get; set; }
+
         /// <summary>
-        /// Average weight gain of individuals
+        /// Gets or sets the average weight gain of individuals.
         /// </summary>
         public double AverageWeightGain { get; set; }
+
         /// <summary>
-        /// Average proportion of weight to height weight
+        /// Gets or sets the average proportion of weight to height weight.
         /// </summary>
         public double AverageProportionOfHighWeight { get; set; }
+
         /// <summary>
-        /// Average proportion of weight to normalised weight
+        /// Gets or sets the average proportion of weight to normalised weight.
         /// </summary>
         public double AverageProportionOfNormalisedWeight { get; set; }
+
         /// <summary>
-        /// Average body condition score
+        /// Gets or sets the average body condition score.
         /// </summary>
         public double AverageBodyConditionScore { get; set; }
+
         /// <summary>
-        /// Average intake of individuals
+        /// Gets or sets the average intake of individuals.
         /// </summary>
         public double AverageIntake { get; set; }
+
         /// <summary>
-        /// Average milk intake of individuals
+        /// Gets or sets the average milk intake of individuals.
         /// </summary>
         public double AverageMilkIntake { get; set; }
+
         /// <summary>
-        /// Average proportion intake of potential intake
+        /// Gets or sets the average proportion intake of potential intake.
         /// </summary>
         public double AverageProportionPotentialIntake { get; set; }
+
         /// <summary>
-        /// Adult equivalent of individuals
+        /// Gets or sets the adult equivalent of individuals.
         /// </summary>
         public double AdultEquivalents { get; set; }
+
         /// <summary>
-        /// Births of individual
+        /// Gets or sets the births of individual.
         /// </summary>
         public int NumberOfBirths { get; set; }
+
         /// <summary>
-        /// Number pregnant
+        /// Gets or sets the number pregnant.
         /// </summary>
         public int NumberPregnant { get; set; }
+
         /// <summary>
-        /// Number lactating
+        /// Gets or sets the number lactating.
         /// </summary>
         public int NumberLactating { get; set; }
+
         /// <summary>
-        /// Average DMD of intake of individuals
+        /// Gets or sets the average DMD of intake of individuals.
         /// </summary>
         public double AverageIntakeDMD { get; set; }
+
         /// <summary>
-        /// Average N content of intake of individuals
+        /// Gets or sets the average N content of intake of individuals.
         /// </summary>
         public double AverageIntakeN { get; set; }
+
         /// <summary>
-        /// The number of individuals that moved from the previous ruminant class
+        /// Gets or sets the the number of individuals that moved from the previous ruminant class.
         /// </summary>
         public int NumberFromPreviousClass { get; set; }
     }
 
 }
+
+

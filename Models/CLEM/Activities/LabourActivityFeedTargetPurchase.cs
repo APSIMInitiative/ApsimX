@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
+using Models.CLEM.Extras;
 using Models.Core;
 using Models.Core.Attributes;
 using Newtonsoft.Json;
@@ -8,9 +9,9 @@ using System.IO;
 
 namespace Models.CLEM.Activities
 {
-    ///<summary>
-    /// Target for feed activity purchases
-    ///</summary> 
+    /// <summary>
+    /// Provides purchase rules for a <c>LabourActivityFeedToTargets</c>.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -22,7 +23,7 @@ namespace Models.CLEM.Activities
     public class LabourActivityFeedTargetPurchase : CLEMModel
     {
         /// <summary>
-        /// Name of food store
+        /// Gets or sets the name of food store to use.
         /// </summary>
         [Description("Food store type")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Food store required")]
@@ -30,21 +31,20 @@ namespace Models.CLEM.Activities
         public string FoodStoreName { get; set; }
 
         /// <summary>
-        /// Proportional purchase
+        /// Gets or sets the proportion of the remaining target to provide by purchase.
         /// </summary>
         [Description("Proportion of remaining target")]
         [Proportion, GreaterThanEqualValue(0)]
         public double TargetProportion { get; set; }
 
         /// <summary>
-        /// The final proportion to use. 
+        /// Gets or sets the final proportion to use.
         /// </summary>
         [JsonIgnore]
         public double ProportionToPurchase { get; set; }
 
-
         /// <summary>
-        /// The human food store linked to this target purchase
+        /// Gets or sets the human food store linked to this target purchase.
         /// </summary>
         [JsonIgnore]
         public HumanFoodStoreType FoodStore { get; set; }

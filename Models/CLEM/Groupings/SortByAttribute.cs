@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Extras;
+using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
@@ -9,7 +10,7 @@ using System.IO;
 namespace Models.CLEM.Groupings
 {
     ///<summary>
-    /// Individual sort rule based on Attribute value
+    /// Provides sorting of individuals provided based on Attribute value.
     ///</summary> 
     [Serializable]
     [ViewName("UserInterface.Views.GridView")]
@@ -22,14 +23,14 @@ namespace Models.CLEM.Groupings
     public class SortByAttribute : CLEMModel, ISort
     {
         /// <summary>
-        /// Name of attribute to sort by
+        /// Gets or sets the name of the attribute to sort by.
         /// </summary>
         [Description("Attribute tag")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Attribute tag must be provided")]
         public string AttributeTag { get; set; }
 
         /// <summary>
-        /// Style to assess attribute
+        /// Gets or sets a value specifying the style used to assess the attribute.
         /// </summary>
         [Description("Assessment style")]
         [Required]
@@ -40,7 +41,7 @@ namespace Models.CLEM.Groupings
         public System.ComponentModel.ListSortDirection SortDirection { get; set; } = System.ComponentModel.ListSortDirection.Ascending;
 
         /// <summary>
-        /// Value to sort by if attribute is missing
+        /// Gets or sets the value to sort by if the attribute is missing.
         /// </summary>
         [Description("Value used when attribute missing")]
         [Required(AllowEmptyStrings = false)]
@@ -49,29 +50,27 @@ namespace Models.CLEM.Groupings
         /// <inheritdoc/>
         public object OrderRule<T>(T t)
         {
-            if (t is IAttributable)
+            if (t is IAttributable attributable)
             {
                 if (FilterStyle == AttributeFilterStyle.Exists)
                 {
-                    bool exists = ((IAttributable)t).Attributes.Exists(AttributeTag);
+                    bool exists = attributable.Attributes.Exists(AttributeTag);
                     return Convert.ToInt32(exists);
                 }
                 else
                 {
-                    IndividualAttributeList indAttList = ((IAttributable)t).Attributes;
-                    bool exists = (indAttList.AttributesPresent) ? indAttList.Exists(AttributeTag) : false;
+                    IndividualAttributeList indAttList = attributable.Attributes;
+                    bool exists = indAttList.AttributesPresent && indAttList.Exists(AttributeTag);
                     if (exists)
                     {
                         return indAttList.GetValue(AttributeTag).StoredValue;
                     }
                     else
-                        switch (indAttList.GetValue(AttributeTag))
+                        return indAttList.GetValue(AttributeTag) switch
                         {
-                            case IndividualAttribute _:
-                                return float.Parse(MissingAttributeValue, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture);
-                            default:
-                                return null;
-                        }
+                            IndividualAttribute _ => float.Parse(MissingAttributeValue, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture),
+                            _ => null,
+                        };
                 }
             }
             return 0;

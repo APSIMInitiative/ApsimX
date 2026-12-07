@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.Core;
 using System;
 using System.Collections.Generic;
@@ -9,11 +9,12 @@ using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Interfaces;
 using System.IO;
 using System.Linq;
+using Models.CLEM.Extras;
 
 namespace Models.CLEM.Groupings
 {
     /// <summary>
-    /// Contains a group of filters to identify individual ruminants for determining death by a specified rate
+    /// Represents contains a group of filters to identify individual ruminants for determining death by a specified rate.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -24,18 +25,19 @@ namespace Models.CLEM.Groupings
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantDeathGroupRate : RuminantDeathGroup, IRuminantDeathGroup, IValidatableObject
     {
+        /// <summary>Cached value used for events.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
 
         /// <summary>
-        /// Determine whether parameters are specified or taken from other simulation parameters
+        /// Gets or sets a value specifying the determine whether parameters are specified or taken from other simulation parameters.
         /// </summary>
         [Description("Values to use")]
         [Required]
         public ParameterStyle Style { get; set; } = ParameterStyle.GetFromParameters;
 
         /// <summary>
-        /// Annual mortality rate
+        /// Gets or sets the annual mortality rate.
         /// </summary>
         [Description("Annual mortality rate")]
         [Required, GreaterThanValue(0), Proportion]
@@ -43,11 +45,12 @@ namespace Models.CLEM.Groupings
         public double Rate { get; set; } = 0.03;
 
         /// <summary>
-        /// Determine if custom properties should be displayed to the user
+        /// Provides determine if custom properties should be displayed to the user.
         /// </summary>
+        /// <returns>True if the condition is met, otherwise false.</returns>
         public bool VisibleCustomProperties() => Style == ParameterStyle.Specify;
     
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -61,7 +64,7 @@ namespace Models.CLEM.Groupings
         {
             // convert mortality from annual to time-step.
             double mortalityRate = Rate * events.Interval;
-            List<Ruminant> deaths = new List<Ruminant>();
+            List<Ruminant> deaths = [];
 
             foreach (var ind in individuals)
             {
@@ -84,11 +87,8 @@ namespace Models.CLEM.Groupings
         }
 
         #region validation
-        /// <summary>
-        /// Validate model
-        /// </summary>
-        /// <param name="validationContext"></param>
-        /// <returns></returns>
+
+        /// <inheritdoc/>
         public override IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             var results = new List<ValidationResult>();
@@ -100,7 +100,7 @@ namespace Models.CLEM.Groupings
                 {
                     if(rumtype.Parameters.GrowPF is null && rumtype.Parameters.Grow is null)
                     {
-                        string[] memberNames = new string[] { "Cannot find mortality parameters" };
+                        string[] memberNames = ["Cannot find mortality parameters"];
                         results.Add(new ValidationResult($"The [GetFromParameters] setting requires a [Parameters.GrowPF] or [Parameters.Grow] provided in [r={rumtype.Name}] for [a={Name}].{Environment.NewLine}Provide required breed parameters or use the [Specify] style", memberNames));
                     }
                 }
@@ -111,16 +111,16 @@ namespace Models.CLEM.Groupings
     }
 
     /// <summary>
-    /// Method of providing parameters
+    /// Represents method of providing parameters.
     /// </summary>
     public enum ParameterStyle
     {
         /// <summary>
-        /// Get from current parameters
+        /// Get from current parameters.
         /// </summary>
         GetFromParameters,
         /// <summary>
-        /// Specify the parameters needed
+        /// Specify the parameters needed.
         /// </summary>
         Specify
     }

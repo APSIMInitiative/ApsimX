@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -11,12 +11,11 @@ using System.Linq;
 using System.IO;
 using APSIM.Numerics;
 
-namespace Models.CLEM
+namespace Models.CLEM.Extras
 {
-    ///<summary>
-    /// Resource transmutation labour cost item
-    /// Determines the amount of labour required for the transmutation
-    ///</summary>
+    /// <summary>
+    /// Provides the amount of the Labour resource (B) required for the transmutation of shortfall resource (A).
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -25,11 +24,17 @@ namespace Models.CLEM
     [HelpUri(@"Content/Features/Transmutation/TransmutationCostLabour.htm")]
     public class TransmuteLabour : CLEMModel, ITransmute, IValidatableObject
     {
+        /// <summary>Represents the <c>resources</c> value.</summary>
         [Link(IsOptional = true)]
-        private ResourcesHolder resources = null;
+        private readonly ResourcesHolder resources = null;
 
+        /// <summary>Current shortfall packet size value.</summary>
         private double shortfallPacketSize = 1;
+        
+        /// <summary>Indicates whether shortfall whole packets.</summary>
         private bool shortfallWholePackets = false;
+        
+        /// <summary>Cached collection of groupings.</summary>
         private List<object> groupings;
 
         /// <inheritdoc/>
@@ -60,11 +65,15 @@ namespace Models.CLEM
         public string FinanceTypeForTransactionsName { get; set; }
 
         /// <summary>
-        /// Method to determine if direct transmute style will enable the amount property
+        /// Determines whether using a non-direct transmute style with <c>AmountPerPacket</c>.
         /// </summary>
-        public bool AmountPerPacketEnabled() { return TransmuteStyle != TransmuteStyle.Direct; }
+        /// <returns>True if using a non-direct transmute style with <c>AmountPerPacket</c>, otherwise false.</returns>
+        public bool AmountPerPacketEnabled()
+        {
+            return TransmuteStyle != TransmuteStyle.Direct;
+        }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialise")]
@@ -73,7 +82,7 @@ namespace Models.CLEM
             ResourceGroup = resources.FindResourceGroup<Labour>();
             shortfallPacketSize = (Parent as Transmutation).TransmutationPacketSize;
             shortfallWholePackets = (Parent as Transmutation).UseWholePackets;
-            groupings = Structure.FindChildren<RuminantGroup>().ToList<object>();
+            groupings = [.. Structure.FindChildren<RuminantGroup>()];
         }
 
         ///<inheritdoc/>
@@ -85,7 +94,7 @@ namespace Models.CLEM
             {
                 request.FilterDetails = groupings;
                 CLEMActivityBase.TakeLabour(request, !queryOnly, request.ActivityModel, resources,
-                                            (request.ActivityModel is CLEMActivityBase) ?(request.ActivityModel as CLEMActivityBase).AllowsPartialResourcesAvailable:false,
+                                            (request.ActivityModel is CLEMActivityBase) && (request.ActivityModel as CLEMActivityBase).AllowsPartialResourcesAvailable,
                                             Structure);
             }
             return (request.Provided >= request.Required);
@@ -111,20 +120,19 @@ namespace Models.CLEM
             if (ResourceGroup is null)
             {
                 parentResource = Structure.FindParent<CLEMResourceTypeBase>(recurse: true) as IResourceType;
-                yield return new ValidationResult($"No [r=Labour] resource was found for a labour-based transmutation [{this.Name}] of [{parentResource.Name}]", new string[] { "Labour resource" });
+                yield return new ValidationResult($"No [r=Labour] resource was found for a labour-based transmutation [{this.Name}] of [{parentResource.Name}]", ["Labour resource"]);
             }
 
             if (TransmuteStyle == TransmuteStyle.UsePricing)
             {
-                if (parentResource is null)
-                {
-                    parentResource = Structure.FindParent<CLEMResourceTypeBase>(recurse: true) as IResourceType;
-                }
+                parentResource ??= Structure.FindParent<CLEMResourceTypeBase>(recurse: true) as IResourceType;
 
-                yield return new ValidationResult($"The UsePricing Transmute style is not supported in the [{this.Name}] of [{parentResource.Name}]", new string[] { "Transmte pricing" });
+                yield return new ValidationResult($"The UsePricing Transmute style is not supported in the [{this.Name}] of [{parentResource.Name}]", ["Transmte pricing"]);
             }
         }
         #endregion
     }
 
 }
+
+

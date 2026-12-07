@@ -1,6 +1,7 @@
-﻿using APSIM.Core;
+using APSIM.Core;
 using APSIM.Shared.Utilities;
 using Models.CLEM.Activities;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -14,30 +15,33 @@ using System.Reflection;
 
 namespace Models.CLEM
 {
-    ///<summary>
-    /// CLEM base model
-    ///</summary>
+    /// <summary>
+    /// Provides common functionality for all CLEM components.
+    /// </summary>
     [Serializable]
     [Description("This is the Base CLEM model and should not be used directly.")]
     public abstract class CLEMModel : Model, ICLEMUI, IStructureDependency
     {
-        /// <summary>Structure instance supplied by APSIM.core.</summary>
+        /// <summary>
+        /// Gets or sets the structure instance supplied by APSIM.core.
+        /// </summary>
         [field: NonSerialized]
         [JsonIgnore]
         public IStructure Structure { get; set; }
     
         /// <summary>
-        /// Link to summary
+        /// Link to summary component.
         /// </summary>
         [Link]
         [NonSerialized]
         public ISummary Summary = null;
 
+        /// <summary>A list of activity timers associated with this component.</summary>
         [NonSerialized]
         private IEnumerable<IActivityTimer> activityTimers = null;
 
         /// <summary>
-        /// Model settings notes
+        /// Gets or sets the model settings notes.
         /// </summary>
         [Description("Notes")]
         [Category("Simulation", "Details")]
@@ -45,37 +49,39 @@ namespace Models.CLEM
         public string Notes { get; set; }
 
         /// <summary>
-        /// Identifies the last selected tab for display
+        /// Gets or sets the name of the last selected tab in the APSIMNG User Interface.
         /// </summary>
         public string SelectedTab { get; set; }
 
         /// <summary>
-        /// Warning log for this CLEM model
+        /// The warning log for this component.
         /// </summary>
         [JsonIgnore]
         public WarningLog Warnings = WarningLog.GetInstance(50);
 
         /// <summary>
-        /// Model identifier
+        /// Gets or sets the unique identifier.
         /// </summary>
         [JsonIgnore]
         public Guid UniqueID { get; set; } = Guid.NewGuid();
 
         /// <summary>
-        /// Model identifier as string for reporting as UniqueID.ToString() throws ambiguous property error
+        /// Gets the model identifier as string for reporting.
         /// </summary>
+        /// <remarks>
+        /// Required because UniqueID.ToString() throws ambiguous property error.
+        /// </remarks>
         [JsonIgnore]
         public string UniqueIDString { get { return UniqueID.ToString(); } }
 
         /// <summary>
-        /// Parent CLEM Zone
-        /// Stored here so rapidly retrieved
+        /// Gets or sets the reference to in scope CLEM Zone.
         /// </summary>
         [JsonIgnore]
         public string CLEMParentName { get; set; }
 
         /// <summary>
-        /// return combo name of ParentName.ModelName
+        /// Gets a compined ParentName.ComponentName string.
         /// </summary>
         [JsonIgnore]
         public string NameWithParent => $"{this.Parent.Name}.{this.Name}";
@@ -88,7 +94,7 @@ namespace Models.CLEM
         [JsonIgnore]
         public TimeStepTypes MinimumTimeStepInterval { get; set; } = TimeStepTypes.Monthly;
 
-        /// <summary>An event handler to allow us to do preliminary checks for model relationships and availability.</summary>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Commencing")]
@@ -98,9 +104,9 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Method to check model associations based on attribute values.
+        /// Checks component associations based on attribute values.
         /// </summary>
-        /// <param name="model">The requesting model</param>
+        /// <param name="model">The requesting model.</param>
         public static void CheckModelAssociations(Model model)
         {
             IStructure structure;
@@ -120,7 +126,7 @@ namespace Models.CLEM
             ModelAssociationsAttribute requiredAttribte = model.GetType().GetCustomAttribute<ModelAssociationsAttribute>();
             if (requiredAttribte is not null)
             {
-                List<string> errors = new();
+                List<string> errors = [];
                 for (int i = 0; i < (requiredAttribte.AssociatedModels?.Length ?? 0); i++)
                 {
                     switch (requiredAttribte.AssociationStyles[i])
@@ -170,7 +176,7 @@ namespace Models.CLEM
                     }
                 }
 
-                if (errors.Any())
+                if (errors.Count != 0)
                 {
                     var sim = structure.FindParent<Simulation>(relativeTo: model, recurse: true);
                     Summary summary = structure.FindChild<Summary>(relativeTo: sim, recurse: true);
@@ -201,24 +207,21 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// A list of activity timers for this activity
+        /// Gets a list of activity timers for this activity.
         /// </summary>
         [JsonIgnore]
         public IEnumerable<IActivityTimer> ActivityTimers
         {
             get
             {
-                if (activityTimers is null)
-                {
-                    activityTimers = Structure.FindChildren<IActivityTimer>();
-                }
+                activityTimers ??= Structure.FindChildren<IActivityTimer>();
 
                 return activityTimers;
             }
         }
 
         /// <summary>
-        /// Is timing ok for the current model
+        /// Gets a value indicating whether is timing ok for the current time step.
         /// </summary>
         public bool TimingOK
         {
@@ -230,13 +233,13 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// return a list of components available given the specified types
+        /// Provides a list of components available given the specified types.
         /// </summary>
-        /// <param name="typesToFind">the list of types to locate</param>
-        /// <returns>A list of names of components including any string item in list provided</returns>
+        /// <param name="typesToFind">The list of types to locate.</param>
+        /// <returns>A list of names of components including any string item in list provided.</returns>
         public IEnumerable<string> GetResourcesAvailableByName(object[] typesToFind)
         {
-            List<string> results = new();
+            List<string> results = [];
             Zone zone = Structure.FindParent<Zone>(recurse: true);
             if (zone is not null)
             {
@@ -271,13 +274,13 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// return a list of components available given the specified types
+        /// Provides return a list of components available given the specified types.
         /// </summary>
-        /// <param name="typesToFind">the list of types to locate</param>
-        /// <returns>A list of names of components including any string item in list provided</returns>
+        /// <param name="typesToFind">The list of types to locate.</param>
+        /// <returns>A list of names of components including any string item in list provided.</returns>
         public IEnumerable<string> GetModelsAvailableByType(object[] typesToFind)
         {
-            List<string> results = new();
+            List<string> results = [];
             foreach (object type in typesToFind)
             {
                 if (type is string)
@@ -293,10 +296,10 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Get a list of model names given specified types as array
+        /// Provides get a list of model names given specified types as array.
         /// </summary>
-        /// <param name="typesToFind">the list of types to include</param>
-        /// <returns>A list of model names</returns>
+        /// <param name="typesToFind">The list of types to include.</param>
+        /// <returns>A list of model names.</returns>
         public IEnumerable<string> GetNameOfModelsByType(Type[] typesToFind)
         {
             Simulation simulation = Structure.FindParent<Simulation>(recurse: true);
@@ -306,15 +309,15 @@ namespace Models.CLEM
             }
             else
             {
-                List<Type> types = new();
+                List<Type> types = [];
                 return Structure.FindChildren<IModel>(relativeTo: simulation, recurse: true).Where(a => typesToFind.ToList().Contains(a.GetType())).Select(a => a.Name);
             }
         }
 
         /// <summary>
-        /// Determines if this component has a valid parent based on parent attributes
+        /// Determines if this component has a valid parent based on parent attributes.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>True if the parent is valid, otherwise false.</returns>
         public bool IsParentValid()
         {
             var parents = ReflectionUtilities.GetAttributes(this.GetType(), typeof(ValidParentAttribute), false).Cast<ValidParentAttribute>().ToList();
@@ -322,9 +325,9 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// A method to return the list of identifiers relevant to this parent activity
+        /// Provides the list of identifiers relevant to this parent activity.
         /// </summary>
-        /// <returns>A list of identifiers</returns>
+        /// <returns>A list of identifiers.</returns>
         public List<string> ParentSuppliedIdentifiers()
         {
             if (this is IActivityCompanionModel && Parent != null && Parent is IHandlesActivityCompanionModels)
@@ -333,25 +336,27 @@ namespace Models.CLEM
             }
             else
             {
-                return new List<string>();
+                return [];
             }
         }
 
         /// <summary>
-        /// A method to determine whether any identifiers have been provided by the parent
-        /// Used to hide unnecessary property display in UI
+        /// Provides a value indicating whether any identifiers have been provided by the parent.
         /// </summary>
-        /// <returns></returns>
+        /// <remarks>
+        /// Used to hide unnecessary property display in UI.
+        /// </remarks>
+        /// <returns>True if identifers provided by the parent, otherwise false.</returns>
         public bool ParentSuppliedIdentifiersPresent()
         {
             var psi = ParentSuppliedIdentifiers();
-            return (psi != null && psi.Any());
+            return (psi != null && psi.Count != 0);
         }
 
         /// <summary>
-        /// A method to return the list of units relevant to this parent activity
+        /// Provides the list of measure types relevant to this parent activity.
         /// </summary>
-        /// <returns>A list of units</returns>
+        /// <returns>A list of measures.</returns>
         public List<string> ParentSuppliedMeasures()
         {
             if (this is IActivityCompanionModel && Parent != null && Parent is IHandlesActivityCompanionModels)
@@ -360,25 +365,28 @@ namespace Models.CLEM
             }
             else
             {
-                return new List<string>();
+                return [];
             }
         }
 
         /// <summary>
-        /// A method to determine whether any measures have been provided by the parent
-        /// Used to hide unnecessary property display in UI
+        /// Provides a value indicating whether any measures have been provided by the parent.
         /// </summary>
-        /// <returns></returns>
+        /// <remarks>
+        /// Used to hide unnecessary property display in UI.
+        /// </remarks>
+        /// <returns>True if the condition is met, otherwise false.</returns>
         public bool ParentSuppliedMeasuresPresent()
         {
             var psm = ParentSuppliedMeasures();
-            return (psm != null && psm.Any());
+            return (psm != null && psm.Count != 0);
         }
 
         /// <summary>
-        /// Determines if this model supports a specified time-step interval
+        /// Determines if the current time step interval is supported.
         /// </summary>
-        /// <param name="events">Time step to check</param>
+        /// <param name="events">CLEMEvents component with details.</param>
+        /// <returns>True if the component supports the current time step, otherwise false.</returns>
         public bool TimeStepOK(CLEMEvents events)
         {
             // monthly time-step is assumed if no MinimumTimeStepPermittedAttribute has been provided.
@@ -394,3 +402,5 @@ namespace Models.CLEM
         }
     }
 }
+
+

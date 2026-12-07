@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,11 +6,11 @@ using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.CLEM.Groupings;
 using System.ComponentModel.DataAnnotations;
+using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Ruminant death activity</summary>
-    /// <summary>This activity determines the death of individuals in the herd</summary>
+    /// <summary>Represents perform death of individuals in the herd.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -22,15 +22,16 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantActivityDeath : CLEMRuminantActivityBase, IHandlesActivityCompanionModels, IValidatableObject
     {
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<IRuminantDeathGroup> filterGroups;
 
         /// <summary>
-        /// List of current individuals to consider for death
+        /// Gets or sets the list of current individuals considered for death.
         /// </summary>
         public List<Ruminant> CurrentIndividuals { get; set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityDeath"/> class.
         /// </summary>
         public RuminantActivityDeath()
         {
@@ -40,32 +41,27 @@ namespace Models.CLEM.Activities
         /// <inheritdoc/>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "RuminantDeathGroup":
-                case "RuminantDeathGroupCondition":
-                case "RuminantDeathGroupRate":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>(),
-                        measures: new List<string>() 
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                "RuminantDeathGroup" or "RuminantDeathGroupCondition" or "RuminantDeathGroupRate" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: []
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
-            // get all ui tree herd filters that relate to this activity
             InitialiseHerd(true, true);
             filterGroups = Structure.FindChildren<IRuminantDeathGroup>();
         }
 
-        /// <summary>Function to determine which animals have died and remove from the population</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalDeath</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalDeath")]
@@ -74,8 +70,8 @@ namespace Models.CLEM.Activities
             if (!TimingOK) return;
             Status = ActivityStatus.NotNeeded;
 
-            CurrentIndividuals = CurrentHerd().ToList();
-            List<Ruminant> died  = CurrentIndividuals.Where(a => a.Died).ToList();
+            CurrentIndividuals = [.. CurrentHerd()];
+            List<Ruminant> died  = [.. CurrentIndividuals.Where(a => a.Died)];
             CurrentIndividuals.RemoveAll(a => a.Died);
 
             foreach (var group in filterGroups)
@@ -103,7 +99,7 @@ namespace Models.CLEM.Activities
             var filterGroups = Structure.FindChildren<IRuminantDeathGroup>();
             if(!filterGroups.Any())
             {
-                yield return new ValidationResult($"At least one [RuminantDeathGroup] is required as a child of the [a=RuminantActivityDeath] component [{NameWithParent}]", new string[] { "Missing FilterGroup" });
+                yield return new ValidationResult($"At least one [RuminantDeathGroup] is required as a child of the [a=RuminantActivityDeath] component [{NameWithParent}]", ["Missing FilterGroup"]);
             }
         }
         #endregion

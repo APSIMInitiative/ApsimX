@@ -1,7 +1,8 @@
-﻿using DocumentFormat.OpenXml.Drawing.Diagrams;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 using Models.CLEM.Groupings;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
+using Models.CLEM.Extras;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
@@ -11,7 +12,9 @@ using System.Linq;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Add or remove a tag to specified individual ruminants</summary>
+    /// <summary>
+    /// Represents performs the adding or removing of a tag for ruminants.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -26,57 +29,62 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantActivityTag : CLEMRuminantActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups;
 
         /// <summary>
-        /// Tag label
+        /// Gets or sets the label of the tag to be added or removed.
         /// </summary>
         [Description("Label of tag")]
-        [Required(AllowEmptyStrings = false, ErrorMessage = "Label for tag required")]
+        [Required(AllowEmptyStrings = false, ErrorMessage = "Label of tag")]
         public string TagLabel { get; set; }
 
         /// <summary>
-        /// Application style - add or remove tag
+        /// Gets or sets a value specifying the this is an add or remove action.
         /// </summary>
         [Description("Add or remove tag")]
         [System.ComponentModel.DefaultValueAttribute(TagApplicationStyle.Add)]
         public TagApplicationStyle ApplicationStyle { get; set; }
 
         /// <summary>
-        /// Tag category
+        /// Gets or sets a value specifying a special tag category is to be used.
         /// </summary>
         [Description("Special category of tag")]
         [Core.Display(EnabledCallback = "IsAddAttribute")]
         public RuminantAttributeCategoryTypes TagCategory { get; set; } = RuminantAttributeCategoryTypes.None;
 
         /// <summary>
-        /// constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityTag"/> class.
         /// </summary>
         public RuminantActivityTag()
         {
-            // activity is performed in CLEMMark event
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
         /// <summary>
-        /// Determines if an add tag for display of other properties.
+        /// Determines if the current action is the Add style.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>True if the current application style is <see cref="TagApplicationStyle.Add"/>, otherwise false.</returns>
         public bool IsAddAttribute()
         {
             return ApplicationStyle == TagApplicationStyle.Add;
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
-            // get all ui tree herd filters that relate to this activity
             InitialiseHerd(true, true);
             filterGroups = GetCompanionModelsByIdentifier<RuminantGroup>(true, false);
         }
@@ -84,26 +92,21 @@ namespace Models.CLEM.Activities
         /// <inheritdoc/>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "RuminantGroup":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>() ,
-                        measures: new List<string>()
-                        );
-                case "ActivityFee":
-                case "LabourRequirement":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>() {
-                        },
-                        measures: new List<string>() {
-                            "fixed",
-                            "per head"
-                        }
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                "RuminantGroup" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: []
+                                        ),
+                "ActivityFee" or "LabourRequirement" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: [
+                                            "fixed",
+                                            "per head"
+                                        ]
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
         /// <inheritdoc/>
@@ -122,7 +125,6 @@ namespace Models.CLEM.Activities
             uniqueIndividuals = GetUniqueIndividuals<Ruminant>(filterGroups, herd, Structure);
             numberToDo = uniqueIndividuals?.Count() ?? 0;
 
-            // provide updated measure for companion models
             foreach (var valueToSupply in valuesForCompanionModels)
             {
                 int number = numberToDo;
@@ -190,3 +192,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

@@ -11,7 +11,7 @@ using Models.CLEM.Interfaces;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Off farm labour activities
+    /// Represents perform off-farm work.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -25,10 +25,11 @@ namespace Models.CLEM.Activities
     [Version(1, 0, 1, "")]
     public class LabourActivityOffFarm: CLEMActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Cached value used for bank type.</summary>
         private FinanceType bankType;
 
         /// <summary>
-        /// Bank account name to pay to
+        /// Gets or sets the account to pay into.
         /// </summary>
         [Description("Bank account to pay to")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(Finance) } })]
@@ -40,16 +41,16 @@ namespace Models.CLEM.Activities
             return type switch
             {
                 "LabourRequirement" => new LabelsForCompanionModels(
-                                        identifiers: new List<string>(),
-                                        measures: new List<string>() {
+                                        identifiers: [],
+                                        measures: [
                                             "fixed",
-                                        }
+                                        ]
                                         ),
                 _ => new LabelsForCompanionModels(),
             };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -64,14 +65,11 @@ namespace Models.CLEM.Activities
             // provide updated measure for companion models
             foreach (var valueToSupply in valuesForCompanionModels)
             {
-                switch (valueToSupply.Key.unit)
+                valuesForCompanionModels[valueToSupply.Key] = valueToSupply.Key.unit switch
                 {
-                    case "fixed":
-                        valuesForCompanionModels[valueToSupply.Key] = 1;
-                        break;
-                    default:
-                        throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                }
+                    "fixed" => 1,
+                    _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                };
             }
             return null;
         }
@@ -101,15 +99,17 @@ namespace Models.CLEM.Activities
             // get check labour required
             if (labour == null)
             {
-                yield return new ValidationResult($"[a={Name}] requires a [r=LabourRequirement] component to set the labour needed.\r\nThis activity will be ignored without this component.", new string[] { "Labour requirement" });
+                yield return new ValidationResult($"[a={Name}] requires a [r=LabourRequirement] component to set the labour needed.\r\nThis activity will be ignored without this component.", ["Labour requirement"]);
             }
 
             // check pricing
             if (!Resources.FindResourceGroup<Labour>().PricingAvailable)
             {
-                yield return new ValidationResult($"[a={Name}] requires a [r=LabourPricing] component to set the labour rates.\r\nThis activity will be ignored without this component.", new string[] { "Labour pricing" });
+                yield return new ValidationResult($"[a={Name}] requires a [r=LabourPricing] component to set the labour rates.\r\nThis activity will be ignored without this component.", ["Labour pricing"]);
             }
         }
         #endregion
     }
 }
+
+

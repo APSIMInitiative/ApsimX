@@ -1,3 +1,4 @@
+using Models.CLEM.Extras;
 using APSIM.Shared.Utilities;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -13,7 +14,7 @@ using System.Linq;
 namespace Models.CLEM.Reporting
 {
     /// <summary>
-    /// A report class for writing resource balances to the data store.
+    /// Provides reporting of resource balances at the end of the time step to the data store.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.ReportView")]
@@ -29,15 +30,19 @@ namespace Models.CLEM.Reporting
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class ReportResourceBalances : Report, ICLEMUI
     {
+        /// <summary>Link to the resources component.</summary>
         [Link(IsOptional = true)]
-        private ResourcesHolder resources = null;
-        [Link]
-        private Summary summary = null;
+        private readonly ResourcesHolder resources = null;
 
+        /// <summary>Link to the Summary component.</summary>
+        [Link]
+        private readonly Summary summary = null;
+
+        /// <summary>List of available timers.</summary>
         private IEnumerable<IActivityTimer> timers;
 
         /// <summary>
-        /// Gets or sets report groups for outputting
+        /// Gets or sets the report groups for outputting.
         /// </summary>
         [Description("Resource groups")]
         [Category("General", "Resources")]
@@ -45,49 +50,49 @@ namespace Models.CLEM.Reporting
         public string[] ResourceGroupsToReport { get; set; }
 
         /// <summary>
-        /// Report balances of amount
+        /// Gets or sets a value specifying whether to include the physical amount in store.
         /// </summary>
         [Category("Report", "General")]
         [Description("Report physical amount")]
         public bool ReportAmount { get; set; }
 
         /// <summary>
-        /// Report balances of value
+        /// Gets or sets a value specifying whether to include the value of stores.
         /// </summary>
         [Category("Report", "Economics")]
         [Description("Report dollar value")]
         public bool ReportValue { get; set; }
 
         /// <summary>
-        /// Report balances of animal equivalents
+        /// Gets or sets a value specifying whether to include balances of herds as animal equivalents.
         /// </summary>
         [Category("Report", "Ruminants")]
         [Description("Report ruminant Adult Equivalents")]
         public bool ReportAnimalEquivalents { get; set; }
 
         /// <summary>
-        /// Report balances of animal weight
+        /// Gets or sets a value specifying whether report to include balances of animal weight.
         /// </summary>
         [Category("Report", "Ruminants")]
         [Description("Report Ruminant total weight")]
         public bool ReportAnimalWeight { get; set; }
 
         /// <summary>
-        /// Report combined values for herd when using categories
+        /// Gets or sets a value specifying whether report combined values for herd when using categories.
         /// </summary>
         [Category("Report", "Ruminants")]
         [Description("Include herd totals")]
         public bool ReportHerdTotals { get; set; }
 
         /// <summary>
-        /// Report available land as balance
+        /// Gets or sets a value specifying whether report available land as balance.
         /// </summary>
         [Category("Report", "Land")]
         [Description("Report Land as area present")]
         public bool ReportLandEntire { get; set; }
 
         /// <summary>
-        /// Report available labour in individuals
+        /// Gets or sets a value specifying whether report available labour in individuals.
         /// </summary>
         [Category("Report", "Land")]
         [Description("Report Labour as individuals")]
@@ -97,25 +102,25 @@ namespace Models.CLEM.Reporting
         public string SelectedTab { get; set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="ReportResourceBalances"/> class.
         /// </summary>
         public ReportResourceBalances()
         {
             ReportAmount = true;
         }
 
-        /// <summary>An event handler to allow us to initialize ourselves.</summary>
-        /// <param name="sender">Event sender</param>
-        /// <param name="e">Event arguments</param>
-        [EventSubscribe("FinalInitialise")] // "Commencing"
+        /// <summary>An event handler responding to <c>FinalInitialise</c> for handling the event.</summary>
+        /// <param name="sender">Event sender.</param>
+        /// <param name="e">Event arguments.</param>
+        [EventSubscribe("FinalInitialise")]
         private void OnCommencing(object sender, EventArgs e)
         {
-            if (ResourceGroupsToReport is null || !ResourceGroupsToReport.Any())
+            if (ResourceGroupsToReport is null || ResourceGroupsToReport.Length == 0)
                 return;
 
             timers = Structure.FindChildren<IActivityTimer>();
 
-            List<string> variableNames = new();
+            List<string> variableNames = [];
             if (ResourceGroupsToReport.Where(a => a.Contains("[Clock].Today")).Any() is false)
             {
                 variableNames.Add("[Clock].Today as Date");
@@ -129,7 +134,7 @@ namespace Models.CLEM.Reporting
                     bool isDuplicate = StringUtilities.IndexOfCaseInsensitive(variableNames, this.ResourceGroupsToReport[i].Trim()) != -1;
                     if (!isDuplicate && this.ResourceGroupsToReport[i] != string.Empty)
                     {
-                        if (this.ResourceGroupsToReport[i].StartsWith("["))
+                        if (this.ResourceGroupsToReport[i].StartsWith('['))
                         {
                             variableNames.Add(this.ResourceGroupsToReport[i]);
                         }
@@ -246,11 +251,11 @@ namespace Models.CLEM.Reporting
                     }
                 }
             }
-            VariableNames = variableNames.ToArray();
+            VariableNames = [.. variableNames];
             // Subscribe to events.
             if (EventNames == null || !EventNames.Where(a => a.Trim() != "").Any())
             {
-                EventNames = new string[] { "[CLEMEvents].CLEMFinalizeTimeStep" };
+                EventNames = ["[CLEMEvents].CLEMFinalizeTimeStep"];
             }
 
             SubscribeToEvents();
@@ -267,3 +272,5 @@ namespace Models.CLEM.Reporting
         }
     }
 }
+
+

@@ -1,25 +1,27 @@
-﻿using Docker.DotNet.Models;
+using Models.CLEM.Extras;
+using Docker.DotNet.Models;
 using System;
+using Models.CLEM.Reporting;
 
 namespace Models.CLEM.Interfaces
 {
     /// <summary>
-    /// Interface to add transaction tracking ability to a Resource Type.
+    /// Defines a contract for resource components that report transactions.
     /// </summary>
     public interface IResourceWithTransactionType
     {
         /// <summary>
-        /// Resource transaction occurred event handler
+        /// Resource transaction occurred event handler.
         /// </summary>
         event EventHandler TransactionOccurred;
 
         /// <summary>
-        /// Last transaction received
+        /// Gets or sets the last transaction received.
         /// </summary>
         ResourceTransaction LastTransaction { get; set; }
 
         /// <summary>
-        /// Last gain transaction amount
+        /// Gets the last gain transaction amount.
         /// </summary>
         double LastGain { get; }
     }

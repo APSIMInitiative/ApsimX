@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Extras;
+using Models.CLEM.Activities;
 using Models.Core.Attributes;
 using Models.Core;
 using System;
@@ -11,7 +12,7 @@ using Models.CLEM.Interfaces;
 namespace Models.CLEM.Groupings
 {
     ///<summary>
-    /// Contains a group of filters to identify individual other animals to feed
+    /// Represents contains a group of filters to identify individual other animals to feed.
     ///</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -22,19 +23,19 @@ namespace Models.CLEM.Groupings
     [Version(1, 0, 1, "")]
     public class OtherAnimalsFeedGroup: OtherAnimalsGroup
     {
+        /// <summary>Cached value used for feed activity parent.</summary>
         private OtherAnimalsActivityFeed feedActivityParent;
+        /// <summary>Cached value used for current feed request.</summary>
         private ResourceRequest currentFeedRequest;
 
         /// <summary>
-        /// Value to supply for each time-step
+        /// Gets or sets the value to supply for each time step.
         /// </summary>
         [Description("Value to supply")]
         [GreaterThanValue(0)]
         public double Value { get; set; }
 
-        /// <summary>
-        /// Payment style
-        /// </summary>
+        /// <inheritdoc/>
         public override string Measure
         {
             get { return "Feed provided"; }
@@ -42,7 +43,7 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// The current feed resource request calculated for this feed group
+        /// Gets the current feed resource request calculated for this feed group.
         /// </summary>
         [JsonIgnore]
         public ResourceRequest CurrentResourceRequest { get { return currentFeedRequest; } }
@@ -53,7 +54,7 @@ namespace Models.CLEM.Groupings
         [Models.Core.Display(Order = 500)]
         public string TransactionCategory { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -119,7 +120,7 @@ namespace Models.CLEM.Groupings
         /// <inheritdoc/>
         public override List<ResourceRequest> RequestResourcesForTimestep(double activityMetric)
         {
-            return new List<ResourceRequest> { currentFeedRequest };
+            return [currentFeedRequest];
         }
 
     }

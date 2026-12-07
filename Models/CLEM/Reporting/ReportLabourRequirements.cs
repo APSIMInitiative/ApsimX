@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Extras;
+using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
@@ -6,7 +7,7 @@ using System;
 namespace Models.CLEM.Reporting
 {
     /// <summary>
-    /// A report class for writing output to the data store.
+    /// Provides reporting of labour requirements to a formatted HTML file.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.CLEMView")]
@@ -19,7 +20,7 @@ namespace Models.CLEM.Reporting
     public class ReportLabourRequirements : Model, ISpecificOutputFilename
     {
         /// <summary>
-        /// Name of filename to save labour report
+        /// Gets the name of filename to save labour report.
         /// </summary>
         public string HtmlOutputFilename { get { return "LabourAllocationSummary.html"; } }
     }

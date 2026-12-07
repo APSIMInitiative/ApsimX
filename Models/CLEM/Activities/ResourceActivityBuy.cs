@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Extras;
+using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
@@ -11,7 +12,7 @@ using System.Linq;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Activity to buy resources
+    /// Provides the purchase of resources.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -25,15 +26,26 @@ namespace Models.CLEM.Activities
     [Version(1, 0, 1, "")]
     public class ResourceActivityBuy : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Current units to do value.</summary>
         private double unitsToDo;
+        
+        /// <summary>Current units to skip value.</summary>
         private double unitsToSkip;
+        
+        /// <summary>Cached value used for price.</summary>
         private ResourcePricing price;
+        
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount;
+        
+        /// <summary>Cached value used for resource to buy.</summary>
         private IResourceType resourceToBuy;
+        
+        /// <summary>Cached value used for market request.</summary>
         private ResourceRequest marketRequest = null;
 
         /// <summary>
-        /// Bank account to use
+        /// Gets or sets the name of the account to use.
         /// </summary>
         [Description("Bank account to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "No finance required", typeof(Finance) } })]
@@ -41,7 +53,7 @@ namespace Models.CLEM.Activities
         public string AccountName { get; set; } = "No finance required";
 
         /// <summary>
-        /// Resource type to buy
+        /// Gets or sets the name of the resource to buy.
         /// </summary>
         [Description("Resource to buy")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore), typeof(HumanFoodStore), typeof(Equipment), typeof(GreenhouseGases), typeof(HumanFoodStore), typeof(OtherAnimals), typeof(ProductStore), typeof(WaterStore) } })]
@@ -49,13 +61,13 @@ namespace Models.CLEM.Activities
         public string ResourceTypeName { get; set; }
 
         /// <summary>
-        /// Units to purchase
+        /// Gets or sets the number of packets to purchase.
         /// </summary>
         [Description("Number of packets")]
         [Required, GreaterThanEqualValue(0)]
         public double Units { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -77,37 +89,31 @@ namespace Models.CLEM.Activities
             }
 
             // no market price found... look in local resources and allow 0 price if not found
-            if (price is null)
-            {
-                price = resourceToBuy.Price(PurchaseOrSalePricingStyleType.Purchase);
-            }
+            price ??= resourceToBuy.Price(PurchaseOrSalePricingStyleType.Purchase);
         }
 
         /// <inheritdoc/>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "LabourRequirement":
-                case "ActivityFee":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>(),
-                        measures: new List<string>() {
-                            "fixed",
-                            "per packet",
-                            "purchase value"
-                        }
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                "LabourRequirement" or "ActivityFee" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: [
+                                            "fixed",
+                                            "per packet",
+                                            "purchase value"
+                                        ]
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
         /// <inheritdoc/>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
             unitsToSkip = 0;
-            List<ResourceRequest> requests = new List<ResourceRequest>();
+            List<ResourceRequest> requests = [];
 
             // calculate units
             unitsToDo = Units;
@@ -155,20 +161,13 @@ namespace Models.CLEM.Activities
             // provide updated measure for companion models
             foreach (var valueToSupply in valuesForCompanionModels)
             {
-                switch (valueToSupply.Key.unit)
+                valuesForCompanionModels[valueToSupply.Key] = valueToSupply.Key.unit switch
                 {
-                    case "fixed":
-                        valuesForCompanionModels[valueToSupply.Key] = 1;
-                        break;
-                    case "purchase value":
-                        valuesForCompanionModels[valueToSupply.Key] = unitsToDo * price.PacketSize;
-                        break;
-                    case "per packet":
-                        valuesForCompanionModels[valueToSupply.Key] = unitsToDo;
-                        break;
-                    default:
-                        throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                }
+                    "fixed" => 1,
+                    "purchase value" => unitsToDo * price.PacketSize,
+                    "per packet" => unitsToDo,
+                    _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                };
             }
 
             return requests;
@@ -189,10 +188,7 @@ namespace Models.CLEM.Activities
                     AddStatusMessage("Resource shortfall prevented any action");
                 }
 
-                if (marketRequest != null)
-                {
-                    marketRequest.Required *= (1 - unitShort.Available / unitShort.Required);
-                }
+                marketRequest?.Required *= (1 - unitShort.Available / unitShort.Required);
             }
         }
 
@@ -207,3 +203,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

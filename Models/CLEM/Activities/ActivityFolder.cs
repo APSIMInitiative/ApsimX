@@ -1,11 +1,12 @@
-﻿using System;
+using System;
 using Models.Core;
 using Newtonsoft.Json;
 using Models.Core.Attributes;
+using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>A folder to manage activity grouping</summary>
+    /// <summary>Provides a folder used to manage a grouping of CLEM activities.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]

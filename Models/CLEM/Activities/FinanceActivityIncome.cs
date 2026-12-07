@@ -1,4 +1,5 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
+using Models.CLEM.Extras;
 using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
@@ -8,39 +9,39 @@ using System.IO;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Activity to arrange income into an account
+    /// <summary>Performs payment of income.
     /// </summary>
-    /// <version>1.0</version>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
     [ValidParent(ParentType = typeof(CLEMActivityBase))]
     [ValidParent(ParentType = typeof(ActivitiesHolder))]
     [ValidParent(ParentType = typeof(ActivityFolder))]
-    [Description("Define an income source")]
+    [Description("Define an income source and arrange payment")]
     [Version(1, 0, 1, "")]
     [HelpUri(@"Content/Features/Activities/Finances/Income.htm")]
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class FinanceActivityIncome : CLEMActivityBase
     {
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount;
 
         /// <summary>
-        /// Amount earned
+        /// Gets or sets the amount earned.
         /// </summary>
         [Description("Amount earned")]
         [Required, GreaterThanValue(0)]
         public double Amount { get; set; }
 
         /// <summary>
-        /// Account to use
+        /// Gets or sets the account to pay into.
         /// </summary>
         [Description("Account to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new Type[] { typeof(Finance) } })]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Account to use required")]
         public string AccountName { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]

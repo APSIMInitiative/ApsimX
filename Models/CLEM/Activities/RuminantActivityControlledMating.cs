@@ -1,4 +1,5 @@
 using APSIM.Numerics;
+using Models.CLEM.Extras;
 using Models.CLEM.Groupings;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -15,7 +16,7 @@ using System.Linq;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Adds artificial insemination to Ruminant breeding
+    /// Provides controlled mating (e.g. artificial insemination) for ruminant breeding.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.GridView")]
@@ -27,18 +28,26 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantActivityControlledMating : CLEMRuminantActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Cached collection of attribute list.</summary>
         private List<ISetAttribute> attributeList;
+        /// <summary>Cached value used for milking timer.</summary>
         private ActivityTimerBreedForMilking milkingTimer;
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<RuminantFemale> uniqueIndividuals;
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups;
 
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        /// <summary>Current amount to skip value.</summary>
         private int amountToSkip;
+        /// <summary>Current amount to do value.</summary>
         private int amountToDo;
 
         /// <summary>
-        /// Maximum age for mating
+        /// Gets or sets the maximum age for mating.
         /// </summary>
         [Description("Maximum female age for mating")]
         [Category("Farm", "Breeding")]
@@ -46,7 +55,7 @@ namespace Models.CLEM.Activities
         public AgeSpecifier MaximumAgeMating { get; set; } = new int[] { 20, 0, 0 };
 
         /// <summary>
-        /// Number joinings per male before male genetics replaced
+        /// Gets or sets the number joinings per male before male genetics replaced.
         /// </summary>
         [Description("Joinings per individual male (genetics)")]
         [Category("Farm", "Genetics")]
@@ -54,13 +63,13 @@ namespace Models.CLEM.Activities
         public int JoiningsPerMale { get; set; } = 1;
 
         /// <summary>
-        /// The available attributes for the breeding sires
+        /// Provides a list of the available attributes for the breeding sires.
         /// </summary>
         [JsonIgnore]
         public List<ISetAttribute> SireAttributes => attributeList;
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityControlledMating"/> class.
         /// </summary>
         public RuminantActivityControlledMating()
         {
@@ -70,40 +79,36 @@ namespace Models.CLEM.Activities
         /// <inheritdoc/>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "RuminantGroup":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>(),
-                        measures: new List<string>()
-                        );
-                case "ActivityFee":
-                case "LabourRequirement":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>() {
-                            "Number mated",
-                            "Number conceived"
-                        },
-                        measures: new List<string>() {
-                            "fixed",
-                            "per head",
-                        }
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                "RuminantGroup" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: []
+                                        ),
+                "ActivityFee" or "LabourRequirement" => new LabelsForCompanionModels(
+                                        identifiers: [
+                                            "Number mated",
+                                            "Number conceived"
+                                        ],
+                                        measures: [
+                                            "fixed",
+                                            "per head",
+                                        ]
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialise")]
         private void OnCLEMInitialiseSetAttributes(object sender, EventArgs e)
         {
-            attributeList = Structure.FindChildren<ISetAttribute>(recurse: true).ToList();
+            attributeList = [.. Structure.FindChildren<ISetAttribute>(recurse: true)];
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -121,10 +126,10 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Provide the list of all breeders currently available
-        /// </summary>
-        /// <returns>A list of breeders to work with before returning to the breed activity</returns>
+        /// <summary>Provides the list of all breeders currently available.</summary>
+        /// <returns>
+        /// A list of breeders available for matingto work with b.
+        /// </returns>
         private IEnumerable<RuminantFemale> GetBreeders()
         {
             // return the full list of breeders currently able to breed
@@ -174,17 +179,12 @@ namespace Models.CLEM.Activities
                 switch (valueToSupply.Key.identifier)
                 {
                     case "Number mated":
-                        switch (valueToSupply.Key.unit)
+                        valuesForCompanionModels[valueToSupply.Key] = valueToSupply.Key.unit switch
                         {
-                            case "fixed":
-                                valuesForCompanionModels[valueToSupply.Key] = 1;
-                                break;
-                            case "per head":
-                                valuesForCompanionModels[valueToSupply.Key] = numberToDo;
-                                break;
-                            default:
-                                throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                        }
+                            "fixed" => 1,
+                            "per head" => numberToDo,
+                            _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                        };
                         break;
                     case "Number conceived":
                         switch (valueToSupply.Key.unit)
@@ -250,7 +250,7 @@ namespace Models.CLEM.Activities
         {
             int mated = 0;
             int conceived = amountToDo - amountToSkip;
-            List<RuminantFemale> selectedBreeders = uniqueIndividuals.SkipLast(numberToSkip).ToList();
+            List<RuminantFemale> selectedBreeders = [.. uniqueIndividuals.SkipLast(numberToSkip)];
             foreach (RuminantFemale ruminant in selectedBreeders)
             {
                 mated++;
@@ -286,9 +286,10 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Provide the list of breeders to mate accounting for the controlled mating failure rate, and required resources
+        /// Provides the list of breeders to mate accounting for the controlled mating failure rate, and required
+        /// resources.
         /// </summary>
-        /// <returns>A list of breeders for the breeding activity to work with</returns>
+        /// <returns>The breeders available for mating.</returns>
         public IEnumerable<RuminantFemale> BreedersToMate()
         {
             // fire all processes needed to account for resources required

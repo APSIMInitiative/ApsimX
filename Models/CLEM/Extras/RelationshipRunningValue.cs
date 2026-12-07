@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.Core.Attributes;
 using System;
 using System.Collections.Generic;
@@ -7,10 +7,11 @@ using Newtonsoft.Json;
 using System.IO;
 using APSIM.Numerics;
 
-namespace Models.CLEM
+namespace Models.CLEM.Extras
 {
     /// <summary>
-    /// This provides the ability to track a value based on an associated relationship of change in value provided by Y for a given X
+    /// Provides the tracking of a value based on an associated <c href="Relationship"/> of change in value
+    /// Y for a given X.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -22,36 +23,36 @@ namespace Models.CLEM
     public class RelationshipRunningValue: CLEMModel, IValidatableObject
     {
         /// <summary>
-        /// Current value
+        /// Gets or sets the current value.
         /// </summary>
         [JsonIgnore]
         public double Value { get; set; }
 
         /// <summary>
-        /// Initial value of Running value that can be modified by this relationship Modify() during the simulation
+        /// Gets or sets the initial value of Running value that can be modified by this relationship Modify() during the simulation.
         /// </summary>
         [Description("Initial running value")]
         [Required]
         public double StartingValue { get; set; }
 
         /// <summary>
-        /// Minimum value possible
+        /// Gets or sets the minimum value possible.
         /// </summary>
         [Description("Minimum running value possible")]
         [Required]
         public double Minimum { get; set; }
 
         /// <summary>
-        /// Maximum value possible
+        /// Gets or sets the maximum value possible.
         /// </summary>
         [Description("Maximum running value possible")]
         [Required, GreaterThanEqual("Minimum", ErrorMessage = "Maximum value must be greater than or equal to minimum value")]
         public double Maximum { get; set; }
 
         /// <summary>
-        /// Modify the current value by Y calculated from x
+        /// Modifies the current value by Y calculated from X.
         /// </summary>
-        /// <param name="x">x value</param>
+        /// <param name="x">X value.</param>
         public void Modify(double x)
         {
             Value += (this.Parent as Relationship).SolveY(x);
@@ -60,9 +61,9 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Calculate new value using Y calculated from x
+        /// Calculates a new value using Y calculated from X.
         /// </summary>
-        /// <param name="x">x value</param>
+        /// <param name="x">X value.</param>
         public void Calculate(double x)
         {
             Value = (this.Parent as Relationship).SolveY(x);
@@ -70,7 +71,7 @@ namespace Models.CLEM
             Value = Math.Max(Value, Minimum);
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -86,10 +87,12 @@ namespace Models.CLEM
         {
             if (MathUtilities.IsLessThan(Maximum, Minimum))
             {
-                yield return new ValidationResult("The maximum running value must be greater than the Minimum value", new string[] { "Maximum" });
+                yield return new ValidationResult("The maximum running value must be greater than the Minimum value", ["Maximum"]);
             }
         }
 
         #endregion
     }
 }
+
+

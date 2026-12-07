@@ -1,23 +1,23 @@
-﻿namespace Models.CLEM.Interfaces
+namespace Models.CLEM.Interfaces
 {
     /// <summary>
-    /// Interface for all attribute models
+    /// Defines a contract for components that create and configure individual attributes.
     /// </summary>
     public interface ISetAttribute
     {
         /// <summary>
-        /// Get an instance of the attribute 
+        /// Get an instance of the attribute.
         /// </summary>
-        /// <param name="createNewInstance">Recalculate all randomly assigned values</param>
+        /// <param name="createNewInstance">Recalculate all randomly assigned values.</param>
         Resources.IndividualAttribute GetAttribute(bool createNewInstance = true);
 
         /// <summary>
-        /// Name to apply to the attribute
+        /// Gets or sets the name to apply to the attribute.
         /// </summary>
         string AttributeName { get; set; }
 
         /// <summary>
-        /// Mandatory attribute
+        /// Gets or sets a value specifying whether the attribute is mandatory.
         /// </summary>
         bool Mandatory { get; set; }
     }

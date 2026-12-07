@@ -10,11 +10,10 @@ using Models.CLEM.Interfaces;
 using System.IO;
 using APSIM.Numerics;
 
-namespace Models.CLEM
+namespace Models.CLEM.Extras
 {
     ///<summary>
-    /// A resource transmute component used as a child of a Transmutation component
-    /// Determines the amount of a specified resource (B) required for the transmutation of shortfall resource (A)
+    /// Provides the amount of a specified resource (B) required for the transmutation of shortfall resource (A).
     ///</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -27,13 +26,26 @@ namespace Models.CLEM
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class Transmute : CLEMModel, IValidatableObject, ITransmute
     {
+        /// <summary>Represents the <c>resources</c> value.</summary>
         [Link(IsOptional = true)]
-        private ResourcesHolder resources = null;
+        private readonly ResourcesHolder resources = null;
+        
+        /// <summary>Cached value used for transmute pricing.</summary>
         private ResourcePricing transmutePricing;
+        
+        /// <summary>Cached value used for shortfall pricing.</summary>
         private ResourcePricing shortfallPricing;
+        
+        /// <summary>Current shortfall packet size value.</summary>
         private double shortfallPacketSize = 1;
+        
+        /// <summary>Indicates whether shortfall whole packets.</summary>
         private bool shortfallWholePackets = false;
+        
+        /// <summary>Current shortfall price packet multiplier value.</summary>
         private double shortfallPricePacketMultiplier;
+        
+        /// <summary>Cached value used for finance type.</summary>
         private FinanceType financeType;
 
         /// <inheritdoc/>
@@ -70,11 +82,15 @@ namespace Models.CLEM
         public string FinanceTypeForTransactionsName { get; set; } = "No transactions";
 
         /// <summary>
-        /// Method to determine if direct transmute style will enable the amount property
+        /// Determines whether using the direct transmute style with <c>AmountPerPacket</c>.
         /// </summary>
-        public bool AmountPerPacketEnabled() { return TransmuteStyle == TransmuteStyle.Direct; }
+        /// <returns>True if using the direct transmute style with <c>AmountPerPacket</c>, otherwise false.</returns>
+        public bool AmountPerPacketEnabled()
+        {
+            return TransmuteStyle == TransmuteStyle.Direct;
+        }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialise")]
@@ -94,7 +110,6 @@ namespace Models.CLEM
                 // get pricing of shortfall resource
                 if (shortfallResourceType != null && TransmuteStyle == TransmuteStyle.UsePricing)
                 {
-                    // get pricing
                     if ((shortfallResourceType as CLEMResourceTypeBase).MarketStoreExists)
                     {
                         if ((shortfallResourceType as CLEMResourceTypeBase).EquivalentMarketStore.PricingExists(PurchaseOrSalePricingStyleType.Purchase))
@@ -103,16 +118,13 @@ namespace Models.CLEM
                         }
                     }
 
-                    if (shortfallPricing is null)
-                    {
-                        shortfallPricing = shortfallResourceType.Price(PurchaseOrSalePricingStyleType.Purchase);
-                    }
+                    shortfallPricing ??= shortfallResourceType.Price(PurchaseOrSalePricingStyleType.Purchase);
 
                     shortfallPacketSize = shortfallPricing.PacketSize;
                     shortfallWholePackets = shortfallPricing.UseWholePackets;
 
                     // get pricing of transmute resource
-                    if (!(TransmuteResourceType is FinanceType))
+                    if (TransmuteResourceType is not FinanceType)
                     {
                         transmutePricing = TransmuteResourceType.Price(PurchaseOrSalePricingStyleType.Sale);
                         if (FinanceTypeForTransactionsName != "No transactions")
@@ -181,13 +193,13 @@ namespace Models.CLEM
             }
             else
             {
-                if (TransmuteStyle == TransmuteStyle.UsePricing && !(TransmuteResourceType is FinanceType))
+                if (TransmuteStyle == TransmuteStyle.UsePricing && TransmuteResourceType is not FinanceType)
                 {
                     // add finance transaction to sell transmute
                     financeType.AddToResource(transPackets * transmutePricing.CurrentPrice, request.ActivityModel, TransmuteResourceTypeName, request.Category);
 
                     // add finance transaction to buy shortfall
-                    ResourceRequest financeRequest = new ResourceRequest()
+                    ResourceRequest financeRequest = new()
                     {
                         Resource = financeType,
                         Required = shortfallPackets * shortfallPricing.CurrentPrice,
@@ -228,9 +240,9 @@ namespace Models.CLEM
         {
             if (TransmuteResourceTypeName != null && TransmuteResourceTypeName != "")
             {
-                if (!TransmuteResourceTypeName.Contains("."))
+                if (!TransmuteResourceTypeName.Contains('.'))
                 {
-                    string[] memberNames = new string[] { "ResourceTypeName" };
+                    string[] memberNames = ["ResourceTypeName"];
                     yield return new ValidationResult("Invalid resource type entry. Please select resource type from the drop down list provided or ensure the value is formatted as ResourceGroup.ResourceType", memberNames);
                 }
                 else
@@ -245,7 +257,7 @@ namespace Models.CLEM
                         object resultType = resources.FindResourceType<ResourceBaseWithTransactions, IResourceType>(this, TransmuteResourceTypeName, OnMissingResourceActionTypes.Ignore, OnMissingResourceActionTypes.Ignore);
                         if (resultType is null)
                         {
-                            string[] memberNames = new string[] { "ResourceType" };
+                            string[] memberNames = ["ResourceType"];
                             yield return new ValidationResult($"Could not find resource [r={TransmuteResourceTypeName.Split('.').First()}][r={TransmuteResourceTypeName.Split('.').Last()}] for [{this.Name}]{Environment.NewLine}The parent transmutation [{(this.Parent as CLEMModel).NameWithParent}] will not suceed without this resource and will not be performed", memberNames);
                         }
                     }
@@ -258,15 +270,15 @@ namespace Models.CLEM
             {
                 if (shortfallPricing is null)
                 {
-                    string[] memberNames = new string[] { "Shortfall resource pricing" };
+                    string[] memberNames = ["Shortfall resource pricing"];
                     yield return new ValidationResult($"No resource pricing was found for [r={(parentResource as CLEMModel).NameWithParent}] required for a price based transmute [{this.Name}]{Environment.NewLine}Provide a pricing for the shortfall resource or use Direct transmute style", memberNames);
                 }
 
-                if (!(TransmuteResourceType is FinanceType))
+                if (TransmuteResourceType is not FinanceType)
                 {
                     if (transmutePricing is null)
                     {
-                        string[] memberNames = new string[] { "Transmute resource pricing" };
+                        string[] memberNames = ["Transmute resource pricing"];
                         yield return new ValidationResult($"No resource pricing was found for [r={(TransmuteResourceType as CLEMModel).NameWithParent}] required for a price based transmute [{this.Name}]{Environment.NewLine}Provide a pricing for the transmute resource or use Direct transmute style", memberNames);
                     }
                 }
@@ -276,3 +288,5 @@ namespace Models.CLEM
     }
 
 }
+
+

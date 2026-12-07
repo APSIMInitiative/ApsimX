@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Extras;
+using Models.CLEM.Activities;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
@@ -9,9 +10,9 @@ using System.Linq;
 
 namespace Models.CLEM.Groupings
 {
-    ///<summary>
-    /// Provides a link to an existing labour group to identify individual ruminants
-    ///</summary>
+    /// <summary>
+    /// Provides a link to an existing labour group to identify individuals from <c href="Labour">Labour</c>.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -24,32 +25,38 @@ namespace Models.CLEM.Groupings
     [HelpUri(@"Content/Features/Filters/Groups/LabourGroupLinked.htm")]
     public class LabourGroupLinked : LabourGroup, IValidatableObject
     {
+        /// <summary>Cached collection of groups available.</summary>
         [NonSerialized]
         private IEnumerable<LabourGroup> groupsAvailable;
+        
+        /// <summary>Cached value used for linked group.</summary>
         [NonSerialized]
         private LabourGroup linkedGroup;
 
         /// <summary>
-        /// Linked existing timer
+        /// Gets or sets the name of an existing labour group to use.
         /// </summary>
         [Description("Existing labour group to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetAllLabourGroupNames")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "An existing group must be selected")]
         public string ExistingGroupName { get; set; }
 
+        /// <summary>Retrieves all available labour groups.</summary>
         private void GetAllLabourGroupsAvailable()
         {
             var zone = Structure.FindParent<Zone>(recurse: true);
             groupsAvailable = Structure.FindChildren<LabourGroup>(relativeTo: zone, recurse: true).Where(a => a.Enabled);
         }
 
+        /// <summary>Provides all available labour group names.</summary>
+        /// <returns>Provides the available labour group names.</returns>
         private List<string> GetAllLabourGroupNames()
         {
             GetAllLabourGroupsAvailable();
-            return groupsAvailable.Cast<Model>().Select(a => $"{a.Parent.Name}.{a.Name}").ToList();
+            return [.. groupsAvailable.Cast<Model>().Select(a => $"{a.Parent.Name}.{a.Name}")];
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -88,10 +95,12 @@ namespace Models.CLEM.Groupings
                     errorMsg = $"The filter group [f={ExistingGroupName}] could not be found.{Environment.NewLine}Ensure the name matches the name of an enabled group in the simulation tree below the same [ZoneCLEM]";
                 }
 
-                yield return new ValidationResult(errorMsg, new string[] { "Linked filter group" });
+                yield return new ValidationResult(errorMsg, ["Linked filter group"]);
             }
         }
         #endregion
 
     }
 }
+
+

@@ -1,3 +1,4 @@
+using Models.CLEM.Extras;
 using APSIM.Core;
 using APSIM.Shared.Extensions;
 using DocumentFormat.OpenXml.EMMA;
@@ -21,7 +22,7 @@ using System.Text;
 namespace Models.CLEM
 {
     /// <summary>
-    /// CLEM Zone to control simulation
+    /// Represents CLEM Zone component managing the simulation.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -33,44 +34,48 @@ namespace Models.CLEM
     [Version(1, 0, 3, "Updated filtering logic to improve performance")]
     [Version(1, 0, 2, "New ResourceUnitConverter functionality added that changes some reporting.\r\nThis change will cause errors for all previous custom resource ledger reports created using the APSIM Report component.\r\nTo fix errors add \".Name\" to all LastTransaction.ResourceType and LastTransaction.Activity entries in custom ledgers (i.e. LastTransaction.ResourceType.Name as Resource). The CLEM ReportResourceLedger component has been updated to automatically handle the changes")]
     [Version(1, 0, 1, "")]
-    [ModelAssociations( associatedModels: new Type[] { typeof(CLEMEvents), typeof(ResourcesHolder), typeof(ActivitiesHolder) }, AssociationStyles = new ModelAssociationStyle[] { ModelAssociationStyle.InScope, ModelAssociationStyle.Descendent, ModelAssociationStyle.Descendent })]
+    [ModelAssociations(associatedModels: [typeof(CLEMEvents), typeof(ResourcesHolder), typeof(ActivitiesHolder)], AssociationStyles = [ModelAssociationStyle.InScope, ModelAssociationStyle.Descendent, ModelAssociationStyle.Descendent])]
     public class ZoneCLEM : Zone, ICLEMUI, IScopedModel, IStructureDependency
     {
-        /// <summary>Structure instance supplied by APSIM.core.</summary>
+        /// <summary>Gets or sets the structure instance supplied by APSIM.core.</summary>
         [field: NonSerialized]
         [JsonIgnore]
         public new IStructure Structure { get; set; }
 
+        /// <summary>Represents the <c>summary</c> component.</summary>
         [Link]
         private readonly Summary summary = null;
+        
+        /// <summary>Represents the <c>simulation</c> component.</summary>
         [Link]
         private readonly Simulation simulation = null;
+        
+        /// <summary>Represents the <c>dataStore</c> component.</summary>
         [Link]
         private readonly DataStore dataStore = null;
 
+        /// <summary>Text value used for whole simulation summary file.</summary>
         private string wholeSimulationSummaryFile = "";
 
-        /// <summary>
-        /// Identifies the last selected tab for display
-        /// </summary>
+        /// <inheritdoc/>
         [JsonIgnore]
         public string SelectedTab { get; set; }
 
         /// <summary>
-        /// The type of user set for this simulation
+        /// Gets or sets a value specifying the type of user.
         /// </summary>
         [Description("Type of user")]
         public CLEMUserType UserType { get; set; } = CLEMUserType.General;
 
         /// <summary>
-        /// Multiplier from single farm to regional number of farms for market transactions
+        /// Gets or sets the multiplier from single farm to regional number of farms for market transactions.
         /// </summary>
         [Required, GreaterThanValue(0)]
         [Description("Farm multiplier to supply and receive from market")]
         public double FarmMultiplier { get; set; }
 
         /// <summary>
-        /// Index of the simulation Climate Region
+        /// Gets or sets the index climate region.
         /// </summary>
         [Description("Region id")]
         [Core.Display(Order = -9)]
@@ -78,25 +83,25 @@ namespace Models.CLEM
         public int ClimateRegion { get; set; }
 
         /// <summary>
-        /// Include in overall Descriptive Summary (HTML)
+        /// Gets or sets a value specifying whether to automatically create an overall Descriptive Summary (HTML).
         /// </summary>
         [Description("Include in simulation descriptive summary (HTML)")]
         public bool AutoCreateDescriptiveSummary { get; set; }
 
         /// <summary>
-        /// The output format for the descriptive summary
+        /// Gets or sets a value specifying the output format for the descriptive summary.
         /// </summary>
         [Description("Descriptive summary format")]
         public DescriptiveSummaryFormat DescriptiveSummaryFormatStyle { get; set; } = DescriptiveSummaryFormat.HTML;
 
         /// <summary>
-        /// Build TransactionCategory from tree structure
+        /// Gets or sets a value specifying whether to build TransactionCategory from tree structure.
         /// </summary>
         [Description("Build TransactionCategory from tree structure")]
         public bool BuildTransactionCategoryFromTree { get; set; }
 
         /// <summary>
-        /// Use model name as TransactionCategory
+        /// Gets or sets a value specifying whether to use model name as TransactionCategory.
         /// </summary>
         [Description("Use component name as TransactionCategory")]
         public bool UseModelNameAsTransactionCategory { get; set; }
@@ -119,11 +124,11 @@ namespace Models.CLEM
         [JsonIgnore]
         public new double Altitude { get; set; } = 50;
 
-        ///<summary>What kind of canopy</summary>
+        /// <summary>Gets or sets the what kind of canopy.</summary>
         [JsonIgnore]
         public new string CanopyType { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Commencing")]
@@ -159,6 +164,9 @@ namespace Models.CLEM
             }
         }
 
+        /// <summary>An event handler responding to <c>Completed</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Completed")]
         private void OnCompleted(object sender, EventArgs e)
         {
@@ -168,12 +176,12 @@ namespace Models.CLEM
                 var allZoneCLEM = Structure.FindAll<ZoneCLEM>();
                 if (allZoneCLEM.Any() && allZoneCLEM.FirstOrDefault() != this) return;
 
-                DescriptiveSummaryGenerator summaryGenerator = new DescriptiveSummaryGenerator(DescriptiveSummaryFormatStyle, false);
+                DescriptiveSummaryGenerator summaryGenerator = new(DescriptiveSummaryFormatStyle, false);
                 summaryGenerator.GenerateSummaryForComponentAndChildren(Structure.FindParent<Simulation>(recurse: true), wholeSimulationSummaryFile);
             }
         }
 
-        /// <summary>An event handler to catch file association errors before moving to initialisation of resources and activities</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialise")]
@@ -184,7 +192,7 @@ namespace Models.CLEM
             ReportInvalidParameters(this, dataStore, summary, simulation.Name);
         }
 
-        /// <summary>An event handler to catch file association errors before moving to initialisation of resources and activities</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseResource")]
@@ -194,7 +202,7 @@ namespace Models.CLEM
             ReportInvalidParameters(this, dataStore, summary, simulation.Name);
         }
 
-        /// <summary>An event handler to allow us to validate properties and setup</summary>
+        /// <summary>An event handler responding to <c>CLEMValidate</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMValidate")]
@@ -215,12 +223,12 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Reports any validation errors to exception
+        /// Reports any validation errors to exception.
         /// </summary>
-        /// <param name="model">The model calling this method</param>
-        /// <param name="dataStore">the datastore where messages are written</param>
-        /// <param name="summary"></param>
-        /// <param name="simulationId"></param>
+        /// <param name="model">The model calling this method.</param>
+        /// <param name="dataStore">The datastore where messages are written.</param>
+        /// <param name="summary">The summary.</param>
+        /// <param name="simulationId">The simulationId.</param>
         /// <exception cref="ApsimXException"></exception>
         public static void ReportInvalidParameters(IModel model, DataStore dataStore, Summary summary, string simulationId)
         {
@@ -237,10 +245,10 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Check and throw error is error messages occur
+        /// Provides check and throw error if error messages have been detected.
         /// </summary>
-        /// <param name="model">Model performing validation</param>
-        /// <param name="messages">List of messages</param>
+        /// <param name="model">Model performing validation.</param>
+        /// <param name="messages">List of messages.</param>
         /// <exception cref="ApsimXException"></exception>
         public static void ReportErrors(IModel model, IEnumerable<Logging.Message> messages)
         {
@@ -248,26 +256,26 @@ namespace Models.CLEM
             if (messages.Any())
             {
                 // create combined inner exception
-                StringBuilder innerExceptionString = new StringBuilder();
+                StringBuilder innerExceptionString = new();
                 foreach (var error in messages)
                 {
                     innerExceptionString.Append($"{error.Text}{Environment.NewLine}");
                 }
 
-                Exception innerException = new Exception(innerExceptionString.ToString());
+                Exception innerException = new(innerExceptionString.ToString());
                 throw new ApsimXException(model, $"{messages.Count()} error{(messages.Count() == 1 ? "" : "s")} occurred during start up.{Environment.NewLine}See CLEM component [{model.GetType().Name}] Messages tab for details{Environment.NewLine}", innerException);
             }
         }
 
         /// <summary>
-        /// Internal method to iterate through all children in CLEM and report any parameter setting errors
+        /// Provides internal method to iterate through all children in CLEM and report any parameter setting errors.
         /// </summary>
-        /// <param name="model">The model being validated</param>
-        /// <param name="modelPath">Pass blank string. Used for tracking model path</param>
-        /// <param name="parentZone">The name of the containing ZoneCLEM or Market for reporting</param>
-        /// <param name="summary">Link to summary for reporting</param>
-        /// <param name="events">Reference to the CLEM events clock</param>
-        /// <returns>Boolean indicating whether validation was successful</returns>
+        /// <param name="model">The model being validated.</param>
+        /// <param name="modelPath">Pass blank string. Used for tracking model path.</param>
+        /// <param name="parentZone">The name of the containing ZoneCLEM or Market for reporting.</param>
+        /// <param name="summary">Link to summary for reporting.</param>
+        /// <param name="events">Reference to the CLEM events clock.</param>
+        /// <returns>True if validation is successful, otherwise false.</returns>
         public static bool Validate(IModel model, string modelPath, IModel parentZone, ISummary summary, CLEMEvents events)
         {
             string starter = "[=";
@@ -297,9 +305,9 @@ namespace Models.CLEM
             var validationContext = new ValidationContext(model, null, null);
             var validationResults = new List<ValidationResult>();
             Validator.TryValidateObject(model, validationContext, validationResults, true);
-            if (model.Name.EndsWith(" "))
+            if (model.Name.EndsWith(' '))
             {
-                validationResults.Add(new ValidationResult("Component name cannot end with a space character", new string[] { "Name" }));
+                validationResults.Add(new ValidationResult("Component name cannot end with a space character", ["Name"]));
             }
 
             if (model is CLEMModel clemModel)
@@ -309,11 +317,11 @@ namespace Models.CLEM
                 // check that simulation time step is supported by this component
                 if(!clemModel.TimeStepOK(events))
                 {
-                    validationResults.Add(new ValidationResult($"The [{events.TimeStep}] time-step of [CLEMEvents] is not supported by [{clemModel.GetType().Name}] component.", new string[] { "Invalid time-step" }));
+                    validationResults.Add(new ValidationResult($"The [{events.TimeStep}] time-step of [CLEMEvents] is not supported by [{clemModel.GetType().Name}] component.", ["Invalid time-step"]));
                 }
             }
 
-            if (validationResults.Any())
+            if (validationResults.Count != 0)
             {
                 valid = false;
                 // report all errors
@@ -354,3 +362,5 @@ namespace Models.CLEM
         }
     }
 }
+
+

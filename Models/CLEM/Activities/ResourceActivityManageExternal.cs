@@ -1,4 +1,5 @@
 using APSIM.Numerics;
+using Models.CLEM.DataReaders;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -15,7 +16,7 @@ using System.Linq;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Activity to manage external resources from resource reader
+    /// Represents provide external resources from a resource reader.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -28,24 +29,32 @@ namespace Models.CLEM.Activities
     [Version(1, 1, 1, "Implements filtering of resources used and multiplier component")]
     public class ResourceActivityManageExternal : CLEMActivityBase, IHandlesActivityCompanionModels, IValidatableObject
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link]
         private readonly CLEMEvents events = null;
+        /// <summary>Cached value used for amount to do.</summary>
         private double[,] amountToDo;
+        /// <summary>Cached value used for value to do.</summary>
         private double[,] valueToDo;
+        /// <summary>Cached value used for packets to do.</summary>
         private double[,] packetsToDo;
+        /// <summary>Cached value used for file resource.</summary>
         private FileResource fileResource = null;
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount = null;
+        /// <summary>Cached value used for current entries.</summary>
         [JsonIgnore]
         [NonSerialized]
         private DataView currentEntries;
+        /// <summary>Represents the <c>resource</c> value.</summary>
         [JsonIgnore]
         [NonSerialized]
         private List<(IResourceType resource, double amount)> resourcesForMonth;
         IEnumerable<string> resourceTypesToInclude = null;
-        Dictionary<string, (IResourceType, double)> allResources = new Dictionary<string, (IResourceType, double)>();
+        readonly Dictionary<string, (IResourceType, double)> allResources = [];
 
         /// <summary>
-        /// Name of the model for the resource input file
+        /// Gets or sets the name of the resource data reader to use.
         /// </summary>
         [Description("Name of resource data reader")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Resource data reader required")]
@@ -53,7 +62,7 @@ namespace Models.CLEM.Activities
         public string ResourceDataReader { get; set; }
 
         /// <summary>
-        /// Bank account to use
+        /// Gets or sets the name of the bank account to use.
         /// </summary>
         [Description("Bank account to use")]
         [System.ComponentModel.DefaultValue("No financial transactions")]
@@ -61,37 +70,37 @@ namespace Models.CLEM.Activities
         public string AccountName { get; set; }
 
         /// <summary>
-        /// Names of resource columns to consider, blank for all
+        /// Gets or sets the names of resource columns to consider.
         /// </summary>
+        /// <remarks>
+        /// Provided as a comma delimited list of resource names. If blank, all resources will be considered.
+        /// </remarks>
         [Description("Resource types considered")]
-        [Tooltip("A comma delimited of resource type names. Blank entry will include all resources")]
+        [Tooltip("A comma delimited list of resource type names. Blank will include all resources")]
         public string ResourceColumnsToUse { get; set; }
 
         /// <inheritdoc/>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "ActivityFee":
-                case "LabourRequirement":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>(),
-                        measures: new List<string>() {
-                            "fixed",
-                            "per packet incoming",
-                            "per packet outgoing",
-                            "per amount incoming",
-                            "per amount outgoing",
-                            "per dollar value incoming",
-                            "per dollar value outgoing",
-                        }
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                "ActivityFee" or "LabourRequirement" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: [
+                                            "fixed",
+                                            "per packet incoming",
+                                            "per packet outgoing",
+                                            "per amount incoming",
+                                            "per amount outgoing",
+                                            "per dollar value incoming",
+                                            "per dollar value outgoing",
+                                        ]
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -108,7 +117,7 @@ namespace Models.CLEM.Activities
                 fileResource = Structure.FindChild<FileResource>(ResourceDataReader, recurse: true);
             }
 
-            resourcesForMonth = new List<(IResourceType resource, double amount)>();
+            resourcesForMonth = [];
 
             if ((ResourceColumnsToUse ?? "") != "")
             {
@@ -125,7 +134,7 @@ namespace Models.CLEM.Activities
                     if (!resourceTypesToInclude.Any() || resourceTypesToInclude.Contains(resourceName))
                     {
                         IResourceType resource;
-                        if (resourceName.Contains("."))
+                        if (resourceName.Contains('.'))
                         {
                             resource = Resources.FindResourceType<ResourceBaseWithTransactions, IResourceType>(this, resourceName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop);
                         }
@@ -181,7 +190,7 @@ namespace Models.CLEM.Activities
             packetsToDo = new double[,] { { 0, 0 }, { 0, 0 } };
 
             // get data from reader for month
-            currentEntries = fileResource.GetCurrentResourceData(events.TimeStepStart, events.TimeStepEnd, resourceTypesToInclude, false);
+            currentEntries = fileResource.GetCurrentResourceData(events.TimeStepStart, resourceTypesToInclude, false);
 
             resourcesForMonth.Clear();
 
@@ -226,32 +235,17 @@ namespace Models.CLEM.Activities
             // provide updated measure for companion models
             foreach (var valueToSupply in valuesForCompanionModels)
             {
-                switch (valueToSupply.Key.unit)
+                valuesForCompanionModels[valueToSupply.Key] = valueToSupply.Key.unit switch
                 {
-                    case "fixed":
-                        valuesForCompanionModels[valueToSupply.Key] = 1;
-                        break;
-                    case "per amount incoming":
-                        valuesForCompanionModels[valueToSupply.Key] = amountToDo[1, 0];
-                        break;
-                    case "per packet incoming":
-                        valuesForCompanionModels[valueToSupply.Key] = packetsToDo[1, 0];
-                        break;
-                    case "per dollar value incoming":
-                        valuesForCompanionModels[valueToSupply.Key] = valueToDo[1, 0];
-                        break;
-                    case "per amount outgoing":
-                        valuesForCompanionModels[valueToSupply.Key] = amountToDo[0, 0];
-                        break;
-                    case "per packet outgoing":
-                        valuesForCompanionModels[valueToSupply.Key] = packetsToDo[0, 0];
-                        break;
-                    case "per dollar value outgoing":
-                        valuesForCompanionModels[valueToSupply.Key] = valueToDo[0, 0];
-                        break;
-                    default:
-                        throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                }
+                    "fixed" => 1,
+                    "per amount incoming" => amountToDo[1, 0],
+                    "per packet incoming" => packetsToDo[1, 0],
+                    "per dollar value incoming" => valueToDo[1, 0],
+                    "per amount outgoing" => amountToDo[0, 0],
+                    "per packet outgoing" => packetsToDo[0, 0],
+                    "per dollar value outgoing" => valueToDo[0, 0],
+                    _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                };
             }
 
             return null;
@@ -264,7 +258,7 @@ namespace Models.CLEM.Activities
 
             // incoming or outgoing shortfalls
             int skipped = 0;
-            List<string> inOut = new List<string>() { "outgoing", "incoming" };
+            List<string> inOut = [];
             for (int i = 0; i < inOut.Count; i++)
             {
                 var sel_shortfalls = shortfalls.Where(a => a.CompanionModelDetails.unit.Contains("incoming"));
@@ -278,15 +272,11 @@ namespace Models.CLEM.Activities
                     }
                     else
                     {
-                        switch (unitShort.CompanionModelDetails.identifier.Split(" ").First())
+                        amountToDo[i, 1] = unitShort.CompanionModelDetails.identifier.Split(" ").First() switch
                         {
-                            case "amount":
-                                amountToDo[i, 1] = Convert.ToInt32(amountToDo[i, 0] * (1 - unitShort.Available / unitShort.Required));
-                                break;
-                            default:
-                                throw new NotImplementedException($"Cannot use {unitShort.CompanionModelDetails.identifier} unit to influence ResourceActivitymanageExternal when shortfalls occur in [a={NameWithParent}]");
-                        }
-
+                            "amount" => Convert.ToInt32(amountToDo[i, 0] * (1 - unitShort.Available / unitShort.Required)),
+                            _ => throw new NotImplementedException($"Cannot use {unitShort.CompanionModelDetails.identifier} unit to influence ResourceActivitymanageExternal when shortfalls occur in [a={NameWithParent}]"),
+                        };
                         if (unitShort.Available == 0)
                         {
                             Status = ActivityStatus.Warning;
@@ -301,14 +291,12 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Method used to perform activity if it can occur as soon as resources are available.
-        /// </summary>
+        /// <inheritdoc/>
         public override void PerformTasksForTimestep(double argument = 0)
         {
             if (resourcesForMonth.Count != 0)
             {
-                double[] amountPerformed = new double[2] { 0, 0 };
+                double[] amountPerformed = [0, 0];
                 // loop through all resources to exchange and make transactions
                 foreach (var resourceItem in resourcesForMonth)
                 {
@@ -316,7 +304,7 @@ namespace Models.CLEM.Activities
                     bool isSale = (amount < 0);
                     amount = Math.Abs(amount);
                     ResourcePricing price = null;
-                    if (bankAccount != null && !(resourceItem.resource is FinanceType))
+                    if (bankAccount != null && resourceItem.resource is not FinanceType)
                     {
                         price = resourceItem.resource.Price((amount > 0 ? PurchaseOrSalePricingStyleType.Purchase : PurchaseOrSalePricingStyleType.Sale));
                     }
@@ -345,7 +333,7 @@ namespace Models.CLEM.Activities
                                 }
                                 bankAccount.AddToResource(packets * price.PricePerPacket, this, (resourceItem.resource as CLEMModel).NameWithParent, "External output");
                             }
-                            ResourceRequest sellRequest = new ResourceRequest
+                            ResourceRequest sellRequest = new()
                             {
                                 ActivityModel = this,
                                 Required = amount,
@@ -380,7 +368,7 @@ namespace Models.CLEM.Activities
                                 }
 
                                 amount = packets * price.PacketSize;
-                                ResourceRequest sellRequestDollars = new ResourceRequest
+                                ResourceRequest sellRequestDollars = new()
                                 {
                                     ActivityModel = this,
                                     Required = packets * price.PacketSize,
@@ -415,7 +403,7 @@ namespace Models.CLEM.Activities
         {
             if (fileResource == null)
             {
-                yield return new ValidationResult("Unable to locate resource input file.\r\nAdd a [f=ResourceReader] component to the simulation tree.", new string[] { "FileResourceReader" });
+                yield return new ValidationResult("Unable to locate resource input file.\r\nAdd a [f=ResourceReader] component to the simulation tree.", ["FileResourceReader"]);
             }
         }
         #endregion

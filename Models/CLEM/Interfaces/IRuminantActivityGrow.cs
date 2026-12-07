@@ -1,36 +1,36 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 
 namespace Models.CLEM.Interfaces
 {
     /// <summary>
-    /// Interface for Ruminant Growth Activities
+    /// Defines a contract for ruminant growth activity components.
     /// </summary>
     public interface IRuminantActivityGrow
     {
         /// <summary>
-        /// A switch to determine if fat and protein is included
+        /// Gets a value indicating whether fat and protein are included.
         /// </summary>
         public bool IncludeFatAndProtein { get; }
 
         /// <summary>
-        /// A switch to determine if visceral protein is required
+        /// Gets a value indicating whether visceral protein is required.
         /// </summary>
         public bool IncludeVisceralProteinMass { get; }
 
         /// <summary>
-        /// Method to calculate and set the initial protein and fat masses at birth.
+        /// Calculates and sets the initial protein and fat masses at birth.
         /// </summary>
-        /// <param name="newborn">Newborn ruminant to have fat and protein set</param>
-        /// <param name="birthWeight">Birthweight provided when no conceptus details for mother</param>
+        /// <param name="newborn">Newborn ruminant to have fat and protein set.</param>
+        /// <param name="birthWeight">Optional birthweight provided when no conceptus details for mother.</param>
         public void SetProteinAndFatAtBirth(Ruminant newborn, double birthWeight = 0);
 
         /// <summary>
-        /// Calculate and set the initial fat and protein weights of the specified individual on creation using RuminantCohort details
+        /// Sets the initial fat and protein weights of the specified individual using cohort details.
         /// </summary>
-        /// <param name="individual">The individual ruminant</param>
-        /// <param name="cohortDetails">Details from cohort for individual  to create</param>
-        /// <param name="initialWeight">The specified body weight of the individual</param>
-        /// <returns>The resulting empty body weight</returns>
+        /// <param name="individual">The individual ruminant.</param>
+        /// <param name="cohortDetails">
+        /// The <c href="RuminantTypeCohort"/> providing details.</param>
+        /// <param name="initialWeight">The initial live body weight of the individual.</param>
         public void SetInitialFatProtein(Ruminant individual, RuminantTypeCohort cohortDetails, double initialWeight);
     }
 }

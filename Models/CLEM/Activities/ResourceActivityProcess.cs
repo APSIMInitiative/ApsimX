@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
@@ -9,11 +9,12 @@ using System.Linq;
 using Newtonsoft.Json;
 using System.IO;
 using APSIM.Numerics;
+using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Activity to processes one resource into another resource with associated labour and costs
+    /// Provides the processing of one resource into another resource.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -26,16 +27,25 @@ namespace Models.CLEM.Activities
     [Version(1, 0, 1, "")]
     public class ResourceActivityProcess : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip;
+        
+        /// <summary>Cached value used for resource request.</summary>
         private ResourceRequest resourceRequest;
+        
+        /// <summary>Cached value used for resource type process model.</summary>
         [JsonIgnore]
-        private IResourceType resourceTypeProcessModel { get; set; }
+        private IResourceType resourceTypeProcessModel;
+        
+        /// <summary>Cached value used for resource type created model.</summary>
         [JsonIgnore]
-        private IResourceType resourceTypeCreatedModel { get; set; }
+        private IResourceType resourceTypeCreatedModel;
 
         /// <summary>
-        /// Resource type to process
+        /// Gets or sets the name of the Resource type to process.
         /// </summary>
         [Description("Resource to process")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore), typeof(HumanFoodStore), typeof(Equipment), typeof(GreenhouseGases), typeof(OtherAnimals), typeof(ProductStore), typeof(WaterStore) } })]
@@ -43,7 +53,7 @@ namespace Models.CLEM.Activities
         public string ResourceTypeProcessedName { get; set; }
 
         /// <summary>
-        /// Resource type created
+        /// Gets or sets the name of the Resource type being created.
         /// </summary>
         [Description("Resource created")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore), typeof(HumanFoodStore), typeof(Equipment), typeof(GreenhouseGases), typeof(OtherAnimals), typeof(ProductStore), typeof(WaterStore) } })]
@@ -51,20 +61,20 @@ namespace Models.CLEM.Activities
         public string ResourceTypeCreatedName { get; set; }
 
         /// <summary>
-        /// Conversion rate
+        /// Gets or sets the conversion rate from the processed resource to the created resource.
         /// </summary>
         [Description("Rate to convert processed resource to created resource")]
         [Required, GreaterThanValue(0)]
         public double ConversionRate { get; set; }
 
         /// <summary>
-        /// Reserve
+        /// Gets or sets a reserve level below which processing will not occur.
         /// </summary>
         [Description("Amount to reserve")]
         [Required, GreaterThanEqualValue(0)]
         public double Reserve { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -77,26 +87,23 @@ namespace Models.CLEM.Activities
         /// <inheritdoc/>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "ActivityFee":
-                case "LabourRequirement":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>(),
-                        measures: new List<string>() {
-                            "fixed",
-                            "per amount to process"
-                        }
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                "ActivityFee" or "LabourRequirement" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: [
+                                            "fixed",
+                                            "per amount to process"
+                                        ]
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
         /// <inheritdoc/>
         public override List<ResourceRequest> RequestResourcesForTimestep(double argument = 0)
         {
-            List<ResourceRequest> resourcesNeeded = new();
+            List<ResourceRequest> resourcesNeeded = [];
             resourceRequest = null;
 
             amountToSkip = 0;
@@ -109,17 +116,12 @@ namespace Models.CLEM.Activities
             // provide updated measure for companion models
             foreach (var valueToSupply in valuesForCompanionModels)
             {
-                switch (valueToSupply.Key.unit)
+                valuesForCompanionModels[valueToSupply.Key] = valueToSupply.Key.unit switch
                 {
-                    case "fixed":
-                        valuesForCompanionModels[valueToSupply.Key] = 1;
-                        break;
-                    case "per amount to process":
-                        valuesForCompanionModels[valueToSupply.Key] = amountToDo;
-                        break;
-                    default:
-                        throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key));
-                }
+                    "fixed" => 1,
+                    "per amount to process" => amountToDo,
+                    _ => throw new NotImplementedException(UnknownUnitsErrorText(this, valueToSupply.Key)),
+                };
             }
 
             if (MathUtilities.IsPositive(amountToDo))
@@ -178,3 +180,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

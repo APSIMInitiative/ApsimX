@@ -1,3 +1,4 @@
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -12,7 +13,7 @@ using System.Linq;
 namespace Models.CLEM.Reporting
 {
     /// <summary>
-    /// A report class for writing resource ledger output to the data store.
+    /// Provides reporting of every transaction occurring in a <c href="ResourceStore"/> (ledger) to the data store.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.ReportView")]
@@ -29,13 +30,16 @@ namespace Models.CLEM.Reporting
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class ReportResourceLedger : Report, ICLEMUI
     {
+        /// <summary>Link to the ResourceHolder.</summary>
         [Link(IsOptional = true)]
-        private ResourcesHolder resources = null;
+        private readonly ResourcesHolder resources = null;
+
+        /// <summary>Link to the Summary.</summary>
         [Link]
-        private ISummary summary = null;
+        private readonly ISummary summary = null;
 
         /// <summary>
-        /// Gets or sets report groups for outputting
+        /// Gets or sets the report group to consider.
         /// </summary>
         [Description("Resource group")]
         [Category("General", "Resources")]
@@ -44,14 +48,14 @@ namespace Models.CLEM.Reporting
         public string ResourceGroupsToReport { get; set; }
 
         /// <summary>
-        /// Style of transaction report to use
+        /// Gets or sets a value specifying a valuie indicating the style of transaction report to use.
         /// </summary>
         [Description("Style of report")]
         [Category("General", "Resources")]
         public ReportTransactionStyle ReportStyle { get; set; } = ReportTransactionStyle.GainAndLossColumns;
 
         /// <summary>
-        /// Report all losses as -ve values
+        /// Gets or sets a value specifying whether report all losses as negative values.
         /// </summary>
         [Summary]
         [Description("Report losses as negative")]
@@ -59,7 +63,7 @@ namespace Models.CLEM.Reporting
         public bool ReportLossesAsNegative { get; set; } = false;
 
         /// <summary>
-        /// Include price conversion if available
+        /// Gets or sets a value specifying whether to include price conversion if available.
         /// </summary>
         [Summary]
         [Description("Include resource pricing")]
@@ -67,7 +71,7 @@ namespace Models.CLEM.Reporting
         public bool IncludePrice { get; set; } = false;
 
         /// <summary>
-        /// Include financial year
+        /// Gets or sets a value specifying whether to include financial year.
         /// </summary>
         [Summary]
         [Description("Include financial year")]
@@ -75,7 +79,7 @@ namespace Models.CLEM.Reporting
         public bool IncludeFinancialYear { get; set; } = false;
 
         /// <summary>
-        /// Include unit conversion if available
+        /// Gets or sets a value specifying whether to include unit conversion if available.
         /// </summary>
         [Summary]
         [Description("Include all unit conversions")]
@@ -83,7 +87,7 @@ namespace Models.CLEM.Reporting
         public bool IncludeConversions { get; set; } = false;
 
         /// <summary>
-        /// Transaction category levels to include
+        /// Gets or sets the transaction category levels to include.
         /// </summary>
         [Summary]
         [Description("Number of TransactionCategory levels to include as columns")]
@@ -91,7 +95,7 @@ namespace Models.CLEM.Reporting
         public int TransactionCategoryLevels { get; set; }
 
         /// <summary>
-        /// Names of Transaction category levels columns
+        /// Gets or sets the names of Transaction category levels columns.
         /// </summary>
         [Summary]
         [Description("List of TransactionCategory level column names")]
@@ -99,7 +103,7 @@ namespace Models.CLEM.Reporting
         public string TransactionCategoryLevelColumnNames { get; set; }
 
         /// <summary>
-        /// Custom variables to add
+        /// Gets or sets a list of custom variables to include.
         /// </summary>
         [Summary]
         [Description("Custom variables")]
@@ -108,7 +112,7 @@ namespace Models.CLEM.Reporting
         public string[] CustomVariableNames { get; set; }
 
         /// <summary>
-        /// Include herd ledger property: Age
+        /// Gets or sets a value specifying the a value to identify the style of reporting age.
         /// </summary>
         [Summary]
         [Description("Style of reporting animal age")]
@@ -117,7 +121,7 @@ namespace Models.CLEM.Reporting
         public ReportAgeType ReportRuminantAge { get; set; } = ReportAgeType.Days;
 
         /// <summary>
-        /// Include herd ledger property: adult equivalents
+        /// Gets or sets a value specifying whether include herd ledger property: adult equivalents.
         /// </summary>
         [Summary]
         [Description("Include Adult Equivalent")]
@@ -126,7 +130,7 @@ namespace Models.CLEM.Reporting
         public bool IncludeRuminantAE { get; set; } = false;
 
         /// <summary>
-        /// Include herd ledger property: Breed
+        /// Gets or sets a value specifying whether include herd ledger property: Breed.
         /// </summary>
         [Summary]
         [Description("Include Ruminant.Breed")]
@@ -135,7 +139,7 @@ namespace Models.CLEM.Reporting
         public bool IncludeRuminantBreed { get; set; } = false;
 
         /// <summary>
-        /// Include herd ledger property: category
+        /// Gets or sets a value specifying whether include herd ledger property: category.
         /// </summary>
         [Summary]
         [Description("Include category (sale flag)")]
@@ -144,7 +148,7 @@ namespace Models.CLEM.Reporting
         public bool IncludeRuminantCategory { get; set; } = true;
 
         /// <summary>
-        /// Include herd ledger property: change direction
+        /// Gets or sets a value specifying whether include herd ledger property: change direction.
         /// </summary>
         [Summary]
         [Description("Include change direction")]
@@ -153,7 +157,7 @@ namespace Models.CLEM.Reporting
         public bool IncludeRuminantChangeDirection { get; set; } = true;
 
         /// <summary>
-        /// Include herd ledger property: class
+        /// Gets or sets a value specifying whether include herd ledger property: class.
         /// </summary>
         [Summary]
         [Description("Include Ruminant.Class")]
@@ -162,7 +166,7 @@ namespace Models.CLEM.Reporting
         public bool IncludeRuminantClass { get; set; } = true;
 
         /// <summary>
-        /// Include herd ledger property: ID
+        /// Gets or sets a value specifying whether include herd ledger property: ID.
         /// </summary>
         [Summary]
         [Description("Include Ruminant.ID")]
@@ -171,7 +175,7 @@ namespace Models.CLEM.Reporting
         public bool IncludeRuminantID { get; set; } = false;
 
         /// <summary>
-        /// Include herd ledger property: Location
+        /// Gets or sets a value specifying whether include herd ledger property: Location.
         /// </summary>
         [Summary]
         [Description("Include Ruminant.Location")]
@@ -180,7 +184,7 @@ namespace Models.CLEM.Reporting
         public bool IncludeRuminantLocation { get; set; } = false;
 
         /// <summary>
-        /// Include herd ledger property: herdname as relates to
+        /// Gets or sets a value specifying whether include herd ledger property: herdname as relates to.
         /// </summary>
         [Summary]
         [Description("Include herd name as RelatesTo")]
@@ -189,7 +193,7 @@ namespace Models.CLEM.Reporting
         public bool IncludeRuminantRelatesTo { get; set; } = false;
 
         /// <summary>
-        /// Include herd ledger property: Sex
+        /// Gets or sets a value specifying whether include herd ledger property: Sex.
         /// </summary>
         [Summary]
         [Description("Include sex of animal")]
@@ -198,7 +202,7 @@ namespace Models.CLEM.Reporting
         public bool IncludeRuminantSex { get; set; } = true;
 
         /// <summary>
-        /// Include herd ledger property: weight
+        /// Gets or sets a value specifying whether include herd ledger property: weight.
         /// </summary>
         [Summary]
         [Description("Include weight of animal")]
@@ -207,7 +211,7 @@ namespace Models.CLEM.Reporting
         public bool IncludeRuminantWeight { get; set; } = false;
 
         /// <summary>
-        /// Include daily growth rate from birth
+        /// Gets or sets a value specifying whether to include daily growth rate from birth.
         /// </summary>
         [Summary]
         [Description("Include daily growth rate from birth")]
@@ -219,9 +223,9 @@ namespace Models.CLEM.Reporting
         /// <inheritdoc/>
         public string SelectedTab { get; set; }
 
-        /// <summary>An event handler to allow us to initialize ourselves.</summary>
-        /// <param name="sender">Event sender</param>
-        /// <param name="e">Event arguments</param>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
+        /// <param name="sender">Event sender.</param>
+        /// <param name="e">Event arguments.</param>
         [EventSubscribe("Commencing")]
         private void OnCommencing(object sender, EventArgs e)
         {
@@ -234,10 +238,10 @@ namespace Models.CLEM.Reporting
             // check if running from a CLEM.Market
             bool market = (Structure.FindParent<Zone>(recurse: true).GetType() == typeof(Market));
 
-            List<string> variableNames = new()
-            {
+            List<string> variableNames =
+            [
                 "[Clock].Today as Date"
-            };
+            ];
             if (IncludeFinancialYear)
             {
                 Finance financeStore = resources.FindResourceGroup<Finance>();
@@ -245,7 +249,7 @@ namespace Models.CLEM.Reporting
                     variableNames.Add($"[Resources].{financeStore.Name}.FinancialYear as FY");
             }
 
-            List<string> eventNames = new();
+            List<string> eventNames = [];
 
             if (ResourceGroupsToReport != null && ResourceGroupsToReport.Trim() != "")
             {
@@ -260,7 +264,7 @@ namespace Models.CLEM.Reporting
                     bool pricingIncluded = false;
                     if (model.GetType() == typeof(RuminantHerd))
                     {
-                        pricingIncluded = Structure.FindChildren<AnimalPricing>(relativeTo: model, recurse: true).Where(a => a.Enabled).Count() > 0;
+                        pricingIncluded = Structure.FindChildren<AnimalPricing>(relativeTo: model, recurse: true).Any(a => a.Enabled);
 
                         if (IncludeRuminantID)
                             variableNames.Add($"[Resources].{this.ResourceGroupsToReport}.LastIndividualChanged.ID as uID");
@@ -311,7 +315,7 @@ namespace Models.CLEM.Reporting
                             variableNames.Add($"[Resources].{this.ResourceGroupsToReport}.LastCohortChanged.AgeInDays as Age");
                         }
 
-                        pricingIncluded = Structure.FindChildren<ResourcePricing>(relativeTo: model, recurse: true).Where(a => a.Enabled).Count() > 0;
+                        pricingIncluded = Structure.FindChildren<ResourcePricing>(relativeTo: model, recurse: true).Any(a => a.Enabled);
 
                         if (ReportStyle == ReportTransactionStyle.GainAndLossColumns)
                         {
@@ -377,7 +381,7 @@ namespace Models.CLEM.Reporting
                             for (int i = 1; i <= TransactionCategoryLevels; i++)
                             {
                                 string colname = $"Category{i}";
-                                string[] parts = TransactionCategoryLevelColumnNames.Split(',').Distinct().ToArray();
+                                string[] parts = [.. TransactionCategoryLevelColumnNames.Split(',').Distinct()];
                                 if (parts.Length >= i && parts[i - 1].Trim() != "")
                                 {
                                     colname = parts[i - 1].Replace(" ", "");
@@ -396,23 +400,23 @@ namespace Models.CLEM.Reporting
                 variableNames.AddRange(CustomVariableNames);
             }
 
-            VariableNames = variableNames.ToArray();
-            EventNames = eventNames.ToArray();
+            VariableNames = [.. variableNames];
+            EventNames = [.. eventNames];
             SubscribeToEvents();
         }
 
         /// <summary>
-        /// return a list of resource group components available
+        /// Provides provide a list of resource group components available.
         /// </summary>
-        /// <returns>A list of names of components</returns>
+        /// <returns>A list of names of components.</returns>
         public IEnumerable<string> GetResourceGroupsAvailable()
         {
-            List<string> results = new List<string>();
+            List<string> results = [];
             Zone zone = Structure.FindParent<Zone>(recurse: true);
-            if (!(zone is null))
+            if (zone is not null)
             {
                 ResourcesHolder resources = Structure.FindChild<ResourcesHolder>(relativeTo: zone);
-                if (!(resources is null))
+                if (resources is not null)
                 {
                     foreach (var model in Structure.FindChildren<ResourceBaseWithTransactions>(relativeTo: resources))
                     {
@@ -424,21 +428,23 @@ namespace Models.CLEM.Reporting
         }
 
         /// <summary>
-        /// Determines if a ruminant type has been selected
+        /// Determines if a ruminant type has been selected.
         /// </summary>
-        /// <returns>True if ledger reports ruminant</returns>
+        /// <returns>True if the ledger reports ruminant resources, otherwise false.</returns>
         public bool RuminantPropertiesVisible()
         {
             return Structure.Find<RuminantHerd>((ResourceGroupsToReport ?? "").Split(".").FirstOrDefault()) != null;
         }
 
         /// <summary>
-        /// Determines if a ruminant or other animal type has been selected
+        /// Determines if a ruminant or other animal type has been selected.
         /// </summary>
-        /// <returns>True if ledger reports ruminant</returns>
+        /// <returns>True if the ledger reports ruminant or other animal resources, otherwise false.</returns>
         public bool RuminantOrOtherAnimalPropertiesVisible()
         {
             return RuminantPropertiesVisible() || Structure.Find<OtherAnimals>((ResourceGroupsToReport ?? "").Split(".").FirstOrDefault()) != null;
         }
     }
 }
+
+

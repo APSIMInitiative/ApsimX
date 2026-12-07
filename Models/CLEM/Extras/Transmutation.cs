@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using System;
@@ -9,13 +9,12 @@ using Newtonsoft.Json;
 using Models.Core.Attributes;
 using System.IO;
 
-namespace Models.CLEM
+namespace Models.CLEM.Extras
 {
-    ///<summary>
-    /// Resource transmutation
-    /// Will convert one resource into another (e.g. $ => labour)
-    /// These transmutations are defined under each ResourceType in the Resources section of the UI tree
-    ///</summary>
+    /// <summary>
+    /// Provides resource transmutation to automatically convert the current resource (A) from any other resource (B)
+    /// when in deficit.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -28,27 +27,27 @@ namespace Models.CLEM
     public class Transmutation: CLEMModel, IValidatableObject
     {
         /// <summary>
-        /// Resource in shortfall (A)
+        /// Gets the resource in shortfall (A).
         /// </summary>
         [Description("Resource in shortfall (A)")]
         [Core.Display(Type = DisplayType.FieldName)]
         public string ResourceInShortfall { get { return (Parent as CLEMModel).NameWithParent; } private set {; } }
 
         /// <summary>
-        /// Amount of resource in shortfall per transmutation packet
+        /// Gets or sets the amount of resource in shortfall per transmutation packet.
         /// </summary>
         [Description("Transmutation packet size (amount of A)")]
         [Required, GreaterThanValue(0)]
         public double TransmutationPacketSize { get; set; }
 
         /// <summary>
-        /// Enforce transmutation in whole packets
+        /// Gets or sets a value specifying whether enforce transmutation in whole packets.
         /// </summary>
         [Description("Use whole packets")]
         public bool UseWholePackets { get; set; }
 
         /// <summary>
-        /// Label to assign each transaction created by this activity in ledgers
+        /// Gets or sets the label to assign each transaction created by this activity in ledgers.
         /// </summary>
         [Description("Category for transactions")]
         [Category("Simulation", "Reporting")]
@@ -56,7 +55,7 @@ namespace Models.CLEM
         public string TransactionCategory { get; set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="Transmutation"/> class with the specified parameters.
         /// </summary>
         public Transmutation()
         {
@@ -70,7 +69,7 @@ namespace Models.CLEM
         {
             if (!Structure.FindChildren<ITransmute>().Where(a => (a as IModel).Enabled).Any())
             {
-                yield return new ValidationResult("No transmute components provided under this transmutation", new string[] { "Transmutes" });
+                yield return new ValidationResult("No transmute components provided under this transmutation", ["Transmutes"]);
             }
         }
         #endregion

@@ -1,4 +1,5 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Extras;
+using Models.CLEM.Activities;
 using Models.CLEM.Reporting;
 using Models.CLEM.Resources;
 using Models.CLEM.Timers;
@@ -10,9 +11,9 @@ using System.Linq;
 
 namespace Models.CLEM.Groupings
 {
-    ///<summary>
-    /// Contains a group of filters and sorters to identify individual ruminants
-    ///</summary>
+    /// <summary>
+    /// Provides individuals from <c href="Ruminant">Ruminants</c> based on a list of filters.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]

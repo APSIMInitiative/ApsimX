@@ -1,34 +1,25 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Models.CLEM
 {
     /// <summary>
-    /// A list of labels used for communication between an activity and companion models
+    /// Represents a list of labels used for communication between an activity and companion models.
     /// </summary>
+    /// <param name="identifiers">List of available identifiers.</param>
+    /// <param name="measures">List of available measures.</param>
     [Serializable]
-    public struct LabelsForCompanionModels
+    public struct LabelsForCompanionModels(List<string> identifiers, List<string> measures)
     {
         /// <summary>
-        /// List of available identifiers
+        /// List of available identifiers.
         /// </summary>
-        public List<string> Identifiers;
+        public List<string> Identifiers = identifiers;
         
         /// <summary>
-        /// List of available measures
+        /// List of available measures.
         /// </summary>
-        public List<string> Measures;
-
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        /// <param name="identifiers"></param>
-        /// <param name="measures"></param>
-        public LabelsForCompanionModels(List<string> identifiers, List<string> measures)
-        {
-            Identifiers = identifiers;
-            Measures = measures;
-        }
+        public List<string> Measures = measures;
     }
 
 }

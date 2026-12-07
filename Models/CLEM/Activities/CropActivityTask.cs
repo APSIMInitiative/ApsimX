@@ -10,8 +10,9 @@ using System.IO;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Crop activity task</summary>
-    /// <summary>This activity will perform costs and labour for a crop activity</summary>
+    /// <summary>
+    /// Represents perform a task associated with a <c>cropActivityManageProduct</c>.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -22,8 +23,13 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Crop/CropTask.htm")]
     public class CropActivityTask: CLEMActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Indicates whether timing issue reported.</summary>
         private bool timingIssueReported = false;
+        
+        /// <summary>Cached value used for parent management activity.</summary>
         private CropActivityManageCrop parentManagementActivity;
+        
+        /// <summary>Cached value used for parent manage product activity.</summary>
         private CropActivityManageProduct parentManageProductActivity;
 
         double amountToSkip = 0;
@@ -31,27 +37,24 @@ namespace Models.CLEM.Activities
         /// <inheritdoc/>
         public override LabelsForCompanionModels DefineCompanionModelLabels(string type)
         {
-            switch (type)
+            return type switch
             {
-                case "ActivityFee":
-                case "LabourRequirement":
-                    return new LabelsForCompanionModels(
-                        identifiers: new List<string>(),
-                        measures: new List<string>() {
-                            "fixed",
+                "ActivityFee" or "LabourRequirement" => new LabelsForCompanionModels(
+                                        identifiers: [],
+                                        measures: [
+                                            "fixed",
                             "per land unit of crop",
                             "per hectare of crop",
                             "per kg harvested",
                             "per land unit harvested",
                             "per hectare harvested",
-                        }
-                        );
-                default:
-                    return new LabelsForCompanionModels();
-            }
+                                        ]
+                                        ),
+                _ => new LabelsForCompanionModels(),
+            };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -159,7 +162,7 @@ namespace Models.CLEM.Activities
 
                 if (follow is not ActivityFolder)
                 {
-                    yield return new ValidationResult("A [a=CropActivityTask] must be placed immediately below, or within nested [a=ActivityFolders] below, a [a=CropActivityManageProduct] component", new string[] { "Parent model" });
+                    yield return new ValidationResult("A [a=CropActivityTask] must be placed immediately below, or within nested [a=ActivityFolders] below, a [a=CropActivityManageProduct] component", ["Parent model"]);
                 }
                 follow = follow.Parent;
             }
@@ -167,3 +170,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

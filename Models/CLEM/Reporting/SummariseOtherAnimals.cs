@@ -8,11 +8,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Models.CLEM
+namespace Models.CLEM.Reporting
 {
-    /// <summary>Ruminant summary</summary>
-    /// <summary>This activity provides the other animal cohorts for reporting</summary>
-    /// <summary>Remove if you do not need monthly herd summaries</summary>
+    /// <summary>
+    /// Provides summarised reporting of the other animals to the data store.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -24,47 +24,48 @@ namespace Models.CLEM
     [HelpUri(@"Content/Features/Reporting/OtherAnimalsSummary.htm")]
     public class SummariseOtherAnimals : CLEMModel
     {
+        /// <summary>Cached value used for resources.</summary>
         [Link]
-        private ResourcesHolder resources = null;
+        private readonly ResourcesHolder resources = null;
+        /// <summary>Current time step value.</summary>
         private int timestep = 0;
+        /// <summary>Cached value used for other animals.</summary>
         private OtherAnimals otherAnimals;
 
         /// <summary>
-        /// Report item was generated event handler
+        /// Report item was generated event handler.
         /// </summary>
         public event EventHandler OnReportItemGenerated;
 
         /// <summary>
-        /// The details of the summary group for reporting
+        /// Gets or sets the details of the summary group for reporting.
         /// </summary>
         [JsonIgnore]
         public HerdReportItemGeneratedEventArgs ReportDetails { get; set; }
 
-        /// <summary>
-        /// List of filters that define the herd
-        /// </summary>
+        /// <summary>List of filters that define the herd.</summary>
         [JsonIgnore]
-        private List<OtherAnimalsGroup> cohortFilters { get; set; }
+        private List<OtherAnimalsGroup> cohortFilters;
 
         /// <summary>
-        /// Report item generated and ready for reporting 
+        /// Provides report item generated and ready for reporting.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">The <see cref="HerdReportItemGeneratedEventArgs"/> instance containing the event data.</param>
         protected virtual void ReportItemGenerated(HerdReportItemGeneratedEventArgs e)
         {
             OnReportItemGenerated?.Invoke(this, e);
         }
 
-        /// <summary>An event handler to allow us to initialize ourselves.</summary>
-        /// <param name="sender">Event sender</param>
-        /// <param name="e">Event arguments</param>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
+        /// <param name="sender">Event sender.</param>
+        /// <param name="e">Event arguments.</param>
         [EventSubscribe("Commencing")]
         private void OnCommencing(object sender, EventArgs e)
         {
             otherAnimals = resources.FindResourceGroup<OtherAnimals>();
 
             // determine any herd filtering
-            cohortFilters = new List<OtherAnimalsGroup>();
+            cohortFilters = [];
             IModel current = this;
             while (current.GetType() != typeof(ZoneCLEM))
             {
@@ -91,9 +92,7 @@ namespace Models.CLEM
             }
         }
 
-        /// <summary>
-        /// Function to summarise the herd based on cohorts each month
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMHerdSummary</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMHerdSummary")]

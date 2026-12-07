@@ -19,33 +19,13 @@ jobs:
     env:
       ALL_APSIM_FILES: ""
     steps:
-    
-      - name: Set git user
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-
-      - name: Checkout PR branch code
+      - name: Checkout PR merge ref (PR head merged with master)
         uses: actions/checkout@v7
         with:
-          repository: ${{github.event.pull_request.head.repo.full_name}}
-          ref: ${{github.event.pull_request.head.sha}}
-          fetch-depth: 0  # Fetch all history for all branches and tags
+          repository: ${{ github.repository }}
+          ref: refs/pull/${{ github.event.pull_request.number }}/merge
+          fetch-depth: 1
           allow-unsafe-pr-checkout: true
-
-      - name: Merge APSIMInitiative/master into PR branch (ensure PR branch up to date)
-        id: merge_upstream
-        run: |
-          git remote add upstream https://github.com/APSIMInitiative/ApsimX.git || git remote set-url upstream https://github.com/APSIMInitiative/ApsimX.git
-          git fetch upstream master
-          git merge --no-ff upstream/master || { echo "Merge conflict detected. Aborting merge and exiting."; git merge --abort; exit 1; }
-        continue-on-error: true  # Allow job to continue if merge fails so it can be captured by next step.
-
-      - name: Merge failure
-        if: steps.merge_upstream.outcome == 'failure'
-        run: |
-          echo "::error::Merge failed as PR branch is either not up to date or another issue has occurred."
-          exit 1
 
       - name: Check A.V.A is up
         run: bash ./.github/workflows/scripts/ava-scripts/check-ava-health.sh
@@ -65,9 +45,31 @@ jobs:
       - name: Make github workflow bash scripts executable
         run: chmod +x ./.github/workflows/scripts/*.sh
 
-      - name: Extract password protected datasets
-        id: extract_password_protected_datasets
+      - name: Build Models and APSIM.Workflow projects
+        run: |
+          cd Models && dotnet publish -f net10.0 -o ../app && cd ../APSIM.Workflow && dotnet publish -f net10.0 -o ../app
+
+      - name: Upload Artifacts
         env:
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+          INCOMING_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          AZURE_ENV_CONTENTS: ${{ secrets.AZURE_ENV_CONTENTS }}
+        run: ./.github/workflows/scripts/split-large-files.sh
+
+      - name: Start validation process
+        env:
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: bash ./.github/workflows/scripts/ava-scripts/start-validation.sh
+
+      - name: Create Azure Validation Jobs
+        id: submit_azure_jobs
+        env:
+          PAYLOAD_FOLDER_PATH: ${{ env.PAYLOAD_FOLDER_PATH }}
+          AZURE_ENV_CONTENTS: ${{ secrets.AZURE_ENV_CONTENTS }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+          INCOMING_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.actor }}
           SOYBEAN_PASSWORD: ${{ secrets.SOYBEAN_PASSWORD }}
           CORNSOY_PASSWORD: ${{ secrets.CORNSOY_PASSWORD }}
           SWIM_PASSWORD: ${{ secrets.SWIM_PASSWORD }}
@@ -75,67 +77,7 @@ jobs:
           RICE_PASSWORD: ${{ secrets.RICE_PASSWORD }}
           THINZAR_RYEGRASS_PASSWORD: ${{ secrets.THINZAR_RYEGRASS_PASSWORD }}
           UOM_WINTER_SPRING_PASSWORD: ${{ secrets.UOM_WINTER_SPRING_PASSWORD }}
-        run: ./.github/workflows/scripts/extract-protected-datasets.sh
-
-      - name: Build Models and APSIM.Workflow projects
-        run: |
-          cd Models && dotnet publish -f net10.0 -o ../app && cd ../APSIM.Workflow && dotnet publish -f net10.0 -o ../app
-
-      - name: Split Large Validation Files
-        run: ./.github/workflows/scripts/split-large-files.sh
-        continue-on-error: true 
-
-      - name: Start validation process
-        env:
-          PULL_REQUEST: ${{ github.event.pull_request.number }}
-          COMMIT: ${{ github.event.pull_request.head.sha }}
-        run: bash ./.github/workflows/scripts/ava-scripts/start-validation.sh
-        
-      - name: Log in to Docker Hub
-        uses: docker/login-action@f4ef78c080cd8ba55a85445d5b36e214a81df20a
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-
-      - name: Extract metadata (tags, labels) for Docker for apsimplusr
-        id: meta_apsimplusr
-        uses: docker/metadata-action@9ec57ed1fcdbf14dcef7dfbe97b2010124a938b7
-        with:
-          images: apsiminitiative/apsimplusr
-          flavor: latest=true
-          tags: |
-            type=ref,event=branch
-            type=ref,event=pr
-
-      - name: Start Azure pool
-        id: start_azure_pool
-        env:
-          AZURE_ENV_CONTENTS: ${{ secrets.AZURE_ENV_CONTENTS }}
-          DOCKER_METADATA_OUTPUT_VERSION: ${{ fromJSON(steps.meta_apsimplusr.outputs.json).labels['org.opencontainers.image.version'] }}
-          INCOMING_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-        run: ./.github/workflows/scripts/start-azure-pool.sh
-
-      - name: Build and push apsimplusr Docker image
-        id: apsimplusr_push
-        uses: docker/build-push-action@3b5e8027fcad23fda98b2e3ac259d8d67585f671
-        with:
-          context: .
-          file: ./Dockerfiles/models_r_dockerfile
-          target: base
-          push: true
-          tags: ${{ steps.meta_apsimplusr.outputs.tags }}
-          labels: ${{ steps.meta_apsimplusr.outputs.labels }}       
-
-      - name: Create Azure Validation Jobs
-        id: submit_azure_jobs
-        env:
-          PAYLOAD_FOLDER_PATH: ${{ env.PAYLOAD_FOLDER_PATH }}
-          AZURE_ENV_CONTENTS: ${{ secrets.AZURE_ENV_CONTENTS }}
-          DOCKER_METADATA_OUTPUT_VERSION: ${{ fromJSON(steps.meta_apsimplusr.outputs.json).labels['org.opencontainers.image.version'] }}
-          INCOMING_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_AUTHOR: ${{ github.actor }}
         run: ./.github/workflows/scripts/create-azure-jobs.sh 
-
 
       - name: Print workflow submit success summary markdown
         if: success()

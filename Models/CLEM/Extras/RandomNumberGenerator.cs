@@ -1,15 +1,16 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.Core.Attributes;
 using System;
 using System.ComponentModel.DataAnnotations;
 using Newtonsoft.Json;
 
-namespace Models.CLEM
+namespace Models.CLEM.Extras
 {
-    /// <summary>Random numbers generator</summary>
-    /// <summary>This component provides the random number sequence to be used for all stochastic processes in CLEM</summary>
-    /// <summary>This functionality has been moved from the CLEM component to an individual component placed under the simulation</summary>
-    /// <summary>This allows sharing of a single sequence between multiple farms in a simulation</summary>
+    /// <summary>Provides a sequence of random numbers for stochastic processes in CLEM.</summary>
+    /// <remarks>
+    /// <para>This functionality has been moved from the CLEM component to an individual component placed under the
+    /// simulation. This allows sharing of a single sequence between multiple farms in a simulation.</para>
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -19,19 +20,23 @@ namespace Models.CLEM
     [HelpUri(@"Content/Features/Random numbers generator.htm")]
     public class RandomNumberGenerator: Model
     {
+        /// <summary>Represents the <c>generator</c> value.</summary>
         [ThreadStatic]
-        private static Random generator = null;
+        private static Random generator;
 
         /// <summary>
-        /// Seed for random number generator (0 uses GuId rather than clock)
+        /// Gets or sets the seed for random number generator.
         /// </summary>
+        /// <remarks>
+        /// A value of 0 uses a GuId to seed the generator.
+        /// </remarks>
         [System.ComponentModel.DefaultValueAttribute(1)]
         [Required, GreaterThanEqualValue(0)]
         [Description("Generator seed (0 to use clock)")]
         public int Seed { get; set; }
 
         /// <summary>
-        /// Iteration number for multiple simulations of stochastic processes
+        /// Gets or sets the iteration number for multiple simulations of stochastic processes.
         /// </summary>
         [System.ComponentModel.DefaultValueAttribute(1)]
         [Required, GreaterThanEqualValue(0)]
@@ -39,7 +44,7 @@ namespace Models.CLEM
         public int Iteration { get; set; }
 
         /// <summary>
-        /// Access the random number generator
+        /// Gets the access the random number generator.
         /// </summary>
         [JsonIgnore]
         [Description("Random number generator")]
@@ -57,11 +62,11 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// Determines if the random nunber generator has been created and is available.
+        /// A value specifying whether the random number generator has been created and is available.
         /// </summary>
         public static bool IsAvailable => generator is not null;
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Commencing")]
@@ -78,7 +83,7 @@ namespace Models.CLEM
         }
 
         /// <summary>
-        /// A method to initialise the random number generator needed for UI calculations such as the Descriptive Summary
+        /// Provides initialise the random number generator needed for UI calculations such as the Descriptive Summary.
         /// </summary>
         public static void SetForPreSimulation()
         {
@@ -86,3 +91,5 @@ namespace Models.CLEM
         }
     }
 }
+
+
