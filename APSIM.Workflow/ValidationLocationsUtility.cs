@@ -32,7 +32,6 @@ namespace APSIM.Workflow
         [
             "Prototypes/",
             "Tests/Simulation/",
-            "Tests/UnderReview/",
             "Tests/Validation/",
             "Examples/"
         ];
