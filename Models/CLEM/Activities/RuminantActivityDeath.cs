@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,8 +10,7 @@ using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Ruminant death activity</summary>
-    /// <summary>This activity determines the death of individuals in the herd</summary>
+    /// <summary>Represents perform death of individuals in the herd.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -23,15 +22,16 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantActivityDeath : CLEMRuminantActivityBase, IHandlesActivityCompanionModels, IValidatableObject
     {
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<IRuminantDeathGroup> filterGroups;
 
         /// <summary>
-        /// List of current individuals to consider for death
+        /// Gets or sets the list of current individuals considered for death.
         /// </summary>
         public List<Ruminant> CurrentIndividuals { get; set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityDeath"/> class.
         /// </summary>
         public RuminantActivityDeath()
         {
@@ -51,18 +51,17 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
-            // get all ui tree herd filters that relate to this activity
             InitialiseHerd(true, true);
             filterGroups = Structure.FindChildren<IRuminantDeathGroup>();
         }
 
-        /// <summary>Function to determine which animals have died and remove from the population</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalDeath</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalDeath")]

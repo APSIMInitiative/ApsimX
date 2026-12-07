@@ -1,12 +1,12 @@
-﻿namespace Models.CLEM.Interfaces
+namespace Models.CLEM.Interfaces
 {
     /// <summary>
-    /// Interface to provide specified filename for html output produced
+    /// Defines a contract for components that provide a specific HTML output file name.
     /// </summary>
     public interface ISpecificOutputFilename
     {
         /// <summary>
-        /// Name of output filename
+        /// Gets the output file name.
         /// </summary>
         string HtmlOutputFilename { get; }
     }

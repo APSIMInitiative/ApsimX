@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -14,7 +14,7 @@ using System.Reflection;
 namespace Models.CLEM.Groupings
 {
     ///<summary>
-    /// Individual filter rule based on Attribute exists or associated value
+    /// Represents individual filter rule based on Attribute exists or associated value.
     ///</summary> 
     [Serializable]
     [ViewName("UserInterface.Views.GridView")]
@@ -27,7 +27,7 @@ namespace Models.CLEM.Groupings
     public class FilterByAttribute : Filter, IValidatableObject
     {
         /// <summary>
-        /// Attribute tag to filter by
+        /// Gets or sets the attribute tag to filter by.
         /// </summary>
         [Description("Attribute tag")]
         [Core.Display(Order = 1)]
@@ -35,7 +35,7 @@ namespace Models.CLEM.Groupings
         public string AttributeTag { get; set; }
 
         /// <summary>
-        /// Style to assess attribute
+        /// Gets or sets a value specifying an event handler responding to <c>Commencing</c> for Style to assess attribute.
         /// </summary>
         [Description("Assessment style")]
         [Core.Display(Order = 4)]

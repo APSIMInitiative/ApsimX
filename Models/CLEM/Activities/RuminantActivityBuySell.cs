@@ -14,10 +14,9 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Ruminant sales activity</summary>
-    /// <summary>This activity undertakes the sale and transport of any individuals flagged for sale.</summary>
-    /// <version>1.0</version>
-    /// <updates>1.0 First implementation of this activity using IAT/NABSA processes</updates>
+    /// <summary>
+    /// Provides all purchases or sales of ruminants.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -34,19 +33,38 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantActivityBuySell : CLEMRuminantActivityBase, IHandlesActivityCompanionModels, IValidatableObject
     {
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount = null;
+        
+        /// <summary>Cached collection of trucking options.</summary>
         private IEnumerable<RuminantTrucking> truckingOptions;
+        
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        
+        /// <summary>Number trucks to skip individuals.</summary>
         private int numberTrucksToSkipIndividuals;
+        
+        /// <summary>Current funds needed purchase skip individuals value.</summary>
         private int fundsNeededPurchaseSkipIndividuals;
+        
+        /// <summary>Represents the <c>herdValue</c> value.</summary>
         private readonly double herdValue = 0;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups;
+        
+        /// <summary>Indicates whether trucking with implications.</summary>
         private bool truckingWithImplications = false;
 
         /// <summary>
-        /// Activity style
+        /// Gets or sets the this is a Sell or Buy activity.
         /// </summary>
         [Description("Activity style")]
         [Core.Display(Type = DisplayType.DropDown, Values = "ActivityStyleList")]
@@ -54,29 +72,29 @@ namespace Models.CLEM.Activities
         public string ActivityStyle { get; set; }
 
         /// <summary>
-        /// Get the styles available for this activity
+        /// Provides the labels for the activity styles.
         /// </summary>
-        /// <returns>An IEnumerable of strings</returns>
+        /// <returns>The list of activity styles.</returns>
         public static IEnumerable<string> ActivityStyleList()
         {
             return ["Arrange sales", "Arrange purchases"];
         }
 
         /// <summary>
-        /// Bank account to use
+        /// Gets or sets the name of the account to use.
         /// </summary>
         [Description("Bank account to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(Finance) } })]
         public string BankAccountName { get; set; }
 
         /// <summary>
-        /// The list of individuals remaining to be trucked in the current timestep and task (buy or sell)
+        /// Gets or sets a list of individuals remaining to be trucked in the current time step.
         /// </summary>
         [JsonIgnore]
         public IEnumerable<Ruminant> IndividualsToBeTrucked { get; set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityBuySell"/> class.
         /// </summary>
         public RuminantActivityBuySell()
         {
@@ -107,7 +125,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -135,7 +153,9 @@ namespace Models.CLEM.Activities
             truckingWithImplications = truckingOptions?.Where(a => a.OnPartialResourcesAvailableAction == OnPartialResourcesAvailableActionTypes.UseAvailableWithImplications).Any()??false;
         }
 
-        /// <inheritdoc/>
+        /// <summary>An event handler responding to <c>CLEMAnimalBuy</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalBuy")]
         private void OnCLEMAnimalBuyPerformActivity(object sender, EventArgs e)
         {
@@ -147,7 +167,9 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <inheritdoc/>
+        /// <summary>An event handler responding to <c>CLEMAnimalSell</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalSell")]
         private void OnCLEMAnimalSellPerformActivity(object sender, EventArgs e)
         {
@@ -432,6 +454,7 @@ namespace Models.CLEM.Activities
             }
         }
 
+        /// <summary>Performs all sales or purchases.</summary>
         private void ProcessAnimals()
         {
             int head = 0;
@@ -477,6 +500,7 @@ namespace Models.CLEM.Activities
             }
             SetStatusSuccessOrPartial(head < numberToDo);
         }
+        
         /// <inheritdoc/>
         public override void PerformTasksForTimestep(double argument = 0)
         {
@@ -501,3 +525,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

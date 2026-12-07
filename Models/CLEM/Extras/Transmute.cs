@@ -13,8 +13,7 @@ using APSIM.Numerics;
 namespace Models.CLEM.Extras
 {
     ///<summary>
-    /// A resource transmute component used as a child of a Transmutation component
-    /// Determines the amount of a specified resource (B) required for the transmutation of shortfall resource (A)
+    /// Provides the amount of a specified resource (B) required for the transmutation of shortfall resource (A).
     ///</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -27,13 +26,26 @@ namespace Models.CLEM.Extras
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class Transmute : CLEMModel, IValidatableObject, ITransmute
     {
+        /// <summary>Represents the <c>resources</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly ResourcesHolder resources = null;
+        
+        /// <summary>Cached value used for transmute pricing.</summary>
         private ResourcePricing transmutePricing;
+        
+        /// <summary>Cached value used for shortfall pricing.</summary>
         private ResourcePricing shortfallPricing;
+        
+        /// <summary>Current shortfall packet size value.</summary>
         private double shortfallPacketSize = 1;
+        
+        /// <summary>Indicates whether shortfall whole packets.</summary>
         private bool shortfallWholePackets = false;
+        
+        /// <summary>Current shortfall price packet multiplier value.</summary>
         private double shortfallPricePacketMultiplier;
+        
+        /// <summary>Cached value used for finance type.</summary>
         private FinanceType financeType;
 
         /// <inheritdoc/>
@@ -70,11 +82,15 @@ namespace Models.CLEM.Extras
         public string FinanceTypeForTransactionsName { get; set; } = "No transactions";
 
         /// <summary>
-        /// Method to determine if direct transmute style will enable the amount property
+        /// Determines whether using the direct transmute style with <c>AmountPerPacket</c>.
         /// </summary>
-        public bool AmountPerPacketEnabled() { return TransmuteStyle == TransmuteStyle.Direct; }
+        /// <returns>True if using the direct transmute style with <c>AmountPerPacket</c>, otherwise false.</returns>
+        public bool AmountPerPacketEnabled()
+        {
+            return TransmuteStyle == TransmuteStyle.Direct;
+        }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialise")]
@@ -94,7 +110,6 @@ namespace Models.CLEM.Extras
                 // get pricing of shortfall resource
                 if (shortfallResourceType != null && TransmuteStyle == TransmuteStyle.UsePricing)
                 {
-                    // get pricing
                     if ((shortfallResourceType as CLEMResourceTypeBase).MarketStoreExists)
                     {
                         if ((shortfallResourceType as CLEMResourceTypeBase).EquivalentMarketStore.PricingExists(PurchaseOrSalePricingStyleType.Purchase))
@@ -273,3 +288,5 @@ namespace Models.CLEM.Extras
     }
 
 }
+
+

@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.Core.Attributes;
 using System;
 using System.Collections.Generic;
@@ -12,10 +12,8 @@ using Models.CLEM.DataReaders;
 namespace Models.CLEM.Extras
 {
     ///<summary>
-    /// Randomises the years of grown provided in pasture reader.
+    /// Provides a randomised sequence of years for a pasture data reader.
     ///</summary>
-    ///<remarks>
-    ///</remarks>
     [Serializable]
     [ViewName("UserInterface.Views.GridView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -26,11 +24,12 @@ namespace Models.CLEM.Extras
 
     public class RainfallShuffler: CLEMModel, IValidatableObject
     {
+        /// <summary>Represents the <c>clock</c> value.</summary>
         [Link]
         private readonly IClock clock = null;
 
         /// <summary>
-        /// Month for the start of rainfall/growth season
+        /// Gets or sets a value specifying the month for the start of rainfall/growth season.
         /// </summary>
         [Summary]
         [Description("Month for the start of rainfall season")]
@@ -38,25 +37,28 @@ namespace Models.CLEM.Extras
         public MonthsOfYear StartSeasonMonth { get; set; } = MonthsOfYear.January;
 
         /// <summary>
-        /// The CLEMZone iteration number that will not perform any shuffle. Allows the base (natural) rainfall sequence to be included in experiments
+        /// Gets or sets the CLEMZone iteration number that will not perform any shuffle.
         /// </summary>
+        /// <remarks>
+        /// Allows the base (natural) rainfall sequence to be included in experiments.
+        /// </remarks>
         [Summary]
         [Description("Iteration number where shuffle is ignored (-1 all simulations")]
         public int DoNotShuffleIteration { get; set; } = -1;
 
         /// <summary>
-        /// List of shuffled years
+        /// Gets or sets the list of shuffled years as list of years.
         /// </summary>
         [JsonIgnore]
         public List<ShuffleYear> ShuffledYears { get; set; }
 
         /// <summary>
-        /// List of shuffled years
+        /// Gets or sets the list of shuffled years as an array of DateTime.
         /// </summary>
         [JsonIgnore]
         public DateTime[] ShuffledYearsArray { get; set; }
 
-        /// <summary>An event handler to allow us to initialise resources</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseResource")]
@@ -102,22 +104,24 @@ namespace Models.CLEM.Extras
     }
 
     /// <summary>
-    /// Shuffled year structure
+    /// Represents a shuffled year structure.
     /// </summary>
     [Serializable]
     public class ShuffleYear
     {
         /// <summary>
-        /// Actual year
+        /// Actual year.
         /// </summary>
         public int Year;
         /// <summary>
-        /// Month
+        /// Month.
         /// </summary>
         public int Month;
         /// <summary>
-        /// Shuffled year
+        /// Shuffled year.
         /// </summary>
         public int RandomYear;
     }
 }
+
+

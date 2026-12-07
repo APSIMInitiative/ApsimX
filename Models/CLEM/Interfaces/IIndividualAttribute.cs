@@ -1,34 +1,34 @@
-﻿namespace Models.CLEM.Interfaces
+namespace Models.CLEM.Interfaces
 {
     /// <summary>
-    /// Interface for all resource attributes
+    /// Defines a contract for individual attribute instances.
     /// </summary>
     public interface IIndividualAttribute
     {
         /// <summary>
-        /// The value of the attribute
+        /// Gets or sets the value of the attribute.
         /// </summary>
         object StoredValue { get; set; }
 
         /// <summary>
-        /// The value of the attribute of the most recent mate
+        /// Gets or sets the value of the attribute for the most recent mating.
         /// </summary>
         object StoredMateValue { get; set; }
 
         /// <summary>
-        /// The style for inheritance of attribute
+        /// Gets or sets a value specifying the inheritance style of the attribute.
         /// </summary>
         AttributeInheritanceStyle InheritanceStyle { get; set; }
 
         /// <summary>
-        /// The settings associated with this attribute
+        /// Gets or sets the settings associated with this attribute.
         /// </summary>
         ISetAttribute SetAttributeSettings { get; set; }
 
         /// <summary>
-        /// Creates an attribute of parent type and returns for new offspring
+        /// Creates an attribute of parent type and returns for new offspring.
         /// </summary>
-        /// <returns>A new attribute inherited from parents</returns>
+        /// <returns>A new attribute inherited from parents.</returns>
         object GetInheritedAttribute();
     }
 }
