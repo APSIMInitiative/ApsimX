@@ -1,6 +1,7 @@
 using System;
 using APSIM.Core;
 using Models.Core;
+using Models.Functions;
 using Models.PMF;
 using Models.PMF.Interfaces;
 using Models.PMF.Organs;
@@ -21,6 +22,12 @@ namespace Models.Forestry
     /// In both cases stems leave the forest floor (harvested logs, or standing dead and coarse woody debris), leaves,
     /// branches and fine roots go to residue, and coarse roots are incorporated into soil fresh organic matter in
     /// proportion to the live fine roots in each layer.
+    ///
+    /// Stem mortality is applied at the start of each month, in three steps, each a removal by size:
+    /// 1. The annual MortalityRate, converted to a monthly fraction 1 - (1 - rate)^(1/12), at MortalitySelectivity.
+    /// 2. If the stand density index exceeds MaximumSDI, enough stems to bring it back (at most half), at MortalitySelectivity.
+    /// 3. The annual DroughtMortalityRate, converted to a monthly fraction, at DroughtSelectivity.
+    /// Annual rates are limited to 0-0.5.
     /// </summary>
     [Serializable]
     [ValidParent(ParentType = typeof(Plant))]
@@ -41,6 +48,31 @@ namespace Models.Forestry
         private GenericOrgan Branch;
         private Root FineRoot;
         private GenericOrgan CoarseRoot;
+
+        /// <summary>Annual stem mortality rate (0-1).</summary>
+        [Link(Type = LinkType.Child, ByName = true)]
+        [Units("/y")]
+        private IFunction MortalityRate = null;
+
+        /// <summary>Size selectivity of stem mortality and of removals above MaximumSDI (&gt; 0 smallest trees first).</summary>
+        [Link(Type = LinkType.Child, ByName = true)]
+        [Units("-")]
+        private IFunction MortalitySelectivity = null;
+
+        /// <summary>Maximum stand density index (Reineke, trees/ha at a quadratic mean DBH of 25.4 cm).</summary>
+        [Link(Type = LinkType.Child, ByName = true)]
+        [Units("/ha")]
+        private IFunction MaximumSDI = null;
+
+        /// <summary>Annual drought mortality rate (0-1).</summary>
+        [Link(Type = LinkType.Child, ByName = true)]
+        [Units("/y")]
+        private IFunction DroughtMortalityRate = null;
+
+        /// <summary>Size selectivity of drought mortality.</summary>
+        [Link(Type = LinkType.Child, ByName = true)]
+        [Units("-")]
+        private IFunction DroughtSelectivity = null;
 
         private StemSizeDistribution sizeClass;
         private INutrient nutrient;
@@ -120,6 +152,22 @@ namespace Models.Forestry
             if (organ == null)
                 throw new Exception($"{FullPath}: {plant.Name} has no organ named {name} of type {typeof(T).Name}.");
             return organ;
+        }
+
+        [EventSubscribe("StartOfMonth")]
+        private void OnStartOfMonth(object sender, EventArgs e)
+        {
+            if (!plant.IsAlive || plant.Population <= 0)
+                return;
+            double annual = Math.Min(0.5, Math.Max(0, MortalityRate.Value()));
+            if (annual > 0)
+                DoThinBySize(1 - Math.Pow(1 - annual, 1.0 / 12.0), MortalitySelectivity.Value());
+            double sdi = sizeClass.StandDensityIndex, smax = MaximumSDI.Value();
+            if (sdi > smax && sdi > 0)
+                DoThinBySize(Math.Min(0.5, 1 - smax / sdi), MortalitySelectivity.Value());
+            double drought = Math.Min(0.5, Math.Max(0, DroughtMortalityRate.Value()));
+            if (drought > 1e-6)
+                DoThinBySize(1 - Math.Pow(1 - drought, 1.0 / 12.0), DroughtSelectivity.Value());
         }
 
         private void RemoveStemsAndBiomass(double stemFraction, double biomassFraction)
