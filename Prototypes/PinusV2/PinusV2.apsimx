@@ -163,7 +163,7 @@
             "[Pinus].Stem.WoodDensityOfGrowth*10 as RingWoodDensity",
             "[SurfaceOrganicMatter].Wt/10 as Litter.Wt",
             "[SurfaceOrganicMatter].N/10 as Litter.N",
-            "[TreeThinning].Script.WaterUseDrop as WaterUseDrop"
+            "[Pinus].DroughtMortality.WaterUseDrop as WaterUseDrop"
           ],
           "EventNames": [
             "[Clock].DoReport"
@@ -388,13 +388,13 @@
             {
               "$type": "Models.Functions.ExpressionFunction, Models",
               "Units": "/y",
-              "Expression": "[DroughtMortality].MaximumRate / (1 + exp([DroughtMortality].Steepness * ([DroughtMortality].HalfRateDrop - [TreeThinning].Script.WaterUseDrop))) * min(1, ([Pinus].Stem.SizeClass.StandDensityIndex / ([StemMortality].MaximumSDI * [StemMortality].Onset))^2)",
+              "Expression": "[DroughtMortality].MaximumRate / (1 + exp([DroughtMortality].Steepness * ([DroughtMortality].HalfRateDrop - [DroughtMortality].WaterUseDrop))) * min(1, ([Pinus].Stem.SizeClass.StandDensityIndex / ([StemMortality].MaximumSDI * [StemMortality].Onset))^2)",
               "Name": "DroughtMortality",
               "ResourceName": null,
               "Children": [
                 {
                   "$type": "Models.Memo, Models",
-                  "Text": "DORMANT (MaximumRate = 0): drought-induced mortality, kept ready to switch on but not calibrated. To activate set MaximumRate (literature-based starting value 0.15 /y). Drought is treated as relative: pines grow well on dry sites, but a stand whose canopy, sapwood and roots were built on more water than is now available cannot shed them fast enough (structural overshoot, Jump et al. 2017). The extra water can come from wetter years (McGrath et al. 2001 WA, deaths after two dry winters; BFG F 1985-87 after wet 1983-84) or from a bank of stored soil water that runs out (first-rotation E. globulus grew well for 5-8 years on stored water, then died once it was exhausted, while slower second-rotation stands without the bank did not; White and Mendham). WaterUseDrop (TreeThinning script, reported as [TreeThinning].Script.WaterUseDrop) = max(0, 1 - recent / reference running mean of FineRoot water uptake), recent over RecentPeriod days and reference over ReferencePeriod days (the water use the canopy was built on). Uptake covers rain, irrigation and stored soil water, so it sees both a rainfall drop and an exhausted soil-water bank; rainfall alone misses the bank, and the water stress factor Fw has no memory because the model canopy adjusts to water within months. The index is only as good as the simulated soil water: rooting depth and PAWC must be right (Marano et al.). Annual rate = MaximumRate / (1 + exp(Steepness x (HalfRateDrop - WaterUseDrop))) x min(1, (SDI / (MaximumSDI x Onset))^2): steep logistic (Hammond et al. 2019) amplified by stand density (McGrath basal-area threshold; Stone et al. 2012 NSW, unthinned stands 9-15x more deaths), applied monthly after competition mortality with weak small-tree selectivity (Selectivity, vs 1.83 for self-thinning; McGrath suppressed trees died at about twice the rate of dominants). Typical magnitudes: most events kill 1-5% of trees, about 10% of affected area over 15% (Carnegie et al. 2022). Indicative index values in the validation runs (365 d vs 1825 d): BFG 1985-88 C 0.09, F 0.10, irrigated 0; site maxima 0.13-0.27. HalfRateDrop 0.35 and Steepness 20 are placeholders. Not calibrated: the only drought-mortality case in the validation data is one plot (BFG F, 13.7% of stems 1984-88 vs C 2.7%), and no model water index separates it from C; calibrate against radiata drought-mortality plot data (e.g. McGrath WA 1986-88, with rainfall and soil depth) before use. Prototypes 2026-11-13: duration of low Fw stayed inactive even under a 50% rain cut; a rainfall-only drop index (recent vs 5-yr rain) at MaximumRate 0.15 killed 4-13% at sites with no recorded drought deaths (FSA, FPQ, HQP321R1).",
+                  "Text": "DORMANT (MaximumRate = 0): drought-induced mortality, kept ready to switch on but not calibrated. To activate set MaximumRate (literature-based starting value 0.15 /y). Drought is treated as relative: pines grow well on dry sites, but a stand whose canopy, sapwood and roots were built on more water than is now available cannot shed them fast enough (structural overshoot, Jump et al. 2017). The extra water can come from wetter years (McGrath et al. 2001 WA, deaths after two dry winters; BFG F 1985-87 after wet 1983-84) or from a bank of stored soil water that runs out (first-rotation E. globulus grew well for 5-8 years on stored water, then died once it was exhausted, while slower second-rotation stands without the bank did not; White and Mendham). WaterUseDrop (child function, [Pinus].DroughtMortality.WaterUseDrop) = max(0, 1 - RecentWaterUse / ReferenceWaterUse), moving averages of FineRoot water uptake from emergence, recent over 365 days and reference over 1825 days; 0 in the first year or when reference use is below 0.1 mm/d (the water use the canopy was built on). Uptake covers rain, irrigation and stored soil water, so it sees both a rainfall drop and an exhausted soil-water bank; rainfall alone misses the bank, and the water stress factor Fw has no memory because the model canopy adjusts to water within months. The index is only as good as the simulated soil water: rooting depth and PAWC must be right (Marano et al.). Annual rate = MaximumRate / (1 + exp(Steepness x (HalfRateDrop - WaterUseDrop))) x min(1, (SDI / (MaximumSDI x Onset))^2): steep logistic (Hammond et al. 2019) amplified by stand density (McGrath basal-area threshold; Stone et al. 2012 NSW, unthinned stands 9-15x more deaths), applied monthly after competition mortality with weak small-tree selectivity (Selectivity, vs 1.83 for self-thinning; McGrath suppressed trees died at about twice the rate of dominants). Typical magnitudes: most events kill 1-5% of trees, about 10% of affected area over 15% (Carnegie et al. 2022). Indicative index values in the validation runs (365 d vs 1825 d): BFG 1985-88 C 0.09, F 0.10, irrigated 0; site maxima 0.13-0.27. HalfRateDrop 0.35 and Steepness 20 are placeholders. Not calibrated: the only drought-mortality case in the validation data is one plot (BFG F, 13.7% of stems 1984-88 vs C 2.7%), and no model water index separates it from C; calibrate against radiata drought-mortality plot data (e.g. McGrath WA 1986-88, with rainfall and soil depth) before use. Prototypes 2026-11-13: duration of low Fw stayed inactive even under a 50% rain cut; a rainfall-only drop index (recent vs 5-yr rain) at MaximumRate 0.15 killed 4-13% at sites with no recorded drought deaths (FSA, FPQ, HQP321R1).",
                   "Name": "Memo",
                   "ResourceName": null,
                   "Children": [],
@@ -432,22 +432,127 @@
                   "ReadOnly": false
                 },
                 {
-                  "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 365.0,
-                  "Units": "d",
-                  "Name": "RecentPeriod",
+                  "$type": "Models.Functions.MovingAverageFunction, Models",
+                  "NumberOfDays": 365,
+                  "StageToStartMovingAverage": "Emergence",
+                  "Name": "RecentWaterUse",
                   "ResourceName": null,
-                  "Children": [],
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.ExpressionFunction, Models",
+                      "Expression": "abs([Pinus].FineRoot.WaterUptake)",
+                      "Name": "WaterUptake",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
                   "Enabled": true,
                   "ReadOnly": false
                 },
                 {
-                  "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 1825.0,
-                  "Units": "d",
-                  "Name": "ReferencePeriod",
+                  "$type": "Models.Functions.MovingAverageFunction, Models",
+                  "NumberOfDays": 1825,
+                  "StageToStartMovingAverage": "Emergence",
+                  "Name": "ReferenceWaterUse",
                   "ResourceName": null,
-                  "Children": [],
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.ExpressionFunction, Models",
+                      "Expression": "abs([Pinus].FineRoot.WaterUptake)",
+                      "Name": "WaterUptake",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.LessThanFunction, Models",
+                  "Name": "WaterUseDrop",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Pinus].DaysAfterSowing",
+                      "Name": "DaysAfterSowing",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 366.0,
+                      "Units": null,
+                      "Name": "FirstYear",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.0,
+                      "Units": null,
+                      "Name": "NotYet",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.LessThanFunction, Models",
+                      "Name": "Drop",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Pinus].DroughtMortality.ReferenceWaterUse",
+                          "Name": "Reference",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.1,
+                          "Units": null,
+                          "Name": "MinimumUse",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.0,
+                          "Units": null,
+                          "Name": "NoUse",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.ExpressionFunction, Models",
+                          "Expression": "max(0, 1 - [Pinus].DroughtMortality.RecentWaterUse / max(0.1, [Pinus].DroughtMortality.ReferenceWaterUse))",
+                          "Name": "RelativeDrop",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
                   "Enabled": true,
                   "ReadOnly": false
                 },
@@ -3300,13 +3405,13 @@
                     {
                       "$type": "Models.Functions.ExpressionFunction, Models",
                       "Units": null,
-                      "Expression": "max(0.3, 1 - [Pinus].Leaf.LeafResidenceTime.DroughtEffect.Sensitivity * (1 - [TreeThinning].Script.SeasonalFw))",
+                      "Expression": "max(0.3, 1 - [Pinus].Leaf.LeafResidenceTime.DroughtEffect.Sensitivity * (1 - [Pinus].Leaf.LeafResidenceTime.DroughtEffect.SeasonalFw))",
                       "Name": "DroughtEffect",
                       "ResourceName": null,
                       "Children": [
                         {
                           "$type": "Models.Memo, Models",
-                          "Text": "DORMANT (Sensitivity = 0): seasonal drought shortens needle retention. Residence time is multiplied by max(0.3, 1 - Sensitivity x (1 - SeasonalFw)), where SeasonalFw is a running mean (TimeConstant days) of Leaf.Fw kept in the TreeThinning script ([TreeThinning].Script.SeasonalFw). Because PerennialLeaf senesces every cohort older than the current residence time each day, a dry season sheds the oldest needle cohorts. Basis: John McGrath (pers. comm. 2026-11) - radiata needles in WA (Mediterranean summer drought) rarely last beyond 2 seasons, versus 3-4 seasons in eastern Australia. Prototype 2026-11-14 (radiata only, base residence times scaled up to compensate): Sensitivity 0.2-0.5 narrowed the BFG irrigated vs rainfed LAI contrast in the right direction (irrigated I bias -7.7% -> -3.8%, ILP -13.5% -> -10.5%), but cut growth at the dry radiata sites where volume is already under-predicted (FSA703A -12.5% -> -19%, Tower Hill Volub -2% -> -7.5%), mean NSE 0.839 -> 0.830. Applying it to southern pines (with scaled residence times) inflated IMPAC LAI (+25% -> +55%). To activate: set Sensitivity (~0.2-0.3) and lengthen HeightBased residence times (~x1.15-1.25) for radiata; test against WA needle retention data (McGrath) and re-tune dry-site productivity.",
+                          "Text": "DORMANT (Sensitivity = 0): seasonal drought shortens needle retention. Residence time is multiplied by max(0.3, 1 - Sensitivity x (1 - SeasonalFw)), where SeasonalFw is a 45-day moving average of Leaf.Fw (child MovingAverageFunction SeasonalFw, from emergence). Because PerennialLeaf senesces every cohort older than the current residence time each day, a dry season sheds the oldest needle cohorts. Basis: John McGrath (pers. comm. 2026-11) - radiata needles in WA (Mediterranean summer drought) rarely last beyond 2 seasons, versus 3-4 seasons in eastern Australia. Prototype 2026-11-14 (radiata only, base residence times scaled up to compensate): Sensitivity 0.2-0.5 narrowed the BFG irrigated vs rainfed LAI contrast in the right direction (irrigated I bias -7.7% -> -3.8%, ILP -13.5% -> -10.5%), but cut growth at the dry radiata sites where volume is already under-predicted (FSA703A -12.5% -> -19%, Tower Hill Volub -2% -> -7.5%), mean NSE 0.839 -> 0.830. Applying it to southern pines (with scaled residence times) inflated IMPAC LAI (+25% -> +55%). To activate: set Sensitivity (~0.2-0.3) and lengthen HeightBased residence times (~x1.15-1.25) for radiata; test against WA needle retention data (McGrath) and re-tune dry-site productivity.",
                           "Name": "Memo",
                           "ResourceName": null,
                           "Children": [],
@@ -3324,12 +3429,22 @@
                           "ReadOnly": false
                         },
                         {
-                          "$type": "Models.Functions.Constant, Models",
-                          "FixedValue": 45.0,
-                          "Units": "d",
-                          "Name": "TimeConstant",
+                          "$type": "Models.Functions.MovingAverageFunction, Models",
+                          "NumberOfDays": 45,
+                          "StageToStartMovingAverage": "Emergence",
+                          "Name": "SeasonalFw",
                           "ResourceName": null,
-                          "Children": [],
+                          "Children": [
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Expression": "max(0, min(1, [Pinus].Leaf.Fw))",
+                              "Name": "Fw",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
                           "Enabled": true,
                           "ReadOnly": false
                         }
@@ -7685,43 +7800,6 @@
             "            var field = typeof(Models.Soils.Nutrients.OrganicFlow).GetField(\"co2Efficiency\", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);",
             "            field.SetValue(flow, new Models.Functions.Constant() { FixedValue = FloorCO2Efficiency });",
             "            flow.Initialise(Structure.Find<Models.Soils.IPhysical>(relativeTo: this).Thickness.Length);",
-            "        }",
-            "",
-            "        [Link(Type = LinkType.Path, Path = \"[Pinus].Leaf.LeafResidenceTime.DroughtEffect.TimeConstant\")]",
-            "        private IFunction SeasonalFwTimeConstant;",
-            "        [Link(Type = LinkType.Path, Path = \"[Pinus].Leaf\")]",
-            "        private Models.PMF.Organs.PerennialLeaf SeasonalLeaf;",
-            "",
-            "        /// <summary>Running mean of the leaf water stress factor (time constant TimeConstant days); drives the (dormant) drought shortening of needle residence time.</summary>",
-            "        public double SeasonalFw { get; private set; } = 1;",
-            "",
-            "        [EventSubscribe(\"EndOfDay\")]",
-            "        private void OnEndOfDaySeasonalFw(object sender, EventArgs e)",
-            "        {",
-            "            double fw = Pinus.IsAlive && SeasonalLeaf.LAI > 0 ? Math.Max(0, Math.Min(1, SeasonalLeaf.Fw)) : 1;",
-            "            SeasonalFw += (fw - SeasonalFw) / Math.Max(1, SeasonalFwTimeConstant.Value());",
-            "        }",
-            "        [Link(Type = LinkType.Path, Path = \"[Pinus].DroughtMortality.RecentPeriod\")]",
-            "        private IFunction RecentPeriod;",
-            "        [Link(Type = LinkType.Path, Path = \"[Pinus].DroughtMortality.ReferencePeriod\")]",
-            "        private IFunction ReferencePeriod;",
-            "        [Link(Type = LinkType.Path, Path = \"[Pinus].FineRoot\")]",
-            "        private Models.PMF.Organs.Root FineRoot;",
-            "",
-            "        private double recentUse, referenceUse;",
-            "        private int useDays;",
-            "",
-            "        /// <summary>Relative drop in water use (0-1): 1 - recent / reference running mean of daily FineRoot water uptake. Drives [Pinus].DroughtMortality.</summary>",
-            "        public double WaterUseDrop { get; private set; }",
-            "",
-            "        [EventSubscribe(\"EndOfDay\")]",
-            "        private void OnEndOfDayWaterUse(object sender, EventArgs e)",
-            "        {",
-            "            double use = Pinus.IsAlive ? Math.Abs(FineRoot.WaterUptake) : 0;",
-            "            useDays++;",
-            "            recentUse += (use - recentUse) / Math.Min(Math.Max(1, RecentPeriod.Value()), useDays);",
-            "            referenceUse += (use - referenceUse) / Math.Min(Math.Max(1, ReferencePeriod.Value()), useDays);",
-            "            WaterUseDrop = useDays > 365 && referenceUse > 0.1 ? Math.Max(0, 1 - recentUse / referenceUse) : 0;",
             "        }",
             "",
             "        [Link(Type = LinkType.Path, Path = \"[Pinus].Thinning\")]",
