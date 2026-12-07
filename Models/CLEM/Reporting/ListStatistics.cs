@@ -1,46 +1,45 @@
-﻿using System;
+using System;
 
 namespace Models.CLEM.Reporting
 {
     /// <summary>
-    /// Summary statistics of a list
-    /// Used with ReportRuminantAttributeSummary
+    /// Represents summary statistics of a list used with <see cref="ReportRuminantAttributeSummary"/>.
     /// </summary>
     [Serializable]
     public class ListStatistics
     {
         /// <summary>
-        /// Average of list
+        /// Gets or sets the average of list.
         /// </summary>
         public double Average { get; set; }
 
         /// <summary>
-        /// Standard deviation
+        /// Gets or sets the standard deviation.
         /// </summary>
         public double StandardDeviation { get; set; }
 
         /// <summary>
-        /// Average of list
+        /// Gets or sets the average of the mate in list.
         /// </summary>
         public double AverageMate { get; set; }
 
         /// <summary>
-        /// Standard deviation
+        /// Gets or sets the standard deviation.
         /// </summary>
         public double StandardDeviationMate { get; set; }
 
         /// <summary>
-        /// number of individuals with attribute
+        /// Gets or sets the number of individuals with attribute.
         /// </summary>
         public int Count { get; set; }
 
         /// <summary>
-        /// number of individuals
+        /// Gets or sets the total number of individuals.
         /// </summary>
         public int Total { get; set; }
 
         /// <summary>
-        /// number of individuals with Mate value
+        /// Gets or sets the number of individuals with Mate value.
         /// </summary>
         public int TotalMate { get; set; }
 

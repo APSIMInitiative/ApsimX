@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
@@ -10,8 +10,8 @@ using System.Linq;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Activity to arrange payment of hired labour at start of CLEM timestep
-    /// Labour can be limited by shortfall
+    /// <summary>
+    /// Represents performs payment for all hired labour undertaken.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -24,19 +24,27 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Labour/PayHiredLabour.htm")]
     public class LabourActivityPayHired : CLEMActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>clock</c> value.</summary>
         [Link]
         private readonly IClock clock = null;
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip;
+        
+        /// <summary>Text value used for task.</summary>
         private string task = "";
+        
+        /// <summary>Cached value used for labour.</summary>
         private Labour labour;
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="LabourActivityPayHired"/> class.
         /// </summary>
         public LabourActivityPayHired()
         {
-            // activity is performed in CLEMStartOfTimestep not default CLEMGetResources
             this.AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
@@ -61,7 +69,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler to allow us to initialise</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -70,7 +78,7 @@ namespace Models.CLEM.Activities
             labour = Resources.FindResourceGroup<Labour>();
         }
 
-        /// <summary>An event handler to allow us to organise payment at start of timestep.</summary>
+        /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMStartOfTimeStep")]
@@ -81,7 +89,7 @@ namespace Models.CLEM.Activities
             ManageActivityResourcesAndTasks("labour available");
         }
 
-        /// <summary>An event handler to allow us to organise payment at start of timestep.</summary>
+        /// <summary>An event handler responding to <c>CLEMHerdSummary</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMHerdSummary")]
@@ -157,10 +165,10 @@ namespace Models.CLEM.Activities
 
         #region validation
         /// <summary>
-        /// Validate model
+        /// Provides custom validation for the component.
         /// </summary>
-        /// <param name="validationContext"></param>
-        /// <returns></returns>
+        /// <param name="validationContext">The validation context.</param>
+        /// <returns>A list of validation results.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             var results = new List<ValidationResult>();
@@ -193,3 +201,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

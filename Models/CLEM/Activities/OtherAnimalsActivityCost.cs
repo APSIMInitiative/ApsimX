@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.Core.Attributes;
 using Models.Core;
 using System;
@@ -10,8 +10,9 @@ using Models.CLEM.Groupings;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Other animals task activity</summary>
-    /// <summary>This activity allows labour and costs to be applied to selected other animals</summary>
+    /// <summary>
+    /// Represents performs allocation of labour and costs associated with other animals.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -23,8 +24,11 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/OtherAnimals/OtherAnimalsActivityCost.htm")]
     public class OtherAnimalsActivityCost : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Number to do.</summary>
         private int numberToDo = 0;
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<OtherAnimalsGroup> filterGroups;
+        /// <summary>Cached value used for other animals.</summary>
         private OtherAnimals otherAnimals;
 
         /// <inheritdoc/>
@@ -49,7 +53,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]

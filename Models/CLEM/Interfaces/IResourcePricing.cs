@@ -1,65 +1,64 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 using Models.Core;
 using System;
 
 namespace Models.CLEM.Interfaces
 {
     /// <summary>
-    /// An interface to interact with resource pricing
+    /// Defines a contract for resource pricing components.
     /// </summary>
     public interface IResourcePricing
     {
         /// <summary>
-        /// Purchase or sale pricing style
+        /// Gets or sets a value specifying the purchase or sale pricing style.
         /// </summary>
         PurchaseOrSalePricingStyleType PurchaseOrSale { get; set; }
 
         /// <summary>
-        /// Previous price
+        /// Gets or sets the previous price.
         /// </summary>
         double PreviousPrice { get; set; }
 
         /// <summary>
-        /// Current price
+        /// Gets the current price.
         /// </summary>
         double CurrentPrice { get; }
 
         /// <summary>
-        /// A method to set the current price
+        /// Sets the current price.
         /// </summary>
-        /// <param name="amount">New price</param>
-        /// <param name="model">Modifying model</param>
+        /// <param name="amount">New price.</param>
+        /// <param name="model">Modifying model.</param>
         void SetPrice(double amount, IModel model);
 
         /// <summary>
-        /// Resource
+        /// Gets the resource.
         /// </summary>
         IResourceType Resource { get; }
 
         /// <summary>
-        /// Name of model
+        /// Gets or sets the component name.
         /// </summary>
         string Name { get; set; }
 
         /// <summary>
-        /// Full name of model
+        /// Gets the full component name with parent.
         /// </summary>
         string NameWithParent { get; }
-
     }
 
     /// <summary>
-    /// An interface to interact with resource pricing
+    /// Defines a contract for components that report resource price changes.
     /// </summary>
     public interface IReportPricingChange
     {
         /// <summary>
-        /// Price changed event handler
+        /// Price changed event handler.
         /// </summary>
         event EventHandler PriceChangeOccurred;
 
         /// <summary>
-        /// Last price change details
+        /// Gets or sets the last price change details.
         /// </summary>
         ResourcePriceChangeDetails LastPriceChange { get; set; }
     }

@@ -1,29 +1,29 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 
 namespace Models.CLEM.Interfaces
 {
     /// <summary>
-    /// Interface for a class able to report on action performed when resources available are insufficient
+    /// Defines a contract for activities that report partial-resource actions.
     /// </summary>
     public interface IReportPartialResourceAction
     {
         /// <summary>
-        /// Action to perform when Insufficient resources available action
+        /// Gets or sets a value specifying the action to perform when resources are insufficient.
         /// </summary>
         public OnPartialResourcesAvailableActionTypes OnPartialResourcesAvailableAction { get; set; }
 
         /// <summary>
-        /// Indicates if the activity supports partial resources actions
+        /// Gets a value indicating whether the activity supports partial resource actions.
         /// </summary>
         public bool AllowsPartialResourcesAvailable { get; }
 
         /// <summary>
-        /// Current status of this activity component
+        /// Gets or sets a value specifying the current status of this activity component.
         /// </summary>
         public ActivityStatus Status { get; set; }
 
         /// <summary>
-        /// Additional message relating to current status of this activity component
+        /// Gets the additional message relating to the current status of this activity component.
         /// </summary>
         public string StatusMessage { get; }
     }
