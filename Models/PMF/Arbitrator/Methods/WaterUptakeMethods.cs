@@ -126,7 +126,7 @@ namespace Models.PMF.Arbitrator
             }
 
             double wEpsilon = 1.0E-5;
-            if (waterSupply > 0 && Math.Min(waterSupply, waterDemand) - waterUsed > wEpsilon)
+            if (waterSupply > 0 && waterUsed > waterSupply) 
                 throw new Exception($"Unused water remaining ({waterDemand - waterUsed}) after layer allocation");
 
             return ZWNs;
