@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Core;
 
 /// <summary>
-/// Descriptive summary for CLEM Market component
+/// Represents descriptive summary for CLEM Market component.
 /// </summary>
 public class MarketSummary : DescriptiveSummaryProviderBase<Market>
 {

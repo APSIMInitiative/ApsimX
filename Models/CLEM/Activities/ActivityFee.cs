@@ -26,9 +26,10 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class ActivityFee : CLEMActivityBase, IActivityCompanionModel
     {
-        /// <summary>Represents the <c>resources</c> value.</summary>
+        /// <summary>Represents the <c>ResourcesHolder</c> component.</summary>
         [Link]
         private readonly ResourcesHolder resources = null;
+
         /// <summary>Cached value used for resource request.</summary>
         private ResourceRequest resourceRequest;
 

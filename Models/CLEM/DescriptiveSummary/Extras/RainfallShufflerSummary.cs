@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,12 +9,12 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Extras;
 
 /// <summary>
-/// Descriptive summary provider for the Rainfall Shuffler
+/// Represents descriptive summary provider for the Rainfall Shuffler.
 /// </summary>
 public class RainfallShufflerSummary : DescriptiveSummaryProviderBase<RainfallShuffler>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="RainfallShufflerSummary"/> class with the specified parameters.
     /// </summary>
     public RainfallShufflerSummary()
     {

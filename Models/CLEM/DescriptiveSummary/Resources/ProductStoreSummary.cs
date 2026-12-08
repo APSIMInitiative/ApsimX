@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for OtherAnimals resource
+/// Represents descriptive summary provider for OtherAnimals resource.
 /// </summary>
 public class ProductStoreSummary : DescriptiveSummaryProviderBase<ProductStore>
 {

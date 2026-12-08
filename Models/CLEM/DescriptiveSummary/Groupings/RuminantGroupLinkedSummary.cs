@@ -1,4 +1,4 @@
-﻿using BruTile.Wms;
+using BruTile.Wms;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Groupings;
 using Models.Core;
@@ -12,12 +12,12 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Groupings;
 
 /// <summary>
-/// Descriptive summary provider for the Ruminant Group filter
+/// Represents descriptive summary provider for the Ruminant Group filter.
 /// </summary>
 public class RuminantGroupLinkedSummary : GroupSummaryBase<RuminantGroupLinked>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="RuminantGroupLinkedSummary"/> class with the specified parameters.
     /// </summary>
     public RuminantGroupLinkedSummary()
     {

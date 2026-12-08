@@ -3,7 +3,7 @@ using Models.CLEM.Resources;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for WaterType (sub-resource)
+/// Represents descriptive summary provider for WaterType (sub-resource).
 /// </summary>
 public class WaterTypeSummary : DescriptiveSummaryProviderBase<WaterType>
 {

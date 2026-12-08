@@ -6,7 +6,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Ruminant Activity Breed
+/// Represents descriptive summary provider for Ruminant Activity Breed.
 /// </summary>
 public class RuminantActivityBreedSummary : RuminantActivitySummaryBase<RuminantActivityBreed>
 {

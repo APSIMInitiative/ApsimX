@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.Core;
 using System;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Pasture Activity Burn 
+/// Represents descriptive summary provider for Pasture Activity Burn.
 /// </summary>
 public class PastureActivityBurnSummary : DescriptiveSummaryProviderBase<PastureActivityBurn>
 {
@@ -26,6 +26,9 @@ public class PastureActivityBurnSummary : DescriptiveSummaryProviderBase<Pasture
         ReportEmission("NitrousOxide", ModelTyped.NitrousOxideStoreName);
     }
 
+    /// <summary>Provides the <c>ReportEmission</c> operation.</summary>
+    /// <param name="gasName">The gasName.</param>
+    /// <param name="storeName">The storeName.</param>
     private void ReportEmission(string gasName, string storeName)
     {
         string store;

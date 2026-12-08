@@ -5,12 +5,12 @@ using System.IO;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for SetAttributeWithParent
+/// Represents descriptive summary provider for SetAttributeWithParent.
 /// </summary>
 public class SetAttributeWithValueSummary : DescriptiveSummaryProviderBase<SetAttributeWithValue>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="SetAttributeWithValueSummary"/> class with the specified parameters.
     /// </summary>
     public SetAttributeWithValueSummary()
     {

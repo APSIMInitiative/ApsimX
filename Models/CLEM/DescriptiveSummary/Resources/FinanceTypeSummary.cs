@@ -1,9 +1,9 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for the Finances Resource
+/// Represents descriptive summary provider for the Finances Resource.
 /// </summary>
 public class FinanceTypeSummary : DescriptiveSummaryProviderBase<FinanceType>
 {

@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Groupings;
+using Models.CLEM.Groupings;
 using Models.CLEM.Resources;
 using Models.Core;
 using System;
@@ -10,12 +10,12 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for AnimalPricing
+/// Represents descriptive summary provider for AnimalPricing.
 /// </summary>
 public class LabourAvailabilityListSummary : DescriptiveSummaryProviderBase<LabourAvailabilityList>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="LabourAvailabilityListSummary"/> class.
     /// </summary>
     public LabourAvailabilityListSummary()
     {

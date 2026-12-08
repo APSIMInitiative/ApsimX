@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Resources;
 using System;
 using System.IO;
@@ -7,7 +7,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Finnance Activity Calculate Interest
+/// Represents descriptive summary provider for Finnance Activity Calculate Interest.
 /// </summary>
 public class FinanceActivityCalculateInterestSummary : DescriptiveSummaryProviderBase<FinanceActivityCalculateInterest>
 {

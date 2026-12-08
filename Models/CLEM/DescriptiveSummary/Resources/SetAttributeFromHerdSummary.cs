@@ -3,12 +3,12 @@ using Models.CLEM.Resources;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for SetAttributeFromHerd
+/// Represents descriptive summary provider for SetAttributeFromHerd.
 /// </summary>
 public class SetAttributeFromHerdSummary : DescriptiveSummaryProviderBase<SetAttributeFromHerd>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="SetAttributeFromHerdSummary"/> class with the specified parameters.
     /// </summary>
     public SetAttributeFromHerdSummary()
     {

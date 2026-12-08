@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Resources;
 using Models.Core;
 using System;
@@ -11,12 +11,12 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Extras;
 
 /// <summary>
-/// Descriptive summary provider for transmutation
+/// Represents descriptive summary provider for transmutation.
 /// </summary>
 public class TransmuteRuminantSummary : DescriptiveSummaryProviderBase<TransmuteRuminant>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="TransmuteRuminantSummary"/> class with the specified parameters.
     /// </summary>
     public TransmuteRuminantSummary()
     {

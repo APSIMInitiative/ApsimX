@@ -1,4 +1,4 @@
-﻿using Models.CLEM;
+using Models.CLEM;
 using Models.CLEM.Activities;
 using Models.CLEM.DescriptiveSummary;
 using Models.CLEM.Groupings;
@@ -10,12 +10,12 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Groupings;
 
 /// <summary>
-/// Descriptive summary provider for the Labour Feed Group filter
+/// Represents descriptive summary provider for the Labour Feed Group filter.
 /// </summary>
 public class LabourFeedGroupSummary : GroupSummaryBase<LabourFeedGroup>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="LabourFeedGroupSummary"/> class.
     /// </summary>
     public LabourFeedGroupSummary()
     {
