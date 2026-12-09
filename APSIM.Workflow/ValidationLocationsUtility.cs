@@ -69,8 +69,7 @@ namespace APSIM.Workflow
                     {
                         if (apsimxFile.Contains(location))
                         {
-                            int locationFolderIndex = apsimxFile.IndexOf(location);
-                            validation_directories.Add("/" + apsimxFile.Substring(locationFolderIndex)); // for linux compatibility
+                            validation_directories.Add(apsimxFile); 
                         }
                         else
                         {
@@ -81,7 +80,7 @@ namespace APSIM.Workflow
             }
 
             List<(string,string)> pathsAndScopes = new List<(string,string)>();
-            foreach(string file in VALIDATION_LOCATIONS)
+            foreach(string file in validation_directories)
             {
                 Simulations root = FileFormat.ReadFromFile<Simulations>(file).Model as Simulations;
                 IEnumerable<Experiment> experiments = root.Node.FindChildren<Experiment>(recurse:true);
@@ -91,6 +90,7 @@ namespace APSIM.Workflow
                 foreach(Simulation sim in sims)
                     if (sim.Parent is not Experiment)
                         pathsAndScopes.Add((file,sim.FullPath));
+                Console.WriteLine(file);
             }
             return pathsAndScopes;
         }
