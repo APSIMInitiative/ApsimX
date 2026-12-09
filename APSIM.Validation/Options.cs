@@ -1,4 +1,4 @@
-namespace APSIM.Workflow;
+namespace APSIM.Validation;
 
 /// <summary>
 /// Settings shared by the payload, input and WorkFlo file utilities.
@@ -10,7 +10,7 @@ public class Options
     public string PullRequest { get; set; } = "";
 
     /// <summary>Gets or sets the commit SHA to use for the workflow.</summary>
-    public string Committ { get; set; } = "";
+    public string Commit { get; set; } = "";
 
     /// <summary>Gets or sets the GitHub username of the pull request author.</summary>
     public string Author { get; set; } = "";

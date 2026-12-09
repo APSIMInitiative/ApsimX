@@ -5,7 +5,7 @@ using System;
 using System.Globalization;
 using System.IO;
 
-namespace APSIM.Workflow
+namespace APSIM.Validation
 {
     
     /// <summary>

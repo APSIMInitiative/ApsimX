@@ -63,12 +63,12 @@ function run_validation {
 # Notify the A.V.A server that the job is complete.
 # A job here is a single APSIM file which will be a single experiment.
 function notify_job_complete {
-  # Runs APSIM.Workflow from the apsimplusr container to post the result to A.V.A.
+  # Runs APSIM.Validation from the apsimplusr container to post the result to A.V.A.
   # A failed notification must not change the job's exit code.
   local job_time
   job_time=$(printf '%.1f' "$elapsed")
   local log_file=/wd/$stdout_file
-  sudo docker run --rm -v $PWD/ApsimX:/wd -w=/wd --entrypoint dotnet $apsimng_image bin/Release/net10.0/APSIM.Workflow.dll \
+  sudo docker run --rm -v $PWD/ApsimX:/wd -w=/wd --entrypoint dotnet $apsimng_image bin/Release/net10.0/APSIM.Validation.dll \
   job-complete \
   --pr-number "$PR_NUMBER" \
   --full-commit-hash "$FULL_COMMIT_HASH" \

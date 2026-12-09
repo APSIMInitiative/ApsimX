@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace APSIM.Workflow.Utilities;
+namespace APSIM.Validation.Utilities;
 
 /// <summary>
 /// APSIM Validation Apparatus (A.V.A) Utility.

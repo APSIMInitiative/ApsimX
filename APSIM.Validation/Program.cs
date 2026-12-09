@@ -9,10 +9,10 @@ using ZstdSharp;
 using System.Linq;
 using System;
 
-namespace APSIM.Workflow;
+namespace APSIM.Validation;
 
 /// <summary>
-/// Main program class for the APSIM.Workflow application.
+/// Main program class for the APSIM.Validation application.
 /// </summary>
 public class Program
 {
@@ -24,7 +24,7 @@ public class Program
 
     private static ILogger<Program> logger;
 
-    /// <summary> Main entry point for APSIM.WorkFlow</summary>
+    /// <summary> Main entry point for APSIM.Validation</summary>
     /// <param name="args">command line arguments</param>
     public static int Main(string[] args)
     {
@@ -86,7 +86,7 @@ public class Program
 
     private static string PackageFiles()
     {
-        string applications="APSIM.Workflow/Applications/";
+        string applications="APSIM.Validation/Applications/";
         string examples="ApsimX/Examples/";
         string prototypes="ApsimX/Prototypes/";
         string tests="ApsimX/Tests/";

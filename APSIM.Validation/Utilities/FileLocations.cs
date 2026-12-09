@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using APSIM.Shared.Utilities;
 
-namespace APSIM.Workflow.Utilities
+namespace APSIM.Validation.Utilities
 {
     /// <summary>
     /// A utility class for working with validation locations.
