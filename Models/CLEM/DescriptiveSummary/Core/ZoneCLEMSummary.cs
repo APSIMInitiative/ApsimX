@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
 using System;
@@ -10,12 +10,12 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Core;
 
 /// <summary>
-/// Descriptive summary for the main CLEM component
+/// Represents descriptive summary for the main CLEM component.
 /// </summary>
 public class ZoneCLEMSummary : DescriptiveSummaryProviderBase<ZoneCLEM>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="ZoneCLEMSummary"/> class.
     /// </summary>
     public ZoneCLEMSummary()
     {

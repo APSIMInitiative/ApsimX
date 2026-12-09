@@ -1,32 +1,32 @@
-﻿using System;
+using System;
 
 namespace Models.CLEM.Interfaces
 {
     /// <summary>
-    /// Event timer interface
+    /// Defines a contract for activity timer components that determine whether an activity is performed.
     /// </summary>
     public interface IActivityTimer
     {
         /// <summary>
-        /// Method to determine whether the activity is due
+        /// Gets a value indicating whether the activity is due in the current time step.
         /// </summary>
-        /// <returns>Whether the activity is due in the current month</returns>
         bool ActivityDue { get; }
 
         /// <summary>
-        /// Method to determine whether the activity is due based on a specified date
+        /// Provides a value indicating whether the activity is due for a specified date.
         /// </summary>
-        /// <returns>Whether the activity is due based on the specified start and end date of a time-step</returns>
+        /// <param name="date">The date to assess.</param>
+        /// <returns>True if the activity is due for the date, otherwise false.</returns>
         bool Check(DateTime date);
 
         /// <summary>
-        /// Timer due and performed trigger
+        /// Handles the activity performed trigger.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">The event data.</param>
         void OnActivityPerformed(EventArgs e);
 
         /// <summary>
-        /// A status message to provide with this performed item
+        /// Gets or sets a status message for this performed timer.
         /// </summary>
         string StatusMessage { get; set; }
     }

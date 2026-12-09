@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -12,12 +12,12 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Extras;
 
 /// <summary>
-/// Descriptive summary provider for transmutation
+/// Represents descriptive summary provider for transmutation.
 /// </summary>
 public class TransmutationSummary: DescriptiveSummaryProviderBase<Transmutation>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="TransmutationSummary"/> class.
     /// </summary>
     public TransmutationSummary()
     {

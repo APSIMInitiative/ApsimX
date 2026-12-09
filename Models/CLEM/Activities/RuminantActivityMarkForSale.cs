@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Groupings;
+using Models.CLEM.Groupings;
 using Models.CLEM.Resources;
 using Models.CLEM.Interfaces;
 using Models.Core;
@@ -10,8 +10,9 @@ using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Mark specified individual ruminants for sale.</summary>
-    /// <summary>This activity is in addition to those identified in RuminantActivityManage</summary>
+    /// <summary>
+    /// Represents performs marking of ruminants for sale.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -26,13 +27,20 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantActivityMarkForSale: CLEMRuminantActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups;
 
         /// <summary>
-        /// Sale flag to use
+        /// Gets or sets a value specifying the value indicating the sale reason.
         /// </summary>
         [Description("Sale reason to apply")]
         [System.ComponentModel.DefaultValueAttribute("MarkedSale")]
@@ -41,28 +49,26 @@ namespace Models.CLEM.Activities
         public HerdChangeReason SaleFlagToUse { get; set; }
 
         /// <summary>
-        /// Overwrite any currently recorded sale flag
+        /// Gets or sets a value specifying whether a value to indicate whether any current sale flag should be overwritten.
         /// </summary>
         [Description("Overwrite existing sale flag")]
         [System.ComponentModel.DefaultValueAttribute(false)]
         public bool OverwriteFlag { get; set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityMarkForSale"/> class with the specified parameters.
         /// </summary>
         public RuminantActivityMarkForSale()
         {
-            // activity is performed in ManageAnimals
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
         private void OnCLEMInitialiseActivity(object sender, EventArgs e)
         {
-            // get all ui tree herd filters that relate to this activity
             this.InitialiseHerd(false, true);
             filterGroups = GetCompanionModelsByIdentifier<RuminantGroup>( true, false);
         }
@@ -103,7 +109,6 @@ namespace Models.CLEM.Activities
             uniqueIndividuals = GetUniqueIndividuals<Ruminant>(filterGroups, herd, Structure);
             numberToDo = uniqueIndividuals?.Count() ?? 0;
 
-            // provide updated measure for companion models
             foreach (var valueToSupply in valuesForCompanionModels)
             {
                 int number = numberToDo;
@@ -123,7 +128,6 @@ namespace Models.CLEM.Activities
             IEnumerable<ResourceRequest> shortfalls = MinimumShortfallProportion();
             if (shortfalls.Any())
             {
-                // find shortfall by identifiers as these may have different influence on outcome
                 var tagsShort = shortfalls.FirstOrDefault();
                 if (tagsShort != null)
                 {
@@ -153,3 +157,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

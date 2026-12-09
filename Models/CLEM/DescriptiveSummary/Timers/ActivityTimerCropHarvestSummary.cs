@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Wordprocessing;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Timers;
 using System;
 using System.IO;
@@ -6,7 +6,7 @@ using System.IO;
 namespace Models.CLEM.DescriptiveSummary.Timers;
 
 /// <summary>
-/// Descriptive summary for ActivityTimerCropHarvest component
+/// Represents descriptive summary for ActivityTimerCropHarvest component.
 /// </summary>
 public class ActivityTimerCropHarvestSummary : TimerSummaryBase<ActivityTimerCropHarvest>
 {
@@ -40,6 +40,9 @@ public class ActivityTimerCropHarvestSummary : TimerSummaryBase<ActivityTimerCro
         generator.AddBlockWithText(htmlWriter.ToString(), "entryValue filterItem");
     }
 
+    /// <summary>Provides the <c>GetMonthsSnippet</c> operation.</summary>
+    /// <param name="startorstop">The startorstop.</param>
+    /// <returns>The resulting value.</returns>
     private string GetMonthsSnippet(string startorstop)
     {
         if (startorstop.Equals("start", StringComparison.OrdinalIgnoreCase))

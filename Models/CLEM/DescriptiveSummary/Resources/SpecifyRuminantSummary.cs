@@ -9,12 +9,12 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for SpecifyRuminant
+/// Represents descriptive summary provider for SpecifyRuminant.
 /// </summary>
 public class SpecifyRuminantSummary : DescriptiveSummaryProviderBase<SpecifyRuminant>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="SpecifyRuminantSummary"/> class.
     /// </summary>
     public SpecifyRuminantSummary()
     {

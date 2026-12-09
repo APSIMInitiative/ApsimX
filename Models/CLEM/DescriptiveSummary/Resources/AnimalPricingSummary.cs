@@ -9,12 +9,12 @@ using System.Reflection;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for AnimalPricing
+/// Represents descriptive summary provider for AnimalPricing.
 /// </summary>
 public class AnimalPricingSummary : DescriptiveSummaryProviderBase<AnimalPricing>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="AnimalPricingSummary"/> class.
     /// </summary>
     public AnimalPricingSummary()
     {

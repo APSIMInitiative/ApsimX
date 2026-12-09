@@ -1,12 +1,15 @@
-﻿namespace Models.CLEM.Interfaces
+namespace Models.CLEM.Interfaces
 {
+    /// <summary>
+    /// Defines a contract for activities that can handle companion component as children.
+    /// </summary>
     internal interface IHandlesActivityCompanionModels
     {
         /// <summary>
-        /// A method to get a list of activity specified labels for a generic type T 
+        /// Provides activity-specified labels for the requested companion type.
         /// </summary>
-        /// <param name="type">The type of model to return labels for</param>
-        /// <returns>A LabelsForCompanionModels containing all labels</returns>
+        /// <param name="type">The companion type to return labels for.</param>
+        /// <returns>A <see cref="LabelsForCompanionModels"/> instance containing all labels.</returns>
         public LabelsForCompanionModels DefineCompanionModelLabels(string type);
     }
 }

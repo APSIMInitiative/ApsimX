@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Groupings;
 using Models.CLEM.Resources;
 using Models.CLEM.Interfaces;
@@ -13,8 +13,9 @@ using APSIM.Core;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Labour (Human) feed activity</summary>
-    /// <summary>This activity provides food to specified people based on a feeding style</summary>
+    /// <summary>
+    /// Represents performs the feeding of people (<c>Labour</c>) based on a feeding style.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -26,19 +27,33 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Labour/LabourActivityFeed.htm")]
     public class LabourActivityFeed : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<LabourFeedGroup> filterGroups;
+        
+        /// <summary>Cached collection of population.</summary>
         private IEnumerable<LabourType> population;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<LabourType> uniqueIndividuals;
+        
+        /// <summary>Represents the <c>LabourType</c> value.</summary>
         private List<(LabourType, double)> indFed;
+        
+        /// <summary>Cached value used for resource request.</summary>
         private ResourceRequest resourceRequest;
 
         /// <summary>
-        /// Name of Human Food to use (with Resource Group name appended to the front [separated with a '.'])
+        /// Gets or sets the <c>HumanFoodStore</c> to use.
         /// </summary>
         [Description("Food to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new Type[] { typeof(HumanFoodStore) } })]
@@ -46,7 +61,7 @@ namespace Models.CLEM.Activities
         public string FeedTypeName { get; set; }
 
         /// <summary>
-        /// Feeding style to use
+        /// Gets or sets a value specifying the feeding style to use.
         /// </summary>
         [System.ComponentModel.DefaultValueAttribute(LabourFeedActivityTypes.SpecifiedDailyAmountPerAE)]
         [Description("Feeding style to use")]
@@ -54,13 +69,13 @@ namespace Models.CLEM.Activities
         public LabourFeedActivityTypes FeedStyle { get; set; }
 
         /// <summary>
-        /// Feed type
+        /// Gets the <c>HumanFoodStore</c> type to feed.
         /// </summary>
         [JsonIgnore]
         public HumanFoodStoreType FeedType { get; private set; }
 
         /// <summary>
-        /// The list of individuals remaining to be fed in the current timestep
+        /// Gets the list of individuals remaining to be fed in the current time step.
         /// </summary>
         [JsonIgnore]
         public IEnumerable<LabourType> IndividualsToBeFed { get; private set; }
@@ -93,7 +108,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -113,11 +128,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// A method to return the unique individuals from a list and multiple potentially overlapping filter groups
+        /// Return the unique individuals from a list and multiple potentially overlapping filter groups.
         /// </summary>
-        /// <param name="filters">The filter groups to include</param>
-        /// <param name="population">the individuals to filter</param>
-        /// <returns>A list of unique individuals</returns>
+        /// <param name="filters">The filter groups to include.</param>
+        /// <param name="population">The individuals to filter.</param>
+        /// <returns>A list of unique individuals.</returns>
         public static IEnumerable<T> GetUniqueIndividuals<T>(IEnumerable<LabourGroup> filters, IEnumerable<T> population) where T : LabourType
         {
             // no filters provided
@@ -263,3 +278,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

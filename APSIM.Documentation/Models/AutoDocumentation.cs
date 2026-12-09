@@ -66,6 +66,7 @@ namespace APSIM.Documentation.Models
                 {typeof(BudNumberFunction), typeof(DocFunction)},
                 {typeof(Zadok), typeof(DocZadok)},
                 {typeof(XYPairs), typeof(DocXYPairs)},
+                {typeof(WangEngelTempFunction), typeof(DocWangEngelTempFunction)},
                 {typeof(VernalisationPhase), typeof(DocPhase)},
                 {typeof(SubDailyInterpolation), typeof(DocSubDailyInterpolation)},
                 {typeof(StorageNDemandFunction), typeof(DocStorageNDemandFunction)},

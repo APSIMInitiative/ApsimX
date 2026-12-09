@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using System.IO;
@@ -7,7 +7,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Core;
 
 /// <summary>
-/// Descriptive summary for CLEM Events component
+/// Represents descriptive summary for CLEM Events component.
 /// </summary>
 public class CLEMEventsSummary : DescriptiveSummaryProviderBase<CLEMEvents>
 {

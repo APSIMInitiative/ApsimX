@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Vml.Spreadsheet;
+using DocumentFormat.OpenXml.Vml.Spreadsheet;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using System;
@@ -10,16 +10,15 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Timers;
 
 /// <summary>
-/// Generic provider base. Default CreateSummary calls GetSummary(TModel).
-/// Providers can override CreateSummary or GetSummary as needed.
+/// Represents generic provider base. Default CreateSummary calls GetSummary(TModel) Providers can override CreateSummary or GetSummary as needed.
 /// </summary>
 public abstract class TimerSummaryBase<TModel> : DescriptiveSummaryProvider, IDescriptiveSummaryProvider<TModel>
     where TModel : IModel
 {
     /// <summary>
-    /// constructor that allows resolver to inject the model at construction time 
+    /// Initialises a new instance of the <see cref="TimerSummaryBase{TModel}"/> class with the specified parameters.
     /// </summary>
-    /// <param name="model">The model for this provider</param>
+    /// <param name="model">The model for this provider.</param>
     public TimerSummaryBase(TModel model)
     {
         // call base helper to store model
@@ -27,13 +26,12 @@ public abstract class TimerSummaryBase<TModel> : DescriptiveSummaryProvider, IDe
     }
 
     /// <summary>
-    /// Default constructor
+    /// Initialises a new instance of the <see cref="TimerSummaryBase{TModel}"/> class.
     /// </summary>
     public TimerSummaryBase() { }
 
     /// <summary>
-    /// Strongly-typed accessor for the model that the provider is summarising.
-    /// Performs a checked cast and throws a clear exception if the stored Model is not the expected type.
+    /// Gets the strongly-typed accessor for the model that the provider is summarising Performs a checked cast and throws a clear exception if the stored Model is not the expected type.
     /// </summary>
     protected TModel ModelTyped
     {

@@ -5,7 +5,7 @@ using Models.CLEM.Resources;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Ruminant Activity Shear
+/// Represents descriptive summary provider for Ruminant Activity Shear.
 /// </summary>
 public class RuminantActivityShearSummary : RuminantActivitySummaryBase<RuminantActivityShear>
 {

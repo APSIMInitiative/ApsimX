@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.Json.Serialization;
 
 namespace Models.Factorial
@@ -112,12 +113,7 @@ namespace Models.Factorial
 
             /// <summary>Values can be used as experiment descriptors. Must not contain symbols or whitespace</summary>
             Descriptor
-        };
-
-        /// <summary>
-        /// Filename to be used
-        /// </summary>
-        private string _filename { get; set; } = null;
+        };       
 
         /// <summary>
         /// A datatable of the csv that is read in, minus any columns that are 
@@ -126,9 +122,24 @@ namespace Models.Factorial
         private DataTable _data { get; set; } = null;
 
         /// <summary>
+        /// A checksum of the file used for preformance
+        /// </summary>
+        private string _fileChecksum { get; set; } = null;
+
+        /// <summary>
+        /// A list of composite factors that are crteated by this model
+        /// </summary>
+        private List<CompositeFactor> _compositeFactors = null;
+
+        /// <summary>
         /// The list of commands that are generated
         /// </summary>
         private List<string[]> _generatedCommands { get; set; } = null;
+
+        private string _filename { get; set; } = null;
+        private string _sheet { get; set; } = null;
+        private string _nameColumn { get; set; } = null;
+        private bool _transposed { get; set; } = false;
 
         /// <summary>
         /// The name of the Excel spreadsheet containing all factors details. 
@@ -152,6 +163,7 @@ namespace Models.Factorial
             set
             {
                 _filename = value;
+                _fileChecksum = null;
             }
         }
 
@@ -160,14 +172,46 @@ namespace Models.Factorial
         /// factor that is built from that row.
         /// </summary>
         [Description("Sheet")]
-        public string Sheet { get; set; }
+        public string Sheet
+        { 
+            get { return _sheet; }
+            set
+            {
+                _fileChecksum = null;
+                _sheet = value;
+            }
+        }
 
         /// <summary>
         /// The column in the data table that is used to label the composite 
         /// factor that is built from that row.
         /// </summary>
         [Description("Name Column")]
-        public string NameColumn { get; set; }
+        public string NameColumn
+        { 
+            get { return _nameColumn; }
+            set
+            {
+                _fileChecksum = null;
+                _nameColumn = value;
+            }
+        }
+
+        /// <summary>
+        /// If true, columns are used for permutations instead of rows
+        /// Useful for low permutation count setups that require lots of 
+        /// configuration
+        /// </summary>
+        [Description("Transpose Columns and Rows")]
+        public bool Transposed 
+        { 
+            get { return _transposed; }
+            set
+            {
+                _fileChecksum = null;
+                _transposed = value;
+            }
+        }
 
         /// <summary>
         /// Gets or sets the full file name (with path). 
@@ -200,7 +244,10 @@ namespace Models.Factorial
             get {
                 if (_data == null)
                     GetCompositeFactors();
-                return _data;
+                if (Transposed)
+                    return FileUtilities.TransposeDataTable(_data);
+                else
+                    return _data;
             }
         }
 
@@ -239,6 +286,9 @@ namespace Models.Factorial
         /// <returns></returns>
         public IEnumerable<string> GetCommands(int index)
         {
+            if (Transposed)
+                return ["Lines cannot be shown when using a transposed table"];
+
             if (_generatedCommands == null)
                 GetCompositeFactors();
 
@@ -266,7 +316,7 @@ namespace Models.Factorial
         /// </summary>
         private void GenerateNodes(IModel model)
         {
-             _generatedCommands = new List<string[]>();
+            _generatedCommands = new List<string[]>();
 
             string relativeDirectory = Path.GetDirectoryName(Node.FileName);
             if (string.IsNullOrEmpty(relativeDirectory) || string.IsNullOrEmpty(FileName) || string.IsNullOrEmpty(NameColumn))
@@ -316,7 +366,10 @@ namespace Models.Factorial
             foreach(DataColumn column in _data.Columns)
                 column.ReadOnly = true;
 
-            if (!_data.GetColumnNames().Contains(NameColumn))
+            if (Transposed)
+                _data = FileUtilities.TransposeDataTable(_data);
+
+            if (!_data.GetColumnNames().Contains(NameColumn.Trim()))
             {
                 if (Path.GetExtension(FullFileName).ToLower() == ".csv")
                     throw new Exception($"File does not have a column called \"{NameColumn}\"");
@@ -328,7 +381,7 @@ namespace Models.Factorial
             foreach(DataColumn column in _data.Columns)
             {
                 string header = column.ColumnName.Trim();
-                if (header == NameColumn)
+                if (header == NameColumn.Trim())
                 {
                     columnCommandType.Add(CommandType.Label);
                 }
@@ -362,7 +415,7 @@ namespace Models.Factorial
             foreach(DataRow row in _data.Rows)
             {
                 List<string> commands = new List<string>();
-                string label = row[NameColumn].ToString().Trim();
+                string label = row[NameColumn.Trim()].ToString().Trim();
                 if (string.IsNullOrEmpty(label))
                     throw new Exception($"FactorFromFile has a row with a blank name, this not allowed, each row must have a name.");
                 else if (newCompositeFactorNames.Contains(label))
@@ -430,14 +483,28 @@ namespace Models.Factorial
         /// </summary>
         public List<CompositeFactor> GetCompositeFactors()
         {
-            Simulations simulations = new Simulations();
-            Experiment experiment = Node.FindParent<Experiment>(recurse:true).Clone();
-            simulations.AddChild(experiment);
+            string relativeDirectory = Path.GetDirectoryName(Node.FileName);
+            if (string.IsNullOrEmpty(relativeDirectory) || string.IsNullOrEmpty(FileName) || string.IsNullOrEmpty(NameColumn))
+                return new List<CompositeFactor>();
 
-            GenerateNodes(experiment);
+            //check if file has changed since we last read it
+            using FileStream stream = File.OpenRead(FullFileName);
+            byte[] hashBytes = SHA256.HashData(stream);
+            string checksum = Convert.ToHexString(hashBytes).ToLowerInvariant();
+            if (_fileChecksum == null || _fileChecksum != checksum)
+            {
+                Simulations simulations = new Simulations();
+                Experiment experiment = Node.FindParent<Experiment>(recurse:true).Clone();
+                simulations.AddChild(experiment);
 
-            FactorFromFile copy = experiment.Node.FindChild<FactorFromFile>(this.Name, recurse:true);
-            return copy.Node.FindChildren<CompositeFactor>().Where(f => f.Enabled).ToList();
+                GenerateNodes(experiment);
+
+                FactorFromFile copy = experiment.Node.FindChild<FactorFromFile>(this.Name, recurse:true);
+                _compositeFactors = copy.Node.FindChildren<CompositeFactor>().Where(f => f.Enabled).ToList();
+                _fileChecksum = checksum;
+            }
+
+            return _compositeFactors;
         }
     }
 }

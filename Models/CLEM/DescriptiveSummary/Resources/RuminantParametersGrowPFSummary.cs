@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Resources;
 using System;
 using System.Collections.Generic;
@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Ruminant Parameters component descriptive summary
+/// Represents ruminant Parameters component descriptive summary.
 /// </summary>
 public class RuminantParametersGrowPFSummary : RuminantParametersSummaryBase<RuminantParametersGrowPF>
 {

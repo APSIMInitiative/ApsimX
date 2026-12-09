@@ -1,4 +1,4 @@
-﻿using BruTile.Wms;
+using BruTile.Wms;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Groupings;
 using Models.Core;
@@ -12,12 +12,12 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Groupings;
 
 /// <summary>
-/// Descriptive summary provider for the Labour Group linked filter
+/// Represents descriptive summary provider for the Labour Group linked filter.
 /// </summary>
 public class LabourGroupLinkedSummary : GroupSummaryBase<LabourGroupLinked>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="LabourGroupLinkedSummary"/> class with the specified parameters.
     /// </summary>
     public LabourGroupLinkedSummary()
     {

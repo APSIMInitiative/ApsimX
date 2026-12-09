@@ -4,7 +4,7 @@ using System.IO;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Ruminant Activity Move
+/// Represents descriptive summary provider for Ruminant Activity Move.
 /// </summary>
 public class RuminantActivityMoveSummary : RuminantActivitySummaryBase<RuminantActivityMove>
 {
