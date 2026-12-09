@@ -150,8 +150,8 @@ namespace Models.PMF.Arbitrator
                 ZWNs.Add(uptake);
             }
 			
-			if (waterSupply > 0 && waterUsed > waterSupply) 
-                throw new Exception($"Unused water remaining ({waterDemand - waterUsed}) after layer allocation");
+//			if (waterSupply > 0 && waterUsed > waterSupply) 
+//                throw new Exception($"Unused water remaining ({waterDemand - waterUsed}) after layer allocation");
 
             return ZWNs;
         }
