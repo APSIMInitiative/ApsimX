@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
@@ -7,7 +7,7 @@ using System.ComponentModel.DataAnnotations;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// The simplest ruminant conception using a single curve
+    /// Represents the simplest ruminant conception using a single curve (based on IAT and NABSA).
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -19,31 +19,31 @@ namespace Models.CLEM.Resources
     public class RuminantConceptionCurve : CLEMModel, IConceptionModel
     {
         /// <summary>
-        /// Conception rate coefficient of breeder
+        /// Gets or sets the conception rate coefficient of breeder.
         /// </summary>
         [Description("Conception rate coefficient of breeder PW")]
         [Required]
         public double ConceptionRateCoefficent { get; set; }
 
         /// <summary>
-        /// Conception rate intercept of breeder
+        /// Gets or sets the conception rate intercept of breeder.
         /// </summary>
         [Description("Conception rate intercept of breeder PW")]
         [Required]
         public double ConceptionRateIntercept { get; set; }
 
         /// <summary>
-        /// Conception rate asymptote of breeder
+        /// Gets or sets the conception rate asymptote of breeder.
         /// </summary>
         [Description("Conception rate asymptote")]
         [Required]
         public double ConceptionRateAsymptote { get; set; }
 
         /// <summary>
-        /// Calculate conception rate for a female
+        /// Calculates the conception rate for a female.
         /// </summary>
-        /// <param name="female">Female to calculate conception rate for</param>
-        /// <returns></returns>
+        /// <param name="female">Female to consider.</param>
+        /// <returns>The conception probability.</returns>
         public double ConceptionRate(RuminantFemale female)
         {
             double rate = 0;

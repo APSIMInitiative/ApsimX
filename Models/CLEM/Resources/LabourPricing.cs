@@ -1,4 +1,4 @@
-﻿using APSIM.Core;
+using APSIM.Core;
 using Models.CLEM.Groupings;
 using Models.Core;
 using Models.Core.Attributes;
@@ -10,7 +10,7 @@ using System.Linq;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// User entry of Labour prices
+    /// Represents all labour pricing provided.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyMultiModelView")]

@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Activities;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -14,7 +14,7 @@ using System.Linq.Expressions;
 namespace Models.CLEM.Timers
 {
     /// <summary>
-    /// Activity timer based on resource
+    /// Represents activity timer based on resource.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -29,6 +29,7 @@ namespace Models.CLEM.Timers
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class ActivityTimerResourceLevel : CLEMModel, IActivityTimer, IActivityPerformedNotifier
     {
+        /// <summary>Cached value used for resources.</summary>
         [Link]
         private readonly ResourcesHolder resources = null;
 
@@ -38,7 +39,7 @@ namespace Models.CLEM.Timers
         DateTime checkDate = DateTime.Now;
 
         /// <summary>
-        /// Name of resource to check
+        /// Gets or sets the name of resource to check.
         /// </summary>
         [Description("Resource type")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Resource type is required")]
@@ -46,19 +47,21 @@ namespace Models.CLEM.Timers
         public string ResourceTypeName { get; set; }
 
         /// <summary>
-        /// Resource to check
+        /// Gets or sets the resource to check.
         /// </summary>
         [JsonIgnore]
         public IResourceType ResourceTypeModel { get; set; }
 
         /// <summary>
-        /// Operator to filter with
+        /// Gets or sets the operator to filter with.
         /// </summary>
         [Description("Operator to use for filtering")]
         [Required]
         [Core.Display(Type = DisplayType.DropDown, Values = nameof(GetOperators))]
         public ExpressionType Operator { get; set; }
         
+        /// <summary>Provides support for the <c>GetOperators</c> operation.</summary>
+        /// <returns>The resulting value.</returns>
         private static object[] GetOperators() =>
         [
             ExpressionType.Equal,
@@ -70,7 +73,7 @@ namespace Models.CLEM.Timers
         ];
 
         /// <summary>
-        /// Amount
+        /// Gets or sets the amount.
         /// </summary>
         [Description("Amount")]
         public double Amount { get; set; }
@@ -83,7 +86,7 @@ namespace Models.CLEM.Timers
         /// </summary>
         public event EventHandler ActivityPerformed;
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]

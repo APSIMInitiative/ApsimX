@@ -1,14 +1,14 @@
-﻿using Models.Core;
+using Models.Core;
 
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// An individual labour specification item with monthly values
+    /// Defines a contract for an individual labour specification item with monthly availability values.
     /// </summary>
     public interface ILabourSpecificationItem : IModel
     {
         /// <summary>
-        /// Provide availability for the specified month 
+        /// Provide availability for the specified month .
         /// </summary>
         double GetAvailability(int month);
     }

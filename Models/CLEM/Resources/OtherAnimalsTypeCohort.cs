@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Activities;
 using Models.CLEM.Groupings;
 using Models.CLEM.Interfaces;
@@ -11,7 +11,7 @@ using Newtonsoft.Json;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the initialisation parameters for a Cohort of a specific Other Animal Type.
+    /// Represents a cohort of other animal individuals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -24,13 +24,13 @@ namespace Models.CLEM.Resources
     public class OtherAnimalsTypeCohort : CLEMModel, IFilterable, ICloneable
     {
         /// <summary>
-        /// A protected link to the CLEM resource holder
+        /// A protected link to the CLEM resource holder.
         /// </summary>
         [Link(ByName = true)]
         protected ResourcesHolder Resources = null;
 
         /// <summary>
-        /// name of other animal type
+        /// Gets or sets the name of other animal type.
         /// </summary>
         [Description("Name of other animal type")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Name of Other Animal Type required")]
@@ -39,14 +39,14 @@ namespace Models.CLEM.Resources
         public string AnimalTypeName { get; set; }
 
         /// <summary>
-        /// Unique cohort id
+        /// Gets or sets the unique cohort id.
         /// </summary>
         [Required]
         [FilterByProperty]
         public int ID { get; set; }
 
         /// <summary>
-        /// Sex
+        /// Gets or sets a value specifying the sex.
         /// </summary>
         [Description("Sex")]
         [Required]
@@ -54,14 +54,14 @@ namespace Models.CLEM.Resources
         public Sex Sex { get; set; }
 
         /// <summary>
-        /// Initial age
+        /// Gets or sets the initial age.
         /// </summary>
         [Description("Age")]
         [Units("years, months, days")]
         public AgeSpecifier AgeDetails { get; set; } = new int[] { 12, 0 };
 
         /// <summary>
-        /// Starting Number
+        /// Gets or sets the starting number.
         /// </summary>
         [Description("Number")]
         [Required, GreaterThanEqualValue(0)]
@@ -69,42 +69,42 @@ namespace Models.CLEM.Resources
         public int Number { get; set; }
 
         /// <summary>
-        /// Starting Weight
+        /// Gets or sets the starting weight.
         /// </summary>
         [FilterByProperty]
         public double Weight { get; set; }
 
         /// <summary>
-        /// Starting Number
+        /// Gets or sets the adjusted nmber.
         /// </summary>
         [JsonIgnore]
         public int AdjustedNumber { get; set; }
 
         /// <summary>
-        /// Flag to identify individual ready for sale
+        /// Gets or sets a value specifying the herd change reason applied.
         /// </summary>
         [JsonIgnore]
         public HerdChangeReason SaleFlag { get; set; }
 
         /// <summary>
-        /// The other animal type associated with this cohort
+        /// Gets or sets the other animal type associated with this cohort.
         /// </summary>
         [JsonIgnore]
         public OtherAnimalsType AnimalType { get; set; }
 
         /// <summary>
-        /// Current animal price group for this individual 
+        /// Provides the current animal price group for this cohort.
         /// </summary>
         [JsonIgnore]
         public (AnimalPriceGroup Buy, AnimalPriceGroup Sell) CurrentPriceGroups { get; set; } = (null, null);
 
         /// <summary>
-        /// Flag to identify cohorts that have already been considered in this time step
+        /// Gets or sets a value specifying whether to identify cohorts that have already been considered in this time step.
         /// </summary>
         [JsonIgnore]
         public bool Considered { get; set; } = false;
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -119,7 +119,7 @@ namespace Models.CLEM.Resources
                 AnimalType = Resources.FindResourceType<OtherAnimals, OtherAnimalsType>(this, AnimalTypeName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop);
         }
 
-        /// <summary>A method to arrange clearing the activity status on CLEMStartOfTimeStep event.</summary>
+        /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMStartOfTimeStep")]
@@ -129,9 +129,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Determine if the other animal type dropdown should be displayed.
+        /// Provides a value indicating whether the cohort belongs to an other animal type.
         /// </summary>
-        /// <returns>True if the parent is not an OtherAnimalsType</returns>
+        /// <returns>True if the parent is not an <see cref="OtherAnimalsType"/>, otherwise false.</returns>
         public bool IsVisible()
         {
             return (Parent is OtherAnimalsType) == false;
@@ -140,9 +140,9 @@ namespace Models.CLEM.Resources
         #region ICloneable Members
 
         /// <summary>
-        /// Clone the current object
+        /// Provides clone the current object.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The <see cref="object"/> value.</returns>
         public object Clone()
         {
             return this.MemberwiseClone();
@@ -152,3 +152,5 @@ namespace Models.CLEM.Resources
 
     }
 }
+
+

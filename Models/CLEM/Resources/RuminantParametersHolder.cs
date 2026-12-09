@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.Core;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations;
 namespace Models.CLEM.Resources
 {
     ///<summary>
-    /// Holds all ruminant parameters sub-models
+    /// Represents holds all ruminant parameters sub-models.
     ///</summary> 
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -17,7 +17,7 @@ namespace Models.CLEM.Resources
     public class RuminantParametersHolder: CLEMModel
     {
         /// <summary>
-        /// Switch to determine if summary ruminant parameters are displayed in the descriptive summary
+        /// Gets or sets a value specifying if summary ruminant parameters are displayed in the descriptive summary.
         /// </summary>
         [Description("Display summary parameters in descriptive summary")]
         [Category("Summary", "General")]

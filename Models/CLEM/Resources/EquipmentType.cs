@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
@@ -8,9 +8,14 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Models.CLEM.Resources
 {
-    ///<summary>
-    /// Store for equipment type
-    ///</summary> 
+    /// <summary>
+    /// Represents a piece of equipment used on the farm.
+    /// </summary>
+    /// <remarks>
+    /// NOTE: The use of equipment is not currently implemented in CLEM. While the resources is provided, no activities
+    /// currently manage and work with equipment. This will be implemented in future versions of CLEM as projects
+    /// require this functionality.
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -20,33 +25,31 @@ namespace Models.CLEM.Resources
     [HelpUri(@"Content/Features/Resources/Equipment/Equipmenttype.htm")]
     public class EquipmentType : CLEMResourceTypeBase, IResourceWithTransactionType, IResourceType
     {
-        /// <summary>
-        /// Unit type
-        /// </summary>
+        /// <inheritdoc/>
         [Description("Units (nominal)")]
         public string Units { get; set; } = "Items";
 
         /// <summary>
-        /// Starting amount
+        /// Gets or sets the starting amount.
         /// </summary>
         [Description("Starting amount")]
         [Required, GreaterThanEqualValue(0)]
         public double StartingAmount { get; set; }
 
         /// <summary>
-        /// Service interval
+        /// Gets or sets the service interval.
         /// </summary>
         [Description("Servicing interval")]
         [Required, GreaterThanEqualValue(0)]
         public double ServiceInterval { get; set; }
 
         /// <summary>
-        /// Odometer
+        /// Gets or sets the odometer.
         /// </summary>
         [JsonIgnore]
         public double Odometer { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseResource")]
@@ -56,7 +59,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Initialise resource type
+        /// Performs initialisation of the resource type.
         /// </summary>
         public void Initialise()
         {
@@ -67,3 +70,4 @@ namespace Models.CLEM.Resources
         }
     }
 }
+

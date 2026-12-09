@@ -1,13 +1,12 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.Core.Attributes;
 using System;
 
 namespace Models.CLEM.Resources
 {
-    ///<summary>
-    /// Parent model of water stores.
-    /// e.g. tap, bore, tank, dam
-    ///</summary> 
+    /// <summary>
+    /// Represents the resource group that manages all <see cref="WaterType"/> instances available on the farm.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]

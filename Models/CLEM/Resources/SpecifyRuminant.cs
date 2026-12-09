@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Activities;
 using Models.Core;
 using Models.Core.Attributes;
@@ -12,8 +12,7 @@ using System.Linq;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// A component to specify the details of a ruminant to be used
-    /// Use to define purchases etc.
+    /// Represents a component to specify the details of a ruminant to be used for actions such as purchasing.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -26,15 +25,19 @@ namespace Models.CLEM.Resources
     [Version(1, 0, 1, "Includes attribute specification")]
     public class SpecifyRuminant : CLEMModel, IValidatableObject
     {
+        /// <summary>The resources holder component.</summary>
         [Link(IsOptional = true)]
         private readonly ResourcesHolder resources = null;
+        
+        /// <summary>The CLEMEvents component.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
 
+        /// <summary>The ruminant type component being used.</summary>
         private RuminantType ruminantType;
 
         /// <summary>
-        /// The type of ruminant
+        /// Gets or sets the name of the ruminant type for this specification.
         /// </summary>
         [Description("Type of Ruminant")]
         [Models.Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new Type[] { typeof(RuminantHerd) } })]
@@ -42,7 +45,7 @@ namespace Models.CLEM.Resources
         public string RuminantTypeName { get; set; }
 
         /// <summary>
-        /// Proportion of individuals of this type
+        /// Gets or sets the proportion of individuals of this type.
         /// </summary>
         [System.ComponentModel.DefaultValueAttribute(1)]
         [Description("Proportion of this specification")]
@@ -50,29 +53,29 @@ namespace Models.CLEM.Resources
         public double Proportion { get; set; }
 
         /// <summary>
-        /// The local store of the first type Cohort provided as child of this component
+        /// Gets the first type Cohort provided as child of this component.
         /// </summary>
         [JsonIgnore]
         public RuminantTypeCohort Details { get; private set; }
 
         /// <summary>
-        /// The local store of an example individual for checking against filters
+        /// Gets an example individual for checking against filters.
         /// </summary>
         [JsonIgnore]
         public Ruminant ExampleIndividual { get; private set; }
 
         /// <summary>
-        /// The ruminant type for this specified ruminant
+        /// Gets the ruminant type for this specified ruminant.
         /// </summary>
         public RuminantType BreedType { get { return ruminantType; } }
 
         /// <summary>
-        /// Records if a warning about set weight occurred
+        /// Gets a value indicating whether a warning about set weight occurred.
         /// </summary>
         [JsonIgnore]
         public bool WeightWarningOccurred { get; private set; } = false;
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseResource")]
@@ -120,3 +123,4 @@ namespace Models.CLEM.Resources
 
     }
 }
+

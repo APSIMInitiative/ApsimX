@@ -12,7 +12,8 @@ using System.Linq;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the initialisation parameters for a labour type (person) who can do labour 
+    /// Represents a labour type (person or cohort of people) who can do labour and represent the people on the farm who
+    /// may require feeding.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -23,29 +24,28 @@ namespace Models.CLEM.Resources
     [HelpUri(@"Content/Features/Resources/Labour/LabourType.htm")]
     public class LabourType : CLEMResourceTypeBase, IResourceWithTransactionType, IResourceType, IFilterable, IAttributable
     {
+        /// <summary>The age in months value.</summary>
         private double ageInMonths = 0;
 
         /// <summary>
-        /// A list of attributes added to this individual
+        /// Gets or sets a list of attributes added to this individual.
         /// </summary>
         [JsonIgnore]
         public IndividualAttributeList Attributes { get; set; } = new IndividualAttributeList();
 
-        /// <summary>
-        /// Unit type
-        /// </summary>
+        /// <inheritdoc/>
         [JsonIgnore]
         public string Units { get { return "NA"; } }
 
         /// <summary>
-        /// Age in years.
+        /// Gets or sets the initial age.
         /// </summary>
         [Description("Initial Age")]
         [Required, GreaterThanEqualValue(0)]
         public double InitialAge { get; set; }
 
         /// <summary>
-        /// Male or Female
+        /// Gets or sets a value specifying the sex of the person.
         /// </summary>
         [Description("Sex")]
         [Required]
@@ -53,14 +53,14 @@ namespace Models.CLEM.Resources
         public Sex Sex { get; set; }
 
         /// <summary>
-        /// Age in years.
+        /// Gets the age in years.
         /// </summary>
         [JsonIgnore]
         [FilterByProperty]
         public double Age { get { return Math.Floor(AgeInMonths / 12); } }
 
         /// <summary>
-        /// Age in months.
+        /// Gets the age in months.
         /// </summary>
         [JsonIgnore]
         [FilterByProperty]
@@ -82,16 +82,17 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// The name of the individuals which may include an index at end for LabourTypes initialised with more than one individual
+        /// Gets the name of the individuals which may include an index at end for LabourTypes initialised with more than one individual.
         /// </summary>
         [JsonIgnore]
         [FilterByProperty]
         public string NameOfIndividual {  get { return Name; } }
 
+        /// <summary>The current adult equivalent of the person.</summary>
         private double? adultEquivalent = null;
 
         /// <summary>
-        /// Adult equivalent.
+        /// Gets the adult equivalent.
         /// </summary>
         [JsonIgnore]
         [FilterByProperty]
@@ -115,7 +116,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Adult equivalents of all individuals.
+        /// Gets the adult equivalents of all individuals if a group.
         /// </summary>
         [JsonIgnore]
         public double TotalAdultEquivalents
@@ -130,16 +131,16 @@ namespace Models.CLEM.Resources
         public new double? Value => null;
 
         /// <summary>
-        /// Monthly dietary components
+        /// Gets or sets the monthly dietary components.
         /// </summary>
         [JsonIgnore]
         public List<LabourDietComponent> DietaryComponentList { get; set; }
 
         /// <summary>
-        /// A method to calculate the details of the current intake
+        /// Calculates the details of the current intake.
         /// </summary>
-        /// <param name="metric">the name of the metric to report</param>
-        /// <returns></returns>
+        /// <param name="metric">The name of the metric to report.</param>
+        /// <returns>The value.</returns>
         public double GetDietDetails(string metric)
         {
             double value = 0;
@@ -155,9 +156,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// A method to calculate the details of the current intake
+        /// Calculates the amount consumed.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The <see cref="double"/> value.</returns>
         public double GetAmountConsumed()
         {
             if (DietaryComponentList is null)
@@ -171,9 +172,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// A method to calculate the details of the current intake
+        /// Provides the details of the current intake from a specific food type.
         /// </summary>
-        /// <returns></returns>
+        /// <param name="foodTypeName">Name of the food type.</param>
+        /// <returns>The amount consumed.</returns>
         public double GetAmountConsumed(string foodTypeName)
         {
             if (DietaryComponentList is null)
@@ -187,58 +189,58 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// The amount of feed eaten during the feed to target activity processing.
+        /// Gets or sets the amount of feed eaten during the feed to target activity processing.
         /// </summary>
         [JsonIgnore]
         public double FeedToTargetIntake { get; set; }
 
         /// <summary>
-        /// Number of individuals
+        /// Gets or sets the number of individuals.
         /// </summary>
         [Description("Number of individuals")]
         [Required, GreaterThanEqualValue(0)]
         public decimal Individuals { get; set; }
 
         /// <summary>
-        /// Hired labour switch
+        /// Gets or sets a value specifying whether the person is hired labour.
         /// </summary>
         [Description("Hired labour")]
         [FilterByProperty]
         public bool IsHired { get; set; }
 
         /// <summary>
-        /// The unique id of the last activity request for this labour type
+        /// Gets or sets the unique id of the last activity request for this labour type.
         /// </summary>
         [JsonIgnore]
         public Guid[] LastActivityRequestID { get; set; } = new Guid[2];
 
         /// <summary>
-        /// The number of days provided to the current activity
+        /// Gets the number of days provided to the current activity.
         /// </summary>
         [JsonIgnore]
         public double[] LastActivityLabour { get; set; } = new double[2];
 
         /// <summary>
-        /// Available Labour (in days) in the current month. 
+        /// Gets the available Labour (in days) in the current month.
         /// </summary>
         [JsonIgnore]
         [FilterByProperty]
         public double AvailableDays { get; private set; }
 
         /// <summary>
-        /// Link to the current labour availability for this person
+        /// Gets or sets the link to the current labour availability for this person.
         /// </summary>
         [JsonIgnore]
         public ILabourSpecificationItem LabourAvailability { get; set; }
 
         /// <summary>
-        /// A proportion (0-1) to limit available labour. This may be from financial shortfall for hired labour.
+        /// Gets or sets a proportion (0-1) to limit available labour. This may be from financial shortfall for hired labour.
         /// </summary>
         [JsonIgnore]
         public double AvailabilityLimiter { get; set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="LabourType"/> class.
         /// </summary>
         public LabourType()
         {
@@ -247,10 +249,12 @@ namespace Models.CLEM.Resources
         /// <summary>
         /// Determines the amount of labour up to a max available for the specified Activity.
         /// </summary>
-        /// <param name="activityID">Unique activity ID</param>
-        /// <param name="maxLabourAllowed">Max labour allowed</param>
-        /// <param name="takeMode">Logical specifying whether this is a availability check or resource take request</param>
-        /// <returns></returns>
+        /// <param name="activityID">Unique activity ID.</param>
+        /// <param name="maxLabourAllowed">Max labour allowed.</param>
+        /// <param name="takeMode">
+        /// A value Logical specifying whether this is a availability check or resource take request.
+        /// </param>
+        /// <returns>The amount of labour currently available for the activity.</returns>
         public double LabourCurrentlyAvailableForActivity(Guid activityID, double maxLabourAllowed, bool takeMode)
         {
             int checkTakeIndex = Convert.ToInt32(takeMode);
@@ -258,9 +262,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Reset the available days for a given month
+        /// Sets the available days for a given month.
         /// </summary>
-        /// <param name="month"></param>
+        /// <param name="month">The month.</param>
         public void SetAvailableDays(int month)
         {
             AvailableDays = 0;
@@ -271,15 +275,15 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Get value of this individual
+        /// Gets the pay rate of this individual.
         /// </summary>
-        /// <returns>value</returns>
+        /// <returns>The pay rate.</returns>
         public double PayRate()
         {
             return (Parent as Labour).PayRate(this);
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseResource")]
@@ -291,12 +295,12 @@ namespace Models.CLEM.Resources
         #region Transactions
 
             /// <summary>
-            /// Add to labour store of this type
+            /// Adds to the labour store of this type.
             /// </summary>
-            /// <param name="resourceAmount">Object to add. This object can be double or contain additional information (e.g. Nitrogen) of food being added</param>
-            /// <param name="activity">Name of activity adding resource</param>
-            /// <param name="relatesToResource"></param>
-            /// <param name="category"></param>
+            /// <param name="resourceAmount">Object to add. This object can be double or contain additional information (e.g. Nitrogen) of food being added.</param>
+            /// <param name="activity">Name of activity adding resource.</param>
+            /// <param name="relatesToResource">Name of another resource that this transaction relates to.</param>
+            /// <param name="category">The category.</param>
         public new void AddToResource(object resourceAmount, CLEMModel activity, string relatesToResource, string category)
         {
             if (resourceAmount.GetType().ToString() != "System.Double")
@@ -314,9 +318,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Add intake to the DietaryComponents list
+        /// Adds intake to the DietaryComponents list.
         /// </summary>
-        /// <param name="dietComponent"></param>
+        /// <param name="dietComponent">The dietComponent.</param>
         public void AddIntake(LabourDietComponent dietComponent)
         {
             DietaryComponentList ??= [];
@@ -333,7 +337,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Remove from labour store
+        /// Removes labour (days) from the store.
         /// </summary>
         /// <param name="request">Resource request class with details.</param>
         public new void RemoveFromResource(ResourceRequest request)
@@ -358,9 +362,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Set amount of animal food available
+        /// Sets the amount of available days for this labour type.
         /// </summary>
-        /// <param name="newValue">New value to set food store to</param>
+        /// <param name="newValue">New value to set available days to.</param>
         public new void Set(double newValue)
         {
             this.AvailableDays = newValue;
@@ -371,7 +375,7 @@ namespace Models.CLEM.Resources
         #region IResourceType
 
         /// <summary>
-        /// Implemented Initialise method
+        /// Provides implemented Initialise method.
         /// </summary>
         public void Initialise()
         {
@@ -379,7 +383,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Current amount of labour required.
+        /// Gets the current amount of labour available.
         /// </summary>
         public double Amount
         {
@@ -392,3 +396,5 @@ namespace Models.CLEM.Resources
         #endregion
     }
 }
+
+

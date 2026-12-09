@@ -1,11 +1,11 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.Core.Attributes;
 using System;
 
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This base class for monthly stores of labour information e.g. availability and hire rates.
+    /// Represents the coponent holding all Labour specifications.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
