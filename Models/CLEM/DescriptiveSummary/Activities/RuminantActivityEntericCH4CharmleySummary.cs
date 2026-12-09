@@ -4,12 +4,12 @@ using System.IO;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Ruminant Activity Enteric CH4 (Charmley)
+/// Represents descriptive summary provider for Ruminant Activity Enteric CH4 (Charmley).
 /// </summary>
 public class RuminantActivityEntericCH4CharmleySummary : RuminantActivitySummaryBase<RuminantActivityEntericCH4Charmley>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="RuminantActivityEntericCH4CharmleySummary"/> class with the specified parameters.
     /// </summary>
     public RuminantActivityEntericCH4CharmleySummary()
     {

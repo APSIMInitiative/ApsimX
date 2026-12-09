@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Groupings;
+using Models.CLEM.Groupings;
 using Models.CLEM.Resources;
 using Models.Core;
 using Models.Core.Attributes;
@@ -12,9 +12,9 @@ using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Labour feed to specified targets activity</summary>
-    /// <summary>This activity provides food to people from the whole available human food store based on defined nutritional targets</summary>
-    /// <version>1.0</version>
+    /// <summary>
+    /// Represents performs feeding of (<c>Labour</c>) from the available human food store based on defined nutritional targets.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -27,22 +27,30 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Labour/LabourActivityFeedToTargets.htm")]
     public class LabourActivityFeedToTargets: CLEMActivityBase, IValidatableObject
     {
+        /// <summary>Cached value used for people.</summary>
         private Labour people = null;
+        
+        /// <summary>Cached value used for food.</summary>
         private HumanFoodStore food = null;
+        
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount;
+        
+        /// <summary>Cached value used for resources holder.</summary>
         private ResourcesHolder resourcesHolder = null;
 
+        /// <summary>Represents the <c>clock</c> value.</summary>
         [Link]
         private readonly IClock clock = null;
 
         /// <summary>
-        /// Feed hired labour as well as household
+        /// Gets or sets a value specifying whether to feed hired labour as well as the household.
         /// </summary>
         [Description("Include hired labour")]
         public bool IncludeHiredLabour { get; set; }
 
         /// <summary>
-        /// Daily intake limit
+        /// Gets or sets the or setsthe daily intake limit.
         /// </summary>
         [Description("Daily intake limit")]
         [Units("kg/AE/day")]
@@ -50,7 +58,7 @@ namespace Models.CLEM.Activities
         public double DailyIntakeLimit { get; set; }
 
         /// <summary>
-        /// Daily intake from sources other than modelled in Human Food Store
+        /// Gets or sets the daily intake from sources other than provided in the <c>HumanFoodStore</c>.
         /// </summary>
         [Description("Intake from sources not modelled")]
         [Units("kg/AE/day")]
@@ -58,20 +66,20 @@ namespace Models.CLEM.Activities
         public double DailyIntakeOtherSources { get; set; }
 
         /// <summary>
-        /// Undertake managed sales to reserve level
+        /// Gets or sets a value specifying whether to undertake managed sales to a reserve level.
         /// </summary>
         [Description("Sell excess")]
         public bool SellExcess { get; set; }
 
         /// <summary>
-        /// Bank account to use
+        /// Gets or sets the bank account to use.
         /// </summary>
         [Description("Bank account to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(Finance), "Not provided" } })]
         public string AccountName { get; set; }
 
         /// <summary>
-        /// Storage reserves to maintain before sales
+        /// Gets or sets the storage reserves to maintain before sales measured in months.
         /// </summary>
         [Description("Months storage for reserves")]
         [Units("months")]
@@ -79,12 +87,12 @@ namespace Models.CLEM.Activities
         public int MonthsStorage { get; set; }
 
         /// <summary>
-        /// Name of market if present.
+        /// Gets the <c>Market</c> if present.
         /// </summary>
         [JsonIgnore]
         public Market Market { get; private set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -180,16 +188,9 @@ namespace Models.CLEM.Activities
             // determine targets
             foreach (LabourActivityFeedTarget target in labourActivityFeedTargets)
             {
-                // calculate target
                 target.Target = target.TargetValue * aE * daysInMonth;
-
-                // calculate target maximum
                 target.TargetMaximum = target.TargetMaximumValue * aE * daysInMonth;
-
-                // set initial level based on off store inputs
                 target.CurrentAchieved = target.OtherSourcesValue * aE * daysInMonth;
-
-                // calculate current level from previous intake this month (LabourActivityFeed)
                 target.CurrentAchieved += people.GetDietaryValue(target.Metric, IncludeHiredLabour, false); // * aE; // * daysInMonth;
 
                 // add sources outside of this activity to peoples' diets
@@ -523,7 +524,7 @@ namespace Models.CLEM.Activities
 
         }
 
-        /// <summary>An event handler to allow us to sell excess resources.</summary>
+        /// <summary>An event handler responding to <c>CLEMGetResourcesRequired</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMGetResourcesRequired")]
@@ -642,10 +643,10 @@ namespace Models.CLEM.Activities
         #region validation
 
         /// <summary>
-        /// Validate component
+        /// Provides custom validation for the component.
         /// </summary>
-        /// <param name="validationContext"></param>
-        /// <returns></returns>
+        /// <param name="validationContext">The validation context.</param>
+        /// <returns>A list of validation results.</returns>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             var results = new List<ValidationResult>();
@@ -678,3 +679,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

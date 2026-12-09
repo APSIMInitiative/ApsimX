@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,7 +6,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// General ruminant parameters component descriptive summary
+/// Represents general ruminant parameters component descriptive summary.
 /// </summary>
 internal class RuminantParametersGeneralSummary : RuminantParametersSummaryBase<RuminantParametersGeneral>
 {

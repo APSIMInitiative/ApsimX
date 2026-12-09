@@ -4,7 +4,7 @@ using System.IO;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Ruminant Activity GrazePastureHerd
+/// Represents descriptive summary provider for Ruminant Activity GrazePastureHerd.
 /// </summary>
 public class RuminantActivityGrazePastureHerdSummary : RuminantActivitySummaryBase<RuminantActivityGrazePastureHerd>
 {

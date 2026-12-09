@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Wordprocessing;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -10,7 +10,7 @@ using Newtonsoft.Json;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Activity to purchase other animals
+    /// Represents performs the purchase of other animals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -23,16 +23,19 @@ namespace Models.CLEM.Activities
     public class OtherAnimalsActivityBuy : CLEMActivityBase, IHandlesActivityCompanionModels
     {
         IEnumerable<OtherAnimalsTypeCohort> cohorts = null;
+        /// <summary>Number to buy.</summary>
         private int numberToBuy = 0;
+        
+        /// <summary>Current purchase value value.</summary>
         private double purchaseValue = 0;
 
         /// <summary>
-        /// The name of the animal type.
+        /// Gets or sets the name of the animal type.
         /// </summary>
         [JsonIgnore]
         public string PredictedAnimalType { get; set; } = "";
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -90,7 +93,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="OtherAnimalsActivityBuy"/> class.
         /// </summary>
         public OtherAnimalsActivityBuy()
         {
@@ -159,7 +162,9 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <inheritdoc/>
+        /// <summary>An event handler responding to <c>CLEMAnimalBuy</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalBuy")]
         private void OnCLEMAnimalBuyPerformActivity(object sender, EventArgs e)
         {
@@ -184,3 +189,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

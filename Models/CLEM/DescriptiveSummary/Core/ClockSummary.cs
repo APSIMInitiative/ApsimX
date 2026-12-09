@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Core;
 
 /// <summary>
-/// Descriptive summary for APSIM Clock
+/// Represents descriptive summary for APSIM Clock.
 /// </summary>
 public class ClockSummary : DescriptiveSummaryProviderBase<Clock>
 {

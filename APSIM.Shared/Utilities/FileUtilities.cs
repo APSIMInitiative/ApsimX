@@ -74,5 +74,36 @@ namespace APSIM.Shared.Utilities
             else
                 throw new Exception($"Unable to read '{filepath}', extension '{extension}' not recognised as Excel file");
         }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="dataTable"></param>
+        /// <returns></returns>
+        public static DataTable TransposeDataTable(DataTable dataTable)
+        {
+            DataTable transposedTable = new DataTable();
+
+            // Build columns from first value of each row
+            transposedTable.Columns.Add(dataTable.Columns[0].ColumnName.Trim(), typeof(string));
+            for (int i = 0; i < dataTable.Rows.Count; i++)
+            {
+                string name = dataTable.Rows[i][0].ToString().Trim();
+                transposedTable.Columns.Add(name, typeof(string));
+            }
+
+            //build rows from each column, with first index as name of old 
+            //column
+            for (int col = 1; col < dataTable.Columns.Count; col++)
+            {
+                DataRow newRow = transposedTable.NewRow();
+                newRow[0] = dataTable.Columns[col].ColumnName.Trim();
+                for (int row = 0; row < dataTable.Rows.Count; row++)
+                    newRow[row+1] = dataTable.Rows[row][col].ToString().Trim();
+                transposedTable.Rows.Add(newRow);
+            }
+
+            return transposedTable;
+        }
     }
 }

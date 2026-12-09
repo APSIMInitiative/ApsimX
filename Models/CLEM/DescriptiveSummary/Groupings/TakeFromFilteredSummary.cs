@@ -5,7 +5,7 @@ using System.IO;
 namespace Models.CLEM.DescriptiveSummary.Groupings;
 
 /// <summary>
-/// Descriptive summary provider for TakeFromFiltered
+/// Represents descriptive summary provider for TakeFromFiltered.
 /// </summary>
 public class TakeFromFilteredSummary : FilterSummaryBase<TakeFromFiltered>
 {

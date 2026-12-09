@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.EMMA;
+using DocumentFormat.OpenXml.EMMA;
 using Models.CLEM.Activities;
 using Models.CLEM.Groupings;
 using Models.CLEM.Interfaces;
@@ -15,12 +15,12 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Labour Requirement
+/// Represents descriptive summary provider for Labour Requirement.
 /// </summary>
 public class LabourRequirementSummary : DescriptiveSummaryProviderBase<LabourRequirement>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="LabourRequirementSummary"/> class.
     /// </summary>
     public LabourRequirementSummary()
     {

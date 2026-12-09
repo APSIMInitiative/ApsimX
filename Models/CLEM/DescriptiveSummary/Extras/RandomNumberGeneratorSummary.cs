@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using DocumentFormat.OpenXml.Drawing;
 using Models.CLEM.Resources;
 using System;

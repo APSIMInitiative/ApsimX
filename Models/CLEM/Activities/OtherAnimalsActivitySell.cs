@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +12,7 @@ using Newtonsoft.Json;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Activity to price and sell other animals
+    /// Represents performs the sale of other animals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -24,15 +24,21 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/OtherAnimals/OtherAnimalsActivitySell.htm")]
     public class OtherAnimalsActivitySell : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<OtherAnimalsGroup> filterGroups;
+        /// <summary>Number to do.</summary>
         private int numberToDo = 0;
+        /// <summary>Number sold.</summary>
         private int numberSold = 0;
+        /// <summary>Total value.</summary>
         private double totalValue = 0;
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount = null;
+        /// <summary>Cached value used for other animals.</summary>
         private OtherAnimals otherAnimals;
 
         /// <summary>
-        /// Bank account to use
+        /// Gets or sets the bank account to use.
         /// </summary>
         [Description("Bank account to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "No finance required", typeof(Finance) } })]
@@ -41,7 +47,7 @@ namespace Models.CLEM.Activities
         public string BankAccountName { get; set; }
 
         /// <summary>
-        /// Sale flag to use
+        /// Gets or sets a value specifying the sale flag to use.
         /// </summary>
         [Description("Sale reason to apply")]
         [GreaterThanValue(0, ErrorMessage = "A sale reason must be provided")]
@@ -49,26 +55,26 @@ namespace Models.CLEM.Activities
         public HerdChangeReason SaleFlagToUse { get; set; } = HerdChangeReason.MarkedSale;
 
         /// <summary>
-        /// The name of the animal type.
+        /// Gets or sets the name of the animal type.
         /// </summary>
         [JsonIgnore]
         public string PredictedAnimalType { get; set; } = "";
 
         /// <summary>
-        /// The list of cohorts remaining to be sold in the current time-step
+        /// Gets or sets the list of cohorts remaining to be sold in the current time step.
         /// </summary>
         [JsonIgnore]
         public List<OtherAnimalsTypeCohort> CohortsToBeSold { get; set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="OtherAnimalsActivitySell"/> class with the specified parameters.
         /// </summary>
         public OtherAnimalsActivitySell()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -116,7 +122,9 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <inheritdoc/>
+        /// <summary>An event handler responding to <c>CLEMAnimalSell</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalSell")]
         private void OnCLEMAnimalBuyPerformActivity(object sender, EventArgs e)
         {

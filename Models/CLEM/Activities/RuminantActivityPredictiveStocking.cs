@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Extras;
@@ -14,10 +14,9 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Ruminant predictive stocking activity</summary>
-    /// <summary>This activity ensures the total herd size is acceptable to graze the dry season pasture</summary>
-    /// <summary>It is designed to consider individuals already marked for sale and add additional individuals before transport and sale.</summary>
-    /// <summary>It will check all paddocks that the specified herd are grazing</summary>
+    /// <summary>
+    /// Represents performs herd destocking using forecast pasture availability.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -33,62 +32,78 @@ namespace Models.CLEM.Activities
     [ModelAssociations(associatedModels: [typeof(RuminantParametersGeneral)], associationStyles: [ModelAssociationStyle.DescendentOfRuminantType])]
     public class RuminantActivityPredictiveStocking: CLEMRuminantActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Number to skip.</summary>
         private int numberToSkip = 0;
+        
+        /// <summary>Number to do.</summary>
         private int numberToDo = 0;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip = 0;
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo = 0;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups = [];
+        
+        /// <summary>Represents the <c>paddockName</c> value.</summary>
         private List<(string paddockName, double number, double AE, double AeShortfall)> paddockShortfalls;
+        
+        /// <summary>Cached collection of paddocks.</summary>
         private IEnumerable<GrazeFoodStoreType> paddocks;
 
         /// <summary>
-        /// Last month for assessing dry season feed requirements
+        /// Gets or sets a value specifying the last month for assessing dry season feed requirements.
         /// </summary>
         [Description("Last month for assessing dry season feed requirements")]
         [Required, Month]
         public MonthsOfYear LastAssessmentMonth { get; set; }
 
         /// <summary>
-        /// Minimum estimated feed (kg/ha) allowed at end of period
+        /// Gets or sets the minimum estimated feed (kg/ha) allowed at end of period.
         /// </summary>
         [Description("Minimum estimated feed (kg/ha) allowed at end of period")]
         [Required, GreaterThanEqualValue(0)]
         public double FeedLowLimit { get; set; }
 
         /// <summary>
-        /// Predicted pasture at end of assessment period
+        /// Gets the predicted pasture biomass at end of assessment period.
         /// </summary>
         [JsonIgnore]
         public double PasturePredicted { get; private set; }
 
         /// <summary>
-        /// Predicted pasture shortfall at end of assessment period
+        /// Gets the predicted pasture shortfall at end of assessment period.
         /// </summary>
         public double PastureShortfall { get {return Math.Max(0, FeedLowLimit - PasturePredicted); } }
 
         /// <summary>
-        /// AE to destock
+        /// Gets the AE to destock.
         /// </summary>
         [JsonIgnore]
         public double AeToDestock { get; private set; }
 
         /// <summary>
-        /// AE destocked
+        /// Gets the AE destocked.
         /// </summary>
         [JsonIgnore]
         public double AeDestocked { get; private set; }
 
         /// <summary>
-        /// AE destock shortfall
+        /// Gets the destock shortfall.
         /// </summary>
         public double AeShortfall { get {return AeToDestock - AeDestocked; } }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityPredictiveStocking"/> class.
         /// </summary>
         public RuminantActivityPredictiveStocking()
         {
@@ -116,7 +131,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -327,3 +342,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

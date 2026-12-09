@@ -14,7 +14,7 @@ using System.Globalization;
 namespace Models.CLEM.DataReaders;
 
 ///<summary>
-/// Reads in crop growth data and makes it available to other models.
+/// Represents performs importing of crop growth (harvest) from a file and makes it available to activities.
 ///</summary>
 [Serializable]
 [ViewName("UserInterface.Views.GridView")]
@@ -30,74 +30,48 @@ namespace Models.CLEM.DataReaders;
 [HelpUri(@"Content/Features/DataReaders/CropDataReader.htm")]
 public class FileCrop : CLEMModel, IFileCrop
 {
-    /// <summary>
-    /// A reference to the text file reader object
-    /// </summary>
+    /// <summary>A reference to the text file reader object.</summary>
     [NonSerialized]
     private ApsimTextFile reader = null;
 
-    /// <summary>
-    /// The character spacing index for the SoilNum column
-    /// </summary>
+    /// <summary>The index for the SoilNum column.</summary>
     private int soilNumIndex = 0;
 
-    /// <summary>
-    /// The character spacing index for the CropName column
-    /// </summary>
+    /// <summary>The index for the CropName column.</summary>
     private int cropNameIndex = 0;
 
-    /// <summary>
-    /// The character spacing index for the Year column
-    /// </summary>
+    /// <summary>The index for the Year column.</summary>
     private int yearIndex = 0;
 
-    /// <summary>
-    /// The character spacing index for the Month column
-    /// </summary>
+    /// <summary>The index for the Month column.</summary>
     private int monthIndex = 0;
 
-    /// <summary>
-    /// The character spacing index for the Month column
-    /// </summary>
+    /// <summary>The index for the Day column.</summary>
     private int dayIndex = 0;
 
-    /// <summary>
-    /// The character spacing index for the AmtKg column
-    /// </summary>
+    /// <summary>The index for the Amount column.</summary>
     private int amountKgIndex = 0;
 
-    /// <summary>
-    /// The character spacing index for the Npct column
-    /// </summary>
+    /// <summary>The index for the Nitrogen percent column.</summary>
     private int nitrogenPercentIndex ;
 
-    /// <summary>
-    /// The character spacing index for the Crude protein percent column
-    /// </summary>
+    /// <summary>The index for the Crude protein percent column.</summary>
     private int crudeProteinPercentIndex = 0;
 
-    /// <summary>
-    /// The character spacing index for the dry matter digestibility column
-    /// </summary>
+    /// <summary>The index for the dry matter digestibility column.</summary>
     private int dryMatterDigestibilityIndex = 0;
 
-    /// <summary>
-    /// The character spacing index for the energy content column
-    /// </summary>
+    /// <summary>The index for the energy content column.</summary>
     private int mDIndex = 0;
 
-    /// <summary>
-    /// The character spacing index for the harvest type column
-    /// </summary>
+    /// <summary>The index for the harvest type column.</summary>
     private int harvestTypeIndex = 0;
 
-    /// <summary>
-    /// The entire Crop File read in as a DataTable with Primary Keys assigned.
-    /// </summary>
+    /// <summary>The entire Crop File read in as a DataTable with Primary Keys assigned.</summary>
     private DataTable forageFileAsTable;
 
     /// <summary>
-    /// Gets or sets the file name. Should be relative filename where possible.
+    /// Gets or sets the file name.
     /// </summary>
     [Summary]
     [Description("Crop file name")]
@@ -106,14 +80,14 @@ public class FileCrop : CLEMModel, IFileCrop
     public string FileName { get; set; }
 
     /// <summary>
-    /// Used to hold the WorkSheet Name if data retrieved from an Excel file
+    /// Gets or sets the WorkSheet Name if data provided in an Excel file.
     /// </summary>
     [Summary]
     [Description("Worksheet name if spreadsheet")]
     public string ExcelWorkSheetName { get; set; }
 
     /// <summary>
-    /// Name of column holding crop name data
+    /// Gets or sets the name of column holding crop name data.
     /// </summary>
     [Summary]
     [Description("Column name for crop name")]
@@ -121,7 +95,7 @@ public class FileCrop : CLEMModel, IFileCrop
     public string CropNameColumnName { get; set; } = "CropName";
 
     /// <summary>
-    /// Name of column holding soil type data
+    /// Gets or sets the name of column holding soil type data.
     /// </summary>
     [Summary]
     [Description("Column name for land id")]
@@ -129,7 +103,7 @@ public class FileCrop : CLEMModel, IFileCrop
     public string SoilTypeColumnName { get; set; } = "LandId";
 
     /// <summary>
-    /// Name of column holding year data
+    /// Gets or sets the name of column holding year data.
     /// </summary>
     [Summary]
     [Description("Column name for year")]
@@ -137,7 +111,7 @@ public class FileCrop : CLEMModel, IFileCrop
     public string YearColumnName { get; set; } = "Year";
 
     /// <summary>
-    /// Name of column holding month data
+    /// Gets or sets the name of column holding month data.
     /// </summary>
     [Summary]
     [Description("Column name for month")]
@@ -145,14 +119,14 @@ public class FileCrop : CLEMModel, IFileCrop
     public string MonthColumnName { get; set; } = "Month";
 
     /// <summary>
-    /// Name of column holding day data
+    /// Gets or sets the name of column holding day data.
     /// </summary>
     [Summary]
     [Description("Column name for day (optional)")]
     public string DayColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding amount data
+    /// Gets or sets the name of column holding amount data.
     /// </summary>
     [Summary]
     [Description("Column name for amount")]
@@ -160,44 +134,42 @@ public class FileCrop : CLEMModel, IFileCrop
     public string AmountColumnName { get; set; } = "AmountKg";
 
     /// <summary>
-    /// Name of column holding nitrogen data
+    /// Gets or sets the name of column holding nitrogen data.
     /// </summary>
     [Summary]
     [Description("Column name for percent nitrogen")]
     public string PercentNitrogenColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding crude protein percent
+    /// Gets or sets the name of column holding crude protein percent.
     /// </summary>
     [Summary]
     [Description("Column name for percent crude protein")]
     public string PercentCrudeProteinColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding dry matter digestibility
+    /// Gets or sets the name of column holding dry matter digestibility.
     /// </summary>
     [Summary]
     [Description("Column name for dry matter digestibility (%)")]
     public string DryMatterDigestibilityColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding energy content (MD)
+    /// Gets or sets the name of column holding energy content (MD).
     /// </summary>
     [Summary]
     [Description("Column name for energy content (MD)")]
     public string MDColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding harvest details
+    /// Gets or sets the name of column holding harvest details.
     /// </summary>
     [Summary]
     [Description("Column name for harvest type")]
     public string HarvestTypeColumnName { get; set; }
 
     /// <summary>
-    /// Gets or sets the full file name (with path).
-    /// The Commands.ChangeProperty() uses this property to change the model.
-    /// This is done after the user changes the file using the browse button in the View.
+    /// Gets the full file name.
     /// </summary>
     [JsonIgnore]
     public string FullFileName
@@ -222,16 +194,16 @@ public class FileCrop : CLEMModel, IFileCrop
     }
 
     /// <summary>
-    /// Does file exist
+    /// Gets a value indicating whether the file exists.
     /// </summary>
     public bool FileExists
     {
         get { return File.Exists(FullFileName); }
     }
 
-    /// <summary>
-    /// Overrides the base class method to allow for initialization.
-    /// </summary>
+    /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
+    /// <param name="sender">The sender.</param>
+    /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
     [EventSubscribe("CLEMInitialiseResource")]
     private void OnCLEMInitialiseResource(object sender, EventArgs e)
     {
@@ -253,9 +225,9 @@ public class FileCrop : CLEMModel, IFileCrop
         forageFileAsTable = GetAllData();
     }
 
-    /// <summary>
-    /// Overrides the base class method to allow for clean up
-    /// </summary>
+    /// <summary>An event handler responding to <c>Completed</c> for handling the event.</summary>
+    /// <param name="sender">The sender.</param>
+    /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
     [EventSubscribe("Completed")]
     private void OnSimulationCompleted(object sender, EventArgs e)
     {
@@ -265,18 +237,19 @@ public class FileCrop : CLEMModel, IFileCrop
 
     /// <summary>
     /// Provides an error message to display if something is wrong.
-    /// Used by the UserInterface to give a warning of what is wrong
-    ///
-    /// When the user selects a file using the browse button in the UserInterface
-    /// and the file can not be displayed for some reason in the UserInterface.
     /// </summary>
+    /// <remarks>
+    /// Used by the UserInterface to give a warning of what is wrong. When the user selects a file using the browse
+    /// button in the UserInterface and the file can not be displayed for the UserInterface and the file can not be
+    /// displayed for some reason.
+    /// </remarks>
     [JsonIgnore]
     public string ErrorMessage = string.Empty;
 
     /// <summary>
-    ///
+    /// Provides the data table holding the data.
     /// </summary>
-    /// <returns></returns>
+    /// <returns>Data as a <see cref="DataTable"/> value.</returns>
     public DataTable GetTable()
     {
         try
@@ -291,9 +264,9 @@ public class FileCrop : CLEMModel, IFileCrop
     }
 
     /// <summary>
-    /// Get the DataTable view of this data
+    /// Reads all data from the input file.
     /// </summary>
-    /// <returns>The DataTable</returns>
+    /// <returns>A DataTable with all harvests.</returns>
     public DataTable GetAllData()
     {
         reader = null;
@@ -365,15 +338,12 @@ public class FileCrop : CLEMModel, IFileCrop
 
     /// <summary>
     /// Searches the DataTable created from the Forage File using the specified parameters.
-    /// <returns></returns>
     /// </summary>
-    /// <param name="landId"></param>
-    /// <param name="cropName"></param>
-    /// <param name="startDate"></param>
-    /// <param name="endDate"></param>
-    /// <returns>A struct called CropDataType containing the crop data for this month.
-    /// This struct can be null.
-    /// </returns>
+    /// <param name="landId">The ID of the land.</param>
+    /// <param name="cropName">The name of the crop.</param>
+    /// <param name="startDate">The start date of the period to retrieve data for.</param>
+    /// <param name="endDate">The end date of the period to retrieve data for.</param>
+    /// <returns>Provides the list of <see cref="CropDataType"/> values.</returns>
     public List<CropDataType> GetCropDataForEntireRun(string landId, string cropName,
                                     DateTime startDate, DateTime endDate)
     {
@@ -433,6 +403,9 @@ public class FileCrop : CLEMModel, IFileCrop
         return filtered;
     }
 
+    /// <summary>Provides a <see cref="CropDataType"/> created from a <see cref="DataRow"/> entry.</summary>
+    /// <param name="dr">The data row containing crop values.</param>
+    /// <returns>The created <see cref="CropDataType"/> instance.</returns>
     private CropDataType DataRow2CropData(DataRow dr)
     {
         CropDataType cropdata = new()
@@ -520,9 +493,9 @@ public class FileCrop : CLEMModel, IFileCrop
     }
 
     /// <summary>
-    /// Open the forage data file.
+    /// Opens the forage data file.
     /// </summary>
-    /// <returns>True if the file was successfully opened</returns>
+    /// <returns>True if the file is opened successfully, otherwise false.</returns>
     public bool OpenDataFile()
     {
         if (File.Exists(FullFileName))
@@ -617,10 +590,12 @@ public class FileCrop : CLEMModel, IFileCrop
         }
     }
 
-    /// <summary>Close the datafile.</summary>
+    /// <summary>Closes the datafile.</summary>
     public void CloseDataFile()
     {
         reader?.Close();
         reader = null;
     }
 }
+
+

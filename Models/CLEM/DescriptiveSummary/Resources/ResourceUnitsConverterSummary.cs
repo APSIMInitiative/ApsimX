@@ -6,12 +6,12 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for Resource Units Converter (sub-resource)
+/// Represents descriptive summary provider for Resource Units Converter (sub-resource).
 /// </summary>
 public class ResourceUnitsConverterSummary : DescriptiveSummaryProviderBase<ResourceUnitsConverter>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="ResourceUnitsConverterSummary"/> class.
     /// </summary>
     public ResourceUnitsConverterSummary()
     {

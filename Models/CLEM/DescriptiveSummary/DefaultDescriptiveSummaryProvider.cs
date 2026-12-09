@@ -5,7 +5,7 @@ using Models.Core;
 namespace Models.CLEM.DescriptiveSummary;
 
 /// <summary>
-/// Simple fallback provider; override lifecycle methods if you want richer defaults. 
+/// Represents simple fallback provider; override lifecycle methods if you want richer defaults.
 /// </summary>
 public sealed class DefaultDescriptiveSummaryProvider : DescriptiveSummaryProvider
 {

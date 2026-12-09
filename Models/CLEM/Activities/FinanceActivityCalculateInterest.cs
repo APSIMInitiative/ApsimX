@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using System;
 using System.Linq;
@@ -8,7 +8,9 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Interest calculation activity</summary>
+    /// <summary>
+    /// Represents perform interest payments on all <c>FinanceType</c> accounts.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -20,17 +22,18 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Finances/CalculateInterest.htm")]
     public class FinanceActivityCalculateInterest : CLEMActivityBase
     {
+        /// <summary>Cached value used for finance.</summary>
         private Finance finance;
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="FinanceActivityCalculateInterest"/> class with the specified parameters.
         /// </summary>
         public FinanceActivityCalculateInterest()
         {
             TransactionCategory = "Interest";
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]

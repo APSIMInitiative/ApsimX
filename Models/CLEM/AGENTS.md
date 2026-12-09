@@ -8,7 +8,7 @@
 
 ## Coding conventions to follow
 
-- Use clear naming for daily vs timestep quantities in activities and resources code to enhance readability and maintainability.
+- Use clear naming for daily vs time step quantities in activities and resources code to enhance readability and maintainability.
 
 ## Agent efficiency tips
 

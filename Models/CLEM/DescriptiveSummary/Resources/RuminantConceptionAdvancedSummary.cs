@@ -4,12 +4,12 @@ using System.Text;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for RuminantConceptionAdvanced
+/// Represents descriptive summary provider for RuminantConceptionAdvanced.
 /// </summary>
 public class RuminantConceptionAdvancedSummary : DescriptiveSummaryProviderBase<RuminantConceptionAdvanced>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="RuminantConceptionAdvancedSummary"/> class.
     /// </summary>
     public RuminantConceptionAdvancedSummary()
     {

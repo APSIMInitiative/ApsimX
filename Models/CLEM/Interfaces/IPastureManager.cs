@@ -1,18 +1,17 @@
-﻿namespace Models.CLEM.Interfaces
+namespace Models.CLEM.Interfaces
 {
     /// <summary>
-    /// Interface for a pasture manager
-    /// Can be CropActivityManageCrop or PastureActivityManage
+    /// Defines a contract for pasture manager components.
     /// </summary>
     public interface IPastureManager
     {
         /// <summary>
-        /// The area currently assigned to the managed pasture
+        /// Gets or sets the area currently assigned to the managed pasture.
         /// </summary>
         double Area { get; set; }
 
         /// <summary>
-        /// The model name
+        /// Gets or sets the component name.
         /// </summary>
         string Name { get; set; }
     }

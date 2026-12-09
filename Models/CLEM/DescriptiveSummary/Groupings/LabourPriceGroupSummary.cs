@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Groupings;
+using Models.CLEM.Groupings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,12 +8,12 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Groupings;
 
 /// <summary>
-/// Descriptive summary provider for LabourPriceGroup
+/// Represents descriptive summary provider for LabourPriceGroup.
 /// </summary>
 public class LabourPriceGroupSummary : DescriptiveSummaryProviderBase<LabourPriceGroup>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="LabourPriceGroupSummary"/> class.
     /// </summary>
     public LabourPriceGroupSummary()
     {

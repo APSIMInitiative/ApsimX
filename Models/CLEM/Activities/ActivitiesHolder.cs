@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Reporting;
+using Models.CLEM.Reporting;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
 using Models.Core;
@@ -11,9 +11,9 @@ using System.Linq;
 
 namespace Models.CLEM.Activities
 {
-    ///<summary>
-    /// Manager for all activities available to the model
-    ///</summary>
+    /// <summary>
+    /// Provides management for all activities available to the farm.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -26,28 +26,33 @@ namespace Models.CLEM.Activities
     [ModelAssociations(singleInstance: true)]
     public class ActivitiesHolder: CLEMModel, IValidatableObject
     {
+        /// <summary>Provides the time step folder for activities performed reporting.</summary>
         private readonly ActivityFolder timeStep = new() { Name = "TimeStep", Status = ActivityStatus.NoTask };
+
+        /// <summary>Next unique activity Id.</summary>
         private int nextUniqueID = 1;
+
+        /// <summary>A value indicating whether activities performed reporting occurs.</summary>
         private bool foundReportActivitiesPerformed = false;
 
         /// <summary>
-        /// Last resource request that was in deficit
+        /// Gets or sets the last resource request that was in deficit.
         /// </summary>
         [JsonIgnore]
         public ResourceRequest LastShortfallResourceRequest { get; set; }
 
         /// <summary>
-        /// Resource shortfall occurred event handler
+        /// Occurs when a resource shortfall is detected.
         /// </summary>
         public event EventHandler ResourceShortfallOccurred;
 
         /// <summary>
-        /// Resource shortfall occurred event handler
+        /// Occurs when the activity is performed.
         /// </summary>
         public event EventHandler ActivityPerformed;
 
         /// <summary>
-        /// Method to raise the Shortfall occurred event handler.
+        /// Raises the resource shortfall occurred event.
         /// </summary>
         /// <param name="e">Event arguments.</param>
         protected virtual void OnShortfallOccurred(EventArgs e)
@@ -56,13 +61,13 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Holds the event arguments for the activity performed event
+        /// Gets or sets the arguments used by the previous activity performed event call.
         /// </summary>
         [JsonIgnore]
         public ActivityPerformedEventArgs LastActivityPerformed { get; set; }
 
         /// <summary>
-        /// Shortfall occurred Event Handler
+        /// Raises the activity performed event.
         /// </summary>
         /// <param name="e">Default event args object for this event.</param>
         protected virtual void OnActivityPerformed(EventArgs e)
@@ -71,9 +76,8 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Create a GuID object based on next unique ID available.
+        /// Gets the next available GuID.
         /// </summary>
-        /// <returns>CLEM formatted GuID object.</returns>
         public Guid NextGuID
         {
             get
@@ -85,11 +89,11 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Provide the next GUID based on level specified when using GUID for identifying nested activities.
+        /// Increments a CLEM GuID by 1 for a specified level.
         /// </summary>
-        /// <param name="guid">GuID object which needs one level incremented by 1.</param>
+        /// <param name="guid">GuID object to be incremented by 1.</param>
         /// <param name="level">Zero bound level index to be incremented (permits 1 to 3).</param>
-        /// <returns>New GuID object with updated level.</returns>
+        /// <returns>The resulting GuID object with updated level.</returns>
         public static Guid AddToGuID(Guid guid, int level)
         {
             if (level > 0 & level <= 3)
@@ -106,7 +110,7 @@ namespace Models.CLEM.Activities
         }
 
 
-        /// <summary>An method to perform core actions when simulation commences.</summary>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Commencing")]
@@ -121,7 +125,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>A method to allow all activities to perform actions at the end of the time step.</summary>
+        /// <summary>An event handler responding to <c>CLEMEndOfTimeStep</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMEndOfTimeStep")]
@@ -133,22 +137,24 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>A method to allow all activities to perform actions during the last stage of initialisation.</summary>
+        /// <summary>An event handler responding to <c>CLEMValidate</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        [EventSubscribe("CLEMValidate")] //StartOfFirstDay
+        [EventSubscribe("CLEMValidate")]
         private void ReportActivityStatusAfterInitialisation(object sender, EventArgs e)
         {
-            // call after FinalInitialise
+            // call after FinalInitialise during CLEMEvents.CLEMValidate
             if (foundReportActivitiesPerformed)
             {
                 ReportAllActivityStatus(true);
             }
         }
 
+        /// <summary>Performs reporting of activity status and details for ActivityPerformed events.</summary>
+        /// <param name="fromSetup">A value specifying whether this is being called from the setup phase.</param>
         private void ReportAllActivityStatus(bool fromSetup = false)
         {
-            // fire all activity performed triggers when needeed
+            // fire all activity performed triggers when needed
             foreach (CLEMActivityBase child in Structure.FindChildren<CLEMActivityBase>())
             {
                 child.ReportActivityStatus(0, fromSetup);
@@ -170,9 +176,9 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Report activity performed event
+        /// Provides raise an activity performed event.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">The <see cref="ActivityPerformedEventArgs"/> instance containing the event data.</param>
         public void ReportActivityPerformed(ActivityPerformedEventArgs e)
         {
             LastActivityPerformed = e;
@@ -180,9 +186,9 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Report activity shortfall event
+        /// Provides raise an activity shortfall event.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">The <see cref="ResourceRequestEventArgs"/> instance containing the event data.</param>
         public void ReportActivityShortfall(ResourceRequestEventArgs e)
         {
             LastShortfallResourceRequest = e.Request;
