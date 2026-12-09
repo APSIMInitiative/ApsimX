@@ -1,7 +1,6 @@
 
 using System;
 using System.IO;
-using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 
@@ -13,58 +12,6 @@ namespace APSIM.Workflow;
 /// </summary>
 public static class WorkFloFileUtilities
 {
-    /// <summary>
-    /// Creates a validation workflow file in the specified directory.
-    /// </summary>
-    /// <param name="options">Command line argument values</param>
-    /// <exception cref="DirectoryNotFoundException"></exception>
-    public static void CreateValidationWorkFloFile(Options options)
-    {
-        try
-        {
-            string currentBuildNumber = options.PullRequestNumber; // Placeholder for development, replace with actual call to GetCurrentBuildNumberAsync
-            string timeFormat = "yyyy.M.d-HH:mm";
-            TimeZoneInfo brisbaneTZ = TimeZoneInfo.FindSystemTimeZoneById("E. Australia Standard Time");
-            DateTime brisbaneDatetimeNow = TimeZoneInfo.ConvertTime(DateTime.Now, brisbaneTZ);
-            string workFloFileName = "workflow.yml";
-            // Include the workflow yml file for debugging purposes
-            string[] inputFiles = [
-                ".env",
-                workFloFileName,
-                "grid.csv"
-            ];
-            string workFloFileContents = $"""
-            name: workflo_apsim_validation_pr_{options.PullRequestNumber}
-            pool: {options.AzurePool}
-            vmsize: Standard_D2d_v5
-            inputfiles:
-            - .env
-            - workflow.yml
-            - grid.csv
-            tasks:
-            - name: sim
-              inputfiles:
-              - .env
-              - workflow.yml
-              grid: grid.csv
-              steps:
-                - uses: apsiminitiative/apsimplusr:{options.DockerImageTag}
-                  args: '"$Path" --verbose'
-              finally:
-                - uses: apsiminitiative/postats2-collector:latest
-                  args: 'upload {currentBuildNumber} {options.CommitSHA} {options.GitHubAuthorID} {brisbaneDatetimeNow.ToString(timeFormat)} {options.AzurePool} "$Path"'
-            """;
-            File.WriteAllText(Path.Combine(options.DirectoryPath, workFloFileName), workFloFileContents);
-            Console.WriteLine($"Workflow.yml contents:\n{workFloFileContents}");
-        }
-        catch (Exception ex)
-        {
-            throw new Exception($"Error creating validation workflow file: {ex.Message}\n{ex.StackTrace}");
-        }
-
-    }
-
-
     /// <summary>
     /// Gets the directory name from the specified directory path.
     /// </summary>

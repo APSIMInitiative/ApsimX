@@ -1,13 +1,11 @@
 using CommandLine;
-using System;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Console;
-using System.Diagnostics;
-using Humanizer;
-using APSIM.Workflow.Verbs;
-using System.Threading;
-using System.Globalization;
+using System.Threading.Tasks;
+using System.Formats.Tar;
+using System.IO;
+using ZstdSharp;
 
 namespace APSIM.Workflow;
 
@@ -38,146 +36,76 @@ public class Program
         });
         logger = loggerFactory.CreateLogger<Program>();
 
-        Parser.Default.ParseArguments<LocationsOptions, SimCountOptions, AzureJobsOptions, JobCompleteOptions>(args)
-            .WithParsed<LocationsOptions>(RunLocations)
-            .WithParsed<SimCountOptions>(RunSimCount)
-            .WithParsed<AzureJobsOptions>(RunAzureJobs)
-            .WithParsed<JobCompleteOptions>(RunJobComplete)
-            .WithNotParsed(HandleParseError);
+        Parser.Default.ParseArguments<Options>(args)
+                              .WithParsed(RunWorkflowWrapper)
+                              .WithNotParsed(HandleParseError);
 
         return exitCode;
     }
 
-    /// <summary>Prints the absolute paths of the validation files.</summary>
-    /// <param name="options">The locations options.</param>
-    private static void RunLocations(LocationsOptions options)
+    /// <summary>
+    /// Synchronous adapter for CommandLineParser's parsed callback.
+    /// </summary>
+    /// <param name="options">Parsed command line options.</param>
+    private static void RunWorkflowWrapper(Options options)
     {
-        try
-        {
-            if (options.Verbose)
-                logger.LogInformation("Validation locations:");
-
-            foreach (string dir in ValidationLocationUtility.GetValidationFilePaths())
-                Console.WriteLine(dir);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError("Error: " + ex.Message);
-            exitCode = 1;
-        }
+        RunWorkflow(options).GetAwaiter().GetResult();
     }
 
-    /// <summary>Prints the number of simulations/validation locations available.</summary>
-    /// <param name="options">The simulation count options.</param>
-    private static void RunSimCount(SimCountOptions options)
+    private static async Task RunWorkflow(Options options)
     {
-        try
-        {
-            Console.WriteLine(ValidationLocationUtility.GetValidationFilePaths().Length);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError("Error: " + ex.Message);
-            exitCode = 1;
-        }
+        // Tell Ava to start pool
+        string id = await AvaUtilities.Open(options.PullRequestNumber, options.CommitSHA, options.GitHubAuthorID);
+
+        // Package file
+        string packagePath = PackageFiles();
+
+        // Send package to Azure
+        AzureUtilities.UploadPackage("connectiongstring", packagePath);
+
+        // Get list of files to run
+        List<string> jobs = new List<string>();
+
+        ValidationLocationUtility.GetValidationFilePaths();
+
+        // Tell POStats a job is starting
+        int count = jobs.Count;
+        string url= $"https://postats2.apsim.info/api/open?pullrequestnumber=${options.PullRequestNumber}&commitid=${options.CommitSHA}&count=${count}&author=${options.GitHubAuthorID}&pool=pool";
+        await WebUtilities.GetAsync(url);
+        
+        // Send list of jobs to run to Ava
+        await AvaUtilities.Start(id, jobs);
     }
 
-    /// <summary>Notifies the A.V.A server that a job has completed.</summary>
-    /// <param name="options">The job complete options.</param>
-    private static void RunJobComplete(JobCompleteOptions options)
+    private static string PackageFiles()
     {
-        try
-        {
-            string payload = AvaUtilities.BuildPayload(
-                options.PullRequestNumber,
-                options.FullCommitHash,
-                options.JobPath,
-                options.JobTime,
-                AvaUtilities.ReadLogLines(options.LogFile));
-            using var client = new System.Net.Http.HttpClient();
-            AvaUtilities.PostAsync(client, payload, AvaUtilities.JobCompleteRoute).GetAwaiter().GetResult();
-            logger.LogInformation("A.V.A server notified that the job is complete.");
-        }
-        catch (Exception ex)
-        {
-            logger.LogError("Error: " + ex.Message);
-            exitCode = 1;
-        }
-    }
+        string applications="APSIM.Workflow/applications/";
+        string examples="ApsimX/Examples/";
+        string prototypes="ApsimX/Prototypes/";
+        string tests="ApsimX/Tests/";
+        string bin="ApsimX/bin/Release/net10.0/";
 
-    /// <summary>Creates the Azure pool and submits the validation jobs.</summary>
-    /// <param name="options">The Azure jobs options.</param>
-    private static void RunAzureJobs(AzureJobsOptions options)
-    {
-        Stopwatch stopwatch = new Stopwatch();
-        stopwatch.Start();
-        int jobCount = 0;
-        try
+        string outputPath = "upload.tar.zst";
+        string[] directoriesToArchive = { applications, examples, prototypes, tests, bin };
+
+        using FileStream fileStream = File.Create(outputPath);
+        using CompressionStream zstdStream = new(fileStream);
+        using TarWriter tarWriter = new(zstdStream);
+
+        foreach (string dir in directoriesToArchive)
         {
-            string[] validationPaths = ValidationLocationUtility.GetValidationFilePaths();
-            if (validationPaths.Length < 1)
-                throw new Exception("A list of validation paths must be provided to continue.");
+            string rootFolderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(dir));
 
-            // Create a pool name using the PR number and commit SHA.
-            string shortCommitSha = options.CommitHash.Substring(0, 6);
-            string poolName = $"{options.PullRequestNumber}-{shortCommitSha}";
-            string nowDateString = DateTime.UtcNow.ToString("yyyy-MM-dd-HH-mm-ss", CultureInfo.InvariantCulture);
-            string jobName = $"{nowDateString}-acceptance-tests-pr-{options.PullRequestNumber}";
-
-            // Create the environment variable dictionary for use further on
-            // from the environment variable string.
-            Dictionary<string, string> envDict = [];
-            foreach (string line in options.EnvString.Split(
-                [ "\r\n", "\n" ],
-                StringSplitOptions.RemoveEmptyEntries))
+            foreach (string filePath in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
             {
-                // Split only on the first '=' since values (e.g. base64 keys) may themselves contain '='.
-                string[] values = line.Split('=', 2);
-                envDict.Add(values[0], values[1]);
+                string relativePath = Path.GetRelativePath(dir, filePath);
+                string entryName = Path.Combine(rootFolderName, relativePath).Replace('\\', '/');
+                tarWriter.WriteEntry(filePath, entryName);
             }
-
-            if (options.PreStartPool)
-            {
-                Azure.CreatePool(envDict["AZURE_PRIMARY_ACCESS_KEY"], poolName, isAutoscaling: false);
-                return;
-            }
-
-            // Add PO Stats specific environment variables
-            envDict.Add("AUTHOR", options.GitHubAuthorID);
-            envDict.Add("COMMIT_SHA", shortCommitSha);
-            envDict.Add("FULL_COMMIT_HASH", options.CommitHash);
-
-            logger.LogInformation($"An Azure batch pool called {poolName} successfully created!");
-            Azure.CreateJobs(
-                envDict["AZURE_PRIMARY_ACCESS_KEY"],
-                validationPaths,
-                envDict,
-                jobName,
-                envDict["AZURE_KEY1"],
-                options.PullRequestNumber,
-                poolName
-            );
-            logger.LogInformation($"Azure jobs successfully submitted!");
-            // Wait for a few minutes before resizing.
-            Thread.Sleep(TimeSpan.FromMinutes(5));
-            Azure.EnablePoolAutoReszing(envDict["AZURE_PRIMARY_ACCESS_KEY"], poolName);
-            logger.LogInformation($"Azure pool successfully resized!");
-            stopwatch.Stop();
-            logger.LogInformation($"Validation workflow completed successfully in {stopwatch.Elapsed.Humanize()}");
         }
-        catch (Exception ex)
-        {
-            logger.LogError($"Validation workflow error: {ex.Message}\n{ex.StackTrace}");
-            stopwatch.Stop();
-            logger.LogInformation($"Workflow failed after: {stopwatch.Elapsed.Humanize()}");
-            exitCode = 1;
-        }
-        finally
-        {
-            Console.WriteLine(jobCount);
-        }
+
+        return outputPath;
     }
-
 
     /// <summary>
     /// Handles parser errors to ensure that a non-zero exit code
