@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using System;
@@ -8,8 +8,7 @@ using System.IO;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the parameters relating to RuminantActivityGrowPF for a ruminant Type (CG - Growth parameters)
-    /// All default values are provided for Bos taurus cattle with Bos indicus values provided as a comment.
+    /// Represents this stores the parameters relating to RuminantActivityGrowPF for a ruminant Type (CG - Growth parameters) All default values are provided for Bos taurus cattle with Bos indicus values provided as a comment.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyCategorisedView")]
@@ -23,112 +22,127 @@ namespace Models.CLEM.Resources
         // CP1 gestation length (see Parameters.General.GestationLength) 
 
         /// <summary>
-        /// Fetal normalised weight parameter (SCA CP2)
+        /// Gets or sets the fetal normal weight slope parameter #1.
         /// </summary>
+        /// <reference>SCA CP2, Table 8.</reference>
         [Category("Breed", "Pregnancy")]
-        [Description("Fetal normalised weight parameter [CP2]")]
+        [Description("Fetal normal weight slope parameter #1")]
         public double FetalNormWeightParameter_CP2 { get; set; } = 2.2; // sheep 1.304
 
         /// <summary>
-        /// Fetal normalised weight parameter #2 (SCA CP3)
+        /// Gets or sets the fetal normal weight slope parameter #2.
         /// </summary>
+        /// <reference>SCA CP3, Table 8.</reference>
         [Category("Breed", "Pregnancy")]
-        [Description("Fetal normalised weight parameter 2 [CP3]")]
+        [Description("Fetal normal weight slope parameter #2")]
         public double FetalNormWeightParameter2_CP3 { get; set; } = 1.77; // sheep 2.625
 
         /// <summary>
-        /// Effect fetal relative size on birth weight (SCA CP4)
+        /// Gets or sets the effect of fetal relative size on birth weight.
         /// </summary>
+        /// <reference>SCA CP4, Table 8.</reference>
         [Category("Breed", "Pregnancy")]
-        [Description("Effect fetal relative size on birth weight [CP4]")]
+        [Description("Effect of fetal relative size on birth weight")]
         public double EffectFetalRelativeSizeOnBirthWeight_CP4 { get; set; } = 0.33;
 
         /// <summary>
-        /// Conceptus weight ratio (SCA CP5)
+        /// Gets or sets the ratio of conceptus weight to fetal weight.
         /// </summary>
+        /// <reference>SCA CP5, Table 8.</reference>
         [Category("Breed", "Pregnancy")]
-        [Description("Conceptus weight ratio [CP5]")]
+        [Description("Ratio of conceptus weight to fetal weight")]
         public double ConceptusWeightRatio_CP5 { get; set; } = 1.8; // sheep 1.43
 
         /// <summary>
-        /// Conceptus weight parameter (SCA CP6)
+        /// Gets or sets the conceptus weight slope parameter #1.
         /// </summary>
+        /// <reference>SCA CP6, Table 8.</reference>
         [Category("Breed", "Pregnancy")]
-        [Description("Conceptus weight parameter [CP6]")]
+        [Description("Conceptus weight slope parameter #1")]
         public double ConceptusWeightParameter_CP6 { get; set; } = 2.42; // sheep 3.38
 
         /// <summary>
-        /// Conceptus weight parameter #2 (SCA CP7)
+        /// Gets or sets the conceptus weight slope parameter #2.
         /// </summary>
+        /// <reference>SCA CP7, Table 8.</reference>
         [Category("Breed", "Pregnancy")]
-        [Description("Conceptus weight parameter 2 [CP7]")]
+        [Description("Conceptus weight slope parameter #2")]
         public double ConceptusWeightParameter2_CP7 { get; set; } = 1.16; // sheep 0.91
 
         /// <summary>
-        /// Conceptus energy content (SCA CP8)
+        /// Gets or sets the conceptus energy slope parameter.
         /// </summary>
+        /// <reference>SCA CP8, Table 8.</reference>
         [Category("Breed", "Pregnancy")]
-        [Description("Conceptus energy content [CP8]")]
+        [Description("Conceptus energy slope parameter")]
+        [Units("MJ/kg")]
         public double ConceptusEnergyContent_CP8 { get; set; } = 4.11; // sheep 4.33
 
         /// <summary>
-        /// Conceptus energy parameter (SCA CP9)
+        /// Gets or sets the conceptus energy coefficient #1.
         /// </summary>
+        /// <reference>SCA CP9, Table 8.</reference>
         [Category("Breed", "Pregnancy")]
-        [Description("Conceptus weight parameter [CP9]")]
+        [Description("Conceptus energy coefficient #1")]
         public double ConceptusEnergyParameter_CP9 { get; set; } = 343.5; // sheep 4.37
 
         /// <summary>
-        /// Conceptus energy parameter #2 (SCA CP10)
+        /// Gets or sets the conceptus energy coefficient #2.
         /// </summary>
+        /// <reference>SCA CP10, Table 8.</reference>
         [Category("Breed", "Pregnancy")]
-        [Description("Conceptus weight parameter 2 [CP10]")]
+        [Description("Conceptus energy coefficient #2")]
         public double ConceptusEnergyParameter2_CP10 { get; set; } = 0.0164; // sheep 0.965
 
         /// <summary>
-        /// Conceptus protein percent (%, g/g*100, SCA CP11)
+        /// Gets or sets the conceptus protein content slope.
         /// </summary>
+        /// <reference>SCA CP11, Table 8.</reference>
         [Category("Breed", "Pregnancy")]
-        [Description("Conceptus protein percent [CP11]")]
-        [Units("%")]
+        [Description("Conceptus protein content slope")]
+        [Units("kg/kg")]
         public double ConceptusProteinContent_CP11 { get; set; } = 0.134; // sheep 0.145
 
         /// <summary>
-        /// Conceptus protein parameter (SCA CP12)
+        /// Gets or sets the conceptus protein coefficient #1.
         /// </summary>
+        /// <reference>SCA CP12, Table 8.</reference>
         [Category("Breed", "Pregnancy")]
-        [Description("Conceptus protein parameter [CP12]")]
+        [Description("Conceptus protein coefficient #1")]
         public double ConceptusProteinParameter_CP12 { get; set; } = 6.22; // sheep? 4.56
 
         /// <summary>
-        /// Conceptus protein parameter #2 (SCA CP13)
+        /// Gets or sets the conceptus protein coefficient #2.
         /// </summary>
+        /// <reference>SCA CP13, Table 8.</reference>
         [Category("Breed", "Pregnancy")]
-        [Description("Conceptus protein parameter 2 [CP13]")]
+        [Description("Conceptus protein coefficient #2")]
         public double ConceptusProteinParameter2_CP13 { get; set; } = 0.747; // sheep 0.9
 
         /// <summary>
-        /// Fetal growth in poor condition for 1,2,3,... young (SCA CP14)
+        /// Gets or sets the efect of 1,2,3,... fetuses on fetal growth in poor condition.
         /// </summary>
+        /// <reference>SCA CP14, Table 8.</reference>
         [Category("Breed", "Breeding")]
-        [Description("Fetal growth in poor condition [CP14]")]
+        [Description("Effect on fetal growth [1,2,3,...] fetuses")]
         [Required, MinLength(1)]
         public double[] FetalGrowthPoorCondition_CP14 { get; set; } = [1.0, 1.15];  // sheep 1.5, 1.75, 2.0
 
         // CP15 relative size birth weight (see Parameters.General.BirthScalar) 
 
         /// <summary>
-        /// Probability of toxaemia during late pregnancy coefficients
+        /// Gets or sets the pregnancy toxaemia coefficients for sheep [5% bound, 95% bound].
         /// </summary>
+        /// <reference>SCA CD4, CD%, Table 11.</reference>
         [Category("Breed", "Breeding")]
         [Description("Probability of toxaemia during late pregnancy coefficients")]
         [Required]
         public double[] ToxaemiaCoefficients { get; set; } = [0.0, 0.0];  
 
         /// <summary>
-        /// Create copy of this class
+        /// Creates a copy of this class.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The <see cref="object"/> value.</returns>
         /// <exception cref="NotImplementedException"></exception>
         public object Clone()
         {

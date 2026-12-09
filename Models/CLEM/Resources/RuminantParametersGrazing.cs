@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using System;
@@ -8,9 +8,11 @@ using System.IO;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the parameters relating to RuminantActivityGrowSCA for a ruminant Type
-    /// All default values are provided for Bos taurus cattle with Bos indicus values provided as a comment.
+    /// Represents the grazing parameters for a ruminant.
     /// </summary>
+    /// <remarks>
+    /// Default values for properties represent the _Bos taurus_ cattle breed.
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyCategorisedView")]
     [PresenterName("UserInterface.Presenters.PropertyCategorisedPresenter")]
@@ -21,15 +23,16 @@ namespace Models.CLEM.Resources
     public class RuminantParametersGrazing: CLEMModel, ISubParameters, ICloneable
     {
         /// <summary>
-        /// Maximum green in diet
+        /// Gets or sets the maximum proportion green (fresh) permitted in diet.
         /// </summary>
         [Category("Farm:Summary", "Diet")]
         [Description("Maximum green in diet")]
         [Required, Proportion]
+        [Units("proportion of intake")]
         public double GreenDietMax { get; set; } = 0.98;
 
         /// <summary>
-        /// Shape of curve for diet vs pasture
+        /// Gets or sets the shape of curve for diet vs pasture.
         /// </summary>
         [Category("Breed", "Diet")]
         [Description("Shape of curve for diet vs pasture")]
@@ -37,16 +40,16 @@ namespace Models.CLEM.Resources
         public double GreenDietCoefficient { get; set; } = 0.15;
 
         /// <summary>
-        /// Proportion green in pasture at zero in diet
-        /// was %
+        /// Gets or sets the proportion green in pasture at zero in diet.
         /// </summary>
         [Category("Farm:Summary", "Diet")]
         [Description("Proportion green in pasture at zero in diet")]
         [Required, Proportion]
+        [Units("proportion of pasture")]
         public double GreenDietZero { get; set; } = 0.04;
 
         /// <summary>
-        /// Coefficient to adjust intake for herbage biomass
+        /// Gets or sets the coefficient to adjust intake for herbage biomass.
         /// </summary>
         [Category("Farm:Summary", "Diet")]
         [Description("Coefficient to adjust intake for herbage biomass")]
@@ -55,17 +58,18 @@ namespace Models.CLEM.Resources
         public double IntakeCoefficientBiomass { get; set; } = 0.01;
 
         /// <summary>
-        /// Enforce strict feeding limits
+        /// Gets or sets a value specifying whether enforce strict feeding limits.
         /// </summary>
         [Category("Farm:Summary", "Diet")]
         [Description("Enforce strict feeding limits")]
         [Required]
+        [Units("true/false")]
         public bool StrictFeedingLimits { get; set; } = true;
 
         /// <summary>
-        /// Clone of the Grazing Parameters
+        /// Provides clone of the Grazing Parameters.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The <see cref="object"/> value.</returns>
         /// <exception cref="NotImplementedException"></exception>
         public object Clone()
         {

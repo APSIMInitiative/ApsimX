@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Activities;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -13,7 +13,7 @@ using System.Linq;
 namespace Models.CLEM.Timers
 {
     /// <summary>
-    /// Activity timer based on pasture level
+    /// Provides a timer based on pasture level.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -22,23 +22,35 @@ namespace Models.CLEM.Timers
     [ValidParent(ParentType = typeof(ActivityFolder))]
     [ValidParent(ParentType = typeof(ActivitiesHolder))]
     [ValidParent(ParentType = typeof(ResourcePricing))]
-    [Description("This activity is is based on whether a pasture biomass (t/ha) is within a specified range.")]
+    [Description("This timer is based on whether a pasture biomass (t/ha) is within a specified range.")]
     [HelpUri(@"Content/Features/Timers/PastureLevel.htm")]
     [Version(1, 0, 1, "")]
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class ActivityTimerPastureLevel : CLEMModel, IActivityTimer, IActivityPerformedNotifier
     {
+        /// <summary>Resource holder used to access resources.</summary>
         [Link(IsOptional = true)]
         private readonly ResourcesHolder resources = null;
+
+        /// <summary>
+        /// CLEM event scheduler used by the timer.
+        /// </summary>
         [Link] readonly CLEMEvents events = null;
 
+        /// <summary>
+        /// Pasture amount at first check.
+        /// </summary>
         double amountAtFirstCheck;
+
+        /// <summary>
+        /// Time step index when checks begin.
+        /// </summary>
         int checkTimeStepIntervalIndex = -1;
 
         /// <summary>
-        /// Paddock or pasture to graze
+        /// Gets or sets the paddock or pasture to measure.
         /// </summary>
-        [Description("GrazeFoodStore/pasture to graze")]
+        [Description("GrazeFoodStore/pasture to measure")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Graze Food Store/pasture required")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new Type[] { typeof(GrazeFoodStore) } })]
         public string GrazeFoodStoreTypeName { get; set; }
@@ -47,20 +59,20 @@ namespace Models.CLEM.Timers
         public string StatusMessage { get; set; }
 
         /// <summary>
-        /// paddock or pasture to graze
+        /// Gets or sets the paddock or pasture model to measure.
         /// </summary>
         [JsonIgnore]
         public IGrazeFoodStoreType GrazeFoodStoreModel { get; set; }
 
         /// <summary>
-        /// Minimum pasture level
+        /// Gets or sets the minimum pasture level.
         /// </summary>
         [Description("Minimum pasture level (kg/ha) >=")]
         [Required, GreaterThanEqualValue(0)]
         public double MinimumPastureLevel { get; set; }
 
         /// <summary>
-        /// Maximum pasture level
+        /// Gets or sets the maximum pasture level.
         /// </summary>
         [Description("Maximum pasture level (kg/ha) <")]
         [Required, GreaterThan("MinimumPastureLevel", ErrorMessage = "Maximum pasture level must be greater than minimum pasture level")]
@@ -71,7 +83,7 @@ namespace Models.CLEM.Timers
         /// </summary>
         public event EventHandler ActivityPerformed;
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -109,3 +121,5 @@ namespace Models.CLEM.Timers
 
     }
 }
+
+

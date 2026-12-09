@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
@@ -10,7 +10,7 @@ using System.IO;
 namespace Models.CLEM.Resources
 {
     ///<summary>
-    /// Store for emission type
+    /// Represents store for greenhouse gas emission type.
     ///</summary> 
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -22,28 +22,26 @@ namespace Models.CLEM.Resources
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class GreenhouseGasesType : CLEMResourceTypeBase, IResourceWithTransactionType, IResourceType
     {
-        /// <summary>
-        /// Unit type
-        /// </summary>
+        /// <inheritdoc/>
         [JsonIgnore]
         [Description("Units (nominal)")]
         public string Units { get { return "kg"; } }
 
         /// <summary>
-        /// Auto collect emissions
+        /// Gets or sets a value specifying the to auto collect emissions.
         /// </summary>
         [Description("Auto collect")]
         [Required]
         public GreenhouseGasTypes AutoCollectType { get; set; }
 
         /// <summary>
-        /// Starting amount
+        /// Gets or sets the starting amount.
         /// </summary>
         [Description("Starting amount")]
         [Required]
         public double StartingAmount { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseResource")]
@@ -56,3 +54,4 @@ namespace Models.CLEM.Resources
         }
     }
 }
+

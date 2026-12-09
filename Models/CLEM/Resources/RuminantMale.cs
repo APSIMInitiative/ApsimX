@@ -1,11 +1,11 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using System;
 using System.Collections.Generic;
 
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Object for an individual male Ruminant.
+    /// Represents an individual male ruminant.
     /// </summary>
     [Serializable]
     public class RuminantMale : Ruminant
@@ -47,23 +47,16 @@ namespace Models.CLEM.Resources
             if (!IsMature)
             {
                 CheckWeanedStatus();
-                // check age
-                //if (AgeInDays >= Parameters.General.MaleMinimumAge1stMating.InDays)
-                //{
-                //    int daysAgo = AgeInDays - Parameters.General.MaleMinimumAge1stMating.InDays;
-                    // check size
-                    if (Weight.Live >= Parameters.General.MinimumSizeForMaturityMale * Weight.StandardReferenceWeight)
-                    {
-                        SetMature();
-                        IsReplacementBreeder = false;
-                    }
-                //}
+                if (Weight.Live >= Parameters.General.MinimumSizeForMaturityMale * Weight.StandardReferenceWeight)
+                {
+                    SetMature();
+                    IsReplacementBreeder = false;
+                }
             }
         }
 
         /// <summary>
-        /// Indicates if individual is breeding sire
-        /// Represents any uncastrated male of breeding age
+        /// Gets a value indicating whether the individual is a breeding sire. Represents any uncastrated male of breeding age.
         /// </summary>
         [FilterByProperty]
         public bool IsSire
@@ -75,7 +68,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Indicates if this male is a weaned but less than age and size at first mating 
+        /// Gets a value indicating whether this male is a weaned but less than age and size at first mating.
         /// </summary>
         [FilterByProperty]
         public bool IsPreBreeder
@@ -87,9 +80,11 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Indicates if individual is able to breed but not specified as a breeding sire (e.g. wild breeder, "Mickey")
-        /// Represents any uncastrated male of breeding age that is not assigned sire
+        /// Gets a value indicating whether the individual is able to breed but not specified as a breeding sire.
         /// </summary>
+        /// <remarks>
+        /// Represents any uncastrated male of breeding age that is not assigned sire (e.g. wild breeder, "Mickey").
+        /// </remarks>
         [FilterByProperty]
         public bool IsWildBreeder
         {
@@ -100,14 +95,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Indicates if individual is castrated
+        /// Gets a value indicating whether this individual is castrated.
         /// </summary>
         [FilterByProperty]
         public bool IsCastrated { get { return IsSterilised; }}
 
-        /// <summary>
-        /// Is this individual a valid breeder and in condition
-        /// </summary>
+        /// <inheritdoc/>
         public override bool IsAbleToBreed {  get { return IsMature & !IsSterilised; } }
 
         /// <inheritdoc/>
@@ -124,7 +117,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Constructor based on cohort details
+        /// Initialises a new instance of the <see cref="RuminantMale"/> class with the specified parameters.
         /// </summary>
         public RuminantMale(DateTime date, RuminantParameters setParams, int setAge, double setWeight, int? id = null, RuminantTypeCohort cohortDetails = null, IEnumerable<ISetAttribute> initialAttributes = null)
             : base(date, setParams, setAge, setWeight, id, cohortDetails, initialAttributes)
@@ -139,7 +132,8 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Constructor for new born male ruminant
+        /// Initialises a new instance of the <see cref="RuminantMale"/> class as a newborn male with mother specified
+        /// details.
         /// </summary>
         public RuminantMale(int id, RuminantFemale mother, IRuminantActivityGrow growActivity)
             : base(id, mother, growActivity)

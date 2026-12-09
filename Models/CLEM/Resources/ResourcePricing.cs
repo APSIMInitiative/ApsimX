@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
 using Newtonsoft.Json;
@@ -9,7 +9,7 @@ using System.IO;
 namespace Models.CLEM.Resources
 {
     ///<summary>
-    /// Resource type pricing
+    /// Represents the pricing of a resource other than labour and animals.
     ///</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -30,28 +30,28 @@ namespace Models.CLEM.Resources
     public class ResourcePricing : CLEMModel, IResourcePricing, IReportPricingChange
     {
         /// <summary>
-        /// Number of resource units per packet
+        /// Gets or sets the number of resource units per packet.
         /// </summary>
         [Description("Size of packet")]
         [Required]
         public double PacketSize { get; set; }
 
         /// <summary>
-        /// Buy and sell as whole packets
+        /// Gets or sets a value specifying whether buy and sell as whole packets.
         /// </summary>
         [Description("Only buy and sell whole packets")]
         [Required]
         public bool UseWholePackets { get; set; }
 
         /// <summary>
-        /// Price of packet
+        /// Gets or sets the price of packet.
         /// </summary>
         [Description("Price per packet")]
         [Required]
         public double PricePerPacket { get; set; }
 
         /// <summary>
-        /// Determine whether this is a purchase or sale price, or both
+        /// Gets or sets a value specifying the this price relates to a purchase, sale price, or both.
         /// </summary>
         [Description("Purchase or sale price")]
         [System.ComponentModel.DefaultValueAttribute(PurchaseOrSalePricingStyleType.Both)]
@@ -63,10 +63,13 @@ namespace Models.CLEM.Resources
         public ResourcePriceChangeDetails LastPriceChange { get; set; }
 
         /// <summary>
-        /// Calulate the value of an amount of resource
+        /// Calculates the value of an amount of resource.
         /// </summary>
-        /// <param name="amount">Amount of resource to value</param>
-        /// <param name="respectUseWholePacket">Determing if purchase in whole packets is to be obeyed in calculation</param>
+        /// <param name="amount">Amount of resource to value.</param>
+        /// <param name="respectUseWholePacket">
+        /// A value specifying whether purchases are in whole packets.
+        /// </param>
+        /// <returns>The resulting value.</returns>
         public double CalculateValue(double amount, bool respectUseWholePacket = true)
         {
             if (PurchaseOrSale == PurchaseOrSalePricingStyleType.Sale)
@@ -116,9 +119,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Price changed event
+        /// Provides price changed event.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">The e.</param>
         protected void OnPriceChanged(PriceChangeEventArgs e)
         {
             PriceChangeOccurred?.Invoke(this, e);

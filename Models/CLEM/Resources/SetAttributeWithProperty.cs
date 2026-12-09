@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Groupings;
 using Models.Core;
@@ -15,7 +15,8 @@ using Models.CLEM.Extras;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// A component to specify an attribute to be applied to initial herd/individual cohort
+    /// Represents a component to set an attribute with the value relating to a Ruminant property for
+    /// individuals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.GridView")]
@@ -29,25 +30,26 @@ namespace Models.CLEM.Resources
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class SetAttributeWithProperty : CLEMModel, ISetAttribute
     {
+        /// <summary>The PropertyInfo object representing the property or method.</summary>
         [NonSerialized]
         private readonly PropertyInfo propertyInfo;
 
+        /// <summary>Provides the parameter names available.</summary>
+        /// <returns>The resulting value.</returns>
         private static IEnumerable<string> GetParameters() => (new RuminantGroup()).GetParameterNames().OrderBy(k => k);
 
-        /// <summary>
-        /// Store of last instance of the individual attribute defined
-        /// </summary>
+        /// <summary>Store of last instance of the individual attribute defined.</summary>
         private IndividualAttribute lastInstance = null;
 
         /// <summary>
-        /// Name of attribute
+        /// Gets or sets the name of the attribute.
         /// </summary>
         [Description("Name of attribute")]
         [Required(AllowEmptyStrings = false)]
         public string AttributeName { get; set; }
 
         /// <summary>
-        /// The property or method to filter by
+        /// Gets or sets the name of the property or method to use.
         /// </summary>
         [Description("Property or method")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Property or method to filter by required")]
@@ -55,21 +57,21 @@ namespace Models.CLEM.Resources
         public string PropertyOfIndividual { get; set; }
 
         /// <summary>
-        /// Minumum of value
+        /// Gets or sets the initial property value.
         /// </summary>
         [Description("Initial value")]
         [Required]
         public float Value { get; set; }
 
         /// <summary>
-        /// Minumum of value
+        /// Gets or sets the minimum property value allowed.
         /// </summary>
-        [Description("Minumum value")]
+        [Description("Minimum value")]
         [Required]
         public float MinimumValue { get; set; }
 
         /// <summary>
-        /// Minumum of value
+        /// Gets or sets the maximum property value allowed.
         /// </summary>
         [Description("Maximum value")]
         [Required]
@@ -77,42 +79,42 @@ namespace Models.CLEM.Resources
         public float MaximumValue { get; set; } = 100;
 
         /// <summary>
-        /// Standard deviation as spread when applied to population
+        /// Gets or sets the standard deviation as spread of values when applied to population.
         /// </summary>
         [Description("Standard deviation of individuals")]
         [Required]
         public float StandardDeviation { get; set; }
 
         /// <summary>
-        /// Select from tail of normal distribution based on the sign (+ve, -ve) of the standard deviation provided
+        /// Gets or sets a value specifying whether to select from tail of normal distribution based on the sign (+ve, -ve) of the standard deviation provided.
         /// </summary>
         [Description("Use s.d. sign to specify distribution tail to use")]
         [Required]
         public bool UseStandardDeviationSign { get; set; } = false;
 
         /// <summary>
-        /// Inheritance style
+        /// Gets or sets a value specifying the inheritance style.
         /// </summary>
         [Description("Style of inheritance")]
         [Required]
         public AttributeInheritanceStyle InheritanceStyle { get; set; }
 
         /// <summary>
-        /// Genotype variability
+        /// Gets or sets the genotype standard deviation for variability.
         /// </summary>
         [Description("Genotype expression variability (s.d.)")]
         [Required]
         public float GenotypeStandardDeviation { get; set; }
 
         /// <summary>
-        /// Mandatory attribute
+        /// Gets or sets a value specifying whether the attribute is mandatory.
         /// </summary>
         [Description("Mandatory attribute")]
         [Required]
         public bool Mandatory { get; set; }
 
         /// <summary>
-        /// Get the current property infor for accessing and setting values
+        /// Gets the current property info object for accessing and setting values.
         /// </summary>
         public PropertyInfo RuminantPropertyInfo { get { return propertyInfo; }  }
 
@@ -152,12 +154,17 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Provide a modified value of the attribute based on the variability of the attribute
+        /// Provides a modified value of the attribute based on the variability of the attribute.
         /// </summary>
-        /// <param name="value">The value of the attribute</param>
-        /// <param name="useGenotypeSD">Switch to use genotype sd rather than population sd</param>
-        /// <param name="allowOneTailedIfSpecfied">Determine whether the one tailed selection from normal distribution is permitted when specfied</param>
-        /// <returns>A new value obeying the minimum and maximum limits</returns>
+        /// <param name="value">The value of the attribute.</param>
+        /// <param name="useGenotypeSD">
+        /// A value to indicate to Switch to use genotype s.d. rather than population s.d.
+        /// </param>
+        /// <param name="allowOneTailedIfSpecfied">
+        /// A value specifying whether the one tailed selection from normal distribution is permitted when
+        /// specified.
+        /// </param>
+        /// <returns>A new value obeying the minimum and maximum limits.</returns>
         public float ApplyVariabilityToAttributeValue(float value, bool useGenotypeSD = false, bool allowOneTailedIfSpecfied = false)
         {
             double randStdNormal = 0;
@@ -178,7 +185,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="SetAttributeWithProperty"/> class with the specified parameters.
         /// </summary>
         public SetAttributeWithProperty()
         {

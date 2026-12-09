@@ -1,24 +1,22 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Models.CLEM.Interfaces;
 
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// List of attributes for a resource
+    /// Represents list of attributes provided for an individual.
     /// </summary>
     [Serializable]
     public class IndividualAttributeList
     {
-        /// <summary>
-        /// List of individual attributes
-        /// </summary>
+        /// <summary>The dictionary of individual attributes by name and value.</summary>
         private Dictionary<string, IIndividualAttribute> attributes = null;
 
         /// <summary>
-        /// The list of available attributes for the individual in a list
+        /// Gets the dictionary of available attributes for the individual.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The available attributes.</returns>
         public Dictionary<string, IIndividualAttribute> Items
         {
             get
@@ -29,29 +27,29 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Check if the individual has any attributes added
+        /// Gets a value indicating whether the individual has any attributes.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>True if the individual has attributes, otherwise false.</returns>
         public bool AttributesPresent
         {
             get { return (attributes != null); }
         }
 
         /// <summary>
-        /// Check if the selected attribute exists on this individual
+        /// Provides a check of whether the selected attribute exists on this individual.
         /// </summary>
-        /// <param name="tag">Attribute label</param>
-        /// <returns></returns>
+        /// <param name="tag">Attribute label.</param>
+        /// <returns>True if the attyribute found, otherwise false.</returns>
         public bool Exists(string tag)
         {
             return attributes is not null && attributes.ContainsKey(tag);
         }
 
         /// <summary>
-        /// Add an attribute to this individual's list
+        /// Adds or updates an attribute to the list.
         /// </summary>
-        /// <param name="tag">Attribute label</param>
-        /// <param name="value">Value to set or change</param>
+        /// <param name="tag">Attribute label.</param>
+        /// <param name="value">Value to set or change.</param>
         public void Add(string tag, IIndividualAttribute value = null)
         {
             attributes ??= [];
@@ -63,10 +61,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Return the value of the selected attribute on this individual else null if not provided
+        /// Provides the value of the selected attribute on this individual.
         /// </summary>
-        /// <param name="tag">Attribute label</param>
-        /// <returns>Value of attribute if found</returns>
+        /// <param name="tag">Attribute label.</param>
+        /// <returns>Value of attribute if found, otherwise null.</returns>
         public IIndividualAttribute GetValue(string tag)
         {
             if (attributes is null || !attributes.TryGetValue(tag, out IIndividualAttribute value))
@@ -80,9 +78,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Remove the attribute from this individual
+        /// Removes the attribute from this individual.
         /// </summary>
-        /// <param name="tag">Attribute label</param>
+        /// <param name="tag">Attribute label.</param>
         public void Remove(string tag)
         {
             if (attributes != null && attributes.ContainsKey(tag))
@@ -90,6 +88,5 @@ namespace Models.CLEM.Resources
                 attributes.Remove(tag);
             }
         }
-
     }
 }

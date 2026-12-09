@@ -1,41 +1,41 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using System;
 using System.Collections.Generic;
 
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Ruminant tracking item
+    /// Represents a metric such as weight tracked for a ruminant.
     /// </summary>
     public class RuminantTrackingItem : IRuminantTrackingItem
     {
         /// <summary>
-        /// Current amount
+        /// Gets the current amount.
         /// </summary>
         public double Amount { get; protected set; }
 
         /// <summary>
-        /// Recent change
+        /// Gets the recent change.
         /// </summary>
         public double Change { get; protected set; }
 
         /// <summary>
-        /// Previous amount
+        /// Gets the previous amount.
         /// </summary>
         public double Previous { get { return Amount - Change; } }
 
         /// <summary>
-        /// Net amount showing any overall excess or shortfall
+        /// Gets or sets the net amount showing any overall excess or shortfall.
         /// </summary>
         public double Net { get; set; }
 
         /// <summary>
-        /// Amount provided (used to track excess) energy or protein
+        /// Gets or sets a protein limited amount.
         /// </summary>
         public double ProteinLimited { get; set; }
 
         /// <summary>
-        /// Ruminant tracking item Constructor
+        /// Initialises a new instance of the <see cref="RuminantTrackingItem"/> class with the specified parameters.
         /// </summary>
         public RuminantTrackingItem(double initialAmount = 0)
         {
@@ -43,10 +43,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Adjust this tracking item with change.
+        /// Adjusts this tracking item by the specified amount.
         /// </summary>
-        /// <param name="ind">Individual to determine age and dry protein content</param>
-        /// <param name="change">Amount to change by.</param>
+        /// <param name="ind">Individual to determine age and dry protein content.</param>
+        /// <param name="change">Amount to change by (+ve or -ve).</param>
         public void Adjust(double change, Ruminant ind = null)
         {
             Change = change;
@@ -56,9 +56,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Define the last change and define previous based on current amount and change
+        /// Sets the previous change.
         /// </summary>
-        /// <param name="change">Amount of change</param>
+        /// <param name="change">Amount of change.</param>
         public void SetPreviousChange(double change)
         {
             if (change >= 0)
@@ -66,7 +66,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Set this tracking item.
+        /// Sets this tracking item to the specified amount.
         /// </summary>
         /// <param name="amount">Amount to set.</param>
         public void Set(double amount)
@@ -76,7 +76,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Reset this tracking item to 0.
+        /// Resets this tracking item to 0.
         /// </summary>
         public void Reset()
         {

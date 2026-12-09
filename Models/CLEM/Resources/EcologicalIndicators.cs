@@ -1,70 +1,70 @@
-﻿using System;
+using System;
 
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// A store of all ecological indicators for a given pasture
+    /// Represents the ecological indicator metrics for a given pasture.
     /// </summary>
     [Serializable]
     public class EcologicalIndicators
     {
         /// <summary>
-        /// Name of the resource holding these details
+        /// Gets or sets the name of the resource holding these details.
         /// </summary>
         public string ResourceType { get; set; }
 
         /// <summary>
-        /// Land condition index
+        /// Gets or sets the land condition index.
         /// </summary>
         public double LandConditionIndex { get; set; }
 
         /// <summary>
-        /// Grass basla area
+        /// Gets or sets the grass basla area.
         /// </summary>
         public double GrassBasalArea { get; set; }
 
         /// <summary>
-        /// Average monthly stocking rate (Adult Equivalents/square km)
+        /// Gets or sets the average monthly stocking rate (Adult Equivalents/square km).
         /// </summary>
         public double StockingRate { get; set; }
 
         /// <summary>
-        /// Utilisation percentage (%)
+        /// Gets or sets the utilisation percentage (%).
         /// </summary>
         public double Utilisation { get; set; }
 
         /// <summary>
-        /// Erosion
+        /// Gets or sets the erosion.
         /// </summary>
         public double Erosion { get; set; }
 
         /// <summary>
-        /// Runoff
+        /// Gets or sets the runoff.
         /// </summary>
         public double Runoff { get; set; }
 
         /// <summary>
-        /// Rainfall
+        /// Gets or sets the rainfall.
         /// </summary>
         public double Rainfall { get; set; }
 
         /// <summary>
-        /// Cover
+        /// Gets or sets the cover.
         /// </summary>
         public double Cover { get; set; }
 
         /// <summary>
-        /// tree basal area
+        /// Gets or sets the tree basal area.
         /// </summary>
         public double TreeBasalArea { get; set; }
 
         /// <summary>
-        /// Tree carbon
+        /// Gets or sets the tree carbon.
         /// </summary>
         public double TreeCarbon { get; set; }
 
         /// <summary>
-        /// Perennials
+        /// Gets or sets the perennials.
         /// </summary>
         public double Perennials { get; set; }
 
@@ -75,7 +75,7 @@ namespace Models.CLEM.Resources
         //N2OOFire - created by burn pasture activity
 
         /// <summary>
-        /// Reset all values
+        /// Provides reset all values.
         /// </summary>
         public void Reset()
         {

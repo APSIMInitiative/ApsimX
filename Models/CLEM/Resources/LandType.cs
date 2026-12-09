@@ -12,7 +12,8 @@ using System.Linq;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the initialisation parameters for land
+    /// Represents a parcel of land on the farm which based on soil or land type is predicted to have specific
+    /// production.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -24,55 +25,65 @@ namespace Models.CLEM.Resources
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class LandType : CLEMResourceTypeBase, IResourceWithTransactionType, IResourceType
     {
-        /// <summary>
-        /// Unit type
-        /// </summary>
+        /// <inheritdoc/>
         [Description("Units")]
         public string Units { get { return (Parent as Land).UnitsOfArea; } }
 
         /// <summary>
-        /// Total Area
+        /// Gets or sets the area provided.
         /// </summary>
         [Description("Land area")]
         [Required, GreaterThanValue(0)]
         public double LandArea { get; set; }
 
         /// <summary>
-        /// Unusable Portion - Buildings, paths etc. (%)
+        /// Gets or sets the unusable portion - Buildings, paths etc. (%).
         /// </summary>
+        /// <remarks>
+        /// The unusable area can represent buildings, roads, paths, etc.
+        /// </remarks>
         [Description("Proportion taken up with buildings etc.")]
         [Required, Proportion]
         public double PortionBuildings { get; set; }
 
         /// <summary>
-        /// Allocate only proportion of Land area
+        /// Gets or sets the proportion of the area to allocate.
         /// </summary>
+        /// <remarks>
+        /// This can be used to specifiy the proportion of the land that in inaccessible to animals and
+        /// will not be grazed.
+        /// </remarks>
         [Description("Allocate only proportion of Land area")]
         [Required, Proportion, GreaterThanValue(0)]
         public double ProportionOfTotalArea { get; set; } = 1.0;
 
         /// <summary>
-        /// Soil Type (1-5)
+        /// Gets or sets the soil type or land type id label.
         /// </summary>
         [Description("Land type id")]
         [Required]
         public string SoilType { get; set; }
 
         /// <summary>
-        /// The total area available
+        /// Gets the total area available.
         /// </summary>
         [JsonIgnore]
         public double UsableArea { get { return Math.Round(this.LandArea * ProportionOfTotalArea, 5); } }
 
         /// <summary>
-        /// List of currently allocated land
+        /// A list of currently allocated land.
         /// </summary>
         [JsonIgnore]
         public List<LandActivityAllocation> AllocatedActivitiesList;
 
+        /// <summary>The activity requesting remaining land value.</summary>
+        /// <remarks>
+        /// Certain activities have a switch that allows them to dynamically use the unallocated land rather than request
+        /// a specific amount.
+        /// </remarks>
         private CLEMModel ActivityRequestingRemainingLand;
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseResource")]
@@ -99,15 +110,14 @@ namespace Models.CLEM.Resources
         #region Transactions
 
         /// <summary>
-        /// Add to food store
+        /// Provides add to the land store.
         /// </summary>
         /// <param name="resourceAmount">
-        /// Object to add. This object can be double or contain additional information (e.g. Nitrogen) of food being
-        /// added
+        /// Object to add.
         /// </param>
-        /// <param name="activity">Name of activity adding resource</param>
-        /// <param name="relatesToResource"></param>
-        /// <param name="category"></param>
+        /// <param name="activity">Name of activity adding resource.</param>
+        /// <param name="relatesToResource">Name of another resource that this transaction relates to.</param>
+        /// <param name="category">The transaction category.</param>
         public new void AddToResource(object resourceAmount, CLEMModel activity, string relatesToResource, string category)
         {
             if (resourceAmount.GetType().ToString() != "System.Double")
@@ -139,7 +149,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Remove from finance type store
+        /// Provides remove from the land store.
         /// </summary>
         /// <param name="request">Resource request class with details.</param>
         public new void RemoveFromResource(ResourceRequest request)
@@ -180,6 +190,10 @@ namespace Models.CLEM.Resources
             throw new NotImplementedException("Set() method of LandType is not currently implemented. Use add and Remove to modify this resource.");
         }
 
+        /// <summary>Updates the land allocated list based on an activity change.</summary>
+        /// <param name="activity">The activity.</param>
+        /// <param name="amountChanged">The amountChanged.</param>
+        /// <param name="added">Indicates whether the land was added.</param>
         private void UpdateLandAllocatedList(CLEMModel activity, double amountChanged, bool added)
         {
             AllocatedActivitiesList ??= [];
@@ -213,27 +227,32 @@ namespace Models.CLEM.Resources
     }
 
     /// <summary>
-    /// Class to store land allocation details
+    /// Represents class to store land allocation details.
     /// </summary>
     [Serializable]
     public class LandActivityAllocation
     {
         /// <summary>
-        /// Name of activity using the land
+        /// Gets or sets the name of activity using the land.
         /// </summary>
         public string LandName { get; set; }
+
         /// <summary>
-        /// Unique activity ID
+        /// Gets or sets the unique activity ID.
         /// </summary>
         public CLEMModel Activity { get; set; }
+
         /// <summary>
-        /// Name for activity
+        /// Gets or sets the name for activity.
         /// </summary>
         public string ActivityName { get; set; }
+
         /// <summary>
-        /// Amount of land allocated
+        /// Gets or sets the amount of land allocated.
         /// </summary>
         public double LandAllocated { get; set; }
     }
 
 }
+
+

@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using BruTile.Wms;
 using Models.CLEM.Groupings;
 using Models.Core;
@@ -11,7 +11,7 @@ using System.Linq;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// User entry of Animal prices
+    /// Represents a list of animal pricing components.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyMultiModelView")]

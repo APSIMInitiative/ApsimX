@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using System;
@@ -8,8 +8,7 @@ using System.IO;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the parameters relating to RuminantActivityGrowPF for a ruminant Type (CD - Death parameters)
-    /// All default values are provided for Bos taurus cattle with Bos indicus values provided as a comment.
+    /// Represents the parameters relating to RuminantActivityGrowPF for a ruminant Type (CD - Death parameters).
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyCategorisedView")]
@@ -21,26 +20,30 @@ namespace Models.CLEM.Resources
     public class RuminantParametersGrowPFCD : CLEMModel, ISubParameters, ICloneable
     {
         /// <summary>
-        /// Basal mortality rate CD1
+        /// Gets or sets the basal mortality rate.
         /// </summary>
+        /// <reference>SCA CD1, Table 11.</reference>
         [Category("Farm:Summary", "Survival")]
         [Description("Basal mortality rate")]
         [Required, GreaterThanValue(0)]
+        [Units("number/day")]
         public double BasalMortalityRate_CD1 { get; set; } = 5.53e-5;
 
         /// <summary>
-        /// Effect body condition on mortality # 1 CD2
+        /// Gets or sets the effect body condition on mortality coefficient # 1.
         /// </summary>
+        /// <reference>SCA CD2, Table 11.</reference>
         [Category("Farm:Summary", "Survival")]
-        [Description("Effect body condition on mortality #1")]
+        [Description("Effect body condition on mortality coefficient #1")]
         [Required, GreaterThanValue(0)]
         public double EffectBCOnMortality1_CD2 { get; set; } = 0.3;
 
         /// <summary>
-        /// Effect body condition on mortality # 2 CD3
+        /// Gets or sets the effect body condition on mortality coefficient # 2.
         /// </summary>
+        /// <reference>SCA CD3, Table 11.</reference>
         [Category("Farm:Summary", "Survival")]
-        [Description("Effect body condition on mortality #2")]
+        [Description("Effect body condition on mortality coefficient #2")]
         [Required, GreaterThanValue(0)]
         public double EffectBCOnMortality2_CD3 { get; set; } = 0.6;
 
@@ -77,41 +80,47 @@ namespace Models.CLEM.Resources
         //public double UpperBoundsPregnancyDystocia_CD7 { get; set; } = 0.0;
 
         /// <summary>
-        /// Critical ratio of fat to EBM content for survival 
+        /// Gets or sets the critical lower bound of empty body fat (EBF) for survival .
         /// </summary>
         [Category("Breed", "Survival")]
-        [Description("Critical fat to EBM proportion for survival")]
+        [Description("Critical lower bound of empty body fat (EBF) for survival")]
         [Required, GreaterThanValue(0), Proportion]
+        [Units("proportion EBM")]
         public double CriticalFatToEBMForSurvival { get; set; } = 0.05;
 
         // ToDo: Add dystocia for cattle at some stage.
 
         // CD8-CD11 Chilling effect - not implemented
 
+        // CD12 and CD13 are not implemented in CLEM
+
         /// <summary>
-        /// Relative difference in weight of dying animals
+        /// Gets or sets the relative difference in weight of dying animals Used to select the ones in a cohort most
+        /// likely to die.
         /// </summary>
+        /// <reference>SCA CD12, Table 11.</reference>
         [Category("Farm:Summary", "Survival")]
         [Description("Relative difference in weight of dying animals")]
         [Required, GreaterThanValue(0)]
         public double RelativeDifferenceWeightDyingIndividuals_CD12 { get; set; } = 0.1;
 
         /// <summary>
-        /// Upper limit for mortality in weaners 
+        /// Gets or sets the upper limit for mortality in weaners .
         /// </summary>
+        /// <reference>SCA CD13, Table 11.</reference>
         [Category("Farm:Summary", "Survival")]
         [Description("Upper limit for mortality in weaners")]
         [Required, GreaterThanValue(0)]
         public double UpperLimitForMortalityInWeaners_CD13 { get; set; } = 1e-4; //ToDo find suitable default.. This is about 2x base mortality for now. So 2x mort at weaning dropping to base by 1 year old.
 
-        // CD14 age where indivudal considered wenaer for mort.
+        // CD14 age where individual considered weaner for mort.
 
         // CD15 upper age of reduction in mort for weaners. Set in code based on weaner rule (12 months).
 
         /// <summary>
-        /// Create copy of this class
+        /// Creates a copy of this class.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The <see cref="object"/> value.</returns>
         /// <exception cref="NotImplementedException"></exception>
         public object Clone()
         {
