@@ -1,4 +1,4 @@
-﻿using Docker.DotNet.Models;
+using Docker.DotNet.Models;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Timers;
 using System.IO;
@@ -7,7 +7,7 @@ using System.Linq.Expressions;
 namespace Models.CLEM.DescriptiveSummary.Timers;
 
 /// <summary>
-/// Descriptive summary for ActivityTimerResourceLevel component
+/// Represents descriptive summary for ActivityTimerResourceLevel component.
 /// </summary>
 public class ActivityTimerResourceLevelSummary : TimerSummaryBase<ActivityTimerResourceLevel>
 {

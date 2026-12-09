@@ -1,11 +1,11 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using System;
 using System.Linq;
 
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Labour Activity Pay Hired
+/// Represents descriptive summary provider for Labour Activity Pay Hired.
 /// </summary>
 public class LabourActivityPayHiredSummary : DescriptiveSummaryProviderBase<LabourActivityOffFarm>
 {

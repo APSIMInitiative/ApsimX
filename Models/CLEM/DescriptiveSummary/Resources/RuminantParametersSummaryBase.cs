@@ -1,4 +1,4 @@
-﻿using BruTile.Wms;
+using BruTile.Wms;
 using ExCSS;
 using Models.CLEM.Interfaces;
 using Models.Core;
@@ -12,16 +12,15 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Generic provider base. Default CreateSummary calls GetSummary(TModel).
-/// Providers can override CreateSummary or GetSummary as needed.
+/// Represents generic provider base. Default CreateSummary calls GetSummary(TModel) Providers can override CreateSummary or GetSummary as needed.
 /// </summary>
 public abstract class RuminantParametersSummaryBase<TModel> : DescriptiveSummaryProvider, IDescriptiveSummaryProvider<TModel>, IRuminantParameterSummaryProvider
     where TModel : IModel
 {
     /// <summary>
-    /// constructor that allows resolver to inject the model at construction time 
+    /// Initialises a new instance of the <see cref="RuminantParametersSummaryBase{TModel}"/> class with the specified parameters.
     /// </summary>
-    /// <param name="model">The model for this provider</param>
+    /// <param name="model">The model for this provider.</param>
     public RuminantParametersSummaryBase(TModel model)
     {
         // call base helper to store model
@@ -29,13 +28,12 @@ public abstract class RuminantParametersSummaryBase<TModel> : DescriptiveSummary
     }
 
     /// <summary>
-    /// Default constructor
+    /// Initialises a new instance of the <see cref="RuminantParametersSummaryBase{TModel}"/> class.
     /// </summary>
     public RuminantParametersSummaryBase() { }
 
     /// <summary>
-    /// Strongly-typed accessor for the model that the provider is summarising.
-    /// Performs a checked cast and throws a clear exception if the stored Model is not the expected type.
+    /// Gets the strongly-typed accessor for the model that the provider is summarising Performs a checked cast and throws a clear exception if the stored Model is not the expected type.
     /// </summary>
     protected TModel ModelTyped
     {
@@ -50,9 +48,9 @@ public abstract class RuminantParametersSummaryBase<TModel> : DescriptiveSummary
     }
 
     /// <summary>
-    /// Method to get the summary parameters for a ruminant parameter type
+    /// Get the summary parameters for a ruminant parameter type.
     /// </summary>
-    /// <returns>The list of parameters with component name and category for display</returns>
+    /// <returns>The list of parameters with component name and category for display.</returns>
     public virtual List<(string componentName, string propertyName, string category, string description, string value)> GetSummaryParameters()
     {
         if (IsNeeded() == false) return [];
@@ -70,18 +68,18 @@ public abstract class RuminantParametersSummaryBase<TModel> : DescriptiveSummary
     }
 
     /// <summary>
-    /// Method to get the summary parameters for a ruminant parameter type
+    /// Provides get the summary parameters for a ruminant parameter type.
     /// </summary>
-    /// <returns>The list of parameters with component name and category for display</returns>
+    /// <returns>The list of parameters with component name and category for display.</returns>
     public virtual List<string> SummaryParametersToRemove()
     {
         return [];
     }
 
     /// <summary>
-    /// Method to get the summary parameters for a ruminant parameter type
+    /// Get the summary parameters for a ruminant parameter type.
     /// </summary>
-    /// <returns>The list of parameters with component name and category for display</returns>
+    /// <returns>The list of parameters with component name and category for display.</returns>
     public virtual List<(string componentName, string propertyName, string category, string description, string value)> GetCustomSummaryParameters()
     {
         return GetParametersByAttributeDetails();
@@ -135,10 +133,8 @@ public abstract class RuminantParametersSummaryBase<TModel> : DescriptiveSummary
             base.CreateSummaryClosingBlocks();
     }
 
-    /// <summary>
-    /// Get parameters to display based on Description and Category attributes of the property.
-    /// </summary>
-    /// <returns>A list of summary parameters with description, subcategory, and value</returns>
+    /// <summary>Get parameters to display based on Description and Category attributes of the property.</summary>
+    /// <returns>A list of summary parameters with description, subcategory, and value.</returns>
     private List<(string componentName, string propertyName, string category, string description, string value)> GetParametersByAttributeDetails()
     {
         var model = ModelTyped;

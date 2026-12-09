@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Resources;
 using Models.Core;
 using System;
@@ -9,7 +9,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Resource Activity Manage External
+/// Represents descriptive summary provider for Resource Activity Manage External.
 /// </summary>  
 public class ResourceActivityManageExternalSummary : DescriptiveSummaryProviderBase<ResourceActivityManageExternal>
 {

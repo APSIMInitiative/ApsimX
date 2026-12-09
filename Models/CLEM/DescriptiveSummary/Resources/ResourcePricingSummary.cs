@@ -5,12 +5,12 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for Resource Pricing (sub-resource)
+/// Represents a descriptive summary provider for resource pricing sub-resource components.
 /// </summary>
 public class ResourcePricingSummary : DescriptiveSummaryProviderBase<ResourcePricing>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="ResourcePricingSummary"/> class.
     /// </summary>
     public ResourcePricingSummary()
     {

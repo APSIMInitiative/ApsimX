@@ -7,12 +7,12 @@ using System.Collections.Generic;
 namespace Models.CLEM.DescriptiveSummary.DataReaders;
 
 /// <summary>
-/// Descriptive summary provider for FileCrop data reader
+/// Represents descriptive summary provider for FileCrop data reader.
 /// </summary>
 public class FileCropSummary : DescriptiveSummaryProviderBase<FileCrop>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="FileCropSummary"/> class.
     /// </summary>
     public FileCropSummary()
     {

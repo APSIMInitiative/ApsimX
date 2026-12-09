@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.EMMA;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -13,12 +13,12 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Ruminant Parameters component descriptive summary
+/// Represents ruminant Parameters component descriptive summary.
 /// </summary>
 public class RuminantParametersHolderSummary : DescriptiveSummaryProviderBase<RuminantParametersHolder>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="RuminantParametersHolderSummary"/> class with the specified parameters.
     /// </summary>
     public RuminantParametersHolderSummary()
     {

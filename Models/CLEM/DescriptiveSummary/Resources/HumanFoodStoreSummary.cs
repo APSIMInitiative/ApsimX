@@ -6,7 +6,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for HumanFoodStore resource
+/// Represents descriptive summary provider for HumanFoodStore resource.
 /// </summary>
 public class HumanFoodStoreSummary : DescriptiveSummaryProviderBase<HumanFoodStore>
 {

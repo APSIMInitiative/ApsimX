@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Groupings;
 using Models.CLEM.Resources;
 using System;
@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Ruminant Activity Feed
+/// Represents descriptive summary provider for Ruminant Activity Feed.
 /// </summary>
 public class RuminantActivityFeedSummary : RuminantActivitySummaryBase<RuminantActivityFeed>
 {

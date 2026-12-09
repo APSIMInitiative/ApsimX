@@ -3,7 +3,7 @@ using Models.CLEM.Timers;
 namespace Models.CLEM.DescriptiveSummary.Timers;
 
 /// <summary>
-/// Descriptive summary provider for ActivityTimerLinked component
+/// Represents descriptive summary provider for ActivityTimerLinked component.
 /// </summary>
 public class ActivityTimerLinkedSummary : TimerSummaryBase<ActivityTimerLinked>
 {

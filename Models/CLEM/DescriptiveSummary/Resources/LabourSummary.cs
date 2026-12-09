@@ -12,7 +12,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for Labour resource
+/// Represents descriptive summary provider for Labour resource.
 /// </summary>
 public class LabourSummary : DescriptiveSummaryProviderBase<Labour>
 {

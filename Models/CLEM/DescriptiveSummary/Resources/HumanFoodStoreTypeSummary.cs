@@ -5,7 +5,7 @@ using System.IO;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for HumanFoodStoreType (sub-resource)
+/// Represents descriptive summary provider for HumanFoodStoreType (sub-resource).
 /// </summary>
 public class HumanFoodStoreTypeSummary : DescriptiveSummaryProviderBase<HumanFoodStoreType>
 {

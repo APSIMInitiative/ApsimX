@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Reporting;
 using System;
 using System.IO;
@@ -7,7 +7,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Reporting;
 
 /// <summary>
-/// Descriptive summary provider for Summarise Ruminant Herd report
+/// Represents descriptive summary provider for Summarise Ruminant Herd report.
 /// </summary>
 public class SummariseRuminantHerdSummary : DescriptiveSummaryProviderBase<SummariseRuminantHerd>
 {

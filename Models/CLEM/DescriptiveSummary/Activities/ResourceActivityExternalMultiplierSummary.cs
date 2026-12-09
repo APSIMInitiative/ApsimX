@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Wordprocessing;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Activities;
 using Models.CLEM.DescriptiveSummary.Groupings;
 using Models.Core;
@@ -10,12 +10,12 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Resource Activity External Multiplier
+/// Represents descriptive summary provider for Resource Activity External Multiplier.
 /// </summary>
 public class ResourceActivityExternalMultiplierSummary : FilterSummaryBase<ResourceActivityExternalMultiplier>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="ResourceActivityExternalMultiplierSummary"/> class with the specified parameters.
     /// </summary>
     public ResourceActivityExternalMultiplierSummary()
     {

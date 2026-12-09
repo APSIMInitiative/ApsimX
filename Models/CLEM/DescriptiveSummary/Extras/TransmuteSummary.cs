@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -12,12 +12,12 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Extras;
 
 /// <summary>
-/// Descriptive summary provider for transmutation
+/// Represents descriptive summary provider for transmutation.
 /// </summary>
 public class TransmuteSummary : DescriptiveSummaryProviderBase<Transmute>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="TransmuteSummary"/> class with the specified parameters.
     /// </summary>
     public TransmuteSummary()
     {
@@ -31,10 +31,10 @@ public class TransmuteSummary : DescriptiveSummaryProviderBase<Transmute>
     }
 
     /// <summary>
-    /// Method to generate a transmute header text
+    /// Provides generate a transmute header text.
     /// </summary>
-    /// <param name="model">Transmute model to use</param>
-    /// <returns></returns>
+    /// <param name="model">Transmute model to use.</param>
+    /// <returns>The <see cref="string"/> value.</returns>
     public static string GenerateTransmuteHeaderText(ITransmute model)
     {
         using StringWriter htmlWriter = new();
