@@ -1935,6 +1935,37 @@
               "Children": [],
               "Enabled": true,
               "ReadOnly": false
+            },
+            {
+              "$type": "Models.Surface.ResidueType, Models",
+              "DerivedFrom": "base_type",
+              "FractionC": 0.5,
+              "PO4ppm": 0.0,
+              "NH4ppm": 0.0,
+              "NO3ppm": 0.0,
+              "SpecificArea": 0.0002,
+              "CfContrib": 0,
+              "PotDecompRate": 0.003,
+              "FR_C": [
+                0.1,
+                0.5,
+                0.4
+              ],
+              "FR_N": [
+                0.1,
+                0.5,
+                0.4
+              ],
+              "FR_P": [
+                0.1,
+                0.5,
+                0.4
+              ],
+              "Name": "Pinus",
+              "ResourceName": null,
+              "Children": [],
+              "Enabled": true,
+              "ReadOnly": false
             }
           ],
           "Enabled": true,

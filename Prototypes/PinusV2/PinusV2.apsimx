@@ -85,7 +85,8 @@
             "[Pinus].Stem.SizeClass.DBH50thPercentile",
             "[Pinus].Stem.SizeClass.DBH10thPercentile",
             "[Pinus].Stem.SizeClass.DBH90thPercentile",
-            "[Pinus].Stem.SizeClass.Location",
+            "[Pinus].Stem.SizeClass.CoefficientOfVariation",
+            "[Pinus].Stem.SizeClass.StandDensityIndex",
             "[Pinus].Stem.SizeClass.WeibullScale",
             "[Pinus].Stem.SizeClass.WeibullShape",
             "[Pinus].FineRoot.Wt",
@@ -143,7 +144,26 @@
             "[Pinus].Leaf.ExtinctionCoefficient.XValue",
             "[Pinus].Leaf.ExtinctionCoefficient.XValue.Height",
             "[Pinus].Leaf.ExtinctionCoefficient.XValue.Spacing",
-            "[Pinus].Leaf.ExtinctionCoefficient"
+            "[Pinus].Leaf.ExtinctionCoefficient",
+            "",
+            "[Pinus].FineRoot.Live.Wt",
+            "[Pinus].Leaf.Live.N",
+            "[Pinus].Branch.Live.N",
+            "[Pinus].Branch.Dead.N",
+            "[Pinus].Stem.N",
+            "[Pinus].BelowGround.N",
+            "[Pinus].CoarseRoot.Live.N as Pinus.Live.CoarseRoot.N",
+            "[Pinus].FineRoot.Live.N as Pinus.Live.FineRoot.N",
+            "max of [Pinus].LAI from [Clock].StartOfYear to [Clock].EndOfYear as LAIMax",
+            "[Pinus].Leaf.SpecificLeafArea as SLA",
+            "[Pinus].Leaf.N*10 as TotalFoliarNkgpha",
+            "[Pinus].Stem.MAIub as MAIub",
+            "[Pinus].Stem.WoodDensityOfStand*10 as Pinus.Stem.WoodDensityOfStanding",
+            "[Pinus].Population*10000 as stemspha",
+            "[Pinus].Stem.WoodDensityOfGrowth*10 as RingWoodDensity",
+            "[SurfaceOrganicMatter].Wt/10 as Litter.Wt",
+            "[SurfaceOrganicMatter].N/10 as Litter.N",
+            "[Pinus].DroughtMortality.WaterUseDrop as WaterUseDrop"
           ],
           "EventNames": [
             "[Clock].DoReport"
@@ -284,8 +304,263 @@
               "Children": [
                 {
                   "$type": "Models.Memo, Models",
-                  "Text": "Mortality, and therefore its efect on population density (stocking), is set by the user of the model as a thinning operation.    \n\n\n",
+                  "Text": "Kept at zero: this generic plant mortality reduces stem numbers without removing biomass. Pinus mortality is in StemMortality (applied through the TreeThinning script).",
                   "Name": "Memo",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                }
+              ],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Functions.ExpressionFunction, Models",
+              "Units": "/y",
+              "Expression": "[StemMortality].Background + [StemMortality].RateAtMaximum * max(0, ([Pinus].Stem.SizeClass.StandDensityIndex / [StemMortality].MaximumSDI - [StemMortality].Onset) / (1 - [StemMortality].Onset))",
+              "Name": "StemMortality",
+              "ResourceName": null,
+              "Children": [
+                {
+                  "$type": "Models.Memo, Models",
+                  "Text": "Annual stem mortality, applied monthly by the TreeThinning script through the stem size distribution (smallest trees first, at the size selectivity in Selectivity (2.6, the maximum-likelihood fit to 416 dead trees in OFO tree records (in confidence), whose dead trees averaged 0.68 of the stand mean DBH)), so dead trees' leaves and branches go to litter and the DBH distribution stays consistent. Stands are also never allowed above MaximumSDI. Structure follows the self-thinning literature: background mortality plus competition mortality starting at Onset x MaximumSDI (Reineke stand density index, stems/ha at 25.4 cm quadratic mean DBH; Long 1985; Williams 1994; Mason 2023 NZ radiata) and rising linearly to RateAtMaximum at MaximumSDI. Calibrated on 241 inter-measurement intervals from the validation sites with real stocking records (background 0.38%/yr and 1.5%/yr at the maximum fitted as well as an unconstrained fit). MaximumSDI: radiata 1600 (published indirect values 1500-2200, Mason 2023, Vanclay & Sands 2009; validation radiata stands peak at 1020-1230 on mostly dry sites); southern pines 1100 (loblolly 900-1250, Zhao et al. 2020, VanderSchaaf 2006; set in the taeda, elliottii, caribaea and hybrid cultivars; unverified for slash, Caribbean and hybrids). Background mortality published at 0.5-1%/yr (loblolly 0.8%/yr, Zeide & Zhang 2006).",
+                  "Name": "Memo",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 0.004,
+                  "Units": "/y",
+                  "Name": "Background",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 0.015,
+                  "Units": "/y",
+                  "Name": "RateAtMaximum",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 1600.0,
+                  "Units": "/ha",
+                  "Name": "MaximumSDI",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 0.55,
+                  "Units": "0-1",
+                  "Name": "Onset",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 2.6,
+                  "Units": "-",
+                  "Name": "Selectivity",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                }
+              ],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Functions.ExpressionFunction, Models",
+              "Units": "/y",
+              "Expression": "[DroughtMortality].MaximumRate / (1 + exp([DroughtMortality].Steepness * ([DroughtMortality].HalfRateDrop - [DroughtMortality].WaterUseDrop))) * min(1, ([Pinus].Stem.SizeClass.StandDensityIndex / ([StemMortality].MaximumSDI * [StemMortality].Onset))^2)",
+              "Name": "DroughtMortality",
+              "ResourceName": null,
+              "Children": [
+                {
+                  "$type": "Models.Memo, Models",
+                  "Text": "DORMANT (MaximumRate = 0): drought-induced mortality, kept ready to switch on but not calibrated. To activate set MaximumRate (literature-based starting value 0.15 /y). Drought is treated as relative: pines grow well on dry sites, but a stand whose canopy, sapwood and roots were built on more water than is now available cannot shed them fast enough (structural overshoot, Jump et al. 2017). The extra water can come from wetter years (McGrath et al. 2001 WA, deaths after two dry winters; BFG F 1985-87 after wet 1983-84) or from a bank of stored soil water that runs out (first-rotation E. globulus grew well for 5-8 years on stored water, then died once it was exhausted, while slower second-rotation stands without the bank did not; White and Mendham). WaterUseDrop (child function, [Pinus].DroughtMortality.WaterUseDrop) = max(0, 1 - RecentWaterUse / ReferenceWaterUse), moving averages of FineRoot water uptake from emergence, recent over 365 days and reference over 1825 days; 0 in the first year or when reference use is below 0.1 mm/d (the water use the canopy was built on). Uptake covers rain, irrigation and stored soil water, so it sees both a rainfall drop and an exhausted soil-water bank; rainfall alone misses the bank, and the water stress factor Fw has no memory because the model canopy adjusts to water within months. The index is only as good as the simulated soil water: rooting depth and PAWC must be right (Marano et al.). Annual rate = MaximumRate / (1 + exp(Steepness x (HalfRateDrop - WaterUseDrop))) x min(1, (SDI / (MaximumSDI x Onset))^2): steep logistic (Hammond et al. 2019) amplified by stand density (McGrath basal-area threshold; Stone et al. 2012 NSW, unthinned stands 9-15x more deaths), applied monthly after competition mortality with weak small-tree selectivity (Selectivity, vs 1.83 for self-thinning; McGrath suppressed trees died at about twice the rate of dominants). Typical magnitudes: most events kill 1-5% of trees, about 10% of affected area over 15% (Carnegie et al. 2022). Indicative index values in the validation runs (365 d vs 1825 d): BFG 1985-88 C 0.09, F 0.10, irrigated 0; site maxima 0.13-0.27. HalfRateDrop 0.35 and Steepness 20 are placeholders. Not calibrated: the only drought-mortality case in the validation data is one plot (BFG F, 13.7% of stems 1984-88 vs C 2.7%), and no model water index separates it from C; calibrate against radiata drought-mortality plot data (e.g. McGrath WA 1986-88, with rainfall and soil depth) before use. Prototypes 2026-11-13: duration of low Fw stayed inactive even under a 50% rain cut; a rainfall-only drop index (recent vs 5-yr rain) at MaximumRate 0.15 killed 4-13% at sites with no recorded drought deaths (FSA, FPQ, HQP321R1).",
+                  "Name": "Memo",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 0.0,
+                  "Units": "/y",
+                  "Name": "MaximumRate",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 0.35,
+                  "Units": "0-1",
+                  "Name": "HalfRateDrop",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 20.0,
+                  "Units": null,
+                  "Name": "Steepness",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.MovingAverageFunction, Models",
+                  "NumberOfDays": 365,
+                  "StageToStartMovingAverage": "Emergence",
+                  "Name": "RecentWaterUse",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.ExpressionFunction, Models",
+                      "Expression": "abs([Pinus].FineRoot.WaterUptake)",
+                      "Name": "WaterUptake",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.MovingAverageFunction, Models",
+                  "NumberOfDays": 1825,
+                  "StageToStartMovingAverage": "Emergence",
+                  "Name": "ReferenceWaterUse",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.ExpressionFunction, Models",
+                      "Expression": "abs([Pinus].FineRoot.WaterUptake)",
+                      "Name": "WaterUptake",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.LessThanFunction, Models",
+                  "Name": "WaterUseDrop",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Pinus].DaysAfterSowing",
+                      "Name": "DaysAfterSowing",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 366.0,
+                      "Units": null,
+                      "Name": "FirstYear",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.0,
+                      "Units": null,
+                      "Name": "NotYet",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.LessThanFunction, Models",
+                      "Name": "Drop",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Pinus].DroughtMortality.ReferenceWaterUse",
+                          "Name": "Reference",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.1,
+                          "Units": null,
+                          "Name": "MinimumUse",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.0,
+                          "Units": null,
+                          "Name": "NoUse",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.ExpressionFunction, Models",
+                          "Expression": "max(0, 1 - [Pinus].DroughtMortality.RecentWaterUse / max(0.1, [Pinus].DroughtMortality.ReferenceWaterUse))",
+                          "Name": "RelativeDrop",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 0.5,
+                  "Units": null,
+                  "Name": "Selectivity",
                   "ResourceName": null,
                   "Children": [],
                   "Enabled": true,
@@ -926,66 +1201,6 @@
                   "ReadOnly": false
                 },
                 {
-                  "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.2,
-                  "Units": "0-1",
-                  "Name": "BelowGround",
-                  "ResourceName": null,
-                  "Children": [
-                    {
-                      "$type": "Models.Memo, Models",
-                      "Text": "Below ground growth in Pinus is assumed to remain constant over time, from juvenile growth to maturity.",
-                      "Name": "Memo",
-                      "ResourceName": null,
-                      "Children": [],
-                      "Enabled": true,
-                      "ReadOnly": false
-                    },
-                    {
-                      "$type": "Models.Functions.Constant, Models",
-                      "FixedValue": 0.5,
-                      "Units": "0-1",
-                      "Name": "CoarseRootFraction",
-                      "ResourceName": null,
-                      "Children": [
-                        {
-                          "$type": "Models.Memo, Models",
-                          "Text": "Below ground growth in Pinus is assumed to remain constant over time, from juvenile growth to maturity.",
-                          "Name": "Memo",
-                          "ResourceName": null,
-                          "Children": [],
-                          "Enabled": true,
-                          "ReadOnly": false
-                        }
-                      ],
-                      "Enabled": true,
-                      "ReadOnly": false
-                    },
-                    {
-                      "$type": "Models.Functions.ExpressionFunction, Models",
-                      "Units": "0-1",
-                      "Expression": "1.0 - [Pinus].Partitioning.BelowGround.CoarseRootFraction",
-                      "Name": "FineRootFraction",
-                      "ResourceName": null,
-                      "Children": [
-                        {
-                          "$type": "Models.Memo, Models",
-                          "Text": "Above ground growth is simply set to the complement of the below ground partitioning.",
-                          "Name": "Memo",
-                          "ResourceName": null,
-                          "Children": [],
-                          "Enabled": true,
-                          "ReadOnly": false
-                        }
-                      ],
-                      "Enabled": true,
-                      "ReadOnly": false
-                    }
-                  ],
-                  "Enabled": true,
-                  "ReadOnly": false
-                },
-                {
                   "$type": "Models.Functions.ExpressionFunction, Models",
                   "Units": "0-1",
                   "Expression": "1 - [Pinus].Partitioning.BelowGround",
@@ -1029,7 +1244,7 @@
                         },
                         {
                           "$type": "Models.Functions.Constant, Models",
-                          "FixedValue": 0.85,
+                          "FixedValue": 0.84,
                           "Units": null,
                           "Name": "Mature",
                           "ResourceName": null,
@@ -1048,12 +1263,45 @@
                           "ReadOnly": false
                         },
                         {
-                          "$type": "Models.Functions.Constant, Models",
-                          "FixedValue": 0.25,
-                          "Units": null,
+                          "$type": "Models.Functions.LinearInterpolationFunction, Models",
                           "Name": "BranchFraction",
                           "ResourceName": null,
-                          "Children": [],
+                          "Children": [
+                            {
+                              "$type": "Models.Memo, Models",
+                              "Text": "Share of woody (stem + branch) growth allocated to branches. Base value 0.25 at all sizes (flat XYPairs); the radiata cultivars override it to 0.45 for trees up to 2 m mean height, falling linearly to 0.25 at 10 m. Young open-grown radiata carry much more branch relative to stem than closed stands; with a constant 0.25 the model under-predicted branch mass at BFG and Puruki (0.72 and 0.68 of observed) and over-predicted young-stand diameter on the OFO plots (BA 1.33x observed at ages 0-5, predominant height about right). Tested 2026-11-18 together with radiata RUE x1.05 (base 1.2 -> 1.26; cultivar-specific values scaled likewise): validation mean NSE 0.846 -> 0.839, treatment response error 0.181 -> 0.180, branch mass NSE 0.40 -> 0.44 (BFG 0.80, Puruki 0.80 of observed); OFO 23-plot subset BA NSE 0.465 -> 0.492, BA 0-5 y 1.33 -> 1.12, 5-8 y 1.29 -> 1.17. Branch share only (no RUE change) fitted OFO better (BA NSE 0.528, 0-5 y 1.07) but lowered validation radiata stem BA/volume by about 5-10% (mean NSE 0.832). Applying the size rule to all species over-predicted southern-pine branch mass (IMPAC 1.38 -> 1.47).",
+                              "Name": "Memo",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.XYPairs, Models",
+                              "X": [
+                                2.0,
+                                10.0
+                              ],
+                              "Y": [
+                                0.25,
+                                0.25
+                              ],
+                              "Name": "XYPairs",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.VariableReference, Models",
+                              "VariableName": "[Pinus].Stem.Ht",
+                              "Name": "XValue",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
                           "Enabled": true,
                           "ReadOnly": false
                         },
@@ -1204,6 +1452,116 @@
                   ],
                   "Enabled": true,
                   "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.ExpressionFunction, Models",
+                  "Units": "0-1",
+                  "Expression": "([Pinus].Partitioning.BelowGround.NRepleteScale * (max([Pinus].Partitioning.BelowGround.Mature, [Pinus].Partitioning.BelowGround.Juvenile - ([Pinus].Partitioning.BelowGround.Juvenile - [Pinus].Partitioning.BelowGround.Mature) * [Pinus].Stem.Ht / [Pinus].Partitioning.BelowGround.HeightAtMature))) * [Pinus].Partitioning.BelowGround.MaximumShare / (([Pinus].Partitioning.BelowGround.NRepleteScale * (max([Pinus].Partitioning.BelowGround.Mature, [Pinus].Partitioning.BelowGround.Juvenile - ([Pinus].Partitioning.BelowGround.Juvenile - [Pinus].Partitioning.BelowGround.Mature) * [Pinus].Stem.Ht / [Pinus].Partitioning.BelowGround.HeightAtMature))) + ([Pinus].Partitioning.BelowGround.MaximumShare - ([Pinus].Partitioning.BelowGround.NRepleteScale * (max([Pinus].Partitioning.BelowGround.Mature, [Pinus].Partitioning.BelowGround.Juvenile - ([Pinus].Partitioning.BelowGround.Juvenile - [Pinus].Partitioning.BelowGround.Mature) * [Pinus].Stem.Ht / [Pinus].Partitioning.BelowGround.HeightAtMature)))) * [Pinus].Leaf.Fn)",
+                  "Name": "BelowGround",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Memo, Models",
+                      "Text": "Fraction of daily growth allocated below ground, no Age: max(Mature, Juvenile - (Juvenile - Mature) x Height / HeightAtMature). Falls from 0.45 for seedlings to 0.18 once trees are 3.5 m tall, so fast-growing stands shift to above-ground growth sooner than slow ones. Replaces max(0.2, 0.45 - 0.0625 x Age) (2026-11-14). The floor was lowered from 0.20 to 0.18 because SETRES below-ground biomass (the only root data; taeda, ages 8-16) was over-predicted by 22-42%: with the 0.18 floor below-ground biomass NSE rose from 0.85 to 0.93 and above-ground mass and wood weight improved. Tested heights at which the floor is reached: 2.0-8.0 m; faster declines over-predict young above-ground growth (EM88, Tarpeena), slower ones over-predict SETRES roots. The Age-based form with the same 0.18 floor scored slightly higher (mean NSE 0.838 vs 0.835). Fine/coarse split below ground is set by Leaf.Fn (CoarseRootFraction). Stress effects on allocation (3-PG style) not yet included.\n\nN-dependent allocation (2026-12-04, 3-PG form, Landsberg & Waring 1997): BelowGround = Hr x MaximumShare / (Hr + (MaximumShare - Hr) x Leaf.Fn), where Hr = NRepleteScale x the height-based share above. N-replete trees (Fn = 1) put Hr below ground; N-starved trees (Fn = 0) put MaximumShare (0.45). NRepleteScale 0.8 lowers the N-replete share so fertilised stands grow more above ground. Validation: fertiliser responses at BFG, IMPAC and SETRES moved towards observed; with NRepleteScale 1.0 radiata sites were under-predicted by 17-30%. On the 153-plot PSP sample it costs about 0.03 basal area NSE, because the per-plot soil N inputs do not rank plots by observed productivity and the allocation amplifies that spread.",
+                      "Name": "Memo",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.45,
+                      "Units": null,
+                      "Name": "Juvenile",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.18,
+                      "Units": null,
+                      "Name": "Mature",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 3.5,
+                      "Units": "m",
+                      "Name": "HeightAtMature",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.ExpressionFunction, Models",
+                      "Units": "0-1",
+                      "Expression": "1.0 - [Pinus].Partitioning.BelowGround.CoarseRootFraction",
+                      "Name": "FineRootFraction",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "Above ground growth is simply set to the complement of the below ground partitioning.",
+                          "Name": "Memo",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.ExpressionFunction, Models",
+                      "Units": "0-1",
+                      "Expression": "0.5 + 0.4*[Leaf].Fn",
+                      "Name": "CoarseRootFraction",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "Coarse root allocations go down in favour of fine roots when N is limited",
+                          "Name": "Memo",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.8,
+                      "Units": null,
+                      "Name": "NRepleteScale",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.45,
+                      "Units": null,
+                      "Name": "MaximumShare",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
                 }
               ],
               "Enabled": true,
@@ -1233,7 +1591,7 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.05,
+                  "FixedValue": 0.0,
                   "Units": "/d",
                   "Name": "NRetranslocationFactor",
                   "ResourceName": null,
@@ -1829,15 +2187,6 @@
                     },
                     {
                       "$type": "Models.Functions.VariableReference, Models",
-                      "VariableName": "[Leaf].Photosynthesis.FN",
-                      "Name": "FN",
-                      "ResourceName": null,
-                      "Children": [],
-                      "Enabled": true,
-                      "ReadOnly": false
-                    },
-                    {
-                      "$type": "Models.Functions.VariableReference, Models",
                       "VariableName": "[Leaf].Photosynthesis.FVPD",
                       "Name": "FVPD",
                       "ResourceName": null,
@@ -1936,18 +2285,70 @@
                   "ReadOnly": false
                 },
                 {
-                  "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.011,
-                  "Units": "g/g",
+                  "$type": "Models.Functions.MultiplyFunction, Models",
                   "Name": "MaximumNConc",
                   "ResourceName": null,
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "Maximum and minimum N concentration data were guided by those available in some datasets.\r\n\r\n",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false,
+                      "Text": "Leaf maximum N concentration = Mature x JuvenileFactor (radiata only; other species set JuvenileFactor to 1). Small radiata trees carry more foliar N: fertilised EM88 trees had 1.5-2.0% leaf N at 1-2 m height against the mature maximum of 1.3%. Factor 1.4 below 2 m mean height, falling to 1 at 6 m. Validation response error 0.179 -> 0.177; PSP basal area bias +2% -> +1%."
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "Name": "Mature",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "Maximum and minimum N concentration data were guided by those available in some datasets.\r\n\r\n",
+                          "Name": "Memo",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false,
+                      "FixedValue": 0.013,
+                      "Units": "g/g"
+                    },
+                    {
+                      "$type": "Models.Functions.LinearInterpolationFunction, Models",
+                      "Name": "JuvenileFactor",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Functions.XYPairs, Models",
+                          "Name": "XYPairs",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false,
+                          "X": [
+                            2.0,
+                            6.0
+                          ],
+                          "Y": [
+                            1.4,
+                            1.0
+                          ]
+                        },
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "Name": "XValue",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false,
+                          "VariableName": "[Pinus].Stem.Ht"
+                        }
+                      ],
                       "Enabled": true,
                       "ReadOnly": false
                     }
@@ -1957,11 +2358,21 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.005,
+                  "FixedValue": 0.003,
                   "Units": "g/g",
                   "Name": "MinimumNConc",
                   "ResourceName": null,
-                  "Children": [],
+                  "Children": [
+                    {
+                      "$type": "Models.Memo, Models",
+                      "Text": "This value comes from observed leaf N in validation dataset (radiata 10th percentile 6.95 mg/g)",
+                      "Name": "Memo",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
                   "Enabled": true,
                   "ReadOnly": false
                 },
@@ -2068,15 +2479,15 @@
                   "ReadOnly": false
                 },
                 {
-                  "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.05,
+                  "$type": "Models.Functions.ExpressionFunction, Models",
                   "Units": "/d",
+                  "Expression": "0.003*max(0,min(1,([Leaf].Live.NConc-0.009)/0.004))",
                   "Name": "NRetranslocationFactor",
                   "ResourceName": null,
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "A value of zero assumes there is no N retranslocation. The value of 0.05 used here leads to slow retranslocation.\r\n\r\n",
+                      "Text": "Daily fraction of labile (storage) leaf N available for retranslocation. Tapers from 0.003 /d at leaf N 1.3% to zero at 0.9%, so stored N is returned for growth without draining the canopy (BFG control leaf N stays ~0.94% vs 1.04% observed; Crane & Banks 1992 found retranslocation from retained foliage equalled or exceeded resorption at senescence).\r\n\r\n",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
@@ -2103,7 +2514,7 @@
                     },
                     {
                       "$type": "Models.Functions.Constant, Models",
-                      "FixedValue": 1.55,
+                      "FixedValue": 1.2,
                       "Units": "g/MJ",
                       "Name": "RUE",
                       "ResourceName": null,
@@ -2137,8 +2548,8 @@
                               "X": [
                                 2.0,
                                 13.0,
-                                14.0,
-                                32.0
+                                25.0,
+                                35.0
                               ],
                               "Y": [
                                 0.0,
@@ -2236,7 +2647,7 @@
                             1.0
                           ],
                           "Y": [
-                            0.0,
+                            0.5,
                             1.0
                           ],
                           "Name": "XYPairs",
@@ -2259,23 +2670,23 @@
                       "ReadOnly": false
                     },
                     {
-                      "$type": "Models.Functions.LinearInterpolationFunction, Models",
-                      "Name": "FW",
+                      "$type": "Models.Functions.SupplyFunctions.RUECO2Function, Models",
+                      "PhotosyntheticPathway": "C3",
+                      "Name": "FCO2",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.MultiplyFunction, Models",
+                      "Name": "RadnInt",
                       "ResourceName": null,
                       "Children": [
                         {
-                          "$type": "Models.Functions.XYPairs, Models",
-                          "X": [
-                            0.0,
-                            1.0,
-                            1.5
-                          ],
-                          "Y": [
-                            0.0,
-                            1.0,
-                            1.0
-                          ],
-                          "Name": "XYPairs",
+                          "$type": "Models.Memo, Models",
+                          "Text": "Intercepted radiation x MycorrhizalCostFactor. Ectomycorrhizal N mined from the forest floor costs the tree carbon: the TreeThinning script accrues a debt of MycorrhizalCCost (140 kg C per kg N mined) and repays it from fixation, at most half of a day's fixation. 140 is the high end of a conversion of Hobbie & Hobbie (2006, Ecology 87:816; ectomycorrhizae supplied 61-86% of plant N for 8-17% of photosynthate) to modelled pine fixation and N uptake; no direct pine value was found. Mining is also scaled by crown occupancy (MiningOccupancyExponent 1), so young stands with little crown cover mine little floor. Floor N import (FloorNImportRate) is off. Together these give 153-plot PSP volume bias +1% (NSE 0.69) against +3% (0.68) for free mining with import, and restore the SETRES control.",
+                          "Name": "Memo",
                           "ResourceName": null,
                           "Children": [],
                           "Enabled": true,
@@ -2283,8 +2694,17 @@
                         },
                         {
                           "$type": "Models.Functions.VariableReference, Models",
-                          "VariableName": "[Leaf].Fw",
-                          "Name": "XValue",
+                          "VariableName": "[Leaf].RadiationIntercepted",
+                          "Name": "Intercepted",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Pinus].FloorN.CarbonCostFactor",
+                          "Name": "MycorrhizalCostFactor",
                           "ResourceName": null,
                           "Children": [],
                           "Enabled": true,
@@ -2295,18 +2715,10 @@
                       "ReadOnly": false
                     },
                     {
-                      "$type": "Models.Functions.SupplyFunctions.RUECO2Function, Models",
-                      "PhotosyntheticPathway": "C3",
-                      "Name": "FCO2",
-                      "ResourceName": null,
-                      "Children": [],
-                      "Enabled": true,
-                      "ReadOnly": false
-                    },
-                    {
-                      "$type": "Models.Functions.VariableReference, Models",
-                      "VariableName": "[Leaf].RadiationIntercepted",
-                      "Name": "RadnInt",
+                      "$type": "Models.Functions.ExpressionFunction, Models",
+                      "Units": null,
+                      "Expression": "min(1, [Leaf].Fw)^2",
+                      "Name": "FW",
                       "ResourceName": null,
                       "Children": [],
                       "Enabled": true,
@@ -2377,10 +2789,19 @@
                     {
                       "$type": "Models.Functions.ExpressionFunction, Models",
                       "Units": null,
-                      "Expression": "0.0071*2.71828^-(0.042*[Pinus].Age)",
+                      "Expression": "0.0037+0.0034*2.71828^-([Pinus].Leaf.SpecificLeafAreaFunction.SLAPotential.HeightDecay*[Pinus].Stem.Ht)",
                       "Name": "SLAPotential",
                       "ResourceName": null,
                       "Children": [
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "Potential SLA (m2/g), no Age: 0.0037 + 0.0034 x exp(-HeightDecay x Height). Replaces exp(-0.11 x Age) (2026-11-14). SLA falls as trees grow taller (more shaded, higher-light-acclimated and hydraulically limited foliage), so slow stands keep juvenile needles longer and fast stands lose them sooner. HeightDecay 0.16 /m: tested 0.098 (reproduces the old age curve on average), 0.13, 0.16, 0.20; 0.16 best fits BFG canopy SLA (85 obs, ages 10-14, ~0.0045; NSE -1.14 -> -0.28) and improved LAI (0.709 -> 0.732) and leaf mass.",
+                          "Name": "Memo",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
                         {
                           "$type": "Models.Functions.Constant, Models",
                           "FixedValue": 0.06,
@@ -2400,59 +2821,18 @@
                           "Children": [],
                           "Enabled": true,
                           "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.16,
+                          "Units": "/m",
+                          "Name": "HeightDecay",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
                         }
                       ],
-                      "Enabled": true,
-                      "ReadOnly": false
-                    }
-                  ],
-                  "Enabled": true,
-                  "ReadOnly": false
-                },
-                {
-                  "$type": "Models.Functions.LinearInterpolationFunction, Models",
-                  "Name": "LeafResidenceTime",
-                  "ResourceName": null,
-                  "Children": [
-                    {
-                      "$type": "Models.Memo, Models",
-                      "Text": "This function specifies that lead residence time increases with age. Values are mainly based on [#cremer1992relations] and [#beets1987specific].\r\n\r\n\r\n\r\n",
-                      "Name": "Memo",
-                      "ResourceName": null,
-                      "Children": [],
-                      "Enabled": true,
-                      "ReadOnly": false
-                    },
-                    {
-                      "$type": "Models.Functions.XYPairs, Models",
-                      "X": [
-                        0.0,
-                        1.0,
-                        2.0,
-                        3.0,
-                        6.0,
-                        9.0
-                      ],
-                      "Y": [
-                        350.0,
-                        380.0,
-                        450.0,
-                        500.0,
-                        550.0,
-                        650.0
-                      ],
-                      "Name": "XYPairs",
-                      "ResourceName": null,
-                      "Children": [],
-                      "Enabled": true,
-                      "ReadOnly": false
-                    },
-                    {
-                      "$type": "Models.Functions.VariableReference, Models",
-                      "VariableName": "[Pinus].Age",
-                      "Name": "XValue",
-                      "ResourceName": null,
-                      "Children": [],
                       "Enabled": true,
                       "ReadOnly": false
                     }
@@ -2478,8 +2858,8 @@
                       "$type": "Models.Functions.XYPairs, Models",
                       "X": [
                         0.0,
-                        11.0,
-                        13.0
+                        4.0,
+                        7.0
                       ],
                       "Y": [
                         1.0,
@@ -2493,11 +2873,22 @@
                       "ReadOnly": false
                     },
                     {
-                      "$type": "Models.Functions.VariableReference, Models",
-                      "VariableName": "[Leaf].LAI",
+                      "$type": "Models.Functions.MovingAverageFunction, Models",
+                      "NumberOfDays": 1,
+                      "StageToStartMovingAverage": "Emergence",
                       "Name": "XValue",
                       "ResourceName": null,
-                      "Children": [],
+                      "Children": [
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Leaf].LAI",
+                          "Name": "LAI",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
                       "Enabled": true,
                       "ReadOnly": false
                     }
@@ -2557,8 +2948,8 @@
                         {
                           "$type": "Models.Functions.XYPairs, Models",
                           "X": [
-                            8.0,
-                            26.0,
+                            2.0,
+                            20.0,
                             33.0,
                             34.0
                           ],
@@ -2803,7 +3194,7 @@
                 {
                   "$type": "Models.Functions.ExpressionFunction, Models",
                   "Units": null,
-                  "Expression": "1 - Exp(-[ExtinctionCoefficient] * [Leaf].LAI)",
+                  "Expression": "[CoverGreenFunction].Occupancy * (1 - exp(-[Leaf].ExtinctionCoefficient * [Leaf].LAI / [CoverGreenFunction].Occupancy))",
                   "Name": "CoverGreenFunction",
                   "ResourceName": null,
                   "Children": [
@@ -2866,6 +3257,46 @@
                       ],
                       "Enabled": true,
                       "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.ExpressionFunction, Models",
+                      "Units": "0-1",
+                      "Expression": "max(0.01, min(1, [Pinus].Population * 3.14159 * ([Occupancy].CrownRadiusCoefficient * max(0.1, [Pinus].Stem.Ht)^[Occupancy].CrownRadiusExponent)^2))",
+                      "Name": "Occupancy",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "Fraction of ground occupied by crowns, no Age: Population x pi x crown radius^2 (capped at 1), crown radius (m) = CrownRadiusCoefficient x Height^CrownRadiusExponent. 0.30 x H^0.85 (2026-11-17; was 0.55 x H^0.6 from 2026-11-14) gives crown radius 0.8 m at 3 m, 1.2 m at 5 m, 2.1 m at 10 m and 3.8 m at 20 m height, so young stands close their canopy later. With the old form the OFO plots carried LAI 4.4 at age 3 (young radiata ~1-2) and young trees were about twice the observed DBH at the same height. New form: validation young-stand DBH (age <=5) x1.21 -> x1.04, LAI at age 3 ~2.0; crown form alone: validation mean NSE 0.839, OFO BA NSE 0.40 -> 0.475, treatment responses unchanged. Not yet checked against measured pine crown widths.",
+                          "Name": "Memo",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.3,
+                          "Units": "m",
+                          "Name": "CrownRadiusCoefficient",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.85,
+                          "Units": null,
+                          "Name": "CrownRadiusExponent",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
                     }
                   ],
                   "Enabled": true,
@@ -2885,6 +3316,139 @@
                       "Name": "ExtinctionCoefficientDead",
                       "ResourceName": null,
                       "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.MultiplyFunction, Models",
+                  "Name": "LeafResidenceTime",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.LinearInterpolationFunction, Models",
+                      "Name": "HeightBased",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "Needle residence time (d) as a function of mean tree height (m), not Age (2026-11-14). Radiata breakpoints 0.3, 1, 2, 4, 6, 9.5, 16, 25 m are the median simulated radiata heights at the former ages 0, 1, 2, 3, 6, 9, 15, 25 y; values mainly from Cremer 1992 and Beets & Pollock 1987. Southern pines set their own Y (350-650 d) and X (taeda 0.3, 0.85, 1.7, 2.6, 4, 6, 12, 25.5 m; caribaea, hybrids and slash 0.3, 1.2, 4.5, 7, 12, 16, 21, 25 m, from their simulated heights at the same ages) in the cultivars. Lower or higher radiata breakpoints were tested and fitted LAI slightly worse.",
+                          "Name": "Memo",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.XYPairs, Models",
+                          "X": [
+                            0.3,
+                            1.0,
+                            2.0,
+                            4.0,
+                            6.0,
+                            9.5,
+                            16.0,
+                            25.0
+                          ],
+                          "Y": [
+                            350.0,
+                            400.0,
+                            500.0,
+                            650.0,
+                            1000.0,
+                            1400.0,
+                            1500.0,
+                            1300.0
+                          ],
+                          "Name": "XYPairs",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Pinus].Stem.Ht",
+                          "Name": "XValue",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.ExpressionFunction, Models",
+                      "Units": "0-1",
+                      "Expression": "max(0.3, [Leaf].FLAI)",
+                      "Name": "CanopyLimit",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Memo, Models",
+                      "Text": "Leaf residence time in days (d)",
+                      "Name": "Memo",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.ExpressionFunction, Models",
+                      "Units": null,
+                      "Expression": "max(0.3, 1 - [Pinus].Leaf.LeafResidenceTime.DroughtEffect.Sensitivity * (1 - [Pinus].Leaf.LeafResidenceTime.DroughtEffect.SeasonalFw))",
+                      "Name": "DroughtEffect",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "DORMANT (Sensitivity = 0): seasonal drought shortens needle retention. Residence time is multiplied by max(0.3, 1 - Sensitivity x (1 - SeasonalFw)), where SeasonalFw is a 45-day moving average of Leaf.Fw (child MovingAverageFunction SeasonalFw, from emergence). Because PerennialLeaf senesces every cohort older than the current residence time each day, a dry season sheds the oldest needle cohorts. Basis: John McGrath (pers. comm. 2026-11) - radiata needles in WA (Mediterranean summer drought) rarely last beyond 2 seasons, versus 3-4 seasons in eastern Australia. Prototype 2026-11-14 (radiata only, base residence times scaled up to compensate): Sensitivity 0.2-0.5 narrowed the BFG irrigated vs rainfed LAI contrast in the right direction (irrigated I bias -7.7% -> -3.8%, ILP -13.5% -> -10.5%), but cut growth at the dry radiata sites where volume is already under-predicted (FSA703A -12.5% -> -19%, Tower Hill Volub -2% -> -7.5%), mean NSE 0.839 -> 0.830. Applying it to southern pines (with scaled residence times) inflated IMPAC LAI (+25% -> +55%). To activate: set Sensitivity (~0.2-0.3) and lengthen HeightBased residence times (~x1.15-1.25) for radiata; test against WA needle retention data (McGrath) and re-tune dry-site productivity.",
+                          "Name": "Memo",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.0,
+                          "Units": null,
+                          "Name": "Sensitivity",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.MovingAverageFunction, Models",
+                          "NumberOfDays": 45,
+                          "StageToStartMovingAverage": "Emergence",
+                          "Name": "SeasonalFw",
+                          "ResourceName": null,
+                          "Children": [
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Expression": "max(0, min(1, [Pinus].Leaf.Fw))",
+                              "Name": "Fw",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
                       "Enabled": true,
                       "ReadOnly": false
                     }
@@ -2920,7 +3484,7 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.05,
+                  "FixedValue": 0.0,
                   "Units": "/d",
                   "Name": "NRetranslocationFactor",
                   "ResourceName": null,
@@ -2961,7 +3525,7 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.0,
+                  "FixedValue": 0.0006,
                   "Units": "/d",
                   "Name": "SenescenceRate",
                   "ResourceName": null,
@@ -2971,7 +3535,7 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.0021,
+                  "FixedValue": 0.0025,
                   "Units": "g/g",
                   "Name": "MaximumNConc",
                   "ResourceName": null,
@@ -2981,7 +3545,7 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.0015,
+                  "FixedValue": 0.0012,
                   "Units": "g/g",
                   "Name": "MinimumNConc",
                   "ResourceName": null,
@@ -2991,7 +3555,7 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.0,
+                  "FixedValue": 0.0005,
                   "Units": "/d",
                   "Name": "DetachmentRateFunction",
                   "ResourceName": null,
@@ -3446,7 +4010,7 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.1,
+                  "FixedValue": 0.0,
                   "Units": "/d",
                   "Name": "NRetranslocationFactor",
                   "ResourceName": null,
@@ -3487,7 +4051,7 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.00075,
+                  "FixedValue": 0.0011,
                   "Units": "g/g",
                   "Name": "MaximumNConc",
                   "ResourceName": null,
@@ -3903,10 +4467,60 @@
                     {
                       "$type": "Models.Functions.ExpressionFunction, Models",
                       "Units": null,
-                      "Expression": "34.51738*([Pinus].Stem.Vol/(([Pinus].Population+0.0001)*10000))^0.36429*([Pinus].Age)^0.04967",
+                      "Expression": "[DBHEquation].Coefficient * ([Pinus].Stem.Vol/(([Pinus].Population+0.0001)*10000))^[DBHEquation].VolumeExponent * max(1.4, [Pinus].Stem.Ht)^[DBHEquation].HeightExponent * ((max(1.4, [Pinus].Stem.Ht)-1.3)/max(1.4, [Pinus].Stem.Ht))^[DBHEquation].TaperExponent",
                       "Name": "DBHEquation",
                       "ResourceName": null,
-                      "Children": [],
+                      "Children": [
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "DBH from per-tree stem volume v (m3) and height H (m), no Age: DBH = Coefficient x v^VolumeExponent x max(1.4, H)^HeightExponent x ((max(1.4, H) - 1.3)/max(1.4, H))^TaperExponent. Radiata 104.89 v^0.459 H^-0.31 ((H-1.3)/H)^0.292 fitted to 12,561 SwYG PSP measurements excluding OFO (quadratic mean DBH, residual SD 2.6%) (2026-11-16). The taper term makes DBH fall towards zero as trees approach breast height, as a cone-like stem requires; without it the equation over-predicted DBH of trees under 7 m tall by 7-14% in the PSP data and by 30-45% at Tarpeena and SETRES at age 4-7. OFO plots are excluded because their volumes are basal area x height / 3 scaled by a plot constant (a constant form factor of 0.32), not tree volumes; the earlier fit (103.39 v^0.459 H^-0.310) included them. Taeda 49.52 v^0.444 H^-0.057 and slash 74.26 v^0.436 H^-0.216 fitted to validation DBH; caribaea 183 x sqrt(v/H) and hybrids 178 x sqrt(v/H) (constant form factors ~0.38 and ~0.40; a steeper fitted form inflated FPQ DBH, pushed stands over MaximumSDI and cut volume); these set TaperExponent = 0. Refitted 2026-12-02 so that basal area is unbiased on the HQP PSP plots (hybrids -14% at 163, Caribbean pine +21% at 200; both +2% now) and FCNSW hybrid plots; PSP records show the same stem form and volume-diameter relation for both taxa (company Dq/sqrt(v/H) 197-209). Caribbean pine 183 also matches the DBH implied at 15 y at FPQ by the volume equations of Dieters & Brawner (2007; about 185). The earlier hybrid value of 163 was fitted at FPQ while hybrid volume there was still over-predicted.",
+                          "Name": "Memo",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 104.89,
+                          "Units": null,
+                          "Name": "Coefficient",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.459,
+                          "Units": null,
+                          "Name": "VolumeExponent",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": -0.31,
+                          "Units": null,
+                          "Name": "HeightExponent",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.292,
+                          "Units": null,
+                          "Name": "TaperExponent",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
                       "Enabled": true,
                       "ReadOnly": false
                     }
@@ -4086,7 +4700,7 @@
                     {
                       "$type": "Models.Functions.ExpressionFunction, Models",
                       "Units": null,
-                      "Expression": "28.26798*([Pinus].Stem.Vol/(([Pinus].Population+0.0001)*10000))^0.35762*([Pinus].Age)^-0.05154",
+                      "Expression": "[Pinus].Stem.HeightGrowth.Height",
                       "Name": "HeightFunction",
                       "ResourceName": null,
                       "Children": [],
@@ -4100,7 +4714,7 @@
                 {
                   "$type": "Models.Functions.ExpressionFunction, Models",
                   "Units": null,
-                  "Expression": "[Stem].BarkWt/[Stem].BarkDensity",
+                  "Expression": "divide([Stem].BarkWt*10,[Stem].BarkDensity)",
                   "Name": "VolBark",
                   "ResourceName": null,
                   "Children": [],
@@ -4110,7 +4724,7 @@
                 {
                   "$type": "Models.Functions.ExpressionFunction, Models",
                   "Units": null,
-                  "Expression": "[Pinus].Stem.WoodWt*10/[Pinus].Stem.WoodDensity",
+                  "Expression": "max(0, [Stem].Vol - [Stem].VolBark)",
                   "Name": "Volub",
                   "ResourceName": null,
                   "Children": [],
@@ -4177,51 +4791,52 @@
                       "ResourceName": null,
                       "Children": [
                         {
-                          "$type": "Models.Functions.LinearInterpolationFunction, Models",
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Pinus].Stem.Live.Wt",
+                          "Name": "StemWt",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.ExpressionFunction, Models",
+                          "Units": "0-1",
+                          "Expression": "[WoodWtFactor].Fmax - ([WoodWtFactor].Fmax - [WoodWtFactor].F0) * exp(-[Pinus].IndividualTreeStemWt / [WoodWtFactor].K)",
                           "Name": "WoodWtFactor",
                           "ResourceName": null,
                           "Children": [
                             {
-                              "$type": "Models.Functions.VariableReference, Models",
-                              "VariableName": "[Pinus].Stem.Live.Wt",
-                              "Name": "XValue",
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 0.887,
+                              "Units": "0-1",
+                              "Name": "Fmax",
                               "ResourceName": null,
                               "Children": [],
                               "Enabled": true,
                               "ReadOnly": false
                             },
                             {
-                              "$type": "Models.Functions.XYPairs, Models",
-                              "X": [
-                                0.0,
-                                2000.0,
-                                10000.0,
-                                20000.0,
-                                100000.0
-                              ],
-                              "Y": [
-                                0.8,
-                                0.9,
-                                0.93,
-                                0.95,
-                                0.98
-                              ],
-                              "Name": "XYPairs",
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 0.841,
+                              "Units": "0-1",
+                              "Name": "F0",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 100000.0,
+                              "Units": "g/tree",
+                              "Name": "K",
                               "ResourceName": null,
                               "Children": [],
                               "Enabled": true,
                               "ReadOnly": false
                             }
                           ],
-                          "Enabled": true,
-                          "ReadOnly": false
-                        },
-                        {
-                          "$type": "Models.Functions.VariableReference, Models",
-                          "VariableName": "[Pinus].Stem.Live.Wt",
-                          "Name": "StemWt",
-                          "ResourceName": null,
-                          "Children": [],
                           "Enabled": true,
                           "ReadOnly": false
                         }
@@ -4318,10 +4933,21 @@
                     {
                       "$type": "Models.Functions.ExpressionFunction, Models",
                       "Units": null,
-                      "Expression": "[Stem].WoodDensity*0.6",
+                      "Expression": "[Stem].WoodDensityOfStand * 10 * [Stem].BarkDensity.WoodDensity.RatioToStem\n",
                       "Name": "WoodDensity",
                       "ResourceName": null,
-                      "Children": [],
+                      "Children": [
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.8,
+                          "Units": "0-1",
+                          "Name": "RatioToStem",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
                       "Enabled": true,
                       "ReadOnly": false
                     }
@@ -4366,7 +4992,7 @@
                     {
                       "$type": "Models.Functions.ExpressionFunction, Models",
                       "Units": null,
-                      "Expression": "(0.4837+(0.3037-0.4837)*EXP(((-0.452)*[Pinus].Age/12.65))^2.07)*1000",
+                      "Expression": "divide([Stem].WoodWt*10,[Stem].Volub)",
                       "Name": "WoodDensity",
                       "ResourceName": null,
                       "Children": [],
@@ -4388,30 +5014,244 @@
                   "ReadOnly": false
                 },
                 {
-                  "$type": "Models.Forestry.StemSizeDistribution, Models",
-                  "SizeClassNumber": 10,
-                  "SizeClassInterval": 5.0,
-                  "Name": "SizeClass",
+                  "$type": "Models.Forestry.TreeHeight, Models",
+                  "ShowInDocs": false,
+                  "Name": "HeightGrowth",
                   "ResourceName": null,
                   "Children": [
                     {
-                      "$type": "Models.Functions.ExpressionFunction, Models",
-                      "Units": "",
-                      "Expression": "[Pinus].Stem.DBH * [Fraction].FixedValue",
-                      "Name": "Location",
+                      "$type": "Models.Memo, Models",
+                      "Text": "Mean tree height (m) as an incremental state, replacing the Age-based height equation. Updated daily by this TreeHeight model (Models.Forestry, [Pinus].Stem.HeightGrowth.Height): dH/dt = Rate x Shape x H x ((MaximumHeight/H)^(1/Shape) - 1) x (FT x FVPD x FN x FW)^ModifierExponent x CoverGreen^CoverExponent / 365 (age-free Chapman-Richards), starting at InitialHeight at planting; thinning or mortality multiplies H by (retained/previous mean DBH)^ThinningExponent (within-stand H-D exponent 0.73), so thinning from below raises mean height. Height is largely independent of stocking above about 300 stems/ha (Waghorn et al. 2007 radiata Nelder trial: H 16.6-18.4 m across 209-2551 sph at age 17; STAG E. grandis Nelder wheel, Rance) and lower at very wide spacing (Maclaren et al. 1995; Mason 2023); the canopy-cover term reproduces the wide-spacing and young-stand penalty, and diameter carries the stocking response (DBH from volume and height). Calibration 2026-11-14: radiata Rate 0.0583, Shape 0.903, MaximumHeight 45, exponents 0.3 (fitted to 321 validation heights, NSE 0.97; exponent set so height at 20 y scales with productivity as in 378 SwYG PSP radiata plots, ln H20 vs ln VMAI20 slope 0.22, model 0.26; PSP Green Triangle radiata median height 27 m at 20 y, 32 m at 30 y); taeda Rate 0.2106, Shape 3.35, MaximumHeight 35, ModifierExponent 1.81, CoverExponent 0 (SETRES, IMPAC loblolly; NSE 0.94); caribaea, hybrids and slash Rate 0.0406, Shape 0.531, MaximumHeight 45, exponents 0.65 (Rate and Shape refined 2026-12-02 after the hybrid and Caribbean DBH refit, comparing HQP PSP plots with their own predominant height of the tallest 50 stems/ha (PHt50): HQP height bias -4% to 0-1%, subtropical validation height -4.3% to +1.0%; MaximumHeight 45-60 m fitted equally well; first refitted 2026-12-02 jointly to validation mean heights at FPQ, HQP and IMPAC slash and to predominant heights on 51 subtropical PSP plots from the Ning PSP dataset; the earlier Rate 0.07, Shape 0.52, MaximumHeight 35 made young trees 20-36% too tall and flattened growth too early; an unconstrained fit wanted MaximumHeight 71 m, so it is capped at 45 m). MaximumHeight is weakly constrained (radiata literature 45-65 m). Known gaps: FSA703A (N-starved, LAI ~2) observed volume and basal area imply ~18-20 m at 32 y vs ~30 m simulated; Puruki early heights high.\n\nSlenderness limit: height growth is multiplied by a factor that is 1 while the mean-tree height/DBH ratio (H/D, m/m) is below SlendernessOnset and falls linearly to 0 at SlendernessLimit. Height is close to stocking-neutral over normal stockings, but trees cannot keep gaining height without diameter: in 15,152 SwYG radiata PSP measurements H/Dq never exceeds 155, and the 99th percentile is 129-146 at 800-2500 stems/ha. Without the limit, stress tests at 5000 stems/ha or a quarter of the rainfall gave H/D 200-370 by late rotation, which kept DBH and SDI too small for self-thinning to start.\n\nPredominant height (TreeThinning Script.PredominantHeight, output only): mean height of the largest PredominantStocking trees/ha (75, as in the OFO PSP predominant height PDH75), assuming tree heights are normally distributed about the mean height with coefficient of variation HeightCV: Hpred = H x (1 + HeightCV x phi(z)/p), p = PredominantStocking/stocking, z = the (1 - p) standard normal quantile; equal to H when stocking is at most PredominantStocking. OFO PSP heights are predominant heights, so compare them with this rather than with Stem.Ht. HeightCV falls with mean height, 0.091 up to 8 m to 0.052 at 25 m and beyond (refitted 2026-12-02 together with the subtropical height curve, against validation mean heights and predominant heights on a 153-plot stratified sample of the PSP dataset; company PSP heights are treated as predominant heights, as plots measure a subset of tallest trees. PSP predominant-height bias by age is then within about 5% for radiata and subtropical taxa beyond age 5). Originally fitted 2026-11-18 as 0.13 to 0.04 to the 133 OFO plots (2722 measurements) by least squares of model predominant height against observed PDH75, using stands to age 20; the fitted CV was 0.12-0.16 below 12 m, 0.09-0.10 at 12-18 m, 0.07 at 18-22 m and 0.04 above 22 m, and similar in thinned and unthinned stands. Height NSE 0.907 (mean height 0.850, constant CV 0.10 0.807); model/observed 1.00 at ages 0-12, 1.03 at 12-20 and 1.15 beyond 20 y, where model mean height alone already exceeds observed predominant height. Older-stand CVs are therefore uncertain: the PSP data hold no mean heights, so CV and mean-height error cannot be separated.",
+                      "Name": "Memo",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.3,
+                      "Units": "m",
+                      "Name": "InitialHeight",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 45.0,
+                      "Units": "m",
+                      "Name": "MaximumHeight",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.0583,
+                      "Units": "/y",
+                      "Name": "Rate",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.903,
+                      "Units": null,
+                      "Name": "Shape",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.MultiplyFunction, Models",
+                      "Name": "GrowthModifier",
                       "ResourceName": null,
                       "Children": [
                         {
-                          "$type": "Models.Functions.Constant, Models",
-                          "FixedValue": 0.5,
-                          "Units": null,
-                          "Name": "Fraction",
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Pinus].Leaf.Photosynthesis.FT",
+                          "Name": "FT",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Pinus].Leaf.Photosynthesis.FVPD",
+                          "Name": "FVPD",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Pinus].Leaf.Photosynthesis.FN",
+                          "Name": "FN",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Pinus].Leaf.Photosynthesis.FW",
+                          "Name": "FW",
                           "ResourceName": null,
                           "Children": [],
                           "Enabled": true,
                           "ReadOnly": false
                         }
                       ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.3,
+                      "Units": null,
+                      "Name": "ModifierExponent",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Pinus].Leaf.CoverGreen",
+                      "Name": "Cover",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.3,
+                      "Units": null,
+                      "Name": "CoverExponent",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.73,
+                      "Units": null,
+                      "Name": "ThinningExponent",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Pinus].Stem.DBH",
+                      "Name": "DBH",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Pinus].Stem.DBH.DBHEquation.TaperExponent",
+                      "Name": "TaperExponent",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 110.0,
+                      "Units": "m/m",
+                      "Name": "SlendernessOnset",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 150.0,
+                      "Units": "m/m",
+                      "Name": "SlendernessLimit",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 75.0,
+                      "Units": "trees/ha",
+                      "Name": "PredominantStocking",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.LinearInterpolationFunction, Models",
+                      "Name": "HeightCV",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Functions.XYPairs, Models",
+                          "X": [
+                            8.0,
+                            25.0
+                          ],
+                          "Y": [
+                            0.0906,
+                            0.0522
+                          ],
+                          "Name": "XYPairs",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Pinus].Stem.Ht",
+                          "Name": "XValue",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Forestry.StemSizeDistribution, Models",
+                  "SizeClassNumber": 12,
+                  "SizeClassInterval": 5.0,
+                  "MaximumRemovalSelectivity": 1.83,
+                  "Name": "SizeClass",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Memo, Models",
+                      "Text": "Two-parameter Weibull DBH distribution held as a state. Scale follows the stand mean DBH so the mean is preserved; the coefficient of variation (CV), and hence the shape, starts at EstablishmentShape, changes with growth through GrowthAsymmetry, and is reset by thinning or mortality according to which trees are removed (see the TreeThinning script: DoThin infers the size selectivity from the stem and biomass fractions, DoThinBySize takes a selectivity). Calibrated on BFG tree measurements 1983-2000 (8 plots, 36 dates).",
+                      "Name": "Memo",
+                      "ResourceName": null,
+                      "Children": [],
                       "Enabled": true,
                       "ReadOnly": false
                     },
@@ -4425,21 +5265,72 @@
                       "ReadOnly": false
                     },
                     {
-                      "$type": "Models.Functions.VariableReference, Models",
-                      "VariableName": "[Pinus].Stem.BA",
-                      "Name": "BasalArea",
-                      "ResourceName": null,
-                      "Children": [],
-                      "Enabled": true,
-                      "ReadOnly": false
-                    },
-                    {
                       "$type": "Models.Functions.ExpressionFunction, Models",
                       "Units": "",
                       "Expression": "[Pinus].Population * 10000.0",
                       "Name": "StemPopulation",
                       "ResourceName": null,
                       "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 6.0,
+                      "Units": "-",
+                      "Name": "EstablishmentShape",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "Weibull shape when the stand first has a mean DBH (CV about 0.19). Set so that, with GrowthAsymmetry, the modelled spread in 1983 (age 10) matches the BFG plots (observed CV 0.16-0.21, mean 0.188; model 0.190). The 2-parameter fits across all BFG records give 6.823 for 10-year-old trees.",
+                          "Name": "Memo",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.ExpressionFunction, Models",
+                      "Units": "-",
+                      "Expression": "min(1, max(0, ([Pinus].Stem.SizeClass.StandDensityIndex / 1000 - 0.25) / 0.15)) * max(0 - 0.3, min(1.0, 1.50 * [Pinus].Stem.SizeClass.StandDensityIndex / 1000 - 0.70))",
+                      "Name": "GrowthAsymmetry",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "Growth asymmetry (alpha - 1): diameter increment scales with D^alpha across trees, so ln(CV) changes by (alpha - 1) x ln(mean DBH ratio). Fitted to 269 plot-by-interval estimates from BFG tracked trees 1983-2000 (nonlinear fit of increment = a x D^alpha per plot and measurement interval): alpha - 1 = 1.50 x RD - 0.70, where RD = Reineke stand density index / 1000 (plot-clustered SE of slope 0.24; plot random effect negligible; leave-one-plot-out slopes 1.36-1.66). Mean alpha by RD: 0.84 (0.2-0.4), 0.93 (0.4-0.5), 1.12 (0.5-0.6), 1.22 (0.6-0.7), 1.61 (0.7-1.0). Water and N stress, LAI and time since thinning added nothing once RD was included. Bounded to the observed range (alpha - 1 from -0.3 to +1.0) and faded to zero (constant spread) below RD 0.25-0.40, before canopy closure, where trees barely compete: applied from planting, the fitted line would shrink the spread unrealistically. Consistent with published evidence: asymmetry rises with crowding, productivity and light competition (Pretzsch & Biber 2010; Pretzsch 2021, 2022; Wichmann 2001), is near or below 1 before canopy closure and after thinning from below (Binkley 2004, 2006; Bradford et al. 2010; Soares et al. 2017), and drought pushes it toward 1 (Pretzsch & Dieler 2011; Pretzsch et al. 2018).",
+                          "Name": "Memo",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 2.5,
+                      "Units": "-",
+                      "Name": "SizeMassExponent",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "Exponent relating tree stem mass to DBH (mass ~ D^2.5), used to convert stems removed to biomass removed.",
+                          "Name": "Memo",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
                       "Enabled": true,
                       "ReadOnly": false
                     }
@@ -4618,14 +5509,14 @@
                 },
                 {
                   "$type": "Models.Functions.ExpressionFunction, Models",
-                  "Units": "0-1",
-                  "Expression": "[WoodDensityOfGrowth].Juvenile + ([WoodDensityOfGrowth].Mature - [WoodDensityOfGrowth].Juvenile) * [Pinus].Age / ([Pinus].Stem.WoodDensityOfGrowth.AgeParameter + [Pinus].Age)",
+                  "Units": "g/m2 per m3/ha (= 10 kg/m3)",
+                  "Expression": "([WoodDensityOfGrowth].Juvenile + ([WoodDensityOfGrowth].Mature - [WoodDensityOfGrowth].Juvenile) * [Pinus].Stem.Ht / ([WoodDensityOfGrowth].HeightParameter + [Pinus].Stem.Ht)) * (1 - [WoodDensityOfGrowth].NEffect * [Leaf].Fn)",
                   "Name": "WoodDensityOfGrowth",
                   "ResourceName": null,
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "Above ground growth is simply set to the complement of the below ground partitioning.",
+                      "Text": "Overbark stem density of new growth, used to convert stem growth to volume. It rises from Juvenile to Mature as the tree grows taller (half-way at HeightParameter), following the idea that juvenile wood is formed within the live crown and density increases as the crown lifts. Replaces an earlier age-based form. Radiata values give model/observed stand density 0.89 (BFG, Tower Hill, Puruki). NEffect lowers density when N is plentiful. Subtropical pines (cultivars): slash Juvenile/Mature 46/62.5, hybrid 46/56, Caribbean 46/50, following Rockwood, Harding & Nikles (1991, Queensland trials): all taxa have virtually the same density in the first five rings, and the hybrid is nearly intermediate between slash and Caribbean pine by 19 rings (slash > hybrid > Caribbean at every location).",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
@@ -4634,7 +5525,7 @@
                     },
                     {
                       "$type": "Models.Functions.Constant, Models",
-                      "FixedValue": 37.0,
+                      "FixedValue": 20.0,
                       "Units": null,
                       "Name": "Juvenile",
                       "ResourceName": null,
@@ -4644,7 +5535,7 @@
                     },
                     {
                       "$type": "Models.Functions.Constant, Models",
-                      "FixedValue": 50.0,
+                      "FixedValue": 62.0,
                       "Units": null,
                       "Name": "Mature",
                       "ResourceName": null,
@@ -4654,9 +5545,19 @@
                     },
                     {
                       "$type": "Models.Functions.Constant, Models",
-                      "FixedValue": 5.0,
-                      "Units": null,
-                      "Name": "AgeParameter",
+                      "FixedValue": 17.0,
+                      "Units": "m",
+                      "Name": "HeightParameter",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.0,
+                      "Units": "0-1",
+                      "Name": "NEffect",
                       "ResourceName": null,
                       "Children": [],
                       "Enabled": true,
@@ -4732,7 +5633,7 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.05,
+                  "FixedValue": 0.0,
                   "Units": "/d",
                   "Name": "NRetranslocationFactor",
                   "ResourceName": null,
@@ -5233,14 +6134,14 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 10.0,
+                  "FixedValue": 3.0,
                   "Units": "mm/d",
                   "Name": "RootFrontVelocity",
                   "ResourceName": null,
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "[#huth_managing_2008] measured a constant root front velocity of 24.3 mm/d down to 1.4 m depth under favourable growing conditions, which was similar to wheat. [#goncalves2013integrating] report eucalypt root front velocities averaging 19 mm/day for the first 1.5 years to 12 mm/day by 3.5 years in conditions of little impedence to root growth. The value of 10 mm/d used here is lower to reflect more common limiting conditions.\r\n\r\n",
+                      "Text": "[#huth_managing_2008] measured a constant root front velocity of 24.3 mm/d down to 1.4 m depth under favourable growing conditions, which was similar to wheat. [#goncalves2013integrating] report eucalypt root front velocities averaging 19 mm/day for the first 1.5 years to 12 mm/day by 3.5 years in conditions of little impedence to root growth. The value of 3 mm/d used here (about 1.1 m a year) follows the young radiata studies on south-east South Australian sands: trees draw water from below 2 m after about two years (Sands & Nambiar 1984) and 80-91% of lateral roots are in the top 30 cm (Nambiar 1983). With 10 mm/d the weedy EM88 treatments over-grew.\r\n\r\n",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
@@ -5273,14 +6174,14 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.019,
+                  "FixedValue": 0.01,
                   "Units": "g/g",
                   "Name": "MaximumNConc",
                   "ResourceName": null,
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "Fine root N concentrations are based on Misra et al (1998). ",
+                      "Text": "Fine root N concentrations are based on Misra et al (1998). Maximum reduced from 0.019 to 0.010 to stop fertilised stands storing luxury N in fine roots (lost on turnover); improves leaf N fit.",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
@@ -5333,7 +6234,7 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 3E-06,
+                  "FixedValue": 0.01,
                   "Units": null,
                   "Name": "KNH4",
                   "ResourceName": null,
@@ -5734,6 +6635,166 @@
               "ReadOnly": false
             },
             {
+              "$type": "Models.Forestry.TreeThinning, Models",
+              "MortalityThreshold": 0.1,
+              "Name": "Thinning",
+              "ResourceName": null,
+              "Children": [
+                {
+                  "$type": "Models.Functions.VariableReference, Models",
+                  "VariableName": "[Pinus].StemMortality",
+                  "Name": "MortalityRate",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.VariableReference, Models",
+                  "VariableName": "[Pinus].StemMortality.Selectivity",
+                  "Name": "MortalitySelectivity",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.VariableReference, Models",
+                  "VariableName": "[Pinus].StemMortality.MaximumSDI",
+                  "Name": "MaximumSDI",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.VariableReference, Models",
+                  "VariableName": "[Pinus].DroughtMortality",
+                  "Name": "DroughtMortalityRate",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.VariableReference, Models",
+                  "VariableName": "[Pinus].DroughtMortality.Selectivity",
+                  "Name": "DroughtSelectivity",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                }
+              ],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Forestry.MycorrhizalFloorN, Models",
+              "Name": "FloorN",
+              "ResourceName": null,
+              "Enabled": true,
+              "ReadOnly": false,
+              "Children": [
+                {
+                  "$type": "Models.Memo, Models",
+                  "Text": "Mycorrhizal forest-floor N (Models.Forestry.MycorrhizalFloorN). Ectomycorrhizal mining of floor organic N bypasses microbial immobilisation (Dyck et al. 1987: soil cores miss 36-85% of tree uptake at high C:N sites). Mining is scaled by tree N stress (1 - Leaf.Fn) and crown occupancy; mined N costs 140 kg C per kg N (from Hobbie & Hobbie 2006), paid from fixation through CarbonCostFactor. Floor N import from soil (NImportRate) is off.",
+                  "Name": "Memo",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 0.001,
+                  "Units": "/d",
+                  "Name": "NAccessRate",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 1.0,
+                  "Units": null,
+                  "Name": "CAccessRatio",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 0.0,
+                  "Units": "/d",
+                  "Name": "NImportRate",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 40.0,
+                  "Units": "g/g",
+                  "Name": "CriticalCN",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 140.0,
+                  "Units": "kg C/kg N",
+                  "Name": "CarbonCost",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 1.0,
+                  "Units": null,
+                  "Name": "OccupancyExponent",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.VariableReference, Models",
+                  "VariableName": "[Pinus].Leaf.Fn",
+                  "Name": "NStatus",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.VariableReference, Models",
+                  "VariableName": "[Pinus].Leaf.CoverGreenFunction.Occupancy",
+                  "Name": "Occupancy",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.VariableReference, Models",
+                  "VariableName": "[Pinus].Leaf.DMSupply.Fixation",
+                  "Name": "Fixation",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                }
+              ]
+            },
+            {
               "$type": "Models.Functions.ProtectedDivideFunction, Models",
               "NumeratorErrVal": 0.0,
               "DenominatorErrVal": 0.0,
@@ -5776,14 +6837,43 @@
                     "",
                     "",
                     "[Pinus].Partitioning.AboveGround.WoodyFraction.Juvenile.FixedValue = .55",
-                    "[Pinus].Partitioning.AboveGround.WoodyFraction.Mature.FixedValue = .90"
+                    "",
+                    "[Stem].WoodWt.WoodWt.WoodWtFactor.Fmax.FixedValue = 0.937",
+                    "[Stem].WoodWt.WoodWt.WoodWtFactor.F0.FixedValue = 0.819",
+                    "[Stem].WoodWt.WoodWt.WoodWtFactor.K.FixedValue = 27700",
+                    "",
+                    "[Leaf].Photosynthesis.RUE.FixedValue = 1.15",
+                    "[Leaf].FLAI.XYPairs.X = 0, 3, 4.5",
+                    "",
+                    "[Pinus].Stem.WoodDensityOfGrowth.Juvenile.FixedValue = 46",
+                    "[Pinus].Stem.WoodDensityOfGrowth.Mature.FixedValue = 50.0",
+                    "[Pinus].Stem.WoodDensityOfGrowth.HeightParameter.FixedValue = 8.0",
+                    "",
+                    "[Leaf].LeafResidenceTime.HeightBased.XYPairs.Y = 350, 380, 450, 500, 550, 650, 650, 650",
+                    "[Leaf].LeafResidenceTime.HeightBased.XYPairs.X = 0.3, 1.2, 4.5, 7.0, 12.0, 16.0, 21.0, 25.0",
+                    "",
+                    "",
+                    "[Leaf].MinimumNConc.FixedValue = 0.0025",
+                    "[Leaf].MaximumNConc.Mature.FixedValue = 0.008",
+                    "[Pinus].StemMortality.MaximumSDI.FixedValue = 1100",
+                    "[Pinus].Stem.HeightGrowth.MaximumHeight.FixedValue = 45",
+                    "[Pinus].Stem.HeightGrowth.Rate.FixedValue = 0.0406",
+                    "[Pinus].Stem.HeightGrowth.Shape.FixedValue = 0.531",
+                    "[Pinus].Stem.HeightGrowth.ModifierExponent.FixedValue = 0.6517",
+                    "[Pinus].Stem.HeightGrowth.CoverExponent.FixedValue = 0.6517",
+                    "[Pinus].Stem.DBH.DBHEquation.Coefficient.FixedValue = 183",
+                    "[Pinus].Stem.DBH.DBHEquation.VolumeExponent.FixedValue = 0.5",
+                    "[Pinus].Stem.DBH.DBHEquation.HeightExponent.FixedValue = -0.5",
+                    "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0",
+                    "[Pinus].Stem.BarkThickness.BarkThickness.XYPairs.Y = 0, 0.26, 0.65, 1.04, 1.3, 1.56, 1.82, 2.08, 2.34",
+                    "[Leaf].MaximumNConc.JuvenileFactor.XYPairs.Y = 1, 1"
                   ],
                   "Name": "caribaea",
                   "ResourceName": null,
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "This cultivar was initially developed for the IMPAC site.  \r\n\r\n",
+                      "Text": "This cultivar was initially developed for the IMPAC site. RUE lowered from 1.25 to 1.15 (2026-12-04): on the PSP sample HQP Node2 basal area bias went from +8% to 0% and FCNSW Node1 volume from +6% to -2%; FPQ validation sites +4/0/-6%; no change to the fertiliser response pairs.",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
@@ -5812,7 +6902,33 @@
                     "",
                     "",
                     "[Pinus].Partitioning.AboveGround.WoodyFraction.Juvenile.FixedValue = .55",
-                    "[Pinus].Partitioning.AboveGround.WoodyFraction.Mature.FixedValue = .90"
+                    "",
+                    "[Stem].WoodWt.WoodWt.WoodWtFactor.Fmax.FixedValue = 0.937",
+                    "[Stem].WoodWt.WoodWt.WoodWtFactor.F0.FixedValue = 0.819",
+                    "[Stem].WoodWt.WoodWt.WoodWtFactor.K.FixedValue = 27700",
+                    "",
+                    "[Leaf].Photosynthesis.RUE.FixedValue = 1.0",
+                    "[Leaf].FLAI.XYPairs.X = 0, 3, 4.5",
+                    "",
+                    "[Pinus].Stem.WoodDensityOfGrowth.Juvenile.FixedValue = 46.0",
+                    "[Pinus].Stem.WoodDensityOfGrowth.Mature.FixedValue = 62.5",
+                    "[Pinus].Stem.WoodDensityOfGrowth.HeightParameter.FixedValue = 8.0",
+                    "",
+                    "[Leaf].LeafResidenceTime.HeightBased.XYPairs.Y = 350, 380, 450, 500, 550, 650, 650, 650",
+                    "[Leaf].LeafResidenceTime.HeightBased.XYPairs.X = 0.3, 1.2, 4.5, 7.0, 12.0, 16.0, 21.0, 25.0",
+                    "",
+                    "[Pinus].StemMortality.MaximumSDI.FixedValue = 1100",
+                    "[Pinus].Stem.HeightGrowth.MaximumHeight.FixedValue = 45",
+                    "[Pinus].Stem.HeightGrowth.Rate.FixedValue = 0.0406",
+                    "[Pinus].Stem.HeightGrowth.Shape.FixedValue = 0.531",
+                    "[Pinus].Stem.HeightGrowth.ModifierExponent.FixedValue = 0.6517",
+                    "[Pinus].Stem.HeightGrowth.CoverExponent.FixedValue = 0.6517",
+                    "[Pinus].Stem.DBH.DBHEquation.Coefficient.FixedValue = 74.26",
+                    "[Pinus].Stem.DBH.DBHEquation.VolumeExponent.FixedValue = 0.436",
+                    "[Pinus].Stem.DBH.DBHEquation.HeightExponent.FixedValue = -0.216",
+                    "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0",
+                    "[Pinus].Stem.BarkThickness.BarkThickness.XYPairs.Y = 0, 0.26, 0.65, 1.04, 1.3, 1.56, 1.82, 2.08, 2.34",
+                    "[Leaf].MaximumNConc.JuvenileFactor.XYPairs.Y = 1, 1"
                   ],
                   "Name": "elliottii",
                   "ResourceName": null,
@@ -5845,6 +6961,61 @@
                     {
                       "$type": "Models.Core.Alias, Models",
                       "Name": "elliottiiIMPAC",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.PMF.Cultivar, Models",
+                  "Command": [
+                    "[Leaf].Photosynthesis.FT.FTDaytime.XYPairs.X=4, 24, 33, 38",
+                    "[Leaf].Photosynthesis.FT.FTDaytime.XYPairs.Y=0, 1, 1, 0",
+                    "",
+                    "",
+                    "[Pinus].Partitioning.AboveGround.WoodyFraction.Juvenile.FixedValue = .55",
+                    "",
+                    "[Stem].WoodWt.WoodWt.WoodWtFactor.Fmax.FixedValue = 0.937",
+                    "[Stem].WoodWt.WoodWt.WoodWtFactor.F0.FixedValue = 0.819",
+                    "[Stem].WoodWt.WoodWt.WoodWtFactor.K.FixedValue = 27700",
+                    "",
+                    "[Leaf].Photosynthesis.RUE.FixedValue = 1.15",
+                    "[Leaf].FLAI.XYPairs.X = 0, 3, 4.5",
+                    "",
+                    "[Pinus].Stem.WoodDensityOfGrowth.Juvenile.FixedValue = 46",
+                    "[Pinus].Stem.WoodDensityOfGrowth.Mature.FixedValue = 56",
+                    "[Pinus].Stem.WoodDensityOfGrowth.HeightParameter.FixedValue = 8.0",
+                    "",
+                    "[Leaf].LeafResidenceTime.HeightBased.XYPairs.Y = 350, 380, 450, 500, 550, 650, 650, 650",
+                    "[Leaf].LeafResidenceTime.HeightBased.XYPairs.X = 0.3, 1.2, 4.5, 7.0, 12.0, 16.0, 21.0, 25.0",
+                    "",
+                    "",
+                    "[Leaf].MinimumNConc.FixedValue = 0.0025",
+                    "[Leaf].MaximumNConc.Mature.FixedValue = 0.008",
+                    "[Pinus].StemMortality.MaximumSDI.FixedValue = 1100",
+                    "[Pinus].Stem.HeightGrowth.MaximumHeight.FixedValue = 45",
+                    "[Pinus].Stem.HeightGrowth.Rate.FixedValue = 0.0406",
+                    "[Pinus].Stem.HeightGrowth.Shape.FixedValue = 0.531",
+                    "[Pinus].Stem.HeightGrowth.ModifierExponent.FixedValue = 0.6517",
+                    "[Pinus].Stem.HeightGrowth.CoverExponent.FixedValue = 0.6517",
+                    "[Pinus].Stem.DBH.DBHEquation.Coefficient.FixedValue = 178",
+                    "[Pinus].Stem.DBH.DBHEquation.VolumeExponent.FixedValue = 0.5",
+                    "[Pinus].Stem.DBH.DBHEquation.HeightExponent.FixedValue = -0.5",
+                    "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0",
+                    "[Pinus].Stem.BarkThickness.BarkThickness.XYPairs.Y = 0, 0.26, 0.65, 1.04, 1.3, 1.56, 1.82, 2.08, 2.34",
+                    "[Leaf].MaximumNConc.JuvenileFactor.XYPairs.Y = 1, 1"
+                  ],
+                  "Name": "hybrid",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Memo, Models",
+                      "Text": "This cultivar was initially developed for the IMPAC site. RUE lowered from 1.25 to 1.15 (2026-12-04): on the PSP sample HQP Node2 basal area bias went from +8% to 0% and FCNSW Node1 volume from +6% to -2%; FPQ validation sites +4/0/-6%; no change to the fertiliser response pairs.",
+                      "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
                       "Enabled": true,
@@ -5891,7 +7062,7 @@
                     "//[Cone].MaximumNConc.FixedValue = 0.0024",
                     "//[Cone].MinimumNConc.FixedValue = 0.0014",
                     "",
-                    "//[Leaf].MaximumNConc.FixedValue = 0.011",
+                    "//[Leaf].MaximumNConc.Mature.FixedValue = 0.011",
                     "//[Leaf].MinimumNConc.FixedValue = 0.005",
                     "",
                     "//[Branch].MaximumNConc.FixedValue = 0.0024",
@@ -5916,7 +7087,11 @@
                     "",
                     "",
                     "",
-                    "//[Stem].DBH.DBHEquation.Expression = -1.5+(0.76*[Pinus].IndividualTreeStemWt^0.3)"
+                    "//[Stem].DBH.DBHEquation.Expression = -1.5+(0.76*[Pinus].IndividualTreeStemWt^0.3)",
+                    "",
+                    "[Pinus].Partitioning.AboveGround.WoodyFraction.BranchFraction.XYPairs.X = 2, 10",
+                    "[Pinus].Partitioning.AboveGround.WoodyFraction.BranchFraction.XYPairs.Y = 0.45, 0.25",
+                    "[Leaf].Photosynthesis.RUE.FixedValue = 1.26"
                   ],
                   "Name": "BFG",
                   "ResourceName": null,
@@ -5945,7 +7120,7 @@
                     "//[Cone].MaximumNConc.FixedValue = 0.001",
                     "//[Cone].MinimumNConc.FixedValue = 0.006",
                     "//",
-                    "//[Leaf].MaximumNConc.FixedValue = 0.017",
+                    "//[Leaf].MaximumNConc.Mature.FixedValue = 0.017",
                     "//[Leaf].MinimumNConc.FixedValue = 0.007",
                     "//",
                     "//[Branch].MaximumNConc.FixedValue = 0.0065",
@@ -5976,7 +7151,11 @@
                     "//[Stem].BarkThickness.BarkThickness.XYPairs.X=0, 8,  12,     16,     20, 24, 28, 40, 80",
                     "//[Stem].BarkThickness.BarkThickness.XYPairs.Y=0.4,\t.9,\t0.93,\t0.95,\t0.97,\t1.3,\t1.4,\t1.5,\t1.5",
                     "//",
-                    "//[Stem].Volub.Expression=[Pinus].Stem.Vol-[Pinus].Stem.VolBark*0.3"
+                    "//[Stem].Volub.Expression=[Pinus].Stem.Vol-[Pinus].Stem.VolBark*0.3",
+                    "",
+                    "[Pinus].Partitioning.AboveGround.WoodyFraction.BranchFraction.XYPairs.X = 2, 10",
+                    "[Pinus].Partitioning.AboveGround.WoodyFraction.BranchFraction.XYPairs.Y = 0.45, 0.25",
+                    "[Leaf].Photosynthesis.RUE.FixedValue = 1.26"
                   ],
                   "Name": "GF7",
                   "ResourceName": null,
@@ -6005,7 +7184,7 @@
                     "//[Cone].MaximumNConc.FixedValue = 0.0024",
                     "//[Cone].MinimumNConc.FixedValue = 0.0014",
                     "//",
-                    "//[Leaf].MaximumNConc.FixedValue = 0.011",
+                    "//[Leaf].MaximumNConc.Mature.FixedValue = 0.011",
                     "//[Leaf].MinimumNConc.FixedValue = 0.005",
                     "//",
                     "//[Branch].MaximumNConc.FixedValue = 0.0024",
@@ -6029,7 +7208,11 @@
                     "",
                     "",
                     "",
-                    "//[Stem].DBH.DBHEquation.Expression = -1.5+(0.76*[Pinus].IndividualTreeStemWt^0.298)"
+                    "//[Stem].DBH.DBHEquation.Expression = -1.5+(0.76*[Pinus].IndividualTreeStemWt^0.298)",
+                    "",
+                    "[Pinus].Partitioning.AboveGround.WoodyFraction.BranchFraction.XYPairs.X = 2, 10",
+                    "[Pinus].Partitioning.AboveGround.WoodyFraction.BranchFraction.XYPairs.Y = 0.45, 0.25",
+                    "[Leaf].Photosynthesis.RUE.FixedValue = 1.26"
                   ],
                   "Name": "TowerHill",
                   "ResourceName": null,
@@ -6074,7 +7257,7 @@
                     "[Cone].MaximumNConc.FixedValue = 0.006",
                     "[Cone].MinimumNConc.FixedValue = 0.0014",
                     "",
-                    "[Leaf].MaximumNConc.FixedValue = 0.013",
+                    "[Leaf].MaximumNConc.Mature.FixedValue = 0.013",
                     "[Leaf].MinimumNConc.FixedValue = 0.003",
                     "",
                     "[Branch].MaximumNConc.FixedValue = 0.0025",
@@ -6134,7 +7317,7 @@
                     "//[Cone].MaximumNConc.FixedValue = 0.0024",
                     "//[Cone].MinimumNConc.FixedValue = 0.0014",
                     "",
-                    "//[Leaf].MaximumNConc.FixedValue = 0.011",
+                    "//[Leaf].MaximumNConc.Mature.FixedValue = 0.011",
                     "//[Leaf].MinimumNConc.FixedValue = 0.005",
                     "",
                     "//[Branch].MaximumNConc.FixedValue = 0.0024",
@@ -6171,7 +7354,11 @@
                     "",
                     "//[Leaf].SpecificLeafAreaFunction.SLAPotential.Expression=0.0067-[Pinus].Leaf.Wt*0.0000002",
                     "",
-                    "//[Stem].DBH.DBHEquation.Expression=-1.5+(0.76*[Pinus].IndividualTreeStemWt^0.3)"
+                    "//[Stem].DBH.DBHEquation.Expression=-1.5+(0.76*[Pinus].IndividualTreeStemWt^0.3)",
+                    "",
+                    "[Pinus].Partitioning.AboveGround.WoodyFraction.BranchFraction.XYPairs.X = 2, 10",
+                    "[Pinus].Partitioning.AboveGround.WoodyFraction.BranchFraction.XYPairs.Y = 0.45, 0.25",
+                    "[Leaf].Photosynthesis.RUE.FixedValue = 1.3335"
                   ],
                   "Name": "BFGCorrImpSC",
                   "ResourceName": null,
@@ -6210,7 +7397,7 @@
                     "//[Cone].MaximumNConc.FixedValue = 0.00745",
                     "//[Cone].MinimumNConc.FixedValue = 0.00045",
                     "",
-                    "//[Leaf].MaximumNConc.FixedValue = 0.015",
+                    "//[Leaf].MaximumNConc.Mature.FixedValue = 0.015",
                     "//[Leaf].MinimumNConc.FixedValue = 0.003",
                     "",
                     "//[Branch].MaximumNConc.FixedValue = 0.0019",
@@ -6225,8 +7412,8 @@
                     "//[FineRoot].MaximumNConc.FixedValue = 0.019",
                     "//[FineRoot].MinimumNConc.FixedValue = 0.003",
                     "",
-                    "[Stem].WoodWt.WoodWt.WoodWtFactor.XYPairs.X=0, 2000, 10000, 20000, 100000, 200000, 400000",
-                    "[Stem].WoodWt.WoodWt.WoodWtFactor.XYPairs.Y=0.6, 0.85,  0.9, 0.9,   0.901,   0.901,   0.901",
+                    "//[Stem].WoodWt.WoodWt.WoodWtFactor.XYPairs.X=0, 2000, 10000, 20000, 100000, 200000, 400000",
+                    "//[Stem].WoodWt.WoodWt.WoodWtFactor.XYPairs.Y=0.6, 0.85,  0.9, 0.9,   0.901,   0.901,   0.901",
                     "",
                     "//[Cone].SenescenceRate.FixedValue=0.001",
                     "//[Cone].DetachmentRateFunction.FixedValue=0.01",
@@ -6274,7 +7461,7 @@
                     "//[Cone].MaximumNConc.FixedValue = 0.0024",
                     "//[Cone].MinimumNConc.FixedValue = 0.0014",
                     "",
-                    "//[Leaf].MaximumNConc.FixedValue = 0.011",
+                    "//[Leaf].MaximumNConc.Mature.FixedValue = 0.011",
                     "//[Leaf].MinimumNConc.FixedValue = 0.005",
                     "",
                     "//[Branch].MaximumNConc.FixedValue = 0.0024",
@@ -6311,7 +7498,11 @@
                     "",
                     "//[Leaf].SpecificLeafAreaFunction.SLAPotential.Expression=0.0067-[Pinus].Leaf.Wt*0.0000002",
                     "",
-                    "//[Stem].DBH.DBHEquation.Expression=-1.5+(0.76*[Pinus].IndividualTreeStemWt^0.3)"
+                    "//[Stem].DBH.DBHEquation.Expression=-1.5+(0.76*[Pinus].IndividualTreeStemWt^0.3)",
+                    "",
+                    "[Pinus].Partitioning.AboveGround.WoodyFraction.BranchFraction.XYPairs.X = 2, 10",
+                    "[Pinus].Partitioning.AboveGround.WoodyFraction.BranchFraction.XYPairs.Y = 0.45, 0.25",
+                    "[Leaf].Photosynthesis.RUE.FixedValue = 1.26"
                   ],
                   "Name": "BFGCorrImpSCsla",
                   "ResourceName": null,
@@ -6356,7 +7547,7 @@
                     "[Cone].MaximumNConc.FixedValue = 0.006",
                     "[Cone].MinimumNConc.FixedValue = 0.0014",
                     "",
-                    "[Leaf].MaximumNConc.FixedValue = 0.015",
+                    "[Leaf].MaximumNConc.Mature.FixedValue = 0.015",
                     "[Leaf].MinimumNConc.FixedValue = 0.003",
                     "",
                     "[Branch].MaximumNConc.FixedValue = 0.0025",
@@ -6419,7 +7610,7 @@
                     "//[Cone].MaximumNConc.FixedValue = 0.0024",
                     "//[Cone].MinimumNConc.FixedValue = 0.0014",
                     "",
-                    "//[Leaf].MaximumNConc.FixedValue = 0.011",
+                    "//[Leaf].MaximumNConc.Mature.FixedValue = 0.011",
                     "//[Leaf].MinimumNConc.FixedValue = 0.005",
                     "",
                     "//[Branch].MaximumNConc.FixedValue = 0.0024",
@@ -6456,7 +7647,11 @@
                     "",
                     "//[Leaf].SpecificLeafAreaFunction.SLAPotential.Expression=0.0067-[Pinus].Leaf.Wt*0.0000002",
                     "",
-                    "//[Stem].DBH.DBHEquation.Expression=-1.5+(0.76*[Pinus].IndividualTreeStemWt^0.3)"
+                    "//[Stem].DBH.DBHEquation.Expression=-1.5+(0.76*[Pinus].IndividualTreeStemWt^0.3)",
+                    "",
+                    "[Pinus].Partitioning.AboveGround.WoodyFraction.BranchFraction.XYPairs.X = 2, 10",
+                    "[Pinus].Partitioning.AboveGround.WoodyFraction.BranchFraction.XYPairs.Y = 0.45, 0.25",
+                    "[Leaf].Photosynthesis.RUE.FixedValue = 1.05"
                   ],
                   "Name": "BFGCorrImpSCPurukisla",
                   "ResourceName": null,
@@ -6487,13 +7682,41 @@
                 {
                   "$type": "Models.PMF.Cultivar, Models",
                   "Command": [
-                    "[Leaf].Photosynthesis.FT.FTDaytime.XYPairs.X=4, 24, 33, 38",
+                    "[Leaf].Photosynthesis.FT.FTDaytime.XYPairs.X=0, 20, 33, 40",
                     "[Leaf].Photosynthesis.FT.FTDaytime.XYPairs.Y=0, 1, 1, 0",
                     "",
                     "[Pinus].Partitioning.AboveGround.WoodyFraction.Juvenile.FixedValue = .55",
-                    "[Pinus].Partitioning.AboveGround.WoodyFraction.Mature.FixedValue = .90",
                     "",
-                    "[Pinus].Leaf.MaximumNConc.FixedValue = 0.013"
+                    "[Pinus].Leaf.MaximumNConc.Mature.FixedValue = 0.016",
+                    "",
+                    "[Stem].WoodWt.WoodWt.WoodWtFactor.Fmax.FixedValue = 0.937",
+                    "[Stem].WoodWt.WoodWt.WoodWtFactor.F0.FixedValue = 0.819",
+                    "[Stem].WoodWt.WoodWt.WoodWtFactor.K.FixedValue = 27700",
+                    "",
+                    "[Leaf].Photosynthesis.RUE.FixedValue = 0.9",
+                    "[Leaf].FLAI.XYPairs.X = 0, 3, 4.5",
+                    "",
+                    "[Pinus].Leaf.MinimumNConc.FixedValue = 0.0075",
+                    "",
+                    "[Pinus].Stem.WoodDensityOfGrowth.Juvenile.FixedValue = 43.2",
+                    "[Pinus].Stem.WoodDensityOfGrowth.Mature.FixedValue = 65.0",
+                    "[Pinus].Stem.WoodDensityOfGrowth.HeightParameter.FixedValue = 14.0",
+                    "[Pinus].Stem.WoodDensityOfGrowth.NEffect.FixedValue = 0.075",
+                    "",
+                    "[Leaf].LeafResidenceTime.HeightBased.XYPairs.Y = 350, 380, 450, 500, 550, 650, 650, 650",
+                    "[Leaf].LeafResidenceTime.HeightBased.XYPairs.X = 0.3, 0.85, 1.7, 2.6, 4.0, 6.0, 12.0, 25.5",
+                    "",
+                    "[Pinus].StemMortality.MaximumSDI.FixedValue = 1100",
+                    "[Pinus].Stem.HeightGrowth.MaximumHeight.FixedValue = 35",
+                    "[Pinus].Stem.HeightGrowth.Rate.FixedValue = 0.2106",
+                    "[Pinus].Stem.HeightGrowth.Shape.FixedValue = 3.3459",
+                    "[Pinus].Stem.HeightGrowth.ModifierExponent.FixedValue = 1.8133",
+                    "[Pinus].Stem.HeightGrowth.CoverExponent.FixedValue = 0.0",
+                    "[Pinus].Stem.DBH.DBHEquation.Coefficient.FixedValue = 49.52",
+                    "[Pinus].Stem.DBH.DBHEquation.VolumeExponent.FixedValue = 0.444",
+                    "[Pinus].Stem.DBH.DBHEquation.HeightExponent.FixedValue = -0.057",
+                    "[Pinus].Stem.DBH.DBHEquation.TaperExponent.FixedValue = 0",
+                    "[Leaf].MaximumNConc.JuvenileFactor.XYPairs.Y = 1, 1"
                   ],
                   "Name": "taeda",
                   "ResourceName": null,
@@ -6530,7 +7753,6 @@
         {
           "$type": "Models.Manager, Models",
           "CodeArray": [
-            "",
             "using APSIM.Core;",
             "using Models.Soils;",
             "using Models.Interfaces;",
@@ -6553,62 +7775,46 @@
             "        [Link] private Plant Pinus;",
             "        [Link] private Clock Clock;",
             "        ",
-            "        [Link(Type = LinkType.Path, Path = \"[Pinus].Stem.SizeClass.Location.Fraction\")] ",
-            "        private Constant LocationFraction;",
-            "        ",
             "        public IStructure Structure { private get; set; }",
-            "        ",
-            "        public void DoThin(double ThinFr)",
-            "        {",
-            "            //Set up  array of remove fractions to send with Cut method.  Each member in the array corresponds to an organ in the same order they are set up in.",
-            "            //Set thinning bias away from average for biomass components (not for population), e.g. 0.5 for thinning from below, and 2 for thinning from above, ",
-            "            //i.e. average individual tree size changes",
+            "        [Link(Type = LinkType.Path, Path = \"[Pinus].Thinning\")]",
+            "        private Models.Forestry.TreeThinning Thinning;",
             "",
+            "        /// <summary>Remove a fraction of stems, taking the same fraction of biomass (average trees). Done by [Pinus].Thinning.</summary>",
+            "        public void DoThin(double ThinFr) { Thinning.DoThin(ThinFr); }",
             "",
+            "        /// <summary>Remove a fraction of stems and a separate fraction of biomass. Done by [Pinus].Thinning.</summary>",
+            "        public void DoThin(double StemFr, double BiomassFr) { Thinning.DoThin(StemFr, BiomassFr); }",
             "",
-            "            double ThinBias = 1.0;",
-            "            //double ThinBias = 0.2;   ",
-            "            //if (ThinFr>0.4)",
-            "            //{",
-            "            //    ThinBias = 0.7;  ",
-            "            //    LocationFraction.FixedValue = 0.7;             ",
-            "            //}",
-            "",
-            "            //Harvest with manager specified removal fractions",
-            "            Pinus.structure?.DoThin(ThinFr*ThinBias);",
-            "            var Leaf =   Structure.FindChild<IHasDamageableBiomass>(\"Leaf\", relativeTo: (INodeModel)Pinus);",
-            "            var Stem =   Structure.FindChild<IHasDamageableBiomass>(\"Stem\", relativeTo: (INodeModel)Pinus);",
-            "            var Branch =   Structure.FindChild<IHasDamageableBiomass>(\"Branch\", relativeTo: (INodeModel)Pinus);",
-            "            var FineRoot =   Structure.FindChild<IHasDamageableBiomass>(\"FineRoot\", relativeTo: (INodeModel)Pinus);",
-            "            var CoarseRoot =   Structure.FindChild<IHasDamageableBiomass>(\"CoarseRoot\", relativeTo: (INodeModel)Pinus);",
-            "            ",
-            "            if (ThinFr<0.1)  // large enough change to more likely be thinning event",
-            "               {",
-            "               Leaf.RemoveBiomass(liveToRemove: 0, deadToRemove: 0.0, liveToResidue: ThinFr*ThinBias, deadToResidue: ThinFr*ThinBias);",
-            "               Stem.RemoveBiomass(liveToRemove: 0, deadToRemove: 0.0, liveToResidue: ThinFr*ThinBias, deadToResidue: ThinFr*ThinBias);",
-            "               Branch.RemoveBiomass(liveToRemove: 0, deadToRemove: 0.0, liveToResidue: ThinFr*ThinBias, deadToResidue: ThinFr*ThinBias);",
-            "               FineRoot.RemoveBiomass(liveToRemove: 0, deadToRemove: 0.0, liveToResidue: ThinFr*ThinBias, deadToResidue: ThinFr*ThinBias);",
-            "               CoarseRoot.RemoveBiomass(liveToRemove: 0, deadToRemove: 0.0, liveToResidue: ThinFr*ThinBias, deadToResidue: ThinFr*ThinBias);",
-            "               }",
-            "            else",
-            "               {",
-            "               Leaf.RemoveBiomass(liveToRemove: 0, deadToRemove: 0.0, liveToResidue: ThinFr*ThinBias, deadToResidue: 0.0);",
-            "               Stem.RemoveBiomass(liveToRemove: ThinFr*ThinBias, deadToRemove: ThinFr*ThinBias, liveToResidue: 0.0, deadToResidue: 0.0);",
-            "               Branch.RemoveBiomass(liveToRemove: 0.0, deadToRemove: 0.0, liveToResidue: ThinFr*ThinBias, deadToResidue: ThinFr*ThinBias);",
-            "               FineRoot.RemoveBiomass(liveToRemove: 0, deadToRemove: 0.0, liveToResidue: ThinFr*ThinBias, deadToResidue: ThinFr*ThinBias);",
-            "               CoarseRoot.RemoveBiomass(liveToRemove: 0, deadToRemove: 0.0, liveToResidue: ThinFr*ThinBias, deadToResidue: ThinFr*ThinBias);",
-            "               }",
-            "            ",
-            "",
-            "            Pinus.Population = Pinus.Population*(1-ThinFr);",
-            "        }",
+            "        /// <summary>Remove a fraction of stems chosen by size. Done by [Pinus].Thinning.</summary>",
+            "        public void DoThinBySize(double StemFr, double Selectivity) { Thinning.DoThinBySize(StemFr, Selectivity); }",
             "    }",
             "}",
-            "",
-            "                "
+            ""
           ],
           "Parameters": [],
           "Name": "TreeThinning",
+          "ResourceName": null,
+          "Children": [],
+          "Enabled": true,
+          "ReadOnly": false
+        },
+        {
+          "$type": "Models.Forestry.PlantationGroundwater, Models",
+          "TreeName": "Pinus",
+          "WaterTable": 0.0,
+          "Nitrate": 0.0,
+          "FileName": null,
+          "PGP": 0,
+          "DepthOffsetSD": 0.0,
+          "NitrateOffsetSD": 0.0,
+          "SupplyNitrate": true,
+          "AccessDepth": 6500.0,
+          "MaxSupply": 2.0,
+          "AnoxiaDays": 10.0,
+          "LateralInflow": 40.0,
+          "RainWindow": 3.0,
+          "LegacyVolume": -1.0,
+          "Name": "Groundwater",
           "ResourceName": null,
           "Children": [],
           "Enabled": true,
