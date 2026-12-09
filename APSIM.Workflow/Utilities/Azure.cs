@@ -3,12 +3,12 @@ using System.IO;
 using Azure.Storage.Blobs;
 using System.Reflection;
 
-namespace APSIM.Workflow;
+namespace APSIM.Workflow.Utilities;
 
 /// <summary>
 /// Handles sending jobs to Azure Cloud Service during APSIM Validation runs.
 /// </summary>
-public class AzureUtilities
+public class Azure
 {
     private const string SCRIPT_RESOURCE = "APSIM.Workflow.workflow.sh";
     private const string SCRIPT_FILE = "workflow.sh";

@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using System.Formats.Tar;
 using System.IO;
 using ZstdSharp;
+using System.Linq;
+using System;
 
 namespace APSIM.Workflow;
 
@@ -49,37 +51,42 @@ public class Program
     /// <param name="options">Parsed command line options.</param>
     private static void RunWorkflowWrapper(Options options)
     {
-        RunWorkflow(options).GetAwaiter().GetResult();
+        try
+        {
+            RunWorkflow(options).GetAwaiter().GetResult();
+        }
+        catch (Exception exception)
+        {
+            logger.LogInformation(exception.Message);
+        }
     }
 
     private static async Task RunWorkflow(Options options)
     {
         // Tell Ava to start pool
-        string id = await AvaUtilities.Open(options.PullRequestNumber, options.CommitSHA, options.GitHubAuthorID);
+        Utilities.Ava.OpenResponse openResponse = await Utilities.Ava.Open(options.PullRequest, options.Commit, options.Author);
 
         // Package file
         string packagePath = PackageFiles();
 
         // Send package to Azure
-        AzureUtilities.UploadPackage("connectiongstring", packagePath);
+        Utilities.Azure.UploadPackage(openResponse.connection, packagePath);
 
         // Get list of files to run
-        List<string> jobs = new List<string>();
-
-        ValidationLocationUtility.GetValidationFilePaths();
+        IEnumerable<string> tasks = GetListOfJobs();        
 
         // Tell POStats a job is starting
-        int count = jobs.Count;
-        string url= $"https://postats2.apsim.info/api/open?pullrequestnumber=${options.PullRequestNumber}&commitid=${options.CommitSHA}&count=${count}&author=${options.GitHubAuthorID}&pool=pool";
-        await WebUtilities.GetAsync(url);
+        int count = tasks.Count();
+        string url= $"https://postats2.apsim.info/api/open?pullrequestnumber=${options.PullRequest}&commitid=${options.Commit}&count=${count}&author=${options.Author}&pool=pool";
+        await Utilities.Web.GetAsync(url);
         
         // Send list of jobs to run to Ava
-        await AvaUtilities.Start(id, jobs);
+        await Utilities.Ava.Start(openResponse.id, tasks);
     }
 
     private static string PackageFiles()
     {
-        string applications="APSIM.Workflow/applications/";
+        string applications="APSIM.Workflow/Applications/";
         string examples="ApsimX/Examples/";
         string prototypes="ApsimX/Prototypes/";
         string tests="ApsimX/Tests/";
@@ -105,6 +112,15 @@ public class Program
         }
 
         return outputPath;
+    }
+
+    private static IEnumerable<string> GetListOfJobs()
+    {
+        List<string> jobs = Utilities.FileLocations.GetValidationFilePaths().ToList();
+
+        //Insert code here later to break list of paths into smaller jobs
+
+        return jobs;
     }
 
     /// <summary>

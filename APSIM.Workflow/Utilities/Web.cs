@@ -2,12 +2,12 @@ using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace APSIM.Workflow;
+namespace APSIM.Workflow.Utilities;
 
 /// <summary>
 /// 
 /// </summary>
-public static class WebUtilities
+public static class Web
 {
     // Reuse a single HttpClient instance across app to prevent socket exhaustion
     private static readonly HttpClient _httpClient = new HttpClient();

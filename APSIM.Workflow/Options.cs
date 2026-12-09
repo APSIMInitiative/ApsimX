@@ -6,12 +6,12 @@ namespace APSIM.Workflow;
 /// </summary>
 public class Options
 {
-    /// <summary>Gets or sets the GitHub username of the pull request author.</summary>
-    public string GitHubAuthorID { get; set; } = "";
+    /// <summary>Gets or sets the pull request number for the workflow.</summary>
+    public string PullRequest { get; set; } = "";
 
     /// <summary>Gets or sets the commit SHA to use for the workflow.</summary>
-    public string CommitSHA { get; set; } = "";
+    public string Committ { get; set; } = "";
 
-    /// <summary>Gets or sets the pull request number for the workflow.</summary>
-    public string PullRequestNumber { get; set; } = "";
+    /// <summary>Gets or sets the GitHub username of the pull request author.</summary>
+    public string Author { get; set; } = "";
 }
