@@ -9,7 +9,7 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "Build Debug",
-            "program": "${workspaceFolder}/bin/Debug/net10.0/APSIM.Workflow.dll",
+            "program": "${workspaceFolder}/bin/Debug/net10.0/APSIM.Validation.dll",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
             "justMyCode": false,
@@ -187,10 +187,10 @@
             }
         },
         {
-            "name": "Apsim.Workflow: Debug",
+            "name": "APSIM.Validation: Debug",
             "type": "coreclr",
             "request": "launch",
-            "program": "${workspaceFolder}/bin/Debug/net10.0/Apsim.Workflow.dll",
+            "program": "${workspaceFolder}/bin/Debug/net10.0/APSIM.Validation.dll",
             "preLaunchTask": "Build Debug",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
@@ -215,10 +215,10 @@
 
         },
         {
-            "name": "Apsim.Workflow: Splitter",
+            "name": "APSIM.Validation: Splitter",
             "type": "coreclr",
             "request": "launch",
-            "program": "${workspaceFolder}/bin/Debug/net10.0/Apsim.Workflow.dll",
+            "program": "${workspaceFolder}/bin/Debug/net10.0/APSIM.Validation.dll",
             "preLaunchTask": "Build Debug",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
@@ -239,10 +239,10 @@
             ]
         },
         {
-            "name": "Apsim.Workflow: Sim Count",
+            "name": "APSIM.Validation: Sim Count",
             "type": "coreclr",
             "request": "launch",
-            "program": "${workspaceFolder}/bin/Debug/net10.0/Apsim.Workflow.dll",
+            "program": "${workspaceFolder}/bin/Debug/net10.0/APSIM.Validation.dll",
             "preLaunchTask": "Build Debug",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
@@ -266,10 +266,10 @@
             }
         },
         {
-            "name": "Apsim.Workflow: List directories",
+            "name": "APSIM.Validation: List directories",
             "type": "coreclr",
             "request": "launch",
-            "program": "${workspaceFolder}/bin/Debug/net10.0/Apsim.Workflow.dll",
+            "program": "${workspaceFolder}/bin/Debug/net10.0/APSIM.Validation.dll",
             "preLaunchTask": "Build Debug",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
