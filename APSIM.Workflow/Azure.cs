@@ -113,7 +113,7 @@ public class Azure
     /// <param name="key">A key one or key two value from an Azure batch account</param>
     /// <param name="prNumber">The pull request number for this acceptance test run.</param>
     /// <param name="poolName">The Azure batch pool name</param>
-    public static void CreateJobs(string primaryAccessKey, string[] paths, Dictionary<string,string> envVars, string uniqueJobName, string key, string prNumber, string poolName)
+    public static void CreateJobs(string primaryAccessKey, List<(string,string)> paths, Dictionary<string,string> envVars, string uniqueJobName, string key, string prNumber, string poolName)
     {
         List<CloudTask> cloudTasks = [];
         string scriptName = "workflow.sh";
@@ -174,8 +174,10 @@ public class Azure
 
         // Create a cloud task for each aspimx file path.
         int pathIndex = 0;
-        foreach (string apsimFilePath in paths)
+        foreach ((string,string) pathAndSim in paths)
         {
+            string apsimFilePath = pathAndSim.Item1;
+            string scope = pathAndSim.Item2;
             List<ResourceFile> resourceFiles = [ResourceFile.FromAutoStorageContainer(storageName, blobPrefix: scriptName), 
                                                 ResourceFile.FromAutoStorageContainer(storageName, blobPrefix: archiveName)];
             string cloudTaskName = $"{pathIndex}-{Path.GetFileNameWithoutExtension(apsimFilePath).Replace(" ", "_")}"; // spaces are not allowed.
@@ -187,6 +189,7 @@ public class Azure
                 OutputFiles = [CreateDatabaseOutputFile(outputContainerUri, cloudTaskName, apsimFilePath), CreateStdOutOutputFile(outputContainerUri, cloudTaskName)],
                 EnvironmentSettings = envVars.Select(e => new EnvironmentSetting(e.Key, e.Value))
                     .Append(new EnvironmentSetting("Path", azureApsimFilePath)) // Path has to be added here so it's unique for each task.
+                    .Append(new EnvironmentSetting("Scope", scope)) // Scope has to be added here so it's unique for each task.
                     .ToList(),
                 ExitConditions = new ExitConditions
                 {

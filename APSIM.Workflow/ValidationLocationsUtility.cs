@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using APSIM.Core;
 using APSIM.Shared.Utilities;
+using Models.Core;
+using Models.Factorial;
 
 namespace APSIM.Workflow
 {
@@ -40,7 +43,7 @@ namespace APSIM.Workflow
         /// Get the paths of all apsimx files in the validation locations that contain an .apsimx file.
         /// </summary>
         /// <returns>A string array</returns>
-        public static string[] GetValidationFilePaths()
+        public static List<(string,string)> GetValidationFilePaths()
         {
             List<string> validation_directories = [];
             foreach (string location in VALIDATION_LOCATIONS)
@@ -76,7 +79,20 @@ namespace APSIM.Workflow
                     }
                 }
             }
-            return validation_directories.ToArray();
+
+            List<(string,string)> pathsAndScopes = new List<(string,string)>();
+            foreach(string file in VALIDATION_LOCATIONS)
+            {
+                Simulations root = FileFormat.ReadFromFile<Simulations>(file).Model as Simulations;
+                IEnumerable<Experiment> experiments = root.Node.FindChildren<Experiment>(recurse:true);
+                foreach(Experiment experiment in experiments)
+                    pathsAndScopes.Add((file,experiment.FullPath));
+                IEnumerable<Simulation> sims = root.Node.FindChildren<Simulation>(recurse:true);
+                foreach(Simulation sim in sims)
+                    if (sim.Parent is not Experiment)
+                        pathsAndScopes.Add((file,sim.FullPath));
+            }
+            return pathsAndScopes;
         }
     }
 }

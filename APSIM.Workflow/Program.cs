@@ -57,7 +57,7 @@ public class Program
             if (options.Verbose)
                 logger.LogInformation("Validation locations:");
 
-            foreach (string dir in ValidationLocationUtility.GetValidationFilePaths())
+            foreach (var dir in ValidationLocationUtility.GetValidationFilePaths())
                 Console.WriteLine(dir);
         }
         catch (Exception ex)
@@ -73,7 +73,7 @@ public class Program
     {
         try
         {
-            Console.WriteLine(ValidationLocationUtility.GetValidationFilePaths().Length);
+            Console.WriteLine(ValidationLocationUtility.GetValidationFilePaths().Count);
         }
         catch (Exception ex)
         {
@@ -114,8 +114,8 @@ public class Program
         int jobCount = 0;
         try
         {
-            string[] validationPaths = ValidationLocationUtility.GetValidationFilePaths();
-            if (validationPaths.Length < 1)
+            List<(string,string)> validationPaths = ValidationLocationUtility.GetValidationFilePaths();
+            if (validationPaths.Count < 1)
                 throw new Exception("A list of validation paths must be provided to continue.");
 
             // Create a pool name using the PR number and commit SHA.
