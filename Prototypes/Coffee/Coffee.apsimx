@@ -96,6 +96,39 @@
                   "ReadOnly": false
                 },
                 {
+                  "$type": "Models.Functions.SubDailyInterpolation, Models",
+                  "agregationMethod": 0,
+                  "Name": "ThermalTimeNew",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.WangEngelTempFunction, Models",
+                      "MinTemp": 10.0,
+                      "OptTemp": 22.0,
+                      "MaxTemp": 32.0,
+                      "RefTemp": 0.0,
+                      "Beta": 1.0,
+                      "MaximumTemperatureWeighting": 0.5,
+                      "Units": null,
+                      "Name": "Response",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.HourlySinPpAdjusted, Models",
+                      "Name": "InterpolationMethod",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
                   "$type": "Models.PMF.Phen.GenericPhase, Models",
                   "Start": "ModelInitialisation",
                   "End": "Dormant",
@@ -2411,123 +2444,154 @@
                       "ReadOnly": false
                     },
                     {
-                      "$type": "Models.Functions.AddFunction, Models",
+                      "$type": "Models.Functions.MaximumFunction, Models",
                       "Name": "GreenAreaIndex",
                       "ResourceName": null,
                       "Children": [
                         {
-                          "$type": "Models.Functions.MultiplyFunction, Models",
-                          "Name": "Winter",
+                          "$type": "Models.Functions.AddFunction, Models",
+                          "Name": "Calculation",
                           "ResourceName": null,
                           "Children": [
                             {
-                              "$type": "Models.Functions.Constant, Models",
-                              "FixedValue": 3.0,
-                              "Units": "m2/m2",
-                              "Name": "BaseArea",
+                              "$type": "Models.Functions.MultiplyFunction, Models",
+                              "Name": "Initial",
                               "ResourceName": null,
-                              "Children": [],
+                              "Children": [
+                                {
+                                  "$type": "Models.Functions.Constant, Models",
+                                  "FixedValue": 0.06,
+                                  "Units": "m2",
+                                  "Name": "AreaPerPlant",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.VariableReference, Models",
+                                  "VariableName": "[Plant].SowingData.Population",
+                                  "Name": "Population",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
                               "Enabled": true,
                               "ReadOnly": false
                             },
                             {
-                              "$type": "Models.Functions.VariableReference, Models",
-                              "VariableName": "[Coffee].RelativeAnnualDimension",
-                              "Name": "RelativeAnnualDimension",
-                              "ResourceName": null,
-                              "Children": [],
-                              "Enabled": true,
-                              "ReadOnly": false
-                            }
-                          ],
-                          "Enabled": true,
-                          "ReadOnly": false
-                        },
-                        {
-                          "$type": "Models.Functions.BoundFunction, Models",
-                          "Name": "SeasonalGrowth",
-                          "ResourceName": null,
-                          "Children": [
-                            {
-                              "$type": "Models.Functions.AccumulateFunctionGeneral, Models",
-                              "AccumulateToday": false,
-                              "AccumulateEventName": null,
-                              "NameOfPlantToLink": null,
-                              "StartStageName": null,
-                              "EndStageName": null,
-                              "StartEventName": null,
-                              "EndEventName": null,
-                              "StartDate": null,
-                              "EndDate": null,
-                              "ReduceStageName": "BudBreak",
-                              "FractionRemovedOnStage": 1.0,
-                              "ReduceEventName": "",
-                              "FractionRemovedOnEvent": 0.0,
-                              "ReduceDates": null,
-                              "FractionRemovedOnDate": 0.0,
-                              "FractionRemovedOnCut": 0.0,
-                              "FractionRemovedOnHarvest": 0.0,
-                              "FractionRemovedOnGraze": 0.0,
-                              "FractionRemovedOnPrune": 0.0,
-                              "Name": "Accumulated",
+                              "$type": "Models.Functions.SubtractFunction, Models",
+                              "Name": "AccumulatedChange",
                               "ResourceName": null,
                               "Children": [
                                 {
-                                  "$type": "Models.Functions.DeltaFunction, Models",
-                                  "StartStageName": null,
-                                  "Name": "DailyGrowth",
+                                  "$type": "Models.Functions.AccumulateAtEvent, Models",
+                                  "StartStageName": "Dormant",
+                                  "EndStageName": "BareTree",
+                                  "AccumulateEventName": "[Clock].DoActualPlantGrowth",
+                                  "Name": "AreaGrowth",
                                   "ResourceName": null,
                                   "Children": [
                                     {
                                       "$type": "Models.Functions.MultiplyFunction, Models",
-                                      "Name": "Integral",
+                                      "Name": "DeltaArea",
                                       "ResourceName": null,
                                       "Children": [
                                         {
-                                          "$type": "Models.Functions.Constant, Models",
-                                          "FixedValue": 2.0,
-                                          "Units": "m2/m2",
-                                          "Name": "AnnualDelta",
+                                          "$type": "Models.Functions.VariableReference, Models",
+                                          "VariableName": "[Leaf].Allocated.Wt",
+                                          "Name": "DeltaMass",
                                           "ResourceName": null,
                                           "Children": [],
                                           "Enabled": true,
                                           "ReadOnly": false
                                         },
                                         {
-                                          "$type": "Models.Functions.LinearInterpolationFunction, Models",
-                                          "Name": "RelativeSeasonalDimension",
+                                          "$type": "Models.Functions.VariableReference, Models",
+                                          "VariableName": "[Leaf].SpecificArea",
+                                          "Name": "SLA",
                                           "ResourceName": null,
-                                          "Children": [
-                                            {
-                                              "$type": "Models.Functions.XYPairs, Models",
-                                              "X": [
-                                                3.0,
-                                                4.0,
-                                                5.0,
-                                                6.0
-                                              ],
-                                              "Y": [
-                                                0.0,
-                                                0.95,
-                                                1.0,
-                                                0.0
-                                              ],
-                                              "Name": "XYPairs",
-                                              "ResourceName": null,
-                                              "Children": [],
-                                              "Enabled": true,
-                                              "ReadOnly": false
-                                            },
-                                            {
-                                              "$type": "Models.Functions.VariableReference, Models",
-                                              "VariableName": "[Phenology].Stage",
-                                              "Name": "XValue",
-                                              "ResourceName": null,
-                                              "Children": [],
-                                              "Enabled": true,
-                                              "ReadOnly": false
-                                            }
-                                          ],
+                                          "Children": [],
+                                          "Enabled": true,
+                                          "ReadOnly": false
+                                        }
+                                      ],
+                                      "Enabled": true,
+                                      "ReadOnly": false
+                                    }
+                                  ],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.AccumulateAtEvent, Models",
+                                  "StartStageName": "Dormant",
+                                  "EndStageName": "BareTree",
+                                  "AccumulateEventName": "[Clock].DoActualPlantGrowth",
+                                  "Name": "AreaSenesced",
+                                  "ResourceName": null,
+                                  "Children": [
+                                    {
+                                      "$type": "Models.Functions.MultiplyFunction, Models",
+                                      "Name": "DeltaArea",
+                                      "ResourceName": null,
+                                      "Children": [
+                                        {
+                                          "$type": "Models.Functions.VariableReference, Models",
+                                          "VariableName": "[Leaf].Senesced.Wt",
+                                          "Name": "DeltaSenesced",
+                                          "ResourceName": null,
+                                          "Children": [],
+                                          "Enabled": true,
+                                          "ReadOnly": false
+                                        },
+                                        {
+                                          "$type": "Models.Functions.VariableReference, Models",
+                                          "VariableName": "[Leaf].SpecificAreaCanopy",
+                                          "Name": "SLA",
+                                          "ResourceName": null,
+                                          "Children": [],
+                                          "Enabled": true,
+                                          "ReadOnly": false
+                                        }
+                                      ],
+                                      "Enabled": true,
+                                      "ReadOnly": false
+                                    }
+                                  ],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.AccumulateAtEvent, Models",
+                                  "StartStageName": "Dormant",
+                                  "EndStageName": "BareTree",
+                                  "AccumulateEventName": "[Clock].DoReportCalculations",
+                                  "Name": "AreaRemoved",
+                                  "ResourceName": null,
+                                  "Children": [
+                                    {
+                                      "$type": "Models.Functions.MultiplyFunction, Models",
+                                      "Name": "DeltaArea",
+                                      "ResourceName": null,
+                                      "Children": [
+                                        {
+                                          "$type": "Models.Functions.VariableReference, Models",
+                                          "VariableName": "[Leaf].LiveRemoved.Wt",
+                                          "Name": "DeltaRemoved",
+                                          "ResourceName": null,
+                                          "Children": [],
+                                          "Enabled": true,
+                                          "ReadOnly": false
+                                        },
+                                        {
+                                          "$type": "Models.Functions.VariableReference, Models",
+                                          "VariableName": "[Leaf].SpecificAreaCanopy",
+                                          "Name": "SLA",
+                                          "ResourceName": null,
+                                          "Children": [],
                                           "Enabled": true,
                                           "ReadOnly": false
                                         }
@@ -2542,28 +2606,18 @@
                               ],
                               "Enabled": true,
                               "ReadOnly": false
-                            },
-                            {
-                              "$type": "Models.Functions.Constant, Models",
-                              "FixedValue": 0.0,
-                              "Units": null,
-                              "Name": "Lower",
-                              "ResourceName": null,
-                              "Children": [],
-                              "Enabled": true,
-                              "ReadOnly": false
-                            },
-                            {
-                              "$type": "Models.Functions.Constant, Models",
-                              "FixedValue": 20.0,
-                              "Units": null,
-                              "Name": "Upper",
-                              "ResourceName": null,
-                              "Children": [],
-                              "Enabled": true,
-                              "ReadOnly": false
                             }
                           ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.0,
+                          "Units": null,
+                          "Name": "Zero",
+                          "ResourceName": null,
+                          "Children": [],
                           "Enabled": true,
                           "ReadOnly": false
                         }
@@ -2798,10 +2852,10 @@
                         {
                           "$type": "Models.Functions.XYPairs, Models",
                           "X": [
-                            5.0,
-                            20.0,
-                            25.0,
-                            35.0
+                            10.0,
+                            17.0,
+                            23.0,
+                            32.0
                           ],
                           "Y": [
                             0.0,
@@ -2857,128 +2911,34 @@
                   "ResourceName": null,
                   "Children": [
                     {
-                      "$type": "Models.Functions.MinimumFunction, Models",
+                      "$type": "Models.Functions.DivideFunction, Models",
                       "Name": "TotalDMDemand",
                       "ResourceName": null,
                       "Children": [
                         {
-                          "$type": "Models.Functions.MultiplyFunction, Models",
-                          "Name": "Available",
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Leaf].DeltaPotentialLAI",
+                          "Name": "DeltaLAIPotential",
                           "ResourceName": null,
-                          "Children": [
-                            {
-                              "$type": "Models.Functions.VariableReference, Models",
-                              "VariableName": "[Leaf].Photosynthesis",
-                              "Name": "PotentialPhotosynthesis",
-                              "ResourceName": null,
-                              "Children": [],
-                              "Enabled": true,
-                              "ReadOnly": false
-                            },
-                            {
-                              "$type": "Models.Functions.Constant, Models",
-                              "FixedValue": 0.3,
-                              "Units": "",
-                              "Name": "PartitionFraction",
-                              "ResourceName": null,
-                              "Children": [],
-                              "Enabled": true,
-                              "ReadOnly": false
-                            }
-                          ],
+                          "Children": [],
                           "Enabled": true,
                           "ReadOnly": false
                         },
                         {
-                          "$type": "Models.Functions.MultiplyFunction, Models",
-                          "Name": "SizeDemand",
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Leaf].SpecificArea",
+                          "Name": "SLA",
                           "ResourceName": null,
-                          "Children": [
-                            {
-                              "$type": "Models.Functions.Constant, Models",
-                              "FixedValue": 0.05,
-                              "Units": null,
-                              "Name": "Rate",
-                              "ResourceName": null,
-                              "Children": [],
-                              "Enabled": true,
-                              "ReadOnly": false
-                            },
-                            {
-                              "$type": "Models.Functions.MaximumFunction, Models",
-                              "Name": "SizeDemand",
-                              "ResourceName": null,
-                              "Children": [
-                                {
-                                  "$type": "Models.Functions.SubtractFunction, Models",
-                                  "Name": "SizeDemand",
-                                  "ResourceName": null,
-                                  "Children": [
-                                    {
-                                      "$type": "Models.Functions.MultiplyFunction, Models",
-                                      "Name": "TargetSize",
-                                      "ResourceName": null,
-                                      "Children": [
-                                        {
-                                          "$type": "Models.Functions.Constant, Models",
-                                          "FixedValue": 500.0,
-                                          "Units": null,
-                                          "Name": "gPerM2",
-                                          "ResourceName": null,
-                                          "Children": [],
-                                          "Enabled": true,
-                                          "ReadOnly": false
-                                        },
-                                        {
-                                          "$type": "Models.Functions.VariableReference, Models",
-                                          "VariableName": "[Coffee].CanopyArea",
-                                          "Name": "TreeArea",
-                                          "ResourceName": null,
-                                          "Children": [],
-                                          "Enabled": true,
-                                          "ReadOnly": false
-                                        },
-                                        {
-                                          "$type": "Models.Functions.VariableReference, Models",
-                                          "VariableName": "[Coffee].RelativeAnnualDimension",
-                                          "Name": "AgePattern",
-                                          "ResourceName": null,
-                                          "Children": [],
-                                          "Enabled": true,
-                                          "ReadOnly": false
-                                        }
-                                      ],
-                                      "Enabled": true,
-                                      "ReadOnly": false
-                                    },
-                                    {
-                                      "$type": "Models.Functions.VariableReference, Models",
-                                      "VariableName": "[Leaf].Wt",
-                                      "Name": "CurrentWt",
-                                      "ResourceName": null,
-                                      "Children": [],
-                                      "Enabled": true,
-                                      "ReadOnly": false
-                                    }
-                                  ],
-                                  "Enabled": true,
-                                  "ReadOnly": false
-                                },
-                                {
-                                  "$type": "Models.Functions.Constant, Models",
-                                  "FixedValue": 0.0,
-                                  "Units": null,
-                                  "Name": "Zero",
-                                  "ResourceName": null,
-                                  "Children": [],
-                                  "Enabled": true,
-                                  "ReadOnly": false
-                                }
-                              ],
-                              "Enabled": true,
-                              "ReadOnly": false
-                            }
-                          ],
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "Growth in leaf area is used to calculate the leaf dry matter demand.  Note that leaf biomass is assumed to consist of entirely structural dry matter.",
+                          "Name": "Memo",
+                          "ResourceName": null,
+                          "Children": [],
                           "Enabled": true,
                           "ReadOnly": false
                         }
@@ -3000,16 +2960,6 @@
                   "ReadOnly": false
                 },
                 {
-                  "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.015,
-                  "Units": "m<sup>2</sup>/g",
-                  "Name": "SpecificArea",
-                  "ResourceName": null,
-                  "Children": [],
-                  "Enabled": true,
-                  "ReadOnly": false
-                },
-                {
                   "$type": "Models.PMF.Library.BiomassRemoval, Models",
                   "HarvestFractionLiveToRemove": 0.0,
                   "HarvestFractionDeadToRemove": 0.0,
@@ -3018,6 +2968,225 @@
                   "Name": "BiomassRemovalDefaults",
                   "ResourceName": null,
                   "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.MultiplyFunction, Models",
+                  "Name": "SpecificArea",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 0.019,
+                      "Units": "m<sup>2</sup>/g",
+                      "Name": "MaximumSLA",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.LinearInterpolationFunction, Models",
+                      "Name": "TemperatureResponse",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Functions.XYPairs, Models",
+                          "X": [
+                            12.0,
+                            18.0,
+                            21.0,
+                            24.0,
+                            30.0,
+                            34.0
+                          ],
+                          "Y": [
+                            0.8,
+                            0.95,
+                            1.0,
+                            1.0,
+                            0.9,
+                            0.8
+                          ],
+                          "Name": "XYPairs",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[IWeather].MeanT",
+                          "Name": "XValue",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.LinearInterpolationFunction, Models",
+                      "Name": "LightResponse",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Functions.XYPairs, Models",
+                          "X": [
+                            0.0,
+                            10.0,
+                            20.0,
+                            30.0
+                          ],
+                          "Y": [
+                            1.0,
+                            1.0,
+                            0.8,
+                            0.6
+                          ],
+                          "Name": "XYPairs",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[IWeather].Radn",
+                          "Name": "XValue",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.DivideFunction, Models",
+                  "Name": "SpecificAreaCanopy",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Leaf].Canopy.GreenAreaIndex",
+                      "Name": "LAI",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Leaf].Live.Wt",
+                      "Name": "LeafWt",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.MultiplyFunction, Models",
+                  "Name": "DeltaPotentialLAI",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Leaf].MaxLeafSize",
+                      "Name": "MaxLeafSize",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Leaf].BranchesPerTree",
+                      "Name": "NumberOfBranchesPerTree",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Plant].SowingData.Population",
+                      "Name": "TreePopulation",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Leaf].NodeApperanceRate",
+                      "Name": "NodeAppearanceRate",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 0.008,
+                  "Units": "m2",
+                  "Name": "MaxLeafSize",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 50.0,
+                  "Units": "g/tree",
+                  "Name": "BranchesPerTree",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.DivideFunction, Models",
+                  "Name": "NodeApperanceRate",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Phenology].ThermalTimeNew",
+                      "Name": "ThermalTime",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 30.0,
+                      "Units": "/leaf",
+                      "Name": "Phyllochron",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
                   "Enabled": true,
                   "ReadOnly": false
                 }
@@ -4660,7 +4829,7 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 0.5,
+                  "FixedValue": 0.0,
                   "Units": "mm",
                   "Name": "MaximumSize",
                   "ResourceName": null,
@@ -4741,7 +4910,7 @@
                   "Children": [
                     {
                       "$type": "Models.Functions.Constant, Models",
-                      "FixedValue": 1500.0,
+                      "FixedValue": 0.0,
                       "Units": "fruit/m row length",
                       "Name": "RetainedPostThinning",
                       "ResourceName": null,
@@ -5567,8 +5736,8 @@
       "Children": [
         {
           "$type": "Models.Clock, Models",
-          "Start": "2000-06-21T00:00:00",
-          "End": "2011-07-01T00:00:00",
+          "Start": "1996-06-21T00:00:00",
+          "End": "2000-07-01T00:00:00",
           "Name": "Clock",
           "ResourceName": null,
           "Children": [],
@@ -5587,7 +5756,7 @@
         {
           "$type": "Models.Climate.Weather, Models",
           "ConstantsFile": null,
-          "FileName": "%root%/Examples/WeatherFiles/NZ_Lincoln.met",
+          "FileName": "%root%/Examples/WeatherFiles/BR_Curvelo.met",
           "ExcelWorkSheetName": "",
           "Name": "Weather",
           "ResourceName": null,
@@ -6141,7 +6310,9 @@
                 "[Row].Soil.SoilWater.Eo",
                 "[Weather].PanEvap",
                 "[Weather].Radn",
-                "[Weather].Rain"
+                "[Weather].Rain",
+                "[Row].Coffee.Leaf.NodeApperanceRate",
+                "[Row].Coffee.Leaf.DeltaPotentialLAI"
               ],
               "EventNames": [
                 "[Clock].DoReport"
@@ -6904,11 +7075,11 @@
                 },
                 {
                   "Key": "RowSpacing",
-                  "Value": "750"
+                  "Value": "3500"
                 },
                 {
                   "Key": "Population",
-                  "Value": "6"
+                  "Value": "0.5"
                 }
               ],
               "Name": "Sow at start of simulation",
@@ -11648,6 +11819,142 @@
                   "CumulativeX": false,
                   "Filter": null,
                   "Name": "Alley",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                }
+              ],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Graph, Models",
+              "Caption": null,
+              "Axis": [
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 3,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "LabelOnOneLine": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                },
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 0,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "LabelOnOneLine": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                }
+              ],
+              "LegendPosition": 0,
+              "LegendOrientation": 0,
+              "AnnotationLocation": 0,
+              "DisabledSeries": [],
+              "LegendOutsideGraph": false,
+              "Name": "NodeAppearanceRate",
+              "ResourceName": null,
+              "Children": [
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 0,
+                  "ColourArgb": -16777216,
+                  "FactorToVaryColours": "Zone",
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": null,
+                  "Marker": 11,
+                  "MarkerSize": 0,
+                  "Line": 0,
+                  "LineThickness": 0,
+                  "TableName": "RowZoneReport",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Row.Coffee.Leaf.NodeApperanceRate",
+                  "X2FieldName": null,
+                  "Y2FieldName": null,
+                  "ShowInLegend": false,
+                  "IncludeSeriesNameInLegend": false,
+                  "Cumulative": true,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "Row",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                }
+              ],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Graph, Models",
+              "Caption": null,
+              "Axis": [
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 3,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "LabelOnOneLine": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                },
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 0,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "LabelOnOneLine": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                }
+              ],
+              "LegendPosition": 0,
+              "LegendOrientation": 0,
+              "AnnotationLocation": 0,
+              "DisabledSeries": [],
+              "LegendOutsideGraph": false,
+              "Name": "DeltaPotentialLAI",
+              "ResourceName": null,
+              "Children": [
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 0,
+                  "ColourArgb": -16777216,
+                  "FactorToVaryColours": "Zone",
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": null,
+                  "Marker": 11,
+                  "MarkerSize": 0,
+                  "Line": 0,
+                  "LineThickness": 0,
+                  "TableName": "RowZoneReport",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Row.Coffee.Leaf.DeltaPotentialLAI",
+                  "X2FieldName": null,
+                  "Y2FieldName": null,
+                  "ShowInLegend": false,
+                  "IncludeSeriesNameInLegend": false,
+                  "Cumulative": true,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "Row",
                   "ResourceName": null,
                   "Children": [],
                   "Enabled": true,
