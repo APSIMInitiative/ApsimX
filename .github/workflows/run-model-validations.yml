@@ -8,37 +8,29 @@ on:
     branches: [ master ]
 
 jobs:
-  verify-author:
-    name: Vertify Authors
+  verify-authors:
+    name: Verify Authors
     if: github.repository_owner == 'APSIMInitiative'
     runs-on: ubuntu-latest
     steps:
       - name: Hit API endpoint with author name
         env:
           AVA_LOGIN_TOKEN: ${{ secrets.AVA_LOGIN_TOKEN }}
-          AVA_VERIFY_URL: ${{ secrets.AVA_VERIFY_URL }}
           AUTHOR_NAME: ${{ github.event.pull_request.user.login }}
           ACTOR_NAME: ${{ github.actor }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          response=$(curl -f -sS -X POST "$AVA_URL" \
-            -H "Authorization: Bearer $API_TOKEN" \
+          response=$(curl -f -sS -X POST "https://ava.apsim.info/api/pr/verify/" \
+            -H "Authorization: Bearer $AVA_LOGIN_TOKEN" \
             -H "Content-Type: application/json" \
             -d "{\"author\": \"$AUTHOR_NAME\", \"actor\": \"$ACTOR_NAME\", \"pullrequest\": \"$PR_NUMBER\"}")
 
   run-model-validations:
-    name: Run Validation Jobs
+    name: Run Validation
+    needs: verify-authors
     if: github.repository_owner == 'APSIMInitiative'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout PR merge ref (PR head merged with master)
-        uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository }}
-          ref: refs/pull/${{ github.event.pull_request.number }}/merge
-          fetch-depth: 1
-          allow-unsafe-pr-checkout: true
-
       - name: Checkout PR merge ref (PR head merged with master)
         uses: actions/checkout@v7
         with:
