@@ -1,59 +1,75 @@
 name: Model validations
 permissions:
-  contents: read # access to check out code and install dependencies
+  contents: read
 
-# Determines when this workflow is triggered. 
 on:
   pull_request_target:
     branches: [ master ]
+
+concurrency:
+  group: model-validations-trusted-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   verify-authors:
     name: Verify Authors
     if: github.repository_owner == 'APSIMInitiative'
     runs-on: ubuntu-latest
+    outputs:
+      one_use_token: ${{ steps.verify.outputs.one_use_token }}
     steps:
       - name: Hit API endpoint with author name
+        id: verify
         env:
           AVA_LOGIN_TOKEN: ${{ secrets.AVA_LOGIN_TOKEN }}
           AUTHOR_NAME: ${{ github.event.pull_request.user.login }}
           ACTOR_NAME: ${{ github.actor }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
+          set -euo pipefail
+
           response=$(curl -f -sS -X POST "https://ava.apsim.info/api/pr/verify/" \
             -H "Authorization: Bearer $AVA_LOGIN_TOKEN" \
             -H "Content-Type: application/json" \
             -d "{\"author\": \"$AUTHOR_NAME\", \"actor\": \"$ACTOR_NAME\", \"pullrequest\": \"$PR_NUMBER\"}")
 
+          one_use_token=$(echo "$response" | jq -r '.one_use_token // empty')
+          if [ -z "$one_use_token" ]; then
+            echo "verify endpoint response did not include a one-use token"
+            exit 1
+          fi
+
+          echo "one_use_token=$one_use_token" >> "$GITHUB_OUTPUT"
+
   run-model-validations:
-    name: Run Validation
+    name: Submit Validation
     needs: verify-authors
     if: github.repository_owner == 'APSIMInitiative'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout PR merge ref (PR head merged with master)
+      - name: Checkout trusted master branch
         uses: actions/checkout@v7
         with:
           repository: ${{ github.repository }}
-          ref: refs/pull/${{ github.event.pull_request.number }}/merge
+          ref: master
           fetch-depth: 1
-          allow-unsafe-pr-checkout: true
+          persist-credentials: false
 
       - name: Setup .NET Core
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
-      - name: Build Models and APSIM.Validation projects
+      - name: Build APSIM.Validation project
         run: |
-          cd Models && dotnet publish -f net10.0 -o ../app && cd ../APSIM.Validation && dotnet publish -f net10.0 -o ../app
+          cd APSIM.Validation && dotnet publish -f net10.0 -o ../app
 
       - name: List root directory contents
         run: ls -la
 
-      - name: Run Validation
+      - name: Submit validation request
         env:
-          AVA_TOKEN: ${{ secrets.AVA_TOKEN }}
+          AVA_TOKEN: ${{ needs.verify-authors.outputs.one_use_token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_COMMIT: ${{ github.event.pull_request.head.sha }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
