@@ -13,8 +13,12 @@ using System.Linq;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the parameters for a ruminant Type
+    /// Represents a ruminant Type.
     /// </summary>
+    /// <remarks>
+    /// A ruminant type is expected to have parameters and covers both type (i.e. cattle, sheep, etc) and breed (e.g
+    /// Bos indicus, Bos taurus, Merino, etc.) of the ruminants on the farm.
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyCategorisedView")]
     [PresenterName("UserInterface.Presenters.PropertyCategorisedPresenter")]
@@ -30,74 +34,89 @@ namespace Models.CLEM.Resources
     [ModelAssociations(associatedModels: [typeof(RuminantParametersHolder), typeof(RuminantParametersBreeding), typeof(RuminantParametersGeneral)], associationStyles: [ModelAssociationStyle.Child, ModelAssociationStyle.DescendentOfRuminantType, ModelAssociationStyle.DescendentOfRuminantType])]
     public class RuminantType : CLEMResourceTypeBase, IValidatableObject, IResourceType
     {
+        /// <summary>The CLEMEvents coomponent.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
+        
+        /// <summary>The parent component representing the total mixed herd.</summary>
         private RuminantHerd parentHerd = null;
+        
+        /// <summary>The list of price groups.</summary>
         private List<AnimalPriceGroup> priceGroups = [];
+        
+        /// <summary>The list of mandatory attributes.</summary>
         private readonly List<string> mandatoryAttributes = [];
+        
+        /// <summary>The list of warnings for multiple entries.</summary>
         private readonly List<string> warningsMultipleEntry = [];
+        
+        /// <summary>The list of warnings for not found.</summary>
         private readonly List<string> warningsNotFound = [];
+        
+        /// <summary>Provides the tracking of mean female maturity age.</summary>
         private readonly MeanTracker meanOfFemaleMaturityAge = new();
+        
+        /// <summary>Provides the tracking of mean male maturity age.</summary>
         private readonly MeanTracker meanOfMaleMaturityAge = new();
 
         /// <summary>
-        /// Access to the CLEM time step for all ruminants of this Ruminant Type
+        /// Gets the CLEM time step for all ruminants of this Ruminant Type.
         /// </summary>
         public CLEMEvents CurrentTimeStep { get { return events; } }
 
         /// <summary>
-        /// Store of parameters
+        /// Gets or sets the store of all ruminant parameters.
         /// </summary>
         [JsonIgnore]
         public RuminantParameters Parameters { get; set; } = new RuminantParameters();
 
         /// <summary>
-        /// Advanced conception parameters if present
+        /// Gets or sets the conception compponent if present.
         /// </summary>
         [JsonIgnore]
         public IConceptionModel ConceptionModel { get; set; }
 
         /// <summary>
-        /// Unit type
+        /// Gets the unit type.
         /// </summary>
         public string Units { get { return "NA"; } }
 
         /// <summary>
-        /// Current value of individuals in the herd
+        /// Provides the current price list for this ruminant type.
         /// </summary>
         [JsonIgnore]
         public AnimalPricing PriceList;
 
         /// <summary>
-        /// The estimated age of a female at maturity based on the minimum size for maturity normalised for age
+        /// Gets the estimated age of a female at maturity based on the minimum size for maturity normalised for age.
         /// </summary>
         public double EstimatedAgeAtMaturityFemale { get { return meanOfFemaleMaturityAge.Mean; }  }
 
         /// <summary>
-        /// The estimated age of a male at maturity based on the minimum size for maturity normalised for age
+        /// Gets the estimated age of a male at maturity based on the minimum size for maturity normalised for age.
         /// </summary>
         public double EstimatedAgeAtMaturityMale { get { return meanOfMaleMaturityAge.Mean; } }
 
         /// <summary>
-        /// The calculated live weight at estimated age at maturity for a female
+        /// Gets the calculated live weight at estimated age at maturity for a female.
         /// </summary>
         public double WeightAtMaturityFemale { get; private set; }
 
         /// <summary>
-        /// The calculated live weight at estimated age at maturity for a male
+        /// Gets the calculated live weight at estimated age at maturity for a male.
         /// </summary>
         public double WeightAtMaturityMale { get; private set; }
 
         /// <summary>
-        /// Returns the parent herd of the ruminant type
+        /// Gets the parent herd of the ruminant type.
         /// </summary>
         public RuminantHerd ParentHerd { get { return parentHerd; } }
 
         /// <summary>
-        /// A method to add a maturity age to the mean age tracker
+        /// Adds a maturity age to the mean age tracker.
         /// </summary>
-        /// <param name="sex">The sex of the individual</param>
-        /// <param name="age">The age at maturity</param>
+        /// <param name="sex">The sex of the individual.</param>
+        /// <param name="age">The age at maturity.</param>
         public void AddMaturityAge(Sex sex, double age)
         {
             if (sex == Sex.Male)
@@ -106,7 +125,7 @@ namespace Models.CLEM.Resources
                 meanOfFemaleMaturityAge.AddValue(age);
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseResource")]
@@ -114,17 +133,15 @@ namespace Models.CLEM.Resources
         {
             parentHerd = this.Parent as RuminantHerd;
 
-            // clone pricelist so model can modify if needed and not affect initial parameterisation
             if (Structure.FindChildren<AnimalPricing>().Any())
             {
                 PriceList = Structure.FindChildren<AnimalPricing>().FirstOrDefault();
                 // Components are not permanently modified during simulation so no need for clone: PriceList = Apsim.Clone(this.FindAllChildren<AnimalPricing>().FirstOrDefault()) as AnimalPricing;
-
                 priceGroups = [.. Structure.FindChildren<AnimalPriceGroup>(relativeTo: PriceList).Cast<AnimalPriceGroup>()];
             }
 
             // get conception parameters and rate calculation method
-            ConceptionModel = ConceptionModel = Structure.FindChildren<Model>().Where(a => typeof(IConceptionModel).IsAssignableFrom(a.GetType())).Cast<IConceptionModel>().FirstOrDefault();
+            ConceptionModel = Structure.FindChildren<Model>().Where(a => typeof(IConceptionModel).IsAssignableFrom(a.GetType())).Cast<IConceptionModel>().FirstOrDefault();
 
 
             if (ParentHerd.RuminantGrowActivity.IncludeFatAndProtein && Structure.FindChildren<RuminantTypeCohort>(recurse: true).Any(a => a.Validate(null).Any()))
@@ -265,7 +282,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Total value of resource
+        /// Gets the value of ruminant type.
         /// </summary>
         public new double? Value
         {
@@ -276,20 +293,20 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Determine if a price schedule has been provided for this breed
+        /// Determines if a price schedule has been provided for this breed.
         /// </summary>
-        /// <returns>boolean</returns>
+        /// <returns>True if pricing is available for this breed, otherwise false.</returns>
         public bool PricingAvailable() { return (PriceList != null); }
 
         /// <summary>
-        /// Property indicates whether to include attribute inheritance when mating
+        /// Gets a value indicating whether to include attribute inheritance when mating.
         /// </summary>
         public bool IncludedAttributeInheritanceWhenMating { get { return (mandatoryAttributes.Count != 0); } }
 
         /// <summary>
-        /// Add a attribute name to the list of mandatory attributes for the type
+        /// Adds an attribute name to the list of mandatory attributes for the type.
         /// </summary>
-        /// <param name="name">name of attribute</param>
+        /// <param name="name">Name of attribute.</param>
         public void AddMandatoryAttribute(string name)
         {
             if (!mandatoryAttributes.Contains(name))
@@ -297,19 +314,20 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Determines whether a specified attribute is mandatory
+        /// Determines whether a specified attribute is mandatory.
         /// </summary>
-        /// <param name="name">name of attribute</param>
+        /// <param name="name">Name of attribute.</param>
+        /// <returns>True if the attribute is mandatory, otherwise false.</returns>
         public bool IsMandatoryAttribute(string name)
         {
             return mandatoryAttributes.Contains(name);
         }
 
         /// <summary>
-        /// Check whether an individual has all mandatory attributes
+        /// Checks whether an individual has all mandatory attributes.
         /// </summary>
-        /// <param name="ind">Individual ruminant to check</param>
-        /// <param name="model">Model adding individuals</param>
+        /// <param name="ind">Individual ruminant to check.</param>
+        /// <param name="model">Model adding individuals.</param>
         public void CheckMandatoryAttributes(Ruminant ind, IModel model)
         {
             foreach (var attribute in mandatoryAttributes)
@@ -323,9 +341,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Get value of a specific individual
+        /// Provides the price details for a specific individual.
         /// </summary>
-        /// <returns>value</returns>
+        /// <param name="ind">The individual ruminant.</param>
+        /// <param name="purchaseStyle">A value specifying the purchase or sale pricing style.</param>
+        /// <param name="warningMessage">The warning message.</param>
+        /// <returns>The price group for the individual ruminant.</returns>
         public AnimalPriceGroup GetPriceGroupOfIndividual(Ruminant ind, PurchaseOrSalePricingStyleType purchaseStyle, string warningMessage = "")
         {
             if (PricingAvailable())
@@ -361,9 +382,14 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Get value of a specific individual with special requirements check (e.g. breeding sire or draught purchase)
+        /// Provides the price details for a specific individual with special requirements check (e.g. breeding sire or draught purchase).
         /// </summary>
-        /// <returns>value</returns>
+        /// <param name="ind">The individual ruminant.</param>
+        /// <param name="purchaseStyle">A value specifying the purchase or sale pricing style.</param>
+        /// <param name="property">The property.</param>
+        /// <param name="value">The value.</param>
+        /// <param name="warningMessage">The warning message.</param>
+        /// <returns>The price group for the individual ruminant.</returns>
         public AnimalPriceGroup GetPriceGroupOfIndividual(Ruminant ind, PurchaseOrSalePricingStyleType purchaseStyle, string property, string value, string warningMessage = "")
         {
             double price = 0;
@@ -455,39 +481,25 @@ namespace Models.CLEM.Resources
 
         #region transactions
 
-        /// <summary>
-        /// Add resource
-        /// </summary>
-        /// <param name="resourceAmount">Object to add. This object can be double or contain additional information (e.g. Nitrogen) of food being added</param>
-        /// <param name="activity">Name of activity adding resource</param>
-        /// <param name="relatesToResource"></param>
-        /// <param name="category"></param>
+        /// <inheritdoc/>
         public new void AddToResource(object resourceAmount, CLEMModel activity, string relatesToResource, string category)
         {
             throw new NotImplementedException();
         }
 
-        /// <summary>
-        /// Remove resource
-        /// </summary>
-        /// <param name="request"></param>
+        /// <inheritdoc/>
         public new void RemoveFromResource(ResourceRequest request)
         {
             throw new NotImplementedException();
         }
 
-        /// <summary>
-        /// Set resource
-        /// </summary>
-        /// <param name="newAmount"></param>
+        /// <inheritdoc/>
         public new void Set(double newAmount)
         {
             throw new NotImplementedException();
         }
 
-        /// <summary>
-        /// Initialise resource
-        /// </summary>
+        /// <inheritdoc/>
         public void Initialise()
         {
             throw new NotImplementedException();
@@ -496,7 +508,7 @@ namespace Models.CLEM.Resources
         #endregion
 
         /// <summary>
-        /// Current number of individuals of this herd.
+        /// Gets the current number of individuals of this type.
         /// </summary>
         public new double AmountTotal
         {
@@ -509,7 +521,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Current number of individuals of this herd.
+        /// Gets the current adult equivalent number of individuals of this type.
         /// </summary>
         public double AmountAE
         {
@@ -522,20 +534,20 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Arguments for the recent conception status change for OnConceptionStatusChanged
+        /// Gets or sets the arguments for the recent conception status change for OnConceptionStatusChanged.
         /// </summary>
         [JsonIgnore]
         public ConceptionStatusChangedEventArgs LastConceptionStatus { get; set; }
 
         /// <summary>
-        /// The conception status of a female changed for advanced reporting
+        /// The conception status of a female changed for advanced reporting.
         /// </summary>
         public event EventHandler ConceptionStatusChanged;
 
         /// <summary>
-        /// Conception status changed
+        /// Provides conception status changed.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">The <see cref="ConceptionStatusChangedEventArgs"/> instance containing the event data.</param>
         public void OnConceptionStatusChanged(ConceptionStatusChangedEventArgs e)
         {
             LastConceptionStatus = e;
@@ -578,3 +590,5 @@ namespace Models.CLEM.Resources
 
     }
 }
+
+

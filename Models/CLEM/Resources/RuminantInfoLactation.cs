@@ -1,76 +1,88 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using System;
 
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Store of female ruminant lactation for the time-step
+    /// Represents the female ruminant lactation details.
     /// </summary>
     [Serializable]
     public class RuminantInfoLactation
     {
         /// <summary>
-        /// Potential rate (MJ/day)
+        /// Gets or sets the potential rate (MJ/day).
         /// </summary>
         public double PotentialRate { get; set; }
+
         /// <summary>
-        /// Production rate (MJ/day)
+        /// Gets or sets the production rate (MJ/day).
         /// </summary>
         public double ProductionRate { get; set; }
+
         /// <summary>
-        /// Production rate from the previous time-step (MJ/day)
+        /// Gets or sets the production rate from the previous time step (MJ/day).
         /// </summary>
         public double ProductionRatePrevious { get; set; }
+
         /// <summary>
-        /// Energy available for lactation previous time step (MJ/day)
+        /// Gets or sets the energy available for lactation previous time step (MJ/day).
         /// </summary>
         public double EnergyForLactationPrevious { get; set; }
+
         /// <summary>
-        /// Maximum production rate (MJ/day)
+        /// Gets or sets the maximum production rate (MJ/day).
         /// </summary>
         public double MaximumRate { get; set; }
+
         /// <summary>
-        /// Amount produced (kg)
+        /// Gets or sets the amount produced (kg).
         /// </summary>
         [FilterByProperty]
         public double Produced { get; set; }
+
         /// <summary>
-        /// Amount currently available (kg)
+        /// Gets or sets the amount currently available (kg).
         /// </summary>
         [FilterByProperty]
         public double Available { get; set; }
+
         /// <summary>
-        /// Amount milked (kg)
+        /// Gets or sets the amount milked (kg).
         /// </summary>
         [FilterByProperty]
         public double Milked { get; set; }
+
         /// <summary>
-        /// Amount suckled (kg)
+        /// Gets or sets the amount suckled (kg).
         /// </summary>
         [FilterByProperty]
         public double Suckled { get; set; }
+
         /// <summary>
-        /// The energy content of the milk produced (MJ)
+        /// Gets or sets the energy content of the milk produced (MJ).
         /// </summary>
         public double EnergyContent { get; set; }
+
         /// <summary>
-        /// Lag term for milk production
+        /// Gets or sets the lag term for milk production.
         /// </summary>
         public double Lag { get; set; }
+
         /// <summary>
-        /// Tracks the nutrition after peak lactation for milk production.
+        /// Gets or sets the nutrition after peak lactation factor for milk production.
         /// </summary>
         public double NutritionAfterPeakLactationFactor { get; set; }
+
         /// <summary>
-        /// Determines if milking has been performed on individual to increase milk production
+        /// Gets or sets a value specifying whether milking has been performed on individual to increase milk production.
         /// </summary>
         public bool MilkingPerformed { get; set; } = false;
 
         /// <summary>
-        /// Method to remove milk from female
+        /// Removes milk from the female.
         /// </summary>
-        /// <param name="amount">Amount to take</param>
-        /// <param name="reason">Reason for taking milk</param>
+        /// <param name="amount">Amount to take.</param>
+        /// <param name="reason">A value specifying the reason for taking milk.</param>
         public void Take(double amount, MilkUseReason reason)
         {
             amount = Math.Min(amount, Available);
@@ -89,7 +101,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Reset milk stores
+        /// Resets milk stores.
         /// </summary>
         public void Reset()
         {

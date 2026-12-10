@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using System;
@@ -7,8 +7,7 @@ using System.IO;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the parameters relating to RuminantActivityGrowPF for a ruminant Type (CG - Growth parameters)
-    /// All default values are provided for Bos taurus cattle with Bos indicus values provided as a comment.
+    /// Represents the parameters relating to RuminantActivityGrowPF for a ruminant Type (CG - Growth parameters).
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyCategorisedView")]
@@ -20,93 +19,110 @@ namespace Models.CLEM.Resources
     public class RuminantParametersGrowPFCW : CLEMModel, ISubParameters, ICloneable
     {
         /// <summary>
-        /// Standard Fleece Weight
+        /// Gets or sets the standard fleece weight.
         /// </summary>
+        /// <reference>SCA SFW.</reference>
         [Category("Farm:Summary", "Wool")]
         [Description("Standard Fleece Weight")]
+        [Units("kg greasy")]
         public double StandardFleeceWeight { get; set; } = 4;
 
         /// <summary>
-        /// Energy Content Clean Wool (SCA CW1) MJ kg-1
+        /// Gets or sets the energy content of clean wool.
         /// </summary>
+        /// <reference>SCA CW1, Table 8.</reference>
         [Category("Breed", "Wool")]
-        [Description("Energy Content Clean Wool [CW1]")]
+        [Description("Energy Content Clean Wool")]
+        [Units("MJ/kg clean")]
         public double EnergyContentCleanWool_CW1 { get; set; } = 24;
 
         /// <summary>
-        /// Basal Clean Wool Growth (SCA CW2)
+        /// Gets or sets the basal clean wool growth included in maintenance.
         /// </summary>
+        /// <reference>SCA CW2, Table 8.</reference>
         [Category("Breed", "Wool")]
-        [Description("Basal Clean Wool Growth [CW2]")]
+        [Description("Basal Clean Wool Growth")]
+        [Units("proportion of relative size")]
         public double BasalCleanWoolGrowth_CW2 { get; set; } = 0.004;
 
         /// <summary>
-        /// Clean To Greasy C Ratio (SCA CW3)   -- USER
+        /// Gets or sets the yield of clean wool from greasy.
         /// </summary>
+        /// <reference>SCA CW3, Table 8.</reference>
         [Category("Farm:Summary", "Wool")] 
-        [Description("Clean To Greasy C Ratio [CW3]")]
+        [Description("Yield of Clean Wool from Greasy")]
+        [Units("proportion")]
         public double CleanToGreasyCRatio_CW3 { get; set; } = 0.7;
 
         /// <summary>
-        /// Lag Factor For Wool (SCA CW4)
+        /// Gets or sets the lag Factor For Wool.
         /// </summary>
+        /// <reference>SCA CW4, Table 8.</reference>
         [Category("Breed", "Wool")]
-        [Description("Lag Factor For Wool [CW4]")]
+        [Description("Lag Factor For Wool")]
         public double LagFactorForWool_CW4 { get; set; } = 0.04;
 
         /// <summary>
-        /// Wool Growth Proportion At Birth (SCA CW5)
+        /// Gets or sets the proportion of wool present at birth.
         /// </summary>
+        /// <reference>SCA CW5, Table 8.</reference>
         [Category("Breed", "Wool")]
-        [Description("Wool Growth Proportion At Birth [CW5]")]
+        [Description("Proportion of wool present at birth")]
+        [Units("proportion of relative size")]
         public double WoolGrowthProportionAtBirth_CW5 { get; set; } = 0.25;
 
         // CW6 - photoperiod effect NOT INCLUDED
 
         /// <summary>
-        /// DPLS Limitation For Wool Growth (SCA CW7)  
+        /// Gets or sets the coefficient for when DPLS limits wool growth.
         /// </summary>
+        /// <reference>SCA CW7, Table 8.</reference>
         [Category("Breed", "Wool")]
-        [Description("DPLS Limitation For Wool Growth [CW7]")]
+        [Description("Coefficient for when DPLS limits wool growth")]
+        [Units("kg/kg DPLS")]
         public double DPLSLimitationForWoolGrowth_CW7 { get; set; } = 1.35;
 
         /// <summary>
-        /// MEI Limitation On Wool Growth (SCA CW8)
+        /// Gets or sets the coefficient for when MEI limits wool growth.
         /// </summary>
+        /// <reference>SCA CW8, Table 8.</reference>
         [Category("Breed", "Wool")]
-        [Description("MEI Limitation On Wool Growth [CW8]")]
+        [Description("Coefficient for when MEI limits wool growth")]
+        [Units("kg/MJ")]
         public double MEILimitationOnWoolGrowth_CW8 { get; set; } = 0.016;
 
         /// <summary>
-        /// Pregnancy Lactation Adjustment (SCA CW9)
+        /// Gets or sets the adjustment for pregnancy and lactation on wool.
         /// </summary>
+        /// <reference>SCA CW9, Table 8.</reference>
         [Category("Breed", "Wool")]
-        [Description("Pregnancy Lactation Adjustment [CW9]")]
+        [Description("Adjustment for pregnancy/lactation on wool")]
         public double PregLactationAdjustment_CW9 { get; set; } = 1.0;
 
         // CW10 and CW11 - not included - Fibre diameter
 
         /// <summary>
-        /// Age Factor Exponent (SCA CW12)
+        /// Gets or sets the age Factor Exponent.
         /// </summary>
+        /// <reference>SCA CW12, Table 8.</reference>
         [Category("Breed", "Wool")]
-        [Description("Age Factor Exponent [CW12]")]
+        [Description("Age Factor Exponent")]
         public double AgeFactorExponent_CW12 { get; set; } = 0.025;
 
         /// <summary>
-        /// Calculate the age factor for wool growth
+        /// Provides calculate the age factor for wool growth.
         /// </summary>
-        /// <param name="ageInDays">Age of the individual in days</param>
-        /// <returns>The proportion of standard fleece weight expected for age</returns>
+        /// <param name="ageInDays">Age of the individual in days.</param>
+        /// <returns>The proportion of standard fleece weight expected for age.</returns>
         public double AgeFactorForWool(int ageInDays) 
         { 
             return WoolGrowthProportionAtBirth_CW5 + ((1 - WoolGrowthProportionAtBirth_CW5) * (1 - Math.Exp(-1 * AgeFactorExponent_CW12 * ageInDays)));
         }
 
         /// <summary>
-        /// Create copy of this class
+        /// Provides create copy of this class.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The <see cref="object"/> value.</returns>
         /// <exception cref="NotImplementedException"></exception>
         public object Clone()
         {

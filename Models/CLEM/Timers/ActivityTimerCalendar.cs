@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Activities;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Reporting;
@@ -15,7 +15,8 @@ using System.Linq;
 namespace Models.CLEM.Timers
 {
     /// <summary>
-    /// Activity timer based on calendar that handles specific date ranges, month ranges, and day of year ranges for all CLEM time-steps as well as being able to handle floating ranges with a defined repeat interval.
+    /// Provides a timer based on calendar ranges, including specific dates, month ranges,
+    /// day-of-year ranges, and floating ranges with repeat intervals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -33,36 +34,42 @@ namespace Models.CLEM.Timers
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class ActivityTimerCalendar : CLEMModel, IActivityTimer, IActivityPerformedNotifier, IValidatableObject
     {
+        /// <summary>CLEM event scheduler used by the timer.</summary>
         [Link]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Gets or sets the timer range used for calendar checks.</summary>
         private TimerRange Range { get; set; }
+
+        /// <summary>Last assessed time step index.</summary>
         private int lastAssessedTimeStepIndex = -1;
+
+        /// <summary>Last assessed activity-due outcome.</summary>
         private bool lastAssessedOutcome = false;
 
         /// <summary>
-        /// Provides the start of range in a user friendly format of "years (optional), months (optional), days"
+        /// Gets or sets the start of range in a user friendly format of "years (optional), months (optional), days".
         /// </summary>
         [Description("Start of range details")]
         [Category("Timer", "Range")]
         public AgeSpecifier StartDetails { get; set; } = new int[] { 0, 0, 0 };
 
         /// <summary>
-        /// Provides the end of range in a user friendly format of "years (optional), months (optional), days"
+        /// Gets or sets the end of range in a user friendly format of "years (optional), months (optional), days".
         /// </summary>
         [Description("End of range details")]
         [Category("Timer", "Range")]
         public AgeSpecifier EndDetails { get; set; } = new int[] { 0, 0, 0 };
 
         /// <summary>
-        /// Provides and interval based on years, months, and days before a floating range is repeated
+        /// Gets or sets an interval based on years, months, and days before a floating range is repeated.
         /// </summary>
         [Description("Interval between repeated ranges")]
         [Category("Timer", "Repeat")]
         public AgeSpecifier RepeatInterval { get; set; } = new int[] { 0, 0, 0 };
 
         /// <summary>
-        /// Switch to determine if timer is true when time-step crosses range boundary
+        /// Gets or sets a value specifying whether the timer is true only when the whole time step is in range.
         /// </summary>
         [Description("Whole time-step must be in range")]
         [Core.Display(VisibleCallback = "IsSubMonthlyTimeStep")]
@@ -70,7 +77,7 @@ namespace Models.CLEM.Timers
         public bool WholeTimeStepMustBeInRange { get; set; } = false;
 
         /// <summary>
-        /// Invert (NOT in selected range)
+        /// Gets or sets a value specifying whether the timer result should be inverted (not in selected range).
         /// </summary>
         [Description("Invert (NOT in selected range)")]
         [Category("Timer", "Range")]
@@ -81,20 +88,20 @@ namespace Models.CLEM.Timers
         public string StatusMessage { get; set; }
 
         /// <summary>
-        /// Activity performed
+        /// Activity performed.
         /// </summary>
         public event EventHandler ActivityPerformed;
 
         /// <summary>
-        /// Method to determine if a non monthly timestep is being used from CLEMEvents for custom property display
+        /// Determines whether a non-monthly time step is being used from <see cref="CLEMEvents"/> for custom property display.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>True if a non-monthly time step is being used, otherwise false.</returns>
         public bool IsSubMonthlyTimeStep()
         {
             return (events?.TimeStep ?? TimeStepTypes.Daily) != TimeStepTypes.Monthly;
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -104,9 +111,9 @@ namespace Models.CLEM.Timers
         }
 
         /// <summary>
-        /// Method to determine whether the activity is due
+        /// Gets a value indicating whether the activity is due.
         /// </summary>
-        /// <returns>Whether the activity is due in the current time-step</returns>
+        /// <returns>True if the activity is due in the current time step, otherwise false.</returns>
         public bool ActivityDue
         {
             get
@@ -148,6 +155,9 @@ namespace Models.CLEM.Timers
             return (Invert) ? !inRange : inRange;
         }
 
+        /// <summary>Determines whether the specified date is in range.</summary>
+        /// <param name="date">The date to assess.</param>
+        /// <returns>True if the date is in range, otherwise false.</returns>
         private bool IsInRange(DateTime date)
         {
             bool inRange = Range?.IsInRange(date)??false;
@@ -191,3 +201,5 @@ namespace Models.CLEM.Timers
 
     }
 }
+
+

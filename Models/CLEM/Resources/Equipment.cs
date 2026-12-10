@@ -1,12 +1,13 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.Core.Attributes;
 using System;
 
 namespace Models.CLEM.Resources
 {
-    ///<summary>
-    /// Parent model of equipment stores.
-    ///</summary> 
+    /// <summary>
+    /// Represents the resource group that manages all <see cref="EquipmentType"/> instances available on the
+    /// farm.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]

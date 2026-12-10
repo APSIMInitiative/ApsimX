@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,136 +8,136 @@ using System.Text.Json.Serialization;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This manages all ruminant parameters for a ruminant Type
+    /// Represents all groups of ruminant parameters for a ruminant type.
     /// </summary>
     [Serializable]
     public class RuminantParameters
     {
+        /// <summary>Tracks which parameters have been modified.</summary>
         private readonly Dictionary<string, bool> modified = [];
 
         /// <summary>
-        /// Link to the ruminant type details of the individual.
+        /// Gets or sets the link to the ruminant type details of the individual.
         /// </summary>
         public RuminantType Details { get; set; }
 
         /// <summary>
-        /// Parameters for the Breed activity
+        /// Gets or sets the parameters relatng to breeding.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersBreeding Breeding { get; set; }
 
         /// <summary>
-        /// General parameters defining the RuminantType
+        /// Gets or sets the general parameters.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGeneral General { get; set; }
 
         /// <summary>
-        /// Parameters for the Grazing activities
+        /// Gets or sets the parameters relating to grazing.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGrazing Grazing { get; set; }
 
         /// <summary>
-        /// Parameters for the Grow activity
+        /// Gets or sets the parameters relating to growth.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGrow Grow { get; set; }
 
         /// <summary>
-        /// Parameters for the GrowPF activity
+        /// Gets or sets the parameters relating to the GrowPF activity.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGrowPF GrowPF { get; set; }
 
         /// <summary>
-        /// Intake parameters for the GrowPF activity
+        /// Gets or sets the intake parameters for the GrowPF activity.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGrowPFCI GrowPF_CI { get; set; }
 
         /// <summary>
-        /// Growth parameters for the GrowPF activity
+        /// Gets or sets the growth parameters for the GrowPF activity.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGrowPFCG GrowPF_CG { get; set; }
 
         /// <summary>
-        /// Death parameters for the GrowPF activity
+        /// Gets or sets the death parameters for the GrowPF activity.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGrowPFCD GrowPF_CD { get; set; }
 
         /// <summary>
-        /// Pregnancy parameters for the GrowPF activity
+        /// Gets or sets the pregnancy parameters for the GrowPF activity.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGrowPFCP GrowPF_CP { get; set; }
 
         /// <summary>
-        /// Metabolism parameters for the GrowPF activity
+        /// Gets or sets the metabolism parameters for the GrowPF activity.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGrowPFCM GrowPF_CM { get; set; }
 
         /// <summary>
-        /// Rumen digestibility and efficiency parameters for the GrowPF activity
+        /// Gets or sets the rumen digestibility and efficiency parameters for the GrowPF activity.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGrowPFCACRD GrowPF_CACRD { get; set; }
 
         /// <summary>
-        /// Efficiency and lactation parameters for the GrowPF activity
+        /// Gets or sets the efficiency and lactation parameters for the GrowPF activity.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGrowPFCKCL GrowPF_CKCL { get; set; }
 
         /// <summary>
-        /// Wool parameters for the GrowPF activity
+        /// Gets or sets the wool parameters for the GrowPF activity.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGrowPFCW GrowPF_CW { get; set; }
 
         /// <summary>
-        /// Parameters for the RuminantParametersMethaneCharmley activity
+        /// Gets or sets the parameters for the Charmley enteric methane calculation.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersMethaneCharmley EntericMethaneCharmley { get; set; }
 
         /// <summary>
-        /// Parameters for the Ruminant Lactation
+        /// Gets or sets the parameters relating to lactation.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersLactation Lactation { get; set; }
 
         /// <summary>
-        /// Parameters for the Ruminant Mortality based on original Grow
+        /// Gets or sets the parameters relating to ruminant mortality for the Grow activity.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGrowMortality GrowMortality { get; set; }
 
         /// <summary>
-        /// Parameters for the SCA07 ruminant growth model
+        /// Gets or sets the parameters relating to the SCA07 ruminant growth model.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGrowSCA07 GrowSCA07 { get; set; }
 
         /// <summary>
-        /// Parameters for the Oddy ruminant growth model
+        /// Gets or sets the parameters relating to the Oddy ruminant growth model.
         /// </summary>
         [JsonIgnore]
         public RuminantParametersGrowOddy GrowOddy { get; set; }
 
 
         /// <summary>
-        /// Initialise by finding available RuminantParameters
+        /// Provides initialisation by finding the parameter components provided.
         /// </summary>
-        /// <param name="ruminantType"></param>
+        /// <param name="ruminantType">The ruminant type.</param>
         public void Initialise(RuminantType ruminantType)
         {
             Details = ruminantType;
 
-            // create loop over all properties of this class and find corresponding item in tree
             foreach (var property in GetType().GetProperties())
             {
                 if (property.PropertyType.GetInterfaces().Contains(typeof(ISubParameters)))
@@ -149,7 +149,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Default constructor to create empty instance of RuminantParameters
+        /// Initialises a new instance of the <see cref="RuminantParameters"/> class.
         /// </summary>
         public RuminantParameters()
         {
@@ -157,16 +157,15 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Constructor for shallow reference based copy or full deep copy from parent details
-        /// Non modifed parameter sets will be shared across the entire herd of individuals
+        /// Initialises a new instance of the <see cref="RuminantParameters"/> class with the specified parameters.
         /// </summary>
-        /// <param name="parent">A RuminantParameters object from parent.</param>
-        /// <param name="createCopy">Perform a deep copy of structure as values provided.</param>
+        /// <param name="parent">The RuminantParameters object from the parent.</param>
+        /// <param name="createCopy">A value specifying whether to perform a deep copy of structure as values provided.</param>
         public RuminantParameters(RuminantParameters parent, bool createCopy = false)
         {
             Details = parent.Details;
 
-            // loop over all properties of this class and set to parent is not null
+            // loop over all properties of this class and set to parent if not null
             foreach (var property in GetType().GetProperties().Where(a => a.CanWrite))
             {
                 var parentValue = property.GetValue(parent);
@@ -191,11 +190,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Update a property in Ruminant parameters and create deep copy to separate from shared parent values if needed.
+        /// Updates a property in Ruminant parameters and creates a deep copy to separate from shared parent values if
+        /// needed.
         /// </summary>
-        /// <param name="key"></param>
-        /// <param name="propertyInfo"></param>
-        /// <param name="value"></param>
+        /// <param name="key">A label specifying the property.</param>
+        /// <param name="propertyInfo">The PropertyInfo object.</param>
+        /// <param name="value">The value to apply.</param>
         public void Update(string key, PropertyInfo propertyInfo, object value)
         {
             // find local property with the same type as PropertyInfo
@@ -218,7 +218,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Find base mortality rate across possible locations
+        /// Gets the daily base mortality rate from parameters.
         /// </summary>
         public double FindBaseMortalityRate
         {

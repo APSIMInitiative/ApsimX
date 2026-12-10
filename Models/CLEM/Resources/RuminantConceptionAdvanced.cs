@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
@@ -9,7 +9,7 @@ using System.ComponentModel.DataAnnotations;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Advanced ruminant conception for first conception less than 12 months, 12-24 months, 2nd calf and 3+ calf
+    /// Represents advanced ruminant conception for first conception less than 12 months, 12-24 months, 2nd calf and 3+ calf.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -21,31 +21,32 @@ namespace Models.CLEM.Resources
     [ModelAssociations(associatedModels: [typeof(RuminantParametersBreeding)], associationStyles: [ModelAssociationStyle.DescendentOfRuminantType])]
     public class RuminantConceptionAdvanced : CLEMModel, IConceptionModel
     {
-
         /// <summary>
-        /// Conception rate coefficient of breeder
+        /// Gets or sets the conception rate coefficient of breeder.
         /// </summary>
         [Description("Conception rate coefficient of breeder PW (<12 mnth, 24 mth, 2nd calf, 3rd+ calf)")]
         [Required, ArrayItemCount(4)]
         public double[] ConceptionRateCoefficent { get; set; }
+
         /// <summary>
-        /// Conception rate intercept of breeder
+        /// Gets or sets the conception rate intercept of breeder.
         /// </summary>
         [Description("Conception rate intercept of breeder PW (<12 mnth, 24 mth, 2nd calf, 3rd+ calf)")]
         [Required, ArrayItemCount(4)]
         public double[] ConceptionRateIntercept { get; set; }
+
         /// <summary>
-        /// Conception rate asymptote of breeder
+        /// Gets or sets the conception rate asymptote of breeder.
         /// </summary>
         [Description("Conception rate asymptote (<12 mnth, 24 mth, 2nd calf, 3rd+ calf)")]
         [Required, ArrayItemCount(4)]
         public double[] ConceptionRateAsymptote { get; set; }
 
         /// <summary>
-        /// Calculate conception rate for a female
+        /// Calculates the conception rate for a female.
         /// </summary>
-        /// <param name="female">Female to calculate conception rate for</param>
-        /// <returns></returns>
+        /// <param name="female">Female to consider.</param>
+        /// <returns>The conception probability.</returns>
         public double ConceptionRate(RuminantFemale female)
         {
             double rate = 0;

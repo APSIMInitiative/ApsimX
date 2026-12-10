@@ -1,4 +1,5 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
+using Models.CLEM.Interfaces;
 using StdUnits;
 using System;
 using System.Collections.Generic;
@@ -8,34 +9,41 @@ using System.Text.Json.Serialization;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Manages tracking of Ruminant intake quality and quantity.
+    /// Represents the intake of an individual ruminant.
     /// </summary>
     [Serializable]
     public class RuminantIntake
     {
+        /// <summary>The dictionary of feed types consumed and the quality and quantity details.</summary>
         private readonly Dictionary<string, FoodResourceStore> feedTypeStoreDict = [];
+        
+        /// <summary>The dpls value.</summary>
         private double dpls = 0;
 
         /// <summary>
-        /// The potential and actual milk intake of the individual.
+        /// Gets or sets the potential and actual milk intake container.
         /// </summary>
         [JsonIgnore]
         public ExpectedActualContainer MilkDaily { get; set; } = new ExpectedActualContainer();
 
         /// <summary>
-        /// The potential and actual solids intake of the individual (kg).
+        /// Gets or sets the potential and actual solids intake container.
         /// </summary>
         [JsonIgnore]
         public ExpectedActualContainer SolidsDaily { get; set; } = new ExpectedActualContainer();
 
         /// <summary>
-        /// A function to add intake and track rumen totals of N, CP, DMD, Fat and energy on daily basis.
+        /// Adds intake from a food resource store and tracks quantity and quality mixing.
         /// </summary>
         /// <param name="store">Feed packet containing intake information kg, %N, DMD.</param>
-        /// <param name="groupID">ID to mix multiple feed entries</param>
-        /// <param name="bypassPotIntakeLimits">A switch to force animals to eat the amount provided.</param>
-        /// <param name="specifyAmount">Specify the amount to add rather than obtain from the FoodResourcePacket.Amount</param>
-        /// <returns>The excess feed to the individual</returns>
+        /// <param name="groupID">ID to mix multiple feed entries.</param>
+        /// <param name="bypassPotIntakeLimits">
+        /// A value specifying whether to force animals to eat the amount provided.
+        /// </param>
+        /// <param name="specifyAmount">
+        /// Specify the amount to add rather than obtain from the FoodResourcePacket.Amount.
+        /// </param>
+        /// <returns>The excess fed to the individual.</returns>
         public double AddFeed(FoodResourceStore store, string groupID = "", bool bypassPotIntakeLimits = false, double specifyAmount = double.NaN)
         {
             double excess = 0;
@@ -85,9 +93,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Adjust intake consumed based on feed quality
+        /// Provides adjust intake consumed based on the quality of all feed provided.
         /// </summary>
-        /// <param name="isLactating">True if the individual is lactating</param>
+        /// <param name="isLactating">A value indicating whether the ruminant is lactating.</param>
         /// <param name="parameters">Ruminant parameters</param>
         public void AdjustIntakeBasedOnFeedQuality(bool isLactating, RuminantParameters parameters)
         {
@@ -141,7 +149,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Provides the amount of solid intake in diet.
+        /// Gets the amount of solid intake in the diet.
         /// </summary>
         [FilterByProperty]
         public double SolidIntake 
@@ -153,12 +161,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Gut fill. The proportion of live weight that is accounted for by gut contents
+        /// Gets the gut fill. The proportion of live weight that is accounted for by gut contents.
         /// </summary>
         public double GutFill { get; private set; } = 0.04;
 
         /// <summary>
-        /// Calculate the average weighted gut fill from current diet.
+        /// Calculates the average weighted gut fill from the current intake.
         /// </summary>
         public void UpdateGutFill()
         {
@@ -174,7 +182,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Provides the proportion of milk in the diet.
+        /// Gets the proportion of milk in the current intake.
         /// </summary>
         public double ProportionMilk
         {
@@ -187,7 +195,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Determines the proportion of the potential intake actually achieved.
+        /// Gets the proportion of the potential intake actually achieved.
         /// </summary>
         public double ProportionOfPotentialIntakeObtained
         {
@@ -200,20 +208,20 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Get the details of a food resource store identified by feed type .
+        /// Provides the details of a food resource store identified by feed type.
         /// </summary>
         /// <param name="feedType">Feed type of the required store.</param>
-        /// <returns>The food resource store or null if not found.</returns>
+        /// <returns>A food resource packet with details.</returns>
         public FoodResourcePacket GetStoreDetails(FeedType feedType)
         {
             return GetStore(feedType)?.Details;
         }
 
         /// <summary>
-        /// Get the food resource store identified by feed type.
+        /// Provides the food resource store identified by feed type.
         /// </summary>
         /// <param name="feedType">Feed type of the required store.</param>
-        /// <returns>The food resource packet containing feed store details.</returns>
+        /// <returns>The food resource store containing the details.</returns>
         public FoodResourceStore GetStore(FeedType feedType)
         {
             if (feedTypeStoreDict.TryGetValue(feedType.ToString(), out FoodResourceStore frs))
@@ -222,12 +230,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Get all food stores available
+        /// Get all food stores currently consumed.
         /// </summary>
         public Dictionary<string, FoodResourceStore> GetAllStores { get { return feedTypeStoreDict; } }
 
         /// <summary>
-        /// Reset all intake values.
+        /// Resets all intake values.
         /// </summary>
         public void Reset()
         {
@@ -258,7 +266,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Metabolisable energy from intake.
+        /// Gets the metabolisable energy from intake.
         /// </summary>
         public double ME
         {
@@ -269,7 +277,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Method to calculate running ME Average for today and last time step
+        /// Calculates the running average Metabolic Eenergy for today and the last time step.
         /// </summary>
         public void UpdateMEAverage()
         {
@@ -280,12 +288,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Track average ME over today and yesterday.
+        /// Gets or sets the average ME over today and yesterday.
         /// </summary>
         public double MEAverage { get; set; } = 0.0;
 
         /// <summary>
-        /// Metabolisable energy from Milk intake.
+        /// Gets the metabolisable energy from milk intake.
         /// </summary>
         public double MilkME
         {
@@ -296,7 +304,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Metabolisable energy from solids (non-milk) intake.
+        /// Gets the metabolisable energy from solids (non-milk) intake.
         /// </summary>
         public double SolidsME
         {
@@ -306,9 +314,8 @@ namespace Models.CLEM.Resources
             }
         }
 
-
         /// <summary>
-        /// Metabolisable energy density from solids intake.
+        /// Gets the metabolisable energy density from solids intake.
         /// </summary>
         public double MDSolid
         {
@@ -323,7 +330,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Dry matter digestibility of solid (non-milk) intake.
+        /// Gets the dry matter digestibility of solid (non-milk) intake.
         /// </summary>
         public double DMD
         {
@@ -344,7 +351,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Calculate Nitrogen content of solid (non-milk) intake as percentage.
+        /// Gets the nitrogen content of solid (non-milk) intake as percentage.
         /// </summary>
         public double NitrogenPercent
         {
@@ -359,7 +366,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Total degradable protein (kg/timestep).
+        /// Gets the total degradable protein for the time step.
         /// </summary>
         public double DegradableProtein
         {
@@ -370,7 +377,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Total crude protein (kg/timestep).
+        /// Gets the total crude protein for the time step.
         /// </summary>
         public double CrudeProtein
         {
@@ -381,7 +388,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Rumen Degradable Protein.
+        /// Gets the Rumen Degradable Protein.
         /// </summary>
         public double RDP
         {
@@ -392,11 +399,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Method to calculate the digestible protein leaving the stomach (Metabolisable Protein) based on RDP required.
+        /// Calculates the digestible protein leaving the stomach (metabolisable protein) based on required RDP.
         /// </summary>
-        /// <param name="rdpRequired">The Rumen Digestible Protein (RDP) requirement</param>
-        /// <param name="milkProteinDigestibility">The milk protein digestibility of the breed</param>
-        /// <returns></returns>
+        /// <param name="rdpRequired">The rumen digestible protein (RDP) requirement.</param>
+        /// <param name="milkProteinDigestibility">The milk protein digestibility of the breed.</param>
         public void CalculateDigestibleProteinLeavingStomach(double rdpRequired, double milkProteinDigestibility)
         {
             // DPLS is simply 0.6 of the minimum of DPP from intake and RDP required from rumen.
@@ -417,12 +423,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Rumen Digestible Protein Required
+        /// Gets or sets the Rumen Digestible Protein required.
         /// </summary>
         public double RDPRequired { get; set; }
 
         /// <summary>
-        /// Digestible Protein Leaving the Stomach.
+        /// Gets the Digestible Protein Leaving the Stomach.
         /// </summary>
         public double DPLS
         {
@@ -433,12 +439,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Efficiency of use of digestible protein leaving the stomach
+        /// Gets or sets the efficiency of use of digestible protein leaving the stomach.
         /// </summary>
         public double KDPLS { get; set; }
 
         /// <summary>
-        /// Digestible Protein Leaving the Stomach times the kDPLS efficiency term.
+        /// Gets the usable Digestible Protein Leaving the Stomach (DPLS * kDPLS efficiency term).
         /// </summary>
         public double UsableDPLS
         {
@@ -449,7 +455,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Rumen Undegradable Protein (RUP = UDP).
+        /// Gets the rumen Undegradable Protein.
         /// </summary>
         public double UDP {
             get
@@ -459,7 +465,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// FME Intake
+        /// Gets the fermentable Metabolic Energy of intake.
         /// </summary>
         public double FMEI
         {
@@ -470,9 +476,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Causes a proportional reduction in intake (and RPD)
+        /// Reduces intake by a proportional amount.
         /// </summary>
-        /// <param name="proportion">Proportional reduction</param>
+        /// <param name="proportion">Proportional reduction.</param>
         public void ReduceIntakeByProportion(double proportion)
         {
             double amountReduced = 0;
@@ -484,7 +490,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Indigestible undegradable protein.
+        /// Gets the indigestible undegradable protein.
         /// </summary>
         public double IndigestibleUDP
         {
@@ -500,7 +506,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Identifies the individual as unfed.
+        /// Gets a value indicating whether an individual was unfed.
         /// </summary>
         public bool IsUnfed
         {

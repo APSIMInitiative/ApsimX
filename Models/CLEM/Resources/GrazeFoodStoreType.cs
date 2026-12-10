@@ -17,8 +17,12 @@ using System.Linq;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the parameters for a GrazeFoodType and holds values in the store
+    /// Represents a grazing food type (pasture).
     /// </summary>
+    /// <remarks>
+    /// This represents the current state of biomass growing in the fields (pasture, crop residue etc) acting like an
+    /// <see cref="AnimalFoodStoreType"/> but in reality the food is in a field.
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyCategorisedView")]
     [PresenterName("UserInterface.Presenters.PropertyCategorisedPresenter")]
@@ -31,16 +35,28 @@ namespace Models.CLEM.Resources
     [ModelAssociations(associatedModels: [typeof(RuminantParametersGrazing)], associationStyles: [ModelAssociationStyle.DescendentOfRuminantType])]
     public class GrazeFoodStoreType : CLEMResourceTypeBase, IResourceWithTransactionType, IResourceType, IFeed, IValidatableObject, IGrazeFoodStoreType
     {
+        /// <summary>The CLEMevents component.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
+        
+        /// <summary>The pasture manager component.</summary>
         private IPastureManager manager;
+        
+        /// <summary>The graze food store fertility limiter component.</summary>
         private GrazeFoodStoreFertilityLimiter grazeFoodStoreFertilityLimiter;
+        
+        /// <summary>The biomass added this year value.</summary>
         private double biomassAddedThisYear;
+        
+        /// <summary>The biomass consumed value.</summary>
         private double biomassConsumed;
 
         // Cache over total biomass for sward quality reporting.
-        private double weightedSumDMD; // sum(pool.Amount * pool.DMD)
-        private double weightedSumN;   // sum(pool.Amount * pool.N)
+        /// <summary>The weighted sum of dry matter digestibility.</summary>
+        private double weightedSumDMD;
+
+        /// <summary>The weighted sum of nitrogen.</summary>
+        private double weightedSumN;
 
         /// <summary>
         /// Smallest amount of pool mass or pending permitted.
@@ -69,6 +85,7 @@ namespace Models.CLEM.Resources
         [Units("MJ/kg DM")]
         public double MetabolisableEnergyContent { get; set; } = 8.0;
 
+        /// <summary>The nitrogen content as a percent.</summary>
         private double nitrogenPercent = 0;
 
         /// <inheritdoc/>
@@ -90,7 +107,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Nitrogen of new growth (%)
+        /// Gets or sets the nitrogen of new growth (%).
         /// </summary>
         [Category("Farm", "Nitrogen")]
         [Description("Percent nitrogen of new growth")]
@@ -99,7 +116,7 @@ namespace Models.CLEM.Resources
         public double GreenNitrogenPercent { get; set; } = 2.0;
 
         /// <summary>
-        /// Proportion Nitrogen loss each month from pools
+        /// Gets or sets the proportion nitrogen loss each month from pools.
         /// </summary>
         [Category("Farm", "Nitrogen")]
         [Description("Monthly loss of Nitrogen percent (note: amount as %N not proportion)")]
@@ -108,7 +125,7 @@ namespace Models.CLEM.Resources
         public double DecayNitrogen { get; set; } = 0.4;
 
         /// <summary>
-        /// Minimum Nitrogen %
+        /// Gets or sets the minimum Nitrogen percent.
         /// </summary>
         [Category("Farm", "Nitrogen")]
         [Description("Minimum nitrogen")]
@@ -116,6 +133,7 @@ namespace Models.CLEM.Resources
         [Units("%")]
         public double MinimumNitrogen { get; set; } = 0.4;
 
+        /// <summary>The rumen degradable protein percent.</summary>
         private double rumenDegradableProteinPercent = 58;
 
         /// <inheritdoc/>
@@ -136,7 +154,7 @@ namespace Models.CLEM.Resources
         } 
 
         /// <summary>
-        /// Style of providing the dry matter digestibility of pasture
+        /// Gets or sets a value specifying the style of providing the dry matter digestibility of pasture.
         /// </summary>
         [Category("Farm", "DMD")]
         [Description("Style of providing DMD")]
@@ -144,22 +162,22 @@ namespace Models.CLEM.Resources
         public DryMatterDigestibilityStyle DMDStyle { get; set; } = DryMatterDigestibilityStyle.EstimateFromNitrogenContent;
 
         /// <summary>
-        /// Method to determine if DMD is calculated from N%
+        /// Determines if DMD is calculated from N%.
         /// </summary>
-        /// <returns>True if user has selected Estimate from N</returns>
+        /// <returns>True if the user has selected estimate from N, otherwise false.</returns>
         public bool IsDMDFromN() { return DMDStyle == DryMatterDigestibilityStyle.EstimateFromNitrogenContent; }
 
         /// <summary>
-        /// Method to determine if DMD of new growth is provided with decay rates and minimum
+        /// Determines if DMD of new growth is provided with decay rates and minimum.
         /// </summary>
-        /// <returns>True if user has selected Specify DMD</returns>
+        /// <returns>True if the user has selected specify DMD, otherwise false.</returns>
         public bool IsDMDProvided() { return DMDStyle == DryMatterDigestibilityStyle.SpecifyNewGrowthDMD; }
 
         /// <inheritdoc/>
         public double DryMatterDigestibility { get; set; }
 
         /// <summary>
-        /// DMD of new growth (%)
+        /// Gets or sets the DMD of new growth (%).
         /// </summary>
         [Category("Farm", "DMD")]
         [Description("Dry Matter Digestibility of new growth")]
@@ -168,7 +186,7 @@ namespace Models.CLEM.Resources
         public double GreenDMD { get; set; } = 58;
 
         /// <summary>
-        /// Coefficient to convert initial N% to DMD%
+        /// Gets or sets the coefficient to convert initial N% to DMD%.
         /// </summary>
         [Category("Farm", "DMD")]
         [Description("Coefficient to convert initial N% to DMD%")]
@@ -177,7 +195,7 @@ namespace Models.CLEM.Resources
         public double NToDMDCoefficient { get; set; } = 11.03;
 
         /// <summary>
-        /// Intercept to convert initial N% to DMD%
+        /// Gets or sets the intercept to convert initial N% to DMD%.
         /// </summary>
         [Category("Farm", "DMD")]
         [Description("Intercept to convert initial N% to DMD%")]
@@ -186,7 +204,7 @@ namespace Models.CLEM.Resources
         public double NToDMDIntercept { get; set; } = 41.4;
 
         /// <summary>
-        /// Proportion Dry Matter Digestibility loss each month from pools
+        /// Gets or sets the proportion Dry Matter Digestibility loss each month from pools.
         /// </summary>
         [Category("Farm", "DMD")]
         [Description("Proportion DMD loss each month from pools")]
@@ -195,7 +213,7 @@ namespace Models.CLEM.Resources
         public double DecayDMD { get; set; } = 0.12;
 
         /// <summary>
-        /// Minimum Dry Matter Digestibility (%)
+        /// Gets or sets the minimum Dry Matter Digestibility (%).
         /// </summary>
         [Category("Farm", "DMD")]
         [Description("Minimum Dry Matter Digestibility")]
@@ -205,7 +223,7 @@ namespace Models.CLEM.Resources
         public double MinimumDMD { get; set; } = 42;
 
         /// <summary>
-        /// Monthly detachment rate
+        /// Gets or sets the monthly detachment rate.
         /// </summary>
         [Category("Farm", "Decay")]
         [Description("Detachment rate (monthly)")]
@@ -213,7 +231,7 @@ namespace Models.CLEM.Resources
         public double DetachRate { get; set; } = 0.03;
 
         /// <summary>
-        /// Detachment rate of 12 month or older plants
+        /// Gets or sets the detachment rate of 12 month or older plants.
         /// </summary>
         [Category("Farm", "Decay")]
         [Description("Carryover detachment rate (monthly)")]
@@ -233,7 +251,7 @@ namespace Models.CLEM.Resources
         public double FatPercent { get; set; } = 1.9;
 
         /// <summary>
-        /// Value of gut fill for highest quality green pasture
+        /// Gets or sets the value of gut fill for highest quality green pasture.
         /// </summary>
         [Percentage, GreaterThanEqualValue(0)]
         [Category("Farm", "Quality")]
@@ -241,7 +259,7 @@ namespace Models.CLEM.Resources
         public double GutFillHighQuality { get; set; } = 0.08;
 
         /// <summary>
-        /// Value of gut fill for lowest quality cured pasture at min DMD
+        /// Gets or sets the value of gut fill for lowest quality cured pasture at min DMD.
         /// </summary>
         [Percentage, GreaterThanEqualValue(0)]
         [Category("Farm", "Quality")]
@@ -263,10 +281,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Calculate gut fill based on the pasture gutfill quality values and a specified dry matter digestibility.
+        /// Calculates gut fill based on the pasture gutfill quality values and a specified dry matter digestibility.
         /// </summary>
-        /// <param name="dmd">The dry matter digesibility with which to calculate gut fill</param>
-        /// <returns></returns>
+        /// <param name="dmd">The dry matter digesibility with which to calculate gut fill.</param>
+        /// <returns>Gut fill value.</returns>
         public double CalculateGutFill(double dmd)
         {
             if (GreenDMD == MinimumDMD)
@@ -300,7 +318,7 @@ namespace Models.CLEM.Resources
         //public double IntakeQualityCoefficient { get; set; } = 1.7;
 
         /// <summary>
-        /// Initial pasture biomass
+        /// Gets or sets the initial pasture biomass.
         /// </summary>
         [Category("Farm", "Initial biomass")]
         [Description("Initial biomass (kg/ha)")]
@@ -308,7 +326,7 @@ namespace Models.CLEM.Resources
         public double StartingAmount { get; set; }
 
         /// <summary>
-        /// First month of seasonal growth
+        /// Gets or sets a value specifying the first month of seasonal growth.
         /// </summary>
         [Category("Farm", "Initial biomass")]
         [Description("First month of seasonal growth")]
@@ -317,7 +335,7 @@ namespace Models.CLEM.Resources
         public MonthsOfYear FirstMonthOfGrowSeason { get; set; }
 
         /// <summary>
-        /// Last month of seasonal growth
+        /// Gets or sets a value specifying the last month of seasonal growth.
         /// </summary>
         [Category("Farm", "Initial biomass")]
         [Description("Last month of seasonal growth")]
@@ -325,20 +343,20 @@ namespace Models.CLEM.Resources
         public MonthsOfYear LastMonthOfGrowSeason { get; set; } = MonthsOfYear.March;
 
         /// <summary>
-        /// Number of months for initial biomass
+        /// Gets or sets the number of months for initial biomass.
         /// </summary>
         [Category("Farm", "Initial biomass")]
         [Description("Number of months for initial biomass")]
         public int NumberMonthsForInitialBiomass { get; set; } = 5;
 
         /// <summary>
-        /// List of pools available
+        /// A list of pools available.
         /// </summary>
         [JsonIgnore]
         public List<GrazeFoodStorePool> Pools = [];
 
         /// <summary>
-        /// A link to the Activity managing this Graze Food Store
+        /// Gets a link to the Activity managing this Graze Food Store.
         /// </summary>
         [JsonIgnore]
         public IPastureManager Manager
@@ -365,11 +383,11 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Return the specified pool
+        /// Provides a specified pool.
         /// </summary>
-        /// <param name="index">index to use</param>
-        /// <param name="getByAge">return where index is age</param>
-        /// <returns>GrazeFoodStore pool</returns>
+        /// <param name="index">Index to use.</param>
+        /// <param name="getByAge">A value indicating whether to return where index is providing age.</param>
+        /// <returns>The GrazeFoodStore pool.</returns>
         public IEnumerable<GrazeFoodStorePool> Pool(int index, bool getByAge)
         {
             if (getByAge)
@@ -385,7 +403,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// The biomass per hectare of pasture available
+        /// Gets the biomass per hectare of pasture available.
         /// </summary>
         public double KilogramsPerHa
         {
@@ -400,7 +418,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Amount (tonnes per ha)
+        /// Gets the amount in tonnes per ha.
         /// </summary>
         [JsonIgnore]
         public double TonnesPerHectare
@@ -416,7 +434,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Set the current pasture biomass for analysis
+        /// Provides the current pasture biomass for analysis.
         /// </summary>
         public void SetCurrentBiomass()
         {
@@ -424,7 +442,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Percent utilisation
+        /// Gets the percent utilisation.
         /// </summary>
         public double PercentUtilisation
         {
@@ -439,7 +457,7 @@ namespace Models.CLEM.Resources
             }
         }
 
-        // Single full sweep
+        /// <summary>Recalculates the weighted sums from pools for tracking average metrics.</summary>
         private void RecalculateWeightedSumsFromPools()
         {
             weightedSumDMD = 0;
@@ -455,7 +473,10 @@ namespace Models.CLEM.Resources
             }
         }
 
-        // Delta helper for total biomass changes
+        /// <summary>Applies a delta to the total biomass changes.</summary>
+        /// <param name="deltaKg">The deltaKg.</param>
+        /// <param name="dmd">The dmd.</param>
+        /// <param name="n">The n.</param>
         private void ApplyAvailableDelta(double deltaKg, double dmd, double n)
         {
             if (Math.Abs(deltaKg) <= PoolMassEpsilon) return;
@@ -464,7 +485,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Calculated total pasture (all pools) Dry Matter Digestibility (%)
+        /// Gets the calculated total pasture (all pools) Dry Matter Digestibility (%).
         /// </summary>
         public double SwardDryMatterDigestibility
         {
@@ -477,19 +498,12 @@ namespace Models.CLEM.Resources
 
                 double dmd = weightedSumDMD / AmountTotal;
 
-                //double dmd = 0;
-                //double amount = AmountAvailable;
-                //if (amount > 0)
-                //{
-                //    dmd = Pools.Sum(a => a.AmountAvailable * a.DryMatterDigestibility) / amount;
-                //}
-
                 return Math.Max(MinimumDMD, dmd);
             }
         }
 
         /// <summary>
-        /// Calculated total pasture (all pools) percent nitrogen (%)
+        /// Gets the calculated total pasture (all pools) percent nitrogen (%).
         /// </summary>
         public double SwardNitrogenPercent
         {
@@ -502,19 +516,12 @@ namespace Models.CLEM.Resources
 
                 double n = weightedSumN / AmountTotal;
 
-                //double n = 0;
-                //double amount = AmountAvailable;
-                //if (amount > 0)
-                //{
-                //    n = Pools.Sum(a => a.AmountAvailable * a.NitrogenPercent) / amount;
-                //}
-
                 return Math.Max(MinimumNitrogen, n);
             }
         }
 
         /// <summary>
-        /// DecayOfPasture
+        /// Gets a value indicating whether pasture decay is occurring.
         /// </summary>
         [JsonIgnore]
         public bool PastureDecays
@@ -526,8 +533,13 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Method to provide conversion factor to tonnes and/or hectares
+        /// Provides metrics for the reporting based on pools.
         /// </summary>
+        /// <param name="grazeProperty">The property to report.</param>
+        /// <param name="tonnes">A value specifying whether to convert to tonnes.</param>
+        /// <param name="hectares">A value specifying whether to convert to hectares.</param>
+        /// <param name="age">The age to report.</param>
+        /// <returns>The metric value to report.</returns>
         public double Report(string grazeProperty, bool tonnes = false, bool hectares = false, int age = -1)
         {
             if ((hectares && Manager is null) | (age > 11))
@@ -717,21 +729,22 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Method to estimate DMD from N%
+        /// Provides an estimate DMD from N%.
         /// </summary>
-        /// <returns></returns>
+        /// <param name="nitrogenPercent">The nitrogen percent.</param>
+        /// <returns>The DMD value.</returns>
         public double EstimateDMD(double nitrogenPercent)
         {
             return Math.Max(MinimumDMD, nitrogenPercent * NToDMDCoefficient + NToDMDIntercept);
         }
 
         /// <summary>
-        /// Amount (tonnes per ha)
+        /// Gets or sets the amount at the start of the time step in tonnes per ha.
         /// </summary>
         [JsonIgnore]
         public double TonnesPerHectareStartOfTimeStep { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseResource")]
@@ -740,7 +753,7 @@ namespace Models.CLEM.Resources
             AcidDetergentInsolubleProtein = FoodResourcePacket.CalculateAcidDetergentInsolubleProtein(RumenDegradableProteinPercent, TypeOfFeed);
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Commencing")]
@@ -753,7 +766,7 @@ namespace Models.CLEM.Resources
             grazeFoodStoreFertilityLimiter = Structure.FindChildren<GrazeFoodStoreFertilityLimiter>().FirstOrDefault();
         }
 
-        /// <summary>An event handler to allow us to make checks after resources and activities initialised.</summary>
+        /// <summary>An event handler responding to <c>FinalInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("FinalInitialise")]
@@ -765,9 +778,9 @@ namespace Models.CLEM.Resources
             }
         }
 
-        /// <summary>
-        /// Cleans up pools
-        /// </summary>
+        /// <summary>An event handler responding to <c>Completed</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         [EventSubscribe("Completed")]
         private void OnSimulationCompleted(object sender, EventArgs e)
         {
@@ -777,7 +790,7 @@ namespace Models.CLEM.Resources
             weightedSumN = 0;
         }
 
-        /// <summary>An event handler to allow us to clear pools.</summary>
+        /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMStartOfTimeStep")]
@@ -790,9 +803,7 @@ namespace Models.CLEM.Resources
             }
         }
 
-        /// <summary>
-        /// Function to detach pasture before reporting
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMDetachPasture</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMDetachPasture")]
@@ -802,11 +813,11 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Detach pasture based on specified detachment rate for pools less than and greater than or equal to 12 months
-        /// old
+        /// Detaches pasture based on specified detachment rate for pools less than and greater than or equal to 12
+        /// months old.
         /// </summary>
-        /// <param name="daysInTimeStep">Number of days in the time step</param>
-        /// <param name="daysInMonth">Number of days in a month for conversion from monthly to daily rates</param>
+        /// <param name="daysInTimeStep">Number of days in the time step.</param>
+        /// <param name="daysInMonth">Number of days in a month for conversion from monthly to daily rates.</param>
         /// <exception cref="ApsimXException"></exception>
         public void DetachPasture(int daysInTimeStep, double daysInMonth)
         {
@@ -851,9 +862,7 @@ namespace Models.CLEM.Resources
             }
         }
 
-        /// <summary>
-        /// Function to age resource pools
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMAgeResources</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAgeResources")]
@@ -863,10 +872,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Age pasture by days in the time step
+        /// Ages pasture by the number of days in the time step.
         /// </summary>
-        /// <param name="daysInTimeStep">Number of days in the time step</param>
-        /// <param name="daysInMonth">Number of days in a month for conversion from monthly to daily rates</param>
+        /// <param name="daysInTimeStep">Number of days in the time step.</param>
+        /// <param name="daysInMonth">Number of days in a month for conversion from monthly to daily rates.</param>
         /// <exception cref="ApsimXException"></exception>
         public void AgePasture(int daysInTimeStep, double daysInMonth)
         {
@@ -899,7 +908,7 @@ namespace Models.CLEM.Resources
             }
         }
 
-        /// <summary>Store amount of pasture available for everyone at the start of the step (kg per hectare)</summary>
+        /// <summary>An event handler responding to <c>CLEMPastureReady</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMPastureReady")]
@@ -913,14 +922,14 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Ecological indicators have been calculated
+        /// Ecological indicators have been calculated.
         /// </summary>
         public event EventHandler EcologicalIndicatorsCalculated;
 
         /// <summary>
-        /// Ecological indicators calculated
+        /// Provides ecological indicators calculated.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">The e.</param>
         protected virtual void OnEcologicalIndicatorsCalculated(EventArgs e)
         {
             EcologicalIndicatorsCalculated?.Invoke(this, e);
@@ -928,16 +937,16 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Ecological indicators of this pasture
+        /// Gets or sets the ecological indicators of this pasture.
         /// </summary>
         [JsonIgnore]
         public EcologicalIndicators CurrentEcologicalIndicators { get; set; }
 
         /// <summary>
-        /// A method to initialise initial pasture biomass across pools
+        /// Initializes pasture biomass across pools for the start of the simulation.
         /// </summary>
-        /// <param name="area">Area of pasture (ha)</param>
-        /// <param name="firstMonthsGrowth">The growth (kg per ha) expected in the first month for accuracy</param>
+        /// <param name="area">Area of pasture (ha).</param>
+        /// <param name="firstMonthsGrowth">The growth (kg per ha) expected in the first month for accuracy.</param>
         public void SetupStartingPasturePools(double area, double firstMonthsGrowth)
         {
             if (area <= 0) return;
@@ -1098,11 +1107,7 @@ namespace Models.CLEM.Resources
             return [.. nestedGroups];
         }
 
-        /// <summary>
-        /// Finalise pending transactions and reconcile pool totals once at end of timestep.
-        /// </summary>
-        /// <param name="sender">The sender</param>
-        /// <param name="e">Event arguments</param>
+        /// <inheritdoc/>
         [EventSubscribe("CLEMManagePendingTransactions")]
         public override void ManagePendingTransactions(object sender, EventArgs e)
         {
@@ -1141,15 +1146,15 @@ namespace Models.CLEM.Resources
         #region transactions
 
         /// <summary>
-        /// Graze food add method. This style is not supported in GrazeFoodStoreType
+        /// Adds to the graze food store.
         /// </summary>
         /// <param name="resourceAmount">
         /// Object to add. This object can be double or contain additional information (e.g. Nitrogen) of food being
-        /// added
+        /// added.
         /// </param>
-        /// <param name="activity">Reference to the activity adding resource</param>
-        /// <param name="relatesToResource">Optional relates to resource as string for reporting</param>
-        /// <param name="category">Transaction category</param>
+        /// <param name="activity">Reference to the activity adding resource.</param>
+        /// <param name="relatesToResource">Name of another resource that this transaction relates to.</param>
+        /// <param name="category">Transaction category.</param>
         public new void AddToResource(object resourceAmount, CLEMModel activity, string relatesToResource, string category)
         {
             if (events is null)
@@ -1224,14 +1229,14 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Remove a specified amount from the resource.
+        /// Removes a specified amount from the resource.
         /// </summary>
-        /// <param name="amountToRemove">Amount to remove from resource store</param>
+        /// <param name="amountToRemove">Amount to remove from resource store.</param>
         /// <param name="pendingRequest">
-        /// Provides a the request if this is a pending transaction that has not yet been completed. This will not
+        /// Provides the request if this is a pending transaction that has not yet been completed. This will not
         /// reduce the amount total available until the transaction is completed.
         /// </param>
-        /// <returns>Amount removed</returns>
+        /// <returns>Amount removed.</returns>
         protected double Remove(double amountToRemove, ResourceRequest pendingRequest)
         {
             amountToRemove = base.RemoveFromResource(amountToRemove, pendingRequest);
@@ -1256,11 +1261,11 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Decrease pending for specified food resource store
+        /// Decreases the pending amount for specified food resource store.
         /// </summary>
-        /// <param name="request"></param>
-        /// <param name="store">Food store to modify</param>
-        /// <param name="amount">Amount to decrease (kg/day)</param>
+        /// <param name="request">The request.</param>
+        /// <param name="store">Food store to modify.</param>
+        /// <param name="amount">Amount to decrease (kg/day).</param>
         public void DecreasePendingByStore(ResourceRequest request, FoodResourceStore store, double amount)
         {
             double amountForTimeStep = amount * store.NumberOfDaysInTimestep;
@@ -1274,9 +1279,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Remove resource based on a ResourceRequest
+        /// Removes resources based on a ResourceRequest.
         /// </summary>
-        /// <param name="request">Resource request specifying removal details</param>
+        /// <param name="request">Resource request specifying removal details.</param>
         public new void RemoveFromResource(ResourceRequest request)
         {
             if (request.Required == 0)
@@ -1326,13 +1331,7 @@ namespace Models.CLEM.Resources
             }
         }
 
-        /// <summary>
-        /// Performs a transaction by specified amount.
-        /// </summary>
-        /// <param name="request">The amount of the transaction.</param>
-        /// <param name="handlePendingTransaction">
-        /// This transaction should handle any pending amount rather than the amount provided.
-        /// </param>
+        /// <inheritdoc/>
         public override void PerformTransaction(ResourceRequest request, bool handlePendingTransaction = false)
         {
             double provided = 0;
@@ -1357,10 +1356,8 @@ namespace Models.CLEM.Resources
             base.PerformTransaction(request, handlePendingTransaction);
         }
 
-        /// <summary>
-        /// Method to undertake the removal of the amount required from the pasture pools
-        /// </summary>
-        /// <param name="request"></param>
+        /// <summary>Removes the amount required from the pasture pools based on a ResourceRequest.</summary>
+        /// <param name="request">The request.</param>
         private void RemoveFromPools(ResourceRequest request)
         {
             // take from pools by cut and carry
@@ -1392,7 +1389,7 @@ namespace Models.CLEM.Resources
 
         /// <summary>
         /// </summary>
-        /// <param name="newAmount"></param>
+        /// <param name="newAmount">The newAmount.</param>
         public new void Set(double newAmount)
         {
             throw new NotImplementedException();
@@ -1426,3 +1423,4 @@ namespace Models.CLEM.Resources
     }
 
 }
+

@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -14,7 +14,7 @@ using System.Linq;
 namespace Models.CLEM.Timers
 {
     /// <summary>
-    /// Activity timer for breeding to maintain best milk production
+    /// Provides a timer for herd breeding to maintain best milk production.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -25,37 +25,53 @@ namespace Models.CLEM.Timers
     [Version(1, 0, 1, "")]
     public class ActivityTimerBreedForMilking : CLEMModel, IActivityTimer, IActivityPerformedNotifier, IValidatableObject
     {
+        /// <summary>Resource holder used to access resource pools.</summary>
         [Link(IsOptional = true)]
         private readonly ResourcesHolder resources = null;
 
+        /// <summary>Number of months to shorten lactation.</summary>
         private int shortenLactationMonths;
+
+        /// <summary>Milking count in each conception cycle.</summary>
         private double milkingsPerConceptionsCycle;
+
+        /// <summary>Minimum interval between conceptions.</summary>
         private int minConceiveInterval;
+
+        /// <summary>Gestation offset at the start of the breeding cycle.</summary>
         private int startBreedCycleGestationOffsett;
+
+        /// <summary>Duration of pregnancy in months.</summary>
         private int pregnancyDuration;
+
+        /// <summary>Ruminant parameter values for the selected breed.</summary>
         private RuminantParameters parameters;
+
+        /// <summary>Parent breeding activity.</summary>
         private RuminantActivityBreed breedParent = null;
+
+        /// <summary>Parent controlled mating activity.</summary>
         private RuminantActivityControlledMating controlledMatingParent = null;
 
         /// <summary>
-        /// Months to rest after lactation
+        /// Gets or sets the months to rest after lactation.
         /// </summary>
         [Description("Months to rest after lactation")]
         public int RestMonths { get; set; }
 
         /// <summary>
-        /// Months to shorten lactation before next conception
+        /// Gets or sets the months to shorten lactation before next conception.
         /// </summary>
         [Description("Months to shorten lactation")]
         public int ShortenLactationMonths { get; set; }
 
         /// <summary>
-        /// Notify CLEM that timer was ok
+        /// Notify CLEM that timer was ok.
         /// </summary>
         public event EventHandler ActivityPerformed;
 
         /// <summary>
-        /// The list of individuals to breed this time step
+        /// Gets or sets the list of individuals to breed this time step.
         /// </summary>
         [JsonIgnore]
         public IEnumerable<RuminantFemale> IndividualsToBreed { get; set; } = null;
@@ -63,7 +79,7 @@ namespace Models.CLEM.Timers
         ///<inheritdoc/>
         public string StatusMessage { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -94,7 +110,7 @@ namespace Models.CLEM.Timers
             milkingsPerConceptionsCycle = Math.Ceiling((minConceiveInterval * 1.0) / monthsOfMilking);
         }
 
-        /// <summary>An event handler to determine the breeders to breed</summary>
+        /// <summary>An event handler responding to <c>CLEMDoCutAndCarry</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMDoCutAndCarry")]
@@ -201,3 +217,5 @@ namespace Models.CLEM.Timers
         #endregion
     }
 }
+
+

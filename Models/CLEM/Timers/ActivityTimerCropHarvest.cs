@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Activities;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -14,7 +14,7 @@ using System.Linq;
 namespace Models.CLEM.Timers
 {
     /// <summary>
-    /// Activity timer based on crop harvest
+    /// Represents activity timer based on crop harvest.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -28,18 +28,20 @@ namespace Models.CLEM.Timers
     [Version(1, 0, 1, "")]
     public class ActivityTimerCropHarvest : CLEMModel, IActivityTimer, IValidatableObject, IActivityPerformedNotifier
     {
+        /// <summary>Cached value used for manage product activity.</summary>
         private CropActivityManageProduct ManageProductActivity;
+        /// <summary>Cached collection of sequence timer list.</summary>
         private IEnumerable<ActivityTimerSequence> sequenceTimerList;
 
         /// <summary>
-        /// Months before harvest to start performing activities
+        /// Gets or sets the months before harvest to start performing activities.
         /// </summary>
         [Description("Offset from harvest to begin activity (-ve before, 0 harvest, +ve after)")]
         [Required]
         public int OffsetMonthHarvestStart { get; set; }
 
         /// <summary>
-        /// Months before harvest to stop performing activities
+        /// Gets or sets the months before harvest to stop performing activities.
         /// </summary>
         [Description("Offset from harvest to end activity (-ve before, 0 harvest, +ve after)")]
         [Required, GreaterThanEqual("OffsetMonthHarvestStart", ErrorMessage = "Offset from harvest to end activity must be greater than or equal to offset to start activity.")]
@@ -53,7 +55,7 @@ namespace Models.CLEM.Timers
         ///<inheritdoc/>
         public string StatusMessage { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -63,9 +65,9 @@ namespace Models.CLEM.Timers
         }
 
         /// <summary>
-        /// Method to determine whether the activity is due based on harvest details from parent.
+        /// Gets a value indicating whether determines whether the activity is due based on harvest details from the parent.
         /// </summary>
-        /// <returns>Whether the activity is due in the current month</returns>
+        /// <returns>True if the activity is due in the current month, otherwise false.</returns>
         public bool ActivityDue
         {
             get

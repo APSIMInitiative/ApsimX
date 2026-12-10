@@ -1,32 +1,31 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Stores the details of a dietary component in the time step
+    /// Represents a dietary component for people.
     /// </summary>
     public class LabourDietComponent
     {
         /// <summary>
-        /// Link to the food store consumed
+        /// Gets or sets the link to the food store consumed.
         /// </summary>
         public HumanFoodStoreType FoodStore { get; set; }
 
         /// <summary>
-        /// Amount consumed
+        /// Gets or sets the amount consumed.
         /// </summary>
         public double AmountConsumed { get; set; }
 
-        /// <summary>
-        /// Initial metric values from other food sources
-        /// </summary>
+        /// <summary>Provides other metric values.</summary>
         private readonly Dictionary<string, double> otherMetricAmounts = [];
 
         /// <summary>
-        /// A method to add addition metric amount at the start of the month to represent value non food store consumption
+        /// Provides add addition amount at the start of the time step to represent an amount obtained for sources other
+        /// than the food store on farm.
         /// </summary>
-        /// <param name="metric">Name of the metric</param>
-        /// <param name="amount">Amount for time step for AE</param>
+        /// <param name="metric">Name of the metric.</param>
+        /// <param name="amount">Amount provided.</param>
         public void AddOtherSource(string metric, double amount)
         {
             if (otherMetricAmounts.TryGetValue(metric, out double val))
@@ -40,10 +39,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Return the total of the specified metric in the diet
+        /// Provides the total of the specified metric in the diet.
         /// </summary>
-        /// <param name="metric"></param>
-        /// <returns></returns>
+        /// <param name="metric">The metric.</param>
+        /// <returns>The amount in the diet.</returns>
         public double GetTotal(string metric)
         {
             double result = 0;
