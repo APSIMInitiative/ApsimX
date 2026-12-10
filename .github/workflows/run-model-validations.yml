@@ -2,23 +2,43 @@ name: Model validations
 permissions:
   contents: read # access to check out code and install dependencies
 
-env:
-  ALL_APSIM_FILES: ""
-  PAYLOAD_FOLDER_PATH: "/home/runner/work/ApsimX/ApsimX/Payload/"
-
 # Determines when this workflow is triggered. 
 on:
   pull_request_target:
     branches: [ master ]
 
 jobs:
-  run-model-validations:
-    name: Validation Jobs Submitted
+  verify-author:
+    name: Vertify Authors
     if: github.repository_owner == 'APSIMInitiative'
     runs-on: ubuntu-latest
-    env:
-      ALL_APSIM_FILES: ""
     steps:
+      - name: Hit API endpoint with author name
+        env:
+          AVA_LOGIN_TOKEN: ${{ secrets.AVA_LOGIN_TOKEN }}
+          AVA_VERIFY_URL: ${{ secrets.AVA_VERIFY_URL }}
+          AUTHOR_NAME: ${{ github.event.pull_request.user.login }}
+          ACTOR_NAME: ${{ github.actor }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          response=$(curl -f -sS -X POST "$AVA_URL" \
+            -H "Authorization: Bearer $API_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"author\": \"$AUTHOR_NAME\", \"actor\": \"$ACTOR_NAME\", \"pullrequest\": \"$PR_NUMBER\"}")
+
+  run-model-validations:
+    name: Run Validation Jobs
+    if: github.repository_owner == 'APSIMInitiative'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR merge ref (PR head merged with master)
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository }}
+          ref: refs/pull/${{ github.event.pull_request.number }}/merge
+          fetch-depth: 1
+          allow-unsafe-pr-checkout: true
+
       - name: Checkout PR merge ref (PR head merged with master)
         uses: actions/checkout@v7
         with:
@@ -41,7 +61,8 @@ jobs:
 
       - name: Run Validation
         env:
+          AVA_TOKEN: ${{ secrets.AVA_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_COMMIT: ${{ github.event.pull_request.head.sha }}
-          PR_AUTHOR: ${{ github.actor }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: ../app/APSIM.Validation --pullRequest $PR_NUMBER --commit $PR_COMMIT --author $PR_AUTHOR
