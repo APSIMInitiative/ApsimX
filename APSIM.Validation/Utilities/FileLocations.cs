@@ -1,15 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using APSIM.Shared.Utilities;
 
-namespace APSIM.Workflow
+namespace APSIM.Validation.Utilities
 {
     /// <summary>
     /// A utility class for working with validation locations.
     /// </summary>
-    public static class ValidationLocationUtility
+    public static class FileLocations
     {
         private static readonly string RELATIVE_PATH_PREFIX = "./";
 

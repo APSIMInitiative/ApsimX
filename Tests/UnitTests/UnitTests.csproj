@@ -42,7 +42,7 @@
     <ProjectReference Include="..\..\APSIM.Interop\APSIM.Interop.csproj" />
     <ProjectReference Include="..\..\Gtk.Sheet\Gtk.Sheet.csproj" />
     <ProjectReference Include="..\..\APSIM.Documentation\APSIM.Documentation.csproj" />
-    <ProjectReference Include="..\..\APSIM.Workflow\APSIM.Workflow.csproj" />
+    <ProjectReference Include="..\..\APSIM.Validation\APSIM.Validation.csproj" />
 
     <!-- nuget -->
     <PackageReference Include="NUnit" Version="4.4.0" />
