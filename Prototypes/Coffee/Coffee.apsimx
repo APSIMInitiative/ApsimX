@@ -96,29 +96,47 @@
                   "ReadOnly": false
                 },
                 {
-                  "$type": "Models.Functions.SubDailyInterpolation, Models",
-                  "agregationMethod": 0,
+                  "$type": "Models.Functions.MultiplyFunction, Models",
                   "Name": "ThermalTimeNew",
                   "ResourceName": null,
                   "Children": [
                     {
-                      "$type": "Models.Functions.WangEngelTempFunction, Models",
-                      "MinTemp": 10.0,
-                      "OptTemp": 22.0,
-                      "MaxTemp": 32.0,
-                      "RefTemp": 0.0,
-                      "Beta": 1.0,
-                      "MaximumTemperatureWeighting": 0.5,
-                      "Units": null,
-                      "Name": "Response",
+                      "$type": "Models.Functions.SubDailyInterpolation, Models",
+                      "agregationMethod": 0,
+                      "Name": "DailyIntegral",
                       "ResourceName": null,
-                      "Children": [],
+                      "Children": [
+                        {
+                          "$type": "Models.Functions.WangEngelTempFunction, Models",
+                          "MinTemp": 10.0,
+                          "OptTemp": 22.0,
+                          "MaxTemp": 32.0,
+                          "RefTemp": 22.0,
+                          "Beta": 1.0,
+                          "MaximumTemperatureWeighting": 0.5,
+                          "Units": null,
+                          "Name": "Response",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.HourlySinPpAdjusted, Models",
+                          "Name": "InterpolationMethod",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
                       "Enabled": true,
                       "ReadOnly": false
                     },
                     {
-                      "$type": "Models.Functions.HourlySinPpAdjusted, Models",
-                      "Name": "InterpolationMethod",
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Phenology].ThermalTimeNew.DailyIntegral.Response.OptTemp",
+                      "Name": "OptimalTemp",
                       "ResourceName": null,
                       "Children": [],
                       "Enabled": true,
@@ -130,15 +148,15 @@
                 },
                 {
                   "$type": "Models.PMF.Phen.GenericPhase, Models",
-                  "Start": "ModelInitialisation",
-                  "End": "Transplant",
-                  "IsEmerged": false,
-                  "Name": "ZeroPhase",
+                  "Start": "Transplant",
+                  "End": "FloralInitiation",
+                  "IsEmerged": true,
+                  "Name": "Establishment",
                   "ResourceName": null,
                   "Children": [
                     {
                       "$type": "Models.Memo, Models",
-                      "Text": "It is necessary to have a phase before Dormancy otherwise the rewind doesn't work",
+                      "Text": "phase after dormancy so we can accumulate things after that",
                       "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
@@ -147,7 +165,7 @@
                     },
                     {
                       "$type": "Models.Functions.VariableReference, Models",
-                      "VariableName": "[Phenology].ThermalTime",
+                      "VariableName": "[Phenology].ThermalTimeNew",
                       "Name": "Progression",
                       "ResourceName": null,
                       "Children": [],
@@ -156,7 +174,7 @@
                     },
                     {
                       "$type": "Models.Functions.Constant, Models",
-                      "FixedValue": 0.0,
+                      "FixedValue": 315.0,
                       "Units": "oCd",
                       "Name": "Target",
                       "ResourceName": null,
@@ -169,14 +187,42 @@
                   "ReadOnly": false
                 },
                 {
-                  "$type": "Models.PMF.Phen.DatePhase, Models",
-                  "Start": "Transplant",
+                  "$type": "Models.PMF.Phen.GenericPhase, Models",
+                  "Start": "FloralInitiation",
                   "End": "BudDormancy",
                   "IsEmerged": true,
-                  "DateToProgress": "15-Sep",
                   "Name": "Juvenile",
                   "ResourceName": null,
-                  "Children": [],
+                  "Children": [
+                    {
+                      "$type": "Models.Memo, Models",
+                      "Text": "phase after dormancy so we can accumulate things after that",
+                      "Name": "Memo",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Phenology].ThermalTimeNew",
+                      "Name": "Progression",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 315.0,
+                      "Units": "oCd",
+                      "Name": "Target",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
                   "Enabled": true,
                   "ReadOnly": false
                 },
@@ -650,22 +696,11 @@
                       "ResourceName": null,
                       "Children": [
                         {
-                          "$type": "Models.Functions.PhaseLookupValue, Models",
-                          "Start": "BudDormancy",
-                          "End": "StartFilling",
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Coffee].Root.TotalCarbonDemand",
                           "Name": "Structural",
                           "ResourceName": null,
-                          "Children": [
-                            {
-                              "$type": "Models.Functions.VariableReference, Models",
-                              "VariableName": "[Coffee].Root.TotalCarbonDemand",
-                              "Name": "Structural",
-                              "ResourceName": null,
-                              "Children": [],
-                              "Enabled": true,
-                              "ReadOnly": false
-                            }
-                          ],
+                          "Children": [],
                           "Enabled": true,
                           "ReadOnly": false
                         },
@@ -1770,22 +1805,11 @@
                       "ResourceName": null,
                       "Children": [
                         {
-                          "$type": "Models.Functions.PhaseLookupValue, Models",
-                          "Start": "BudDormancy",
-                          "End": "PhysiologicalMaturity",
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Coffee].Leaf.TotalCarbonDemand",
                           "Name": "Structural",
                           "ResourceName": null,
-                          "Children": [
-                            {
-                              "$type": "Models.Functions.VariableReference, Models",
-                              "VariableName": "[Coffee].Leaf.TotalCarbonDemand",
-                              "Name": "Structural",
-                              "ResourceName": null,
-                              "Children": [],
-                              "Enabled": true,
-                              "ReadOnly": false
-                            }
-                          ],
+                          "Children": [],
                           "Enabled": true,
                           "ReadOnly": false
                         },
@@ -3168,7 +3192,7 @@
                     },
                     {
                       "$type": "Models.Functions.Constant, Models",
-                      "FixedValue": 30.0,
+                      "FixedValue": 315.0,
                       "Units": "/leaf",
                       "Name": "Phyllochron",
                       "ResourceName": null,
@@ -3407,21 +3431,10 @@
                       "ResourceName": null,
                       "Children": [
                         {
-                          "$type": "Models.Functions.PhaseLookupValue, Models",
-                          "Start": "BudDormancy",
-                          "End": "PhysiologicalMaturity",
+                          "$type": "Models.PMF.DeficitDemandFunction, Models",
                           "Name": "Structural",
                           "ResourceName": null,
-                          "Children": [
-                            {
-                              "$type": "Models.PMF.DeficitDemandFunction, Models",
-                              "Name": "Structural",
-                              "ResourceName": null,
-                              "Children": [],
-                              "Enabled": true,
-                              "ReadOnly": false
-                            }
-                          ],
+                          "Children": [],
                           "Enabled": true,
                           "ReadOnly": false
                         },
@@ -6454,7 +6467,8 @@
                 "[Row].Coffee.Leaf.NodeAppearanceRate",
                 "[Row].Coffee.Leaf.DeltaPotentialLAI",
                 "[Row].Coffee.OrphotropicNodes",
-                "[Row].Coffee.FolioseBranchesPerTree"
+                "[Row].Coffee.FolioseBranchesPerTree",
+                "[Row].Coffee.Phenology.ThermalTimeNew"
               ],
               "EventNames": [
                 "[Clock].DoReport"
@@ -10304,6 +10318,17 @@
                   "Minimum": "NaN",
                   "Maximum": "NaN",
                   "Interval": null
+                },
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": "Row.Coffee.Phenology.ThermalTimeNew",
+                  "Position": 2,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "LabelOnOneLine": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
                 }
               ],
               "LegendPosition": 0,
@@ -10351,6 +10376,35 @@
                       "ReadOnly": false
                     }
                   ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 2,
+                  "ColourArgb": -1663232,
+                  "FactorToVaryColours": null,
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": "Zone",
+                  "Marker": 11,
+                  "MarkerSize": 0,
+                  "Line": 0,
+                  "LineThickness": 0,
+                  "TableName": "RowZoneReport",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Row.Coffee.Phenology.ThermalTimeNew",
+                  "X2FieldName": null,
+                  "Y2FieldName": null,
+                  "ShowInLegend": true,
+                  "IncludeSeriesNameInLegend": true,
+                  "Cumulative": false,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "ThermalTime",
+                  "ResourceName": null,
+                  "Children": [],
                   "Enabled": true,
                   "ReadOnly": false
                 }
