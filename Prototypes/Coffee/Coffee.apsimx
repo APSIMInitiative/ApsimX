@@ -239,59 +239,11 @@
                   "ReadOnly": false
                 },
                 {
-                  "$type": "Models.PMF.Phen.DatePhase, Models",
+                  "$type": "Models.PMF.Phen.GenericPhase, Models",
                   "Start": "StartFlowering",
                   "End": "StartFilling",
                   "IsEmerged": true,
-                  "DateToProgress": "1-mar",
                   "Name": "Flowering",
-                  "ResourceName": null,
-                  "Children": [],
-                  "Enabled": true,
-                  "ReadOnly": false
-                },
-                {
-                  "$type": "Models.PMF.Phen.DatePhase, Models",
-                  "Start": "StartFilling",
-                  "End": "PhysiologicalMaturity",
-                  "IsEmerged": true,
-                  "DateToProgress": "1-jun",
-                  "Name": "Filling",
-                  "ResourceName": null,
-                  "Children": [],
-                  "Enabled": true,
-                  "ReadOnly": false
-                },
-                {
-                  "$type": "Models.PMF.Phen.DatePhase, Models",
-                  "Start": "PhysiologicalMaturity",
-                  "End": "HarvestMaturity",
-                  "IsEmerged": true,
-                  "DateToProgress": "1-jul",
-                  "Name": "Ripening",
-                  "ResourceName": null,
-                  "Children": [],
-                  "Enabled": true,
-                  "ReadOnly": false
-                },
-                {
-                  "$type": "Models.PMF.Phen.GotoPhase, Models",
-                  "Start": "PhysiologicalMaturity",
-                  "IsEmerged": false,
-                  "PhaseNameToGoto": "Resting",
-                  "RemovalType": 5,
-                  "Name": "GotoPhase",
-                  "ResourceName": null,
-                  "Children": [],
-                  "Enabled": true,
-                  "ReadOnly": false
-                },
-                {
-                  "$type": "Models.PMF.Phen.GenericPhase, Models",
-                  "Start": "AlreadyGoneTransplant",
-                  "End": "Eternity",
-                  "IsEmerged": true,
-                  "Name": "PlaceHolderPhase",
                   "ResourceName": null,
                   "Children": [
                     {
@@ -305,7 +257,7 @@
                     },
                     {
                       "$type": "Models.Functions.VariableReference, Models",
-                      "VariableName": "[Phenology].ThermalTime",
+                      "VariableName": "[Phenology].ThermalTimeNew",
                       "Name": "Progression",
                       "ResourceName": null,
                       "Children": [],
@@ -323,6 +275,70 @@
                       "ReadOnly": false
                     }
                   ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.PMF.Phen.GenericPhase, Models",
+                  "Start": "StartFilling",
+                  "End": "PhysiologicalMaturity",
+                  "IsEmerged": true,
+                  "Name": "Filling",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Memo, Models",
+                      "Text": "phase after dormancy so we can accumulate things after that",
+                      "Name": "Memo",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Phenology].ThermalTimeNew",
+                      "Name": "Progression",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Functions.Constant, Models",
+                      "FixedValue": 1000.0,
+                      "Units": "oCd",
+                      "Name": "Target",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.PMF.Phen.DatePhase, Models",
+                  "Start": "PhysiologicalMaturity",
+                  "End": "HarvestMaturity",
+                  "IsEmerged": true,
+                  "DateToProgress": "1-jul",
+                  "Name": "Ripening",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.PMF.Phen.GotoPhase, Models",
+                  "Start": "HarvestMaturity",
+                  "IsEmerged": false,
+                  "PhaseNameToGoto": "Resting",
+                  "RemovalType": 5,
+                  "Name": "GotoPhase",
+                  "ResourceName": null,
+                  "Children": [],
                   "Enabled": true,
                   "ReadOnly": false
                 },
@@ -418,6 +434,17 @@
                       "ReadOnly": false
                     }
                   ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.AggregateOverMultiplePhases, Models",
+                  "StartStageName": "StartFlowering",
+                  "EndStageName": "PhysiologicalMaturity",
+                  "Method": 3,
+                  "Name": "RelativeBerryGrowthDuration",
+                  "ResourceName": null,
+                  "Children": [],
                   "Enabled": true,
                   "ReadOnly": false
                 }
@@ -4722,13 +4749,13 @@
                                   "$type": "Models.Functions.XYPairs, Models",
                                   "X": [
                                     0.0,
-                                    100.0,
-                                    200.0,
-                                    300.0
+                                    0.25,
+                                    0.75,
+                                    1.0
                                   ],
                                   "Y": [
                                     0.0,
-                                    0.01,
+                                    0.05,
                                     0.9,
                                     1.0
                                   ],
@@ -4750,7 +4777,7 @@
                                 },
                                 {
                                   "$type": "Models.Functions.VariableReference, Models",
-                                  "VariableName": "[Coffee].Phenology.DaysSinceFlowering",
+                                  "VariableName": "[Coffee].Phenology.RelativeBerryGrowthDuration",
                                   "Name": "XValue",
                                   "ResourceName": null,
                                   "Children": [],
@@ -4912,10 +4939,9 @@
                   "ResourceName": null,
                   "Children": [
                     {
-                      "$type": "Models.Functions.Constant, Models",
-                      "FixedValue": 0.0,
-                      "Units": "fruit/m row length",
-                      "Name": "RetainedPostThinning",
+                      "$type": "Models.Functions.VariableReference, Models",
+                      "VariableName": "[Coffee].Fruit.FruitsPerBranch",
+                      "Name": "FruitsPerBranch",
                       "ResourceName": null,
                       "Children": [],
                       "Enabled": true,
@@ -4923,8 +4949,8 @@
                     },
                     {
                       "$type": "Models.Functions.VariableReference, Models",
-                      "VariableName": "[Coffee].RelativeAnnualDimension",
-                      "Name": "RelativeAnnualDimension",
+                      "VariableName": "[Coffee].PlagiotrophicBranchesPerTree",
+                      "Name": "PlagiotrophicBranches",
                       "ResourceName": null,
                       "Children": [],
                       "Enabled": true,
@@ -5000,23 +5026,23 @@
                 },
                 {
                   "$type": "Models.Functions.Constant, Models",
-                  "FixedValue": 250.0,
-                  "Units": "g",
-                  "Name": "PotentialFWPerFruit",
+                  "FixedValue": 0.51,
+                  "Units": "g/cherry",
+                  "Name": "PotentialDWPerFruit",
                   "ResourceName": null,
                   "Children": [],
                   "Enabled": true,
                   "ReadOnly": false
                 },
                 {
-                  "$type": "Models.Functions.MultiplyFunction, Models",
-                  "Name": "PotentialDWPerFruit",
+                  "$type": "Models.Functions.DivideFunction, Models",
+                  "Name": "PotentialFWPerFruit",
                   "ResourceName": null,
                   "Children": [
                     {
                       "$type": "Models.Functions.VariableReference, Models",
-                      "VariableName": "[Fruit].PotentialFWPerFruit",
-                      "Name": "PotentialFWPerFruit",
+                      "VariableName": "[Fruit].PotentialDWPerFruit",
+                      "Name": "DryWtPerFruit",
                       "ResourceName": null,
                       "Children": [],
                       "Enabled": true,
@@ -5089,6 +5115,16 @@
                       "ReadOnly": false
                     }
                   ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 60.0,
+                  "Units": null,
+                  "Name": "FruitsPerBranch",
+                  "ResourceName": null,
+                  "Children": [],
                   "Enabled": true,
                   "ReadOnly": false
                 }
@@ -10318,17 +10354,6 @@
                   "Minimum": "NaN",
                   "Maximum": "NaN",
                   "Interval": null
-                },
-                {
-                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
-                  "Title": "Row.Coffee.Phenology.ThermalTimeNew",
-                  "Position": 2,
-                  "Inverted": false,
-                  "CrossesAtZero": false,
-                  "LabelOnOneLine": false,
-                  "Minimum": null,
-                  "Maximum": null,
-                  "Interval": null
                 }
               ],
               "LegendPosition": 0,
@@ -10376,35 +10401,6 @@
                       "ReadOnly": false
                     }
                   ],
-                  "Enabled": true,
-                  "ReadOnly": false
-                },
-                {
-                  "$type": "Models.Series, Models",
-                  "Type": 1,
-                  "XAxis": 3,
-                  "YAxis": 2,
-                  "ColourArgb": -1663232,
-                  "FactorToVaryColours": null,
-                  "FactorToVaryMarkers": null,
-                  "FactorToVaryLines": "Zone",
-                  "Marker": 11,
-                  "MarkerSize": 0,
-                  "Line": 0,
-                  "LineThickness": 0,
-                  "TableName": "RowZoneReport",
-                  "XFieldName": "Clock.Today",
-                  "YFieldName": "Row.Coffee.Phenology.ThermalTimeNew",
-                  "X2FieldName": null,
-                  "Y2FieldName": null,
-                  "ShowInLegend": true,
-                  "IncludeSeriesNameInLegend": true,
-                  "Cumulative": false,
-                  "CumulativeX": false,
-                  "Filter": null,
-                  "Name": "ThermalTime",
-                  "ResourceName": null,
-                  "Children": [],
                   "Enabled": true,
                   "ReadOnly": false
                 }
