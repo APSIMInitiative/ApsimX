@@ -214,7 +214,7 @@
                     },
                     {
                       "$type": "Models.Functions.Constant, Models",
-                      "FixedValue": 315.0,
+                      "FixedValue": 2500.0,
                       "Units": "oCd",
                       "Name": "Target",
                       "ResourceName": null,
@@ -5889,7 +5889,7 @@
       "Children": [
         {
           "$type": "Models.Clock, Models",
-          "Start": "1996-06-21T00:00:00",
+          "Start": "1996-12-01T00:00:00",
           "End": "2000-07-01T00:00:00",
           "Name": "Clock",
           "ResourceName": null,
