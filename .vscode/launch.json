@@ -31,7 +31,6 @@
                 "eb8e30"
             ]
         },
-
         {
             "name": "Apsim NG: Debug",
             "type": "coreclr",
@@ -51,7 +50,7 @@
             },
             "presentation": {
                 "hidden": false,
-                "group": "APSIM UI",
+                "group": "1 - APSIM NG",
                 "order": 1,
                 "focus": true
             }
@@ -69,7 +68,7 @@
             },
             "presentation": {
                 "hidden": false,
-                "group": "APSIM UI",
+                "group": "1 - APSIM NG",
                 "order": 2
             }
         },
@@ -325,6 +324,38 @@
                 "group": "Documentation",
                 "order": 5
             }
-        }
+        },
+        {
+            "name": "APSIM.Validation: Debug",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "Build Debug",
+            "program": "${workspaceFolder}/bin/Debug/net10.0/APSIM.Validation.dll",
+            "args":[
+                "--pullRequest",
+                "12345",
+                "-commit",
+                "abcd1234",
+                "--author",
+                "ric394"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "requireExactSource": false,
+            "logging": {
+                "moduleLoad": false,
+                "threadExit": false
+            },
+            "symbolOptions": {
+                "searchMicrosoftSymbolServer": false
+            },
+            "presentation": {
+                "hidden": false,
+                "group": "APSIM.Validation",
+                "order": 1,
+                "focus": true
+            }
+        },
     ]
 }
