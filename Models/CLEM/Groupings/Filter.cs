@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.Core;
 using Newtonsoft.Json;
 using System;
@@ -8,9 +8,9 @@ using Display = Models.Core.DisplayAttribute;
 
 namespace Models.CLEM.Groupings
 {
-    ///<summary>
-    /// abstract base filter not used on its own
-    ///</summary> 
+    /// <summary>
+    /// Provides the general functionality for all filters.
+    /// </summary> 
     [Serializable]
     public abstract class Filter : CLEMModel
     {
@@ -23,17 +23,17 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// The filter rule
+        /// The filter rule.
         /// </summary>
         public Func<IFilterable, bool> Rule { get; protected set; }
 
         /// <summary>
-        /// Clear any rules created
+        /// Clears any rules created.
         /// </summary>
         public void ClearRule() { Rule = null; }
 
         /// <summary>
-        /// Filter operator
+        /// Gets or sets a value specifying the filter operator.
         /// </summary>
         [Description("Operator")]
         [Required]
@@ -42,9 +42,9 @@ namespace Models.CLEM.Groupings
         public ExpressionType Operator { get; set; }
         
         /// <summary>
-        /// Method to return available operators
+        /// Provides available operators.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The available filter operators.</returns>
         protected static object[] GetOperators() =>
         [
             ExpressionType.Equal,
@@ -58,9 +58,9 @@ namespace Models.CLEM.Groupings
         ];
 
         /// <summary>
-        /// Convert the operator to a symbol
+        /// Converts the operator to a symbol.
         /// </summary>
-        /// <returns>Operator as symbol</returns>
+        /// <returns>The operator represented as a symbol.</returns>
         public string OperatorToSymbol()
         {
             return Operator switch
@@ -78,9 +78,9 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// Is operator a true false test
+        /// Determines whether the operator is a true or false test.
         /// </summary>
-        /// <returns>Operator as symbol</returns>
+        /// <returns>True if the operator is a true or false test, otherwise false.</returns>
         public bool IsOperatorTrueFalseTest()
         {
             return Operator switch
@@ -92,14 +92,14 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// Value to check for filter
+        /// Gets or sets the value to check for the filter.
         /// </summary>
         [Description("Value to compare")]
         [Display(Order = 3)]
         public object Value { get; set; }
 
         /// <summary>
-        /// Modified value to use 
+        /// Gets the modified value to use.
         /// </summary>
         public virtual object ModifiedValueToUse
         {
@@ -107,17 +107,17 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// Takes the conditions set by the user and converts them to a logical test as a lambda expression
+        /// Takes the conditions set by the user and converts them to a logical test as a lambda expression.
         /// </summary>
         public abstract Func<T, bool> Compile<T>() where T:IFilterable;
 
         /// <summary>
-        /// A method to initialise this filter
+        /// Initialises this filter.
         /// </summary>
         public abstract void Initialise();
 
         /// <summary>
-        /// A method to build rules for this filter
+        /// Builds rules for this filter.
         /// </summary>
         public abstract void BuildRule();
     }

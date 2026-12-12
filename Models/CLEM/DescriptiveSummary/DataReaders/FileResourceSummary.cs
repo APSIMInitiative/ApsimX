@@ -7,12 +7,12 @@ using System.IO;
 namespace Models.CLEM.DescriptiveSummary.DataReaders;
 
 /// <summary>
-/// Descriptive summary provider for FileResource data reader
+/// Represents descriptive summary provider for FileResource data reader.
 /// </summary>
 public class FileResourceSummary : DescriptiveSummaryProviderBase<FileResource>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="FileResourceSummary"/> class.
     /// </summary>
     public FileResourceSummary()
     {

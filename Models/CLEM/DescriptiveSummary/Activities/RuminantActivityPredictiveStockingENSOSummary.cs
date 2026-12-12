@@ -4,7 +4,7 @@ using System.IO;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Ruminant Activity PredictiveStockingENSO
+/// Represents descriptive summary provider for Ruminant Activity PredictiveStockingENSO.
 /// </summary>
 public class RuminantActivityPredictiveStockingENSOSummary : RuminantActivitySummaryBase<RuminantActivityPredictiveStockingENSO>
 {
@@ -16,7 +16,7 @@ public class RuminantActivityPredictiveStockingENSOSummary : RuminantActivitySum
 
         generator.AddBlockWithText($"Monthly SOI data: {DescriptiveSummaryGenerator.DisplaySummaryValueSnippet(model.MonthlySOIFile, "File not set", HTMLSummaryStyle.FileReader)}");
 
-        generator.AddBlockWithText($"ENSO assessment over {DescriptiveSummaryGenerator.DisplaySummaryValueSnippet(model.AssessMonths, warnZero: true)} months; El Niño cutoff: {DescriptiveSummaryGenerator.DisplaySummaryValueSnippet(model.SOIForElNino, warnZero: true)}, La Niña cutoff: {DescriptiveSummaryGenerator.DisplaySummaryValueSnippet(model.SOIForLaNina, warnZero: true)}.");
+        generator.AddBlockWithText($"ENSO assessment over {DescriptiveSummaryGenerator.DisplaySummaryValueSnippet(model.AssessMonths, warnZero: true)} months; El Niï¿½o cutoff: {DescriptiveSummaryGenerator.DisplaySummaryValueSnippet(model.SOIForElNino, warnZero: true)}, La Niï¿½a cutoff: {DescriptiveSummaryGenerator.DisplaySummaryValueSnippet(model.SOIForLaNina, warnZero: true)}.");
 
         generator.AddBlockWithText($"Minimum pasture (kg/ha) required before restocking: {DescriptiveSummaryGenerator.DisplaySummaryValueSnippet(model.MinimumFeedBeforeRestock, warnZero: true)}");
 

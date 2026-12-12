@@ -1,4 +1,4 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
@@ -10,8 +10,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Greenhouse gas emission</summary>
-    /// <summary>This component will create a greenhouse gas emission</summary>
+    /// <summary>Represents performs a greenhouse gas emission.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -25,26 +24,29 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class GreenhouseGasActivityEmission : CLEMModel, IActivityCompanionModel
     {
+        /// <summary>Represents the <c>resources</c> value.</summary>
         [Link]
         private readonly ResourcesHolder resources = null;
+        
+        /// <summary>Cached value used for emission store.</summary>
         private GreenhouseGasesType emissionStore;
 
         /// <summary>
-        /// An identifier for this emission based on parent requirements
+        /// Gets or sets an identifier for this emission based.
         /// </summary>
         [Description("Emission identifier")]
         [Core.Display(Type = DisplayType.DropDown, Values = "ParentSuppliedIdentifiers", VisibleCallback = "ParentSuppliedIdentifiersPresent")]
         public string Identifier { get; set; }
 
         /// <summary>
-        /// Greenhouse gas store for emissions
+        /// Gets or sets the <c>GreenhouseGaseType</c> in which to place emissions.
         /// </summary>
         [Description("Greenhouse gas store for emission")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Use store with same name as this component if present", typeof(GreenhouseGases) } })]
         public string GreenhouseGasStoreName { get; set; } = "Use store with same name as this component if present";
 
         /// <summary>
-        /// Payment style
+        /// Gets or sets the measure to use to calculate the emission.
         /// </summary>
         [Core.Display(Type = DisplayType.DropDown, Values = "ParentSuppliedMeasures", VisibleCallback = "ParentSuppliedMeasuresPresent")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Measure required")]
@@ -52,14 +54,14 @@ namespace Models.CLEM.Activities
         public string Measure { get; set; }
 
         /// <summary>
-        /// Amount
+        /// Gets or sets the rate of emission to apply based on the measure selected.
         /// </summary>
         [Description("Rate")]
         [Required, GreaterThanEqualValue(0)]
         public double Amount { get; set; }
 
         /// <summary>
-        /// Label to assign each transaction created by this activity in ledgers
+        /// Gets or sets the label to assign each transaction created by this activity in ledgers.
         /// </summary>
         [Description("Category for transactions")]
         [Category("Simulation", "Reporting")]
@@ -107,7 +109,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -127,3 +129,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

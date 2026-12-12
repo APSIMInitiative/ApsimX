@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Groupings;
+using Models.CLEM.Groupings;
 using Models.CLEM.Resources;
 using System;
 using System.Collections.Generic;
@@ -12,12 +12,12 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 namespace Models.CLEM.DescriptiveSummary.Groupings;
 
 /// <summary>
-/// Descriptive summary provider for the Ruminant Group filter
+/// Represents descriptive summary provider for the Ruminant Group filter.
 /// </summary>
 public class RuminantDeathGroupRateSummary : GroupSummaryBase<RuminantDeathGroupRate>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="RuminantDeathGroupRateSummary"/> class with the specified parameters.
     /// </summary>
     public RuminantDeathGroupRateSummary()
     {

@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
@@ -9,7 +9,7 @@ using System.IO;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// A component to specify previous concpetion for new females added to the herd
+    /// Represents a component to specify previous concpetion for new females added to the herd.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.GridView")]
@@ -22,22 +22,25 @@ namespace Models.CLEM.Resources
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class SetPreviousConception : CLEMModel, IValidatableObject
     {
+        /// <summary>The resources holder component.</summary>
         [Link]
         private readonly ResourcesHolder resources = null;
+        
+        /// <summary>The clock component.</summary>
         [Link]
         private readonly IClock clock = null;
 
         /// <summary>
-        /// Number of months pregnant
+        /// Gets or sets the number of days pregnant.
         /// </summary>
         [Description("Number of days pregnant")]
         [GreaterThanEqualValue(0)]
         public int NumberDaysPregnant { get; set; }
 
         /// <summary>
-        /// Set the conception details of the female provided
+        /// Sets the conception details of a female provided.
         /// </summary>
-        /// <param name="female">Female to set details</param>
+        /// <param name="female">Female to consider.</param>
         public void SetConceptionDetails(RuminantFemale female)
         {
             // if female can breed

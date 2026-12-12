@@ -5,12 +5,12 @@ using System.IO;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for SpecifyRuminant
+/// Represents descriptive summary provider for SpecifyRuminant.
 /// </summary>
 public class SpecifyPreviousConceptionSummary : DescriptiveSummaryProviderBase<SetPreviousConception>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="SpecifyPreviousConceptionSummary"/> class.
     /// </summary>
     public SpecifyPreviousConceptionSummary()
     {

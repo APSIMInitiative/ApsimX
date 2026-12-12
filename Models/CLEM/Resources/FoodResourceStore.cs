@@ -1,4 +1,4 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using Azure.Core;
 using BruTile.Wms;
 using Docker.DotNet.Models;
@@ -14,44 +14,45 @@ using System.Text.Json.Serialization;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// A store for a particular type of animal food used to track details as multiple instances are mixed in the diet.
+    /// Represents a store for a particular animal food type that tracks <see cref="FoodResourcePacket"/> details as multiple instances are mixed in the diet.
     /// </summary>
     [Serializable]
     public class FoodResourceStore
     {
         /// <summary>
-        /// Store for the number of days in time step
+        /// Gets the number of days in time step.
         /// </summary>
         [JsonIgnore]
         public int NumberOfDaysInTimestep { get; private set; } = 1;
+
         /// <summary>
-        /// Store quality and quantity details.
+        /// Gets the store quality and quantity details as a <c href="FoodResourcePacket">FoodResourcePacket</c>.
         /// </summary>
         [JsonIgnore]
         public FoodResourcePacket Details { get; private set; } = new();
 
         /// <summary>
-        /// The graze food store pools included in this group
+        /// Gets the pools available for grazing in this store.
         /// </summary>
         public List<IGrazeIntakePool> Pools { get; private set; }
 
         /// <summary>
-        /// The proportion of the total biomass from each pool
+        /// Gets or sets the proportion of the total biomass from each pool.
         /// </summary>
         public double[] PoolProportions { get; set; }
 
         /// <summary>
-        /// The proportion of the group that is considered green
+        /// Gets the proportion of the store that is considered green.
         /// </summary>
         public double ProportionGreen { get; private set; }
 
         /// <summary>
-        /// Name to identify the store if needed
+        /// Gets or sets a name to identify the store.
         /// </summary>
         public string Name { get; set; }
 
         /// <summary>
-        /// Total crude protein in the store.
+        /// Gets the total crude protein in the store.
         /// </summary>
         public double CrudeProtein 
         {
@@ -62,7 +63,7 @@ namespace Models.CLEM.Resources
         }
         
         /// <summary>
-        /// Total rumen degradable crude protein in the store.
+        /// Gets the total rumen degradable crude protein in the store.
         /// </summary>
         public double DegradableCrudeProtein
         {
@@ -73,37 +74,36 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Total rumen undegradable crude protein in the store.
+        /// Gets the total rumen undegradable crude protein in the store.
         /// </summary>
         public double UndegradableCrudeProtein { get { return CrudeProtein - DegradableCrudeProtein; } }
 
         /// <summary>
-        /// Link to the feed type to handle pending and returned feed from quality based reductions
+        /// Gets or sets the link to a <c href="ResourceRequest">ResourceRequest</c> to handle pending and returned feed from quality based reductions.
         /// </summary>
         public ResourceRequest AssociatedResourceRequest { get; set; }
 
         /// <summary>
-        /// Link to the food resource store pass to an AddFeed method for ruminants so returned pending amounts can
-        /// directed
+        /// Gets or sets the link to another food resource store passed to an AddFeed method for ruminants so returned pending amounts can directed.
         /// </summary>
         public FoodResourceStore DefiningStore { get; set; }
 
         /// <summary>
-        /// Constructor for a FoodResourceStore with local packet details.
+        /// Initialises a new instance of the <see cref="FoodResourceStore"/> class with the specified parameters.
         /// </summary>
-        /// <param name="foodResourcePacket">The food resource packet to initialise the resource with values</param>
+        /// <param name="foodResourcePacket">The food resource packet to initialise the resource with values.</param>
         public FoodResourceStore(FoodResourcePacket foodResourcePacket)
         {
             Details.SetPropertiesFromPacket(foodResourcePacket, foodResourcePacket.Amount);
         }
 
         /// <summary>
-        /// Constructor for a FoodResourceStore with local packet details and a specified amount.
+        /// Initialises a new instance of the <see cref="FoodResourceStore"/> class with the specified parameters.
         /// </summary>
-        /// <param name="foodResourcePacket">The food resource packet to initialise the resource with values</param>
-        /// <param name="amount">Amount to initialise store with</param>
-        /// <param name="request">Associated resource request for transactions</param>
-        /// <param name="daysInTimeStep">Number of days in time step</param>
+        /// <param name="foodResourcePacket">The food resource packet to initialise the resource with values.</param>
+        /// <param name="amount">Amount to initialise store with.</param>
+        /// <param name="request">Associated resource request for transactions.</param>
+        /// <param name="daysInTimeStep">Number of days in time step.</param>
         public FoodResourceStore(FoodResourcePacket foodResourcePacket, double amount, ResourceRequest request = null, int daysInTimeStep = 1)
         {
             // used by Ruminant Feed
@@ -114,13 +114,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Constructor for a FoodResourceStore to create a shallow copy from another FoodResourceStore and a specified
-        /// ensuring the Details with amount is only for the new FoodResourceStore.
+        /// Initialises a new instance of the <see cref="FoodResourceStore"/> class with the specified parameters.
         /// </summary>
         /// <param name="foodResourceStore">
-        /// The food resource store to initialise the resource with values and pasture pools
+        /// The food resource store to initialise the resource with values and pasture pools.
         /// </param>
-        /// <param name="amount">Amount to initialise store with</param>
+        /// <param name="amount">Amount to initialise store with.</param>
         public FoodResourceStore(FoodResourceStore foodResourceStore, double amount)
         {
             // used by RuminantIntake
@@ -135,15 +134,14 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Constructor to create a FoodResourceStore for pasture pool group given pasure pools, green age and the
-        /// number of time steps
+        /// Initialises a new instance of the <see cref="FoodResourceStore"/> class with the specified parameters.
         /// </summary>
-        /// <param name="pools">All Graze intake pools included</param>
-        /// <param name="greenAge">The age (months) below which considered green</param>
+        /// <param name="pools">All Graze intake pools included.</param>
+        /// <param name="greenAge">The age (months) below which considered green.</param>
         /// <param name="numberOfTimesteps">
-        /// The number of timesteps to convert from daily rates to toal for intake to total
+        /// The number of timesteps to convert from daily rates to toal for intake to total.
         /// </param>
-        /// <param name="name">Name to identify this store</param>
+        /// <param name="name">Name to identify this store.</param>
         public FoodResourceStore(List<IGrazeIntakePool> pools, int greenAge, int numberOfTimesteps, string name = "")
         {
             // Called by graze
@@ -167,7 +165,7 @@ namespace Models.CLEM.Resources
         /// Adds a FoodResourcePacket to this store and adjusts pool qualities.
         /// </summary>
         /// <param name="packet">Packet to add.</param>
-        /// <param name="specifyAmount">Specify the amount to add rather than obtain from the packet.Amount</param>
+        /// <param name="specifyAmount">Specify the amount to add rather than obtain from the packet.Amount.</param>
         public void Add(FoodResourcePacket packet, double? specifyAmount)
         {
             if (!specifyAmount.HasValue)
@@ -189,9 +187,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Simple add to store the total amount given the daily amount required.
+        /// Provides simple add to store the total amount given the daily amount required.
         /// </summary>
-        /// <param name="dailyAmount">The daily amount to record</param>
+        /// <param name="dailyAmount">The daily amount to add.</param>
         public void Add(double dailyAmount)
         {
             if (dailyAmount <= 0)
@@ -202,10 +200,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Reduce the store by specified amount as required by intake reduction due to quality and shortfall in Gut
-        /// biome RDP requirement
+        /// Reduces the store by a specified amount.
         /// </summary>
-        /// <param name="dailyAmount">The daily amount to remove</param>
+        /// <param name="dailyAmount">The daily amount to remove as pending.</param>
         public void ReturnPending(double dailyAmount)
         {
             if (dailyAmount <= 0)
@@ -225,10 +222,11 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Reduce from the pending by a proportion
+        /// Provides a reduction from the pending store by a proportion.
         /// </summary>
-        /// <param name="proportion">the proportion to reduce by</param>
-        /// <param name="reducePending">Whether to reduce the pending take from pools as well (default true)</param>
+        /// <param name="proportion">The proportion to reduce by.</param>
+        /// <param name="reducePending">Whether to reduce the pending take from pools as well (default true).</param>
+        /// <returns>The resulting value.</returns>
 
         public double ReduceByProportion(double proportion, bool reducePending = true)
         {
@@ -245,7 +243,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Digestibility Undegradable Protein.
+        /// Gets the digestibility Undegradable Protein.
         /// </summary>
         public double DUDP
         {
@@ -263,7 +261,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Metabolisable energy.
+        /// Gets the metabolisable energy.
         /// </summary>
         public double ME 
         { 
@@ -279,7 +277,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Fermentable metabolisable energy.
+        /// Gets the fermentable metabolisable energy.
         /// </summary>
         public double FME 
         { 
@@ -292,12 +290,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Proportion of this feed that is legume required for grazing APSIM forages
+        /// Gets or sets the proportion of this feed that is legume required for grazing APSIM forages.
         /// </summary>
         public double ProportionLegume { get; set; } = 0;
 
         /// <summary>
-        /// Reset running stores.
+        /// Provides reset running stores.
         /// </summary>
         public void Reset()
         {

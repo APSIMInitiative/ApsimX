@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Drawing.Diagrams;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 using DocumentFormat.OpenXml.Wordprocessing;
 using ExCSS;
 using Models.CLEM.Timers;
@@ -8,7 +8,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Timers;
 
 /// <summary>
-/// Descriptive summary for ActivityTimerCalendar component
+/// Represents descriptive summary for ActivityTimerCalendar component.
 /// </summary>
 public class ActivityTimerCalendarSummary : TimerSummaryBase<ActivityTimerCalendar>
 {

@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Drawing.Charts;
+using DocumentFormat.OpenXml.Drawing.Charts;
 using Models.CLEM.Activities;
 using Models.Core;
 using System;
@@ -9,7 +9,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Other Animals Activity Breed
+/// Represents descriptive summary provider for Other Animals Activity Breed.
 /// </summary>
 public class OtherAnimalsActivityBreedSummary : DescriptiveSummaryProviderBase<OtherAnimalsActivityBreed>
 {

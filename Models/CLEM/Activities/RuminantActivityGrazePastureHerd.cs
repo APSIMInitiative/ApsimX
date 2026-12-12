@@ -1,4 +1,4 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using Docker.DotNet.Models;
 using Models.CLEM.Extras;
 using Models.CLEM.Groupings;
@@ -15,10 +15,13 @@ using System.Linq;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Ruminant grazing activity</summary>
-    /// <summary>
-    /// This activity determines how a specified ruminant herd will graze a specified pasture
-    /// </summary>
+    /// <summary>Provides grazing of a specified ruminant herd on a specified pasture.</summary>
+    /// <remarks>
+    /// <para>This activity is the finest level of will manage grazing specification requiring both the paddock.
+    /// (<c>GrazeFoodStoreType</c>) and herd (<c>RuminantType</c>) to be specified.</para>
+    /// <para>An instance of this activity is required for each combination of paddock and herd or use a single
+    /// instance of <c>RuminantActivityGrazeAll</c> to automatically manage grazing across all paddocks.</para>
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -31,30 +34,55 @@ namespace Models.CLEM.Activities
     [ModelAssociations(associatedModels: [typeof(RuminantParametersGrazing)], associationStyles: [ModelAssociationStyle.DescendentOfRuminantType])]
     public class RuminantActivityGrazePastureHerd : CLEMRuminantActivityBase, IValidatableObject
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link]
         private readonly CLEMEvents events = null;
+        
+        /// <summary>Cached value used for pasture request.</summary>
         private ResourceRequest pastureRequest = null;
+        
+        /// <summary>Current shortfall reporting cutoff value.</summary>
         private double shortfallReportingCutoff = 0.01;
+        
+        /// <summary>Indicates whether is stand alone model.</summary>
         private bool isStandAloneModel = true;
+        
+        /// <summary>Represents the <c>shortHerdName</c> value.</summary>
         private readonly string shortHerdName = "";
+        
+        /// <summary>Cached collection of herd to feed.</summary>
         private List<Ruminant> herdToFeed = null;
+        
+        /// <summary>Cached value used for ind relative daily intake.</summary>
         private double[,] indRelativeDailyIntake;
+        
+        /// <summary>Cached value used for ind daily intake remaining.</summary>
         private double[] indDailyIntakeRemaining;
+        
+        /// <summary>Cached value used for ind daily green intake remaining.</summary>
         private double[] indDailyGreenIntakeRemaining;
+        
+        /// <summary>Current current herd demand value.</summary>
         private double currentHerdDemand = 0;
+        
+        /// <summary>Current current herd size value.</summary>
         private int currentHerdSize = 0;
+        
+        /// <summary>Cached value used for apsim link.</summary>
         private GrazeFoodStoreAPSIMLink apsimLink = null;
 
         /// <summary>
-        /// Number of hours grazed Based on 8 hour grazing days Could be modified to account for rain/heat walking to
-        /// water etc.
+        /// Gets or sets the number of hours grazed.
         /// </summary>
+        /// <remarks>
+        /// <para>Number of hours grazed based on 8 hour grazing days.</para>
+        /// </remarks>
         [Description("Number of hours grazed (based on 8 hr grazing day)")]
         [Required, Range(0, 8, ErrorMessage = "Value based on maximum 8 hour grazing day"), GreaterThanValue(0)]
         public double HoursGrazed { get; set; }
 
         /// <summary>
-        /// Paddock or pasture to graze
+        /// Gets or sets the name of the pasture (paddock) to graze.
         /// </summary>
         [Description("GrazeFoodStore/pasture to graze")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Graze Food Store/pasture required")]
@@ -62,13 +90,13 @@ namespace Models.CLEM.Activities
         public string GrazeFoodStoreTypeName { get; set; }
 
         /// <summary>
-        /// Paddock (GrazeFoodStoreType) model used
+        /// Gets or sets the paddock (<c>GrazeFoodStoreType</c>) grazed.
         /// </summary>
         [JsonIgnore]
         public IGrazeFoodStoreType GrazeFoodStoreModel { get; set; }
 
         /// <summary>
-        /// Ruminant Type to graze
+        /// Gets or sets the name of the herd (<c>RuminantType</c>) to graze.
         /// </summary>
         [Description("Ruminant type to graze")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Ruminant Type required")]
@@ -76,92 +104,93 @@ namespace Models.CLEM.Activities
         public string RuminantTypeName { get; set; }
 
         /// <summary>
-        /// RuminantType model used
+        /// Gets or sets the ruminant herd (<c>RuminantType</c>) model grazed.
         /// </summary>
         [JsonIgnore]
         public RuminantType RuminantTypeModel { get; set; }
 
         /// <summary>
-        /// The proportion of required graze that is available determined from parent activity arbitration
+        /// Gets or sets the proportion of required graze that is available determined from parent arbitration.
         /// </summary>
         [JsonIgnore]
         public double GrazingCompetitionLimiter { get; set; } = 1.0;
 
         /// <summary>
-        /// The biomass of pasture per hectare at start of allocation
+        /// Gets or sets the biomass of pasture per hectare at start of allocation.
         /// </summary>
         [JsonIgnore]
         public double BiomassPerHectare { get; set; }
 
         /// <summary>
-        /// Potential intake limiter based on the biomass of available pasture
+        /// Gets or sets the potential intake limiter based on the quality of pasture available.
         /// </summary>
         [JsonIgnore]
         public double PotentialIntakePastureQualityLimiter { get; set; } = 1.0;
 
         /// <summary>
-        /// Potential intake limiter based on the biomass of available pasture
+        /// Gets or sets the potential intake limiter based on the biomass of available pasture.
         /// </summary>
         [JsonIgnore]
         public double PotentialIntakePastureBiomassLimiter { get; set; } = 1.0;
 
         /// <summary>
-        /// Potential intake limiter based on the proportion of 8 hours grazing allowed
+        /// Gets or sets the potential intake limiter based on the proportion of 8 hours grazing allowed.
         /// </summary>
         [JsonIgnore]
         public double PotentialIntakeGrazingTimeLimiter { get; set; } = 1.0;
 
         /// <summary>
-        /// Potential intake limiter based on the proportion of 8 hours grazing allowed
+        /// Gets or sets the potential intake limiter based on competition with other herds.
         /// </summary>
         [JsonIgnore]
         public double PotentialIntakeShortfallLimiter { get; set; } = 1.0;
 
         /// <summary>
-        /// Potential intake limiter based on the proportion of 8 hours grazing allowed
+        /// Gets or sets the potential intake limiter based on the proportion of green pasture available.
         /// </summary>
         [JsonIgnore]
         public double PotentialIntakeProportionGreenLimit { get; set; } = 1.0;
 
         /// <summary>
-        /// Potential intake limiter based on the proportion of 8 hours grazing allowed
+        /// Gets a combined intake limiter based on each of the potential intake limiters.
         /// </summary>
         [JsonIgnore]
         public double CombinedLimiter { get { return PotentialIntakePastureBiomassLimiter * PotentialIntakeGrazingTimeLimiter * PotentialIntakeShortfallLimiter * PotentialIntakePastureQualityLimiter; } }
 
         /// <summary>
-        /// The daily biomass of pasture desired (Potential intake) by the herd (kg)
+        /// Gets or sets the daily biomass of pasture desired (Potential intake) by the herd (kg).
         /// </summary>
         [JsonIgnore]
         public double DailyPastureDesired { get; set; }
 
         /// <summary>
-        /// The daily biomass of pasture required (Accounting for pasture biomass limiter) by the herd (kg)
+        /// Gets or sets the daily biomass of pasture required (Accounting for pasture biomass limiter) by the herd (kg).
         /// </summary>
         [JsonIgnore]
         public double DailyPastureRequired { get; set; }
 
         /// <summary>
-        /// The daily biomass of pasture required by the herd (kg) including shortfall and proportion green limiter
+        /// Gets or sets the daily biomass of pasture required by the herd (kg) including shortfall and proportion green limiter.
         /// </summary>
         [JsonIgnore]
         public double DailyPastureTaken { get; set; }
 
         /// <summary>
-        /// Pools available grouped into classes form which individals feed in order
+        /// Gets or sets a list of pasture pools (<c>FoodResourceStore</c>) available grouped into classes from which individuals feed in order of quality.
         /// </summary>
         [JsonIgnore]
         public List<FoodResourceStore> DigestiblePasturePoolGroups { get; set; }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityGrazePastureHerd"/> class.
         /// </summary>
         public RuminantActivityGrazePastureHerd()
         {
         }
 
         /// <summary>
-        /// Constructor using details from a GrazePasture activity
+        /// Initialises a new instance of the <see cref="RuminantActivityGrazePastureHerd"/> class using details
+        /// provided by a parent <c>RuminantActivityGrazePasture</c> class.
         /// </summary>
         public RuminantActivityGrazePastureHerd(RuminantActivityGrazePasture grazePasture, RuminantType herdType, string transactionCategory, Guid parentBasedUid)
         {
@@ -180,7 +209,7 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Dynamically create the filters needed to select ruminants for this pasture-herd combination created
+        /// Provides provide the filters needed to select ruminants for this pasture-herd combination created.
         /// </summary>
         public void AddHerdLocationFilter()
         {
@@ -221,7 +250,7 @@ namespace Models.CLEM.Activities
             events.PublishToModelAndChildren("Commencing", [herdGroup, new EventArgs()]);
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -243,7 +272,7 @@ namespace Models.CLEM.Activities
             isStandAloneModel = Structure.FindParent<RuminantActivityGrazePasture>() is null;
         }
 
-        /// <summary>An event handler to allow us to clear requests at start of month.</summary>
+        /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMStartOfTimeStep")]
@@ -279,16 +308,18 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Method to allow another activity to request the activity determines its resources
+        /// Provides provide the current resources requested.
         /// </summary>
+        /// <returns>The resulting value.</returns>
         public List<ResourceRequest> RequestDetermineResources()
         {
             return RequestResourcesForTimestep();
         }
 
         /// <summary>
-        /// Calculate total herd daily pasture required and initialise intake tracking arrays.
+        /// Determines total herd daily pasture required and initialise intake tracking arrays.
         /// </summary>
+        /// <returns>The resulting value.</returns>
         public double CalculateDailyFeedRequirement()
         {
             herdToFeed = [.. GetIndividuals<Ruminant>(GetRuminantHerdSelectionStyle.AllOnFarm)];
@@ -336,12 +367,13 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Calculate relative intake as proportion of the individuals demand and current herd demand including green
+        /// Determines relative intake as proportion of the individuals demand and current herd demand including green
         /// pasture limitations.
         /// </summary>
-        /// <param name="group">Pasture pool group to consume</param>
-        /// <param name="groupIndex">0 based index of the PoolGroup in list</param>
-        /// <param name="imposeGreenLimit">Switch to determine if green limits are imposed</param>
+        /// <param name="group">Pasture pool group to consume.</param>
+        /// <param name="groupIndex">0 Based index of the PoolGroup in list.</param>
+        /// <param name="imposeGreenLimit">Switch to determine if green limits are imposed.</param>
+        /// <returns>The resulting value.</returns>
         public double PrepareTakeFromGrazingPoolGroup(FoodResourceStore group, int groupIndex, bool imposeGreenLimit = true)
         {
             double sumRelIntake = 0;
@@ -359,14 +391,15 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Method to take the relative intake and consider any pastureshortfall and competition modifiers
+        /// Determines the method to take the relative intake and considers any pasture shortfall and competition
+        /// modifiers.
         /// </summary>
-        /// <param name="group">Pasture pool group to consume</param>
-        /// <param name="groupIndex">0 based index of pasture pool in list</param>
-        /// <param name="shortfallMultiplier">Intake multiplier based resulting from any pasture shortfall</param>
+        /// <param name="group">Pasture pool group to consume.</param>
+        /// <param name="groupIndex">0 Based index of pasture pool in list.</param>
+        /// <param name="shortfallMultiplier">Intake multiplier based resulting from any pasture shortfall.</param>
         /// <param name="imposeGreenLimit">
-        /// Switch to determine if green limits are imposed. Must be set if greenlimit was imposed in previous
-        /// PrepareTakeFromGrazingPool
+        /// A value indicating if green limits are imposed. Must be set if greenlimit was imposed in
+        /// previous prepareTakeFromGrazingPool.
         /// </param>
         public void TakeFromGrazingPoolGroup(FoodResourceStore group, int groupIndex, double shortfallMultiplier, bool imposeGreenLimit = true)
         {
@@ -418,7 +451,6 @@ namespace Models.CLEM.Activities
 
                 totalRequestedTimestep *= totalNeededDaily * events.Interval;
 
-                // shortfall limiter
                 double shortfallMultiplier = RuminantActivityGrazePasture.CalculateShortfallMultiplier(DigestiblePasturePoolGroups[i].Pools.Sum(a => a.AmountAvailable), [totalRequestedTimestep]);
 
                 TakeFromGrazingPoolGroup(DigestiblePasturePoolGroups[i], i, shortfallMultiplier);
@@ -430,10 +462,12 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Method to calculate the shortfall limiter based on the pasture required vs desired. This handles all the
-        /// individual FoodResourceStore biomass limits applied
+        /// Provides determine the shortfall limiter based on the pasture required vs desired.
         /// </summary>
-        /// <returns></returns>
+        /// <remarks>
+        /// This handles all the individual FoodResourceStore biomass limits applied.
+        /// </remarks>
+        /// <returns>The potential shortfall limiter value.</returns>
         public double CalculatePotentialShortfallLimiter()
         {
             if (DailyPastureRequired == 0)
@@ -441,9 +475,7 @@ namespace Models.CLEM.Activities
             return (DailyPastureRequired >= DailyPastureDesired) ? 1 - ((DailyPastureRequired - DailyPastureDesired) / DailyPastureRequired) : 1;
         }
 
-        /// <summary>
-        /// Method to create the resource request for pasture required for current herd.
-        /// </summary>
+        /// <inheritdoc/>
         public void CreateResourceRequest()
         {
             double eaten = DigestiblePasturePoolGroups.Sum(a => a.Details.Amount);
@@ -469,10 +501,7 @@ namespace Models.CLEM.Activities
             // ToDo: work out where and how to update grazePaddock.TimeStepForageConsumed.Amount
         }
 
-        /// <summary>
-        /// An event handler to allow final adjustment of intake based on diet quality and ensure this is accounted for
-        /// in forage take and fertilisation by urine and dung.
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMPostRuminantConsumption</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMPostRuminantConsumption")]
@@ -578,3 +607,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

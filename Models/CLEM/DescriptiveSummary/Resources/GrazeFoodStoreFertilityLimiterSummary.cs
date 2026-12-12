@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 using Models.CLEM.Timers;
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for the Graze Food Store Type Fertility Limiter
+/// Represents descriptive summary provider for the Graze Food Store Type Fertility Limiter.
 /// </summary>
 public class GrazeFoodStoreFertilityLimiterSummary : DescriptiveSummaryProviderBase<GrazeFoodStoreFertilityLimiter>
 {

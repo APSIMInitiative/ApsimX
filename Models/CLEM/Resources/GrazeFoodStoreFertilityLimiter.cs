@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Timers;
 using Models.Core;
 using Models.Core.Attributes;
@@ -10,8 +10,7 @@ using System.Linq;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Reduces new pasture growth Nitrogen content (N%) based on rules
-    /// Allows for soil fertility to be implied from pasture production data
+    /// Represents reduces new pasture growth Nitrogen content (N%) based on rules Allows for soil fertility to be implied from pasture production data.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -22,15 +21,21 @@ namespace Models.CLEM.Resources
     [HelpUri(@"Content/Features/Resources/Graze food store/GrazeFoodStoreFertilityLimiter.htm")]
     public class GrazeFoodStoreFertilityLimiter : CLEMModel
     {
+        /// <summary>A link to the clock component.</summary>
         [Link]
         private readonly IClock clock = null;
 
+        /// <summary>The annual nitrogen used.</summary>
         private double annualNUsed = 0;
+        
+        /// <summary>The parent pasture.</summary>
         private GrazeFoodStoreType parentPasture;
+        
+        /// <summary>A value indicating whether timing is present.</summary>
         private bool timingPresent;
 
         /// <summary>
-        /// Annual supply of N (kg per ha) before there is a nitrogen reduction in new growth
+        /// Gets or sets the annual supply of N (kg per ha) before there is a nitrogen reduction in new growth.
         /// </summary>
         [Description("Annual nitrogen supply (kg/ha)")]
         [Required]
@@ -38,14 +43,14 @@ namespace Models.CLEM.Resources
         public double AnnualNitrogenSupply { get; set; }
 
         /// <summary>
-        /// Month in which to start calculating annual pasture yield
+        /// Gets or sets a value specifying the month in which to start calculating annual pasture yield.
         /// </summary>
         [Description("First month of annual pasture yield")]
         [Required, Month]
         public MonthsOfYear AnnualYieldStartMonth { get; set; } = MonthsOfYear.January;
 
         /// <summary>
-        /// Proportional reduction in N%
+        /// Gets or sets the proportional reduction in nitrogen percent.
         /// </summary>
         [Description("Nitrogen reduction to apply")]
         [Required]
@@ -53,7 +58,7 @@ namespace Models.CLEM.Resources
         [GreaterThanValue(0)]
         public Single NitrogenReduction { get; set; } = 0.2f;
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Commencing")]
@@ -64,10 +69,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Check for N reduction due to pasture yield or month based on latest growth
+        /// Provides a check for nitrogen reduction due to pasture yield or month based on latest growth.
         /// </summary>
-        /// <param name="newGrowthKgHa">The amount of new growth in this month (kg per ha)</param>
-        /// <returns>The proportion of new grass nitrogen content to assign</returns>
+        /// <param name="newGrowthKgHa">The amount of new growth in the time step (kg per ha).</param>
+        /// <returns>The proportion of new grass nitrogen content to assign.</returns>
         public double GetProportionNitrogenLimited(double newGrowthKgHa)
         {
             // calculate proportion of new growth above the cutoff to adjust N reduction accordingly
@@ -89,7 +94,7 @@ namespace Models.CLEM.Resources
             return reduction;
         }
 
-        /// <summary>An event handler to allow us to reset annual yield in the specified month</summary>
+        /// <summary>An event handler responding to <c>StartOfMonth</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("StartOfMonth")]

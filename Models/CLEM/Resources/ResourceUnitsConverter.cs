@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
@@ -7,7 +7,7 @@ using System.IO;
 namespace Models.CLEM.Resources
 {
     ///<summary>
-    /// The component is used to store details to convert units of a resource type
+    /// Represents the details needed to convert units of a resource type.
     ///</summary> 
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -29,13 +29,13 @@ namespace Models.CLEM.Resources
     public class ResourceUnitsConverter : CLEMModel
     {
         /// <summary>
-        /// Conversion factor
+        /// Gets or sets the conversion factor.
         /// </summary>
         [Description("Conversion factor")]
         public double Factor { get; set; }
 
         /// <summary>
-        /// Units of converted resource
+        /// Gets or sets the units of converted resource.
         /// </summary>
         [Description("Units")]
         public string Units { get; set; }

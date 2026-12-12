@@ -3,12 +3,12 @@ using Models.CLEM.Resources;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for RuminantConceptionCurve
+/// Represents descriptive summary provider for RuminantConceptionCurve.
 /// </summary>
 public class RuminantConceptionCurveSummary : DescriptiveSummaryProviderBase<RuminantConceptionCurve>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="RuminantConceptionCurveSummary"/> class with the specified parameters.
     /// </summary>
     public RuminantConceptionCurveSummary()
     {

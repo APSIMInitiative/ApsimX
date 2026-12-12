@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Groupings;
 
 /// <summary>
-/// Descriptive summary provider for the Ruminant Feed Group filter
+/// Represents a descriptive summary provider for the monthly ruminant feed group filter.
 /// </summary>
 public class RuminantFeedGroupMonthlySummary : GroupSummaryBase<RuminantFeedGroupMonthly>
 {
@@ -21,7 +21,7 @@ public class RuminantFeedGroupMonthlySummary : GroupSummaryBase<RuminantFeedGrou
     //
 
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="RuminantFeedGroupMonthlySummary"/> class.
     /// </summary>
     public RuminantFeedGroupMonthlySummary()
     {

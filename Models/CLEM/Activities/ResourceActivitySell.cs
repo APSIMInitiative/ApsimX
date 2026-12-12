@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using System;
@@ -13,7 +13,7 @@ using Models.CLEM.Extras;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Activity to price and sell resources
+    /// Provides the sale of a resource.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -28,15 +28,26 @@ namespace Models.CLEM.Activities
     [Version(1, 0, 1, "")]
     public class ResourceActivitySell: CLEMActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Current units to do value.</summary>
         private double unitsToDo;
+        
+        /// <summary>Current units to skip value.</summary>
         private double unitsToSkip;
+        
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount;
+        
+        /// <summary>Cached value used for resource to sell.</summary>
         private IResourceType resourceToSell;
+        
+        /// <summary>Cached value used for resource to place.</summary>
         private IResourceType resourceToPlace;
+        
+        /// <summary>Cached value used for price.</summary>
         private ResourcePricing price;
 
         /// <summary>
-        /// Bank account to use
+        /// Gets or sets the name of the account to pay into.
         /// </summary>
         [Description("Bank account to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "No finance required", typeof(Finance) } })]
@@ -44,7 +55,7 @@ namespace Models.CLEM.Activities
         public string AccountName { get; set; } = "No finance required";
 
         /// <summary>
-        /// Resource type to sell
+        /// Gets or sets the name of the resource type to sell.
         /// </summary>
         [Description("Resource to sell")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore), typeof(HumanFoodStore), typeof(Equipment), typeof(GreenhouseGases), typeof(OtherAnimals), typeof(ProductStore), typeof(WaterStore) } })]
@@ -52,14 +63,14 @@ namespace Models.CLEM.Activities
         public string ResourceTypeName { get; set; }
 
         /// <summary>
-        /// Resource sell style to use
+        /// Gets or sets a value specifying the style used to sell the resource.
         /// </summary>
         [Description("Selling style")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Selling style required")]
         public ResourceSellStyle SellStyle { get; set; }
 
         /// <summary>
-        /// Value based on selling style
+        /// Gets or sets a value based on selling style.
         /// </summary>
         [Description("Value for selling style")]
         [Required, GreaterThanEqualValue(0)]
@@ -82,7 +93,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -113,9 +124,7 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <summary>
-        /// Gets the number of units available for sale
-        /// </summary>
+        /// <summary>Gets the number of units available for sale.</summary>
         private double UnitsAvailableForSale
         {
             get
@@ -255,3 +264,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

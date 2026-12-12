@@ -1,11 +1,11 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using System;
 using System.Collections.Generic;
 
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Ruminant tracking item
+    /// Represents a specific body store metric (protein or fat weight or energy) for a ruminant.
     /// </summary>
     public class RuminantTrackingItemBodyStore : IRuminantTrackingItem, IRuminantTrackingItemBodyStore
     {
@@ -22,12 +22,12 @@ namespace Models.CLEM.Resources
         public double Net { get; set; }
 
         /// <summary>
-        /// Amount provided (used to track excess) energy or protein
+        /// Gets or sets the protein limited amount.
         /// </summary>
         public double ProteinLimited { get; set; }
 
         /// <summary>
-        /// Dictionary of mobilisation pools by reason
+        /// Dictionary of mobilisation pools by reason.
         /// </summary>
         protected readonly Dictionary<MobilisationReasonType, MobilisedPool> mobilisationPools = [];
 
@@ -74,7 +74,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Ruminant tracking item Constructor
+        /// Initialises a new instance of the <see cref="RuminantTrackingItemBodyStore"/> class with the specified parameters.
         /// </summary>
         public RuminantTrackingItemBodyStore(double initialAmount = 0)
         {
@@ -82,9 +82,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Adjust this tracking item with change.
+        /// Adjusts this tracking item by the specified amount.
         /// </summary>
-        /// <param name="ind">Individual to determine age and dry protein content</param>
+        /// <param name="ind">Individual to determine age and dry protein content.</param>
         /// <param name="change">Amount to change by.</param>
         public void Adjust(double change, Ruminant ind = null)
         {
@@ -95,9 +95,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Define the last change and define previous based on current amount and change
+        /// Sets the previous change based on the specified amount.
         /// </summary>
-        /// <param name="change">Amount of change</param>
+        /// <param name="change">Amount of change.</param>
         public void SetPreviousChange(double change)
         {
             if (change >= 0)
@@ -105,7 +105,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Set this tracking item.
+        /// Sets this tracking item to the specified amount.
         /// </summary>
         /// <param name="amount">Amount to set.</param>
         public void Set(double amount)
@@ -115,7 +115,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Reset this tracking item to 0.
+        /// Resets this tracking item to 0.
         /// </summary>
         public void Reset()
         {
@@ -137,21 +137,22 @@ namespace Models.CLEM.Resources
     }
 
     /// <summary>
-    /// Tracks the amount mobilised and extra needed for mobilisation efficiency 
+    /// Represents an amount mobilised and the extra needed for mobilisation efficiency.
     /// </summary>
     public class MobilisedPool
     {
         /// <summary>
-        /// The amount mobilised for use elsewhere
+        /// Gets or sets the amount mobilised for use elsewhere.
         /// </summary>
         public double Amount { get; set; }
+
         /// <summary>
         /// Gets or sets the additional mobilised amount due to mobilisation efficiency.
         /// </summary>
         public double Additional { get; set; }
 
         /// <summary>
-        /// Reset the pool amounts to zero.
+        /// Resets the pool amounts to zero.
         /// </summary>
         public void Reset()
         {

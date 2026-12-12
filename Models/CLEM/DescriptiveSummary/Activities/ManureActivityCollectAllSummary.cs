@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.Core;
 using System;
 using System.Collections.Generic;
@@ -7,7 +7,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Manure Activity Collect All
+/// Represents descriptive summary provider for Manure Activity Collect All.
 /// </summary>
 public class ManureActivityCollectAllSummary : DescriptiveSummaryProviderBase<ManureActivityCollectAll>
 {

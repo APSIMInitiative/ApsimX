@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Groupings;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -9,7 +9,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Other Animals Activity Feed
+/// Represents descriptive summary provider for Other Animals Activity Feed.
 /// </summary>
 public class OtherAnimalsActivityFeedSummary : DescriptiveSummaryProviderBase<OtherAnimalsActivityFeed>
 {

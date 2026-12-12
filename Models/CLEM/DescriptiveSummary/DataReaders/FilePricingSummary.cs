@@ -6,12 +6,12 @@ using Models.Core;
 namespace Models.CLEM.DescriptiveSummary.DataReaders;
 
 /// <summary>
-/// Descriptive summary provider for FilePricing data reader
+/// Represents descriptive summary provider for FilePricing data reader.
 /// </summary>
 public class FilePricingSummary : DescriptiveSummaryProviderBase<FilePricing>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="FilePricingSummary"/> class.
     /// </summary>
     public FilePricingSummary()
     {

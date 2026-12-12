@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Groupings;
+using Models.CLEM.Groupings;
 using Models.CLEM.Resources;
 using Models.Core;
 using System.Collections.Generic;
@@ -7,7 +7,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for the Finances Resource
+/// Represents descriptive summary provider for the Finances Resource.
 /// </summary>
 public class AnimalFoodStoreSummary : DescriptiveSummaryProviderBase<AnimalFoodStore>
 {

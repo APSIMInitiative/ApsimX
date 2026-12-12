@@ -1,9 +1,9 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Activities Holder component descriptive summary
+/// Represents activities Holder component descriptive summary.
 /// </summary>
 public class ActivitiesHolderSummary : DescriptiveSummaryProviderBase<ActivitiesHolder>
 {

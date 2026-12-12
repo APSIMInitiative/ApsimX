@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
 using Newtonsoft.Json;
@@ -7,9 +7,17 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Models.CLEM.Resources
 {
-    ///<summary>
-    /// Store for water type
-    ///</summary> 
+    /// <summary>
+    /// Represents a type of water store or provider.
+    /// </summary>
+    /// <remarks>
+    ///
+    /// <para>This could represent water stores e.g. tap, bore, tank, dam.</para>
+    ///
+    /// <para>/// NOTE: The use of water is not currently implemented in CLEM. While the resources is provided, no
+    /// Activities currently manage and work with water sources. This will be implemented in future versions of
+    /// CLEM as projects require this functionality.</para>
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -20,19 +28,19 @@ namespace Models.CLEM.Resources
     public class WaterType : CLEMResourceTypeBase, IResourceWithTransactionType, IResourceType
     {
         /// <summary>
-        /// Unit type
+        /// Gets or sets the unit type.
         /// </summary>
         [Description("Units (nominal)")]
         public string Units { get; set; }
 
         /// <summary>
-        /// Starting amount
+        /// Gets or sets the starting amount.
         /// </summary>
         [Description("Starting amount")]
         [Required]
         public double StartingAmount { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseResource")]
@@ -43,3 +51,4 @@ namespace Models.CLEM.Resources
         }
     }
 }
+

@@ -16,10 +16,12 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Ruminant predictive stocking activity using ENSO predictions</summary>
-    /// <summary>This activity will undertake stocking and destocking based on future season predictions (La Nina or El Nino)</summary>
-    /// <summary>It is designed to consider individuals already marked for sale and add additional individuals before transport and sale.</summary>
-    /// <summary>It will check all paddocks that the specified herd are grazing</summary>
+    /// <summary>
+    /// Represents performs herd adjustments using predictive stocking and ENSO predictions.
+    /// </summary>
+    /// <remarks>
+    /// Note: This component is not fully checked and should be fully tested before use.
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -31,97 +33,125 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Ruminant/RuminantPredictiveStockingENSO.htm")]
     public class RuminantActivityPredictiveStockingENSO: CLEMRuminantActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>clock</c> value.</summary>
         [Link]
         private readonly IClock clock = null;
+        
+        /// <summary>Cached value used for pasture to stocking change el nino.</summary>
         private Relationship pastureToStockingChangeElNino;
+        
+        /// <summary>Cached value used for pasture to stocking change la nina.</summary>
         private Relationship pastureToStockingChangeLaNina;
 
+        /// <summary>Current restock to skip value.</summary>
         private double restockToSkip = 0;
+        
+        /// <summary>Current restock to do value.</summary>
         private double restockToDo = 0;
+        
+        /// <summary>Current destock to skip value.</summary>
         private double destockToSkip = 0;
+        
+        /// <summary>Current destock to do value.</summary>
         private double destockToDo = 0;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups = [];
+        
+        /// <summary>Represents the <c>paddockName</c> value.</summary>
         private List<(string paddockName, double AE, double AeChange)> paddockChanges;
+        
+        /// <summary>Cached collection of paddocks.</summary>
         private IEnumerable<GrazeFoodStoreType> paddocks;
+        
+        /// <summary>Name used for full file.</summary>
         private string fullFilename;
+        
+        /// <summary>Represents the <c>DateTime</c> value.</summary>
         private Dictionary<DateTime, double> ForecastSequence;
 
         /// <summary>
-        /// File containing SOI measure from BOM http://www.bom.gov.au/climate/influences/timeline/
-        /// Year Jan Feb Mar.....
-        /// 1876 11  0.2 -3  +ve LaNina -ve El Nino
+        /// Gets or sets the name of file containing SOI measure from BOM http://www.bom.gov.au/climate/influences/timeline/.
         /// </summary>
+        /// <remarks>
+        /// The file should contain monthly SOI values with the format: Year Jan Feb Mar 1876 11 0.2 -3 +ve LaNina -ve
+        /// El Nino.
+        /// </remarks>
         [Description("SOI monthly data file")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "SOI monthly data filename required")]
         [Core.Display(Type = DisplayType.FileName)]
         public string MonthlySOIFile { get; set; }
 
         /// <summary>
-        /// Number of previous months to consider
+        /// Gets or sets the number of previous months to consider.
         /// </summary>
         [Description("Number of months to assess")]
         [Required, GreaterThanValue(0)]
         public int AssessMonths { get; set; }
 
         /// <summary>
-        /// Mean SOI value before considered La Niña
+        /// Gets or sets the mean SOI value before considered La Niña.
         /// </summary>
         [Description("SOI cutoff before considered La Niña")]
         [Required, GreaterThanEqualValue(0)]
         public double SOIForLaNina { get; set; }
 
         /// <summary>
-        /// Mean  SOI value before considered El Niño
+        /// Gets or sets the mean SOI value before considered El Niño.
         /// </summary>
         [Description("SOI cutoff (-ve) before considered El Niño")]
         [Required, GreaterThanEqualValue(0)]
         public double SOIForElNino { get; set; }
 
         /// <summary>
-        /// Minimum estimated feed (kg/ha) before restocking
+        /// Gets or sets the minimum estimated feed (kg/ha) before restocking.
         /// </summary>
         [Description("Minimum estimated feed (kg/ha) before restocking")]
         [Required, GreaterThanEqualValue(0)]
         public double MinimumFeedBeforeRestock { get; set; }
 
         /// <summary>
-        /// AE to destock
+        /// Gets the calculated adult equivalents (AE) to destock.
         /// </summary>
         [JsonIgnore]
         public double AeToDestock { get; private set; }
 
         /// <summary>
-        /// AE destocked
+        /// Gets the adult equivalents (AE) destocked.
         /// </summary>
         [JsonIgnore]
         public double AeDestocked { get; private set; }
 
         /// <summary>
-        /// AE destock shortfall
+        /// Gets the adult equivalents (AE) destock shortfall.
         /// </summary>
         public double AeShortfall { get { return AeToDestock - AeDestocked; } }
 
         /// <summary>
-        /// AE to restock
+        /// Gets the calculated adult equivalents (AE) to restock.
         /// </summary>
         [JsonIgnore]
         public double AeToRestock { get; private set; }
 
         /// <summary>
-        /// AE restocked
+        /// Gets the adult equivalents (AE) restocked.
         /// </summary>
         [JsonIgnore]
         public double AeRestocked { get; private set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityPredictiveStockingENSO"/> class.
         /// </summary>
         public RuminantActivityPredictiveStockingENSO()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
+        /// <summary>Provides predict the ENSO measures.</summary>
+        /// <returns>The <see cref="ENSOState"/> value.</returns>
         private ENSOState GetENSOMeasure()
         {
             // gets the average monthly Southern Oscillation Index from last six months
@@ -179,7 +209,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -197,10 +227,8 @@ namespace Models.CLEM.Activities
                 fullFilename = MonthlySOIFile;
             }
 
-            //check file exists
             if (File.Exists(fullFilename))
             {
-                // load ENSO file into memory
                 using StreamReader ensoStream = new(MonthlySOIFile);
                 string line = "";
                 while ((line = ensoStream.ReadLine()) != null)
@@ -225,7 +253,6 @@ namespace Models.CLEM.Activities
 
             InitialiseHerd(false, true);
 
-            // try attach relationships
             pastureToStockingChangeElNino = Structure.FindChildren<Relationship>().Where(a => a.Identifier == "PastureToStockingChangeElNino").FirstOrDefault();
             pastureToStockingChangeLaNina = Structure.FindChildren<Relationship>().Where(a => a.Identifier == "PastureToStockingChangeLaNina").FirstOrDefault();
 
@@ -303,7 +330,7 @@ namespace Models.CLEM.Activities
                 }
                 if (!relationshipFound)
                 {
-                    string warn = $"No pasture biomass to herd change proportion [Relationship] provided for {((forecastEnsoState == ENSOState.ElNino) ? "El Niño" : "La Niña")} phase in [a={Name}]\r\nNo stock management will be performed in this phase.";
+                    string warn = $"No pasture biomass to herd change proportion [Relationship] provided for {((forecastEnsoState == ENSOState.ElNino) ? "El NiÃ±o" : "La NiÃ±a")} phase in [a={Name}]\r\nNo stock management will be performed in this phase.";
                     Status = ActivityStatus.Warning;
                     Warnings.CheckAndWrite(warn, Summary, this, MessageType.Warning);
                 }
@@ -355,7 +382,6 @@ namespace Models.CLEM.Activities
             IEnumerable<ResourceRequest> shortfalls = MinimumShortfallProportion();
             if (shortfalls.Any())
             {
-                // find shortfall by identifiers as these may have different influence on outcome
                 var destockShort = shortfalls.Where(a => a.CompanionModelDetails.identifier == "Destock required").FirstOrDefault();
                 if (destockShort != null)
                 {
@@ -383,7 +409,7 @@ namespace Models.CLEM.Activities
         /// <inheritdoc/>
         public override void PerformTasksForTimestep(double argument = 0)
         {
-            // TODO: allow movement of animals between paddocks if will solve the problem
+            // TODO: allow movement of animals between paddocks if this will solve the problem
 
             // destocking needed
             double destockDone = 0;
@@ -442,8 +468,6 @@ namespace Models.CLEM.Activities
                                 newIndividual.Location = pasture.Name;
                                 newIndividual.Parameters = item.BreedType.Parameters;
                                 newIndividual.DateOfPurchase = clock.Today;
-                                //newIndividual.DateEnteredSimulation = clock.Today;
-
                                 newIndividual.SaleFlag = HerdChangeReason.RestockPurchase;
 
                                 if (MathUtilities.FloatsAreEqual(newIndividual.Weight.Live, 0))
@@ -476,23 +500,25 @@ namespace Models.CLEM.Activities
     }
 
     /// <summary>
-    /// ENSO state
+    /// Represents el Niño-Southern Oscillation (ENSO) state.
     /// </summary>
     public enum ENSOState
     {
         /// <summary>
-        /// Neutral conditions
+        /// Neutral conditions.
         /// </summary>
         Neutral,
         /// <summary>
-        /// El Nino conditions
+        /// El Nino conditions.
         /// </summary>
         ElNino,
         /// <summary>
-        /// La Nina conditions
+        /// La Nina conditions.
         /// </summary>
         LaNina
 
     }
 
 }
+
+

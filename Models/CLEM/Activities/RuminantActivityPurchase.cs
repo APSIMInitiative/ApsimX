@@ -14,7 +14,12 @@ using APSIM.Core;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Add individual ruminants to the purchase request list</summary>
+    /// <summary>
+    /// Provides ruminants to be purchased.
+    /// </summary>
+    /// <remarks>
+    /// That actual purchases are undertaken in <see cref="RuminantActivityBuySell"/>.
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -27,18 +32,30 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Ruminant/RuminantPurchase.htm")]
     public class RuminantActivityPurchase : CLEMRuminantActivityBase, IValidatableObject, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link]
         private readonly CLEMEvents events = null;
 
+        /// <summary>Text value used for graze store.</summary>
         private string grazeStore = "";
+        
+        /// <summary>Cached value used for number to stock.</summary>
         private Relationship numberToStock;
+        
+        /// <summary>Cached value used for food store.</summary>
         private GrazeFoodStoreType foodStore;
+        
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        
+        /// <summary>Cached value used for rum type to use.</summary>
         private RuminantType rumTypeToUse;
 
         /// <summary>
-        /// GrazeFoodStore (paddock) to place purchases in for grazing
+        /// Gets or sets the name of pasture where to place purchased individuals.
         /// </summary>
         [Description("GrazeFoodStore (paddock) to place purchases in")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Not specified - general yards", typeof(GrazeFoodStore) } })]
@@ -46,24 +63,24 @@ namespace Models.CLEM.Activities
         public string GrazeFoodStoreName { get; set; }
 
         /// <summary>
-        /// Tag label
+        /// Gets or sets the tag label to assign to these purchases.
         /// </summary>
         [Description("Label of tag to assign")]
         public string TagLabel { get; set; }
 
         /// <summary>
-        /// Number to purchase
+        /// Gets or sets the number of individuals to purchase.
         /// </summary>
         [Description("Number to purchase")]
         [Required, GreaterThanEqualValue(0)]
         public int NumberToPurchase { get; set; }
 
-        // TODO: decide how many to stock.
+        // TODO: automatically decide how many to stock with a relationship.
         // stocking rate for paddock
         // fixed number
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="RuminantActivityPurchase"/> class.
         /// </summary>
         public RuminantActivityPurchase()
         {
@@ -94,7 +111,7 @@ namespace Models.CLEM.Activities
             };
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -104,7 +121,6 @@ namespace Models.CLEM.Activities
 
             rumTypeToUse = Resources.FindResourceType<RuminantHerd, RuminantType>(this, PredictedHerdName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop);
 
-            // check GrazeFoodStoreExists
             grazeStore = "";
             if (GrazeFoodStoreName != null && !GrazeFoodStoreName.StartsWith("Not specified"))
                 grazeStore = GrazeFoodStoreName.Split('.').Last();
@@ -163,7 +179,6 @@ namespace Models.CLEM.Activities
             IEnumerable<ResourceRequest> shortfalls = MinimumShortfallProportion();
             if (shortfalls.Any())
             {
-                // find shortfall by identifiers as these may have different influence on outcome
                 var purchaseShort = shortfalls.Where(a => a.CompanionModelDetails.identifier == "Number to purchase").FirstOrDefault();
                 if (purchaseShort != null)
                 {
@@ -263,3 +278,5 @@ namespace Models.CLEM.Activities
         #endregion
     }
 }
+
+

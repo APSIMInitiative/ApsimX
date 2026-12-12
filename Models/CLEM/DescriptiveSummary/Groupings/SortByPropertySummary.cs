@@ -4,7 +4,7 @@ using System.IO;
 namespace Models.CLEM.DescriptiveSummary.Groupings;
 
 /// <summary>
-/// Descriptive summary provider for SortByProperty
+/// Represents descriptive summary provider for SortByProperty.
 /// </summary>
 public class SortByPropertySummary : FilterSummaryBase<SortByProperty>
 {

@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.Core.Attributes;
 using System;
 using System.Linq;
@@ -6,7 +6,7 @@ using System.Linq;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Holds a list of labour availability items
+    /// Represents all the labour availability items defining labour on the farm.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyMultiModelView")]

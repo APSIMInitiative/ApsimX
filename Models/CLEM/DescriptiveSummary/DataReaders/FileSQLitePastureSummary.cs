@@ -7,12 +7,12 @@ using Models.Core;
 namespace Models.CLEM.DescriptiveSummary.DataReaders;
 
 /// <summary>
-/// Descriptive summary provider for FileSQLitePasture data reader
+/// Represents descriptive summary provider for FileSQLitePasture data reader.
 /// </summary>
 public class FileSQLitePastureSummary : DescriptiveSummaryProviderBase<FileSQLitePasture>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="FileSQLitePastureSummary"/> class.
     /// </summary>
     public FileSQLitePastureSummary()
     {
@@ -67,12 +67,12 @@ public class FileSQLitePastureSummary : DescriptiveSummaryProviderBase<FileSQLit
     }
 
     /// <summary>
-    /// Method to add formatted column to output for all data readers
+    /// Provides add formatted column to output for all data readers.
     /// </summary>
-    /// <param name="columnName">Name of column</param>
-    /// <param name="linkvalue">Value of the links column name</param>
-    /// <param name="generator">The descriptive summary generator to use</param>
-    /// <param name="allowNotNeeded">Seperate display for optional entries with an empty linked column name</param>
+    /// <param name="columnName">Name of column.</param>
+    /// <param name="linkvalue">Value of the links column name.</param>
+    /// <param name="generator">The descriptive summary generator to use.</param>
+    /// <param name="allowNotNeeded">Seperate display for optional entries with an empty linked column name.</param>
     public static void ColumnNameSnippet(string columnName, string linkvalue, DescriptiveSummaryGenerator generator, bool allowNotNeeded = false)
     {
         if (allowNotNeeded == false && string.IsNullOrWhiteSpace(linkvalue))

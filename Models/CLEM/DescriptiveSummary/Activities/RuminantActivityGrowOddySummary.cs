@@ -4,7 +4,7 @@ using System.IO;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Ruminant Activity Grow (Oddy)
+/// Represents descriptive summary provider for Ruminant Activity Grow (Oddy).
 /// </summary>
 public class RuminantActivityGrowOddySummary : RuminantActivitySummaryBase<RuminantActivityGrowOddy>
 {

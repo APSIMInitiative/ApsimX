@@ -1,28 +1,30 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using System;
 
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// A food pool of given age
+    /// Represents a human food pool of given age.
     /// </summary>
     /// <remarks>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="HumanFoodStorePool"/> class with the specified parameters.
     /// </remarks>
-    /// <param name="amount">Amount of food</param>
-    /// <param name="age">Age of food</param>
+    /// <param name="amount">Amount of food.</param>
+    /// <param name="age">Age of food.</param>
     [Serializable]
     public class HumanFoodStorePool(double amount, int age)
     {
         /// <summary>
-        /// Amount (kg)
+        /// Gets the amount (kg).
         /// </summary>
         [JsonIgnore]
         public double Amount { get { return amount; } }
+
+        /// <summary>The amount value.</summary>
         private double amount = amount;
 
         /// <summary>
-        /// Age of pool in months
+        /// Gets or sets the age of pool in months.
         /// </summary>
         [JsonIgnore]
         public int Age { get; set; } = age;
@@ -30,10 +32,9 @@ namespace Models.CLEM.Resources
         #region transactions
 
         /// <summary>
-        /// Add to Resource method.
-        /// This style is used when a pool needs to be added to the current pool
+        /// Adds a HumanFoodStorePool to this pool. This style to the store.
         /// </summary>
-        /// <param name="pool">HumanFoodStorePool to add to this pool</param>
+        /// <param name="pool">HumanFoodStorePool to add.</param>
         public void Add(HumanFoodStorePool pool)
         {
             if (pool.Amount > 0)
@@ -43,10 +44,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Add to Resource method.
-        /// This style is used when a pool needs to be added to the current pool
+        /// Adds an amount to this pool.
         /// </summary>
-        /// <param name="amount">Amount to add to this pool</param>
+        /// <param name="amount">The amount to add.</param>
         public void Add(double amount)
         {
             if (amount > 0)
@@ -56,9 +56,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Remove from Resource method applied to an amount from a HumanFoodStorePool.
+        /// Removes an amount from this pool.
         /// </summary>
-        /// <param name="removeAmount">Amount to remove from this pool</param>
+        /// <param name="removeAmount">The amount to remove.</param>
+        /// <returns>The resulting value.</returns>
         public double Remove(double removeAmount)
         {
             removeAmount = Math.Min(amount, removeAmount);

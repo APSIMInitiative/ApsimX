@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
@@ -10,7 +10,7 @@ using System.IO;
 namespace Models.CLEM.Groupings
 {
     ///<summary>
-    /// A component to determine how many of the filtered group to use
+    /// Provides a sub-set of individuals from a filtered group.
     ///</summary> 
     [Serializable]
     [ViewName("UserInterface.Views.GridView")]
@@ -23,30 +23,30 @@ namespace Models.CLEM.Groupings
     public class TakeFromFiltered : CLEMModel, IValidatableObject
     {
         /// <summary>
-        /// Take style
+        /// Gets or sets a value specifying the take style.
         /// </summary>
         [Description("Style")]
         [Required]
         public TakeFromFilterStyle TakeStyle { get; set; }
 
         /// <summary>
-        /// Take position
+        /// Gets or sets a value specifying the take position.
         /// </summary>
         [Description("From")]
         [Required]
         public TakeFromFilteredPositionStyle TakePositionStyle { get; set; } = TakeFromFilteredPositionStyle.Start;
 
         /// <summary>
-        /// Value to take
+        /// Gets or sets the number to take or skip.
         /// </summary>
         [Description("Value")]
         public float Value { get; set; } = 1.0f;
 
         /// <summary>
-        /// Method to calculate the number required based on style and population size
+        /// Calculates the number required based on style and population size.
         /// </summary>
-        /// <param name="groupSize">The number of individuals in the group</param>
-        /// <returns>Number to take</returns>
+        /// <param name="groupSize">The number of individuals in the group.</param>
+        /// <returns>Number to take.</returns>
         public int NumberToTake(int groupSize)
         {
             int numberToTake;

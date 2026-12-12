@@ -8,14 +8,14 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for RuminantInitialCohorts
+/// Represents descriptive summary provider for RuminantInitialCohorts.
 /// </summary>
 public class RuminantInitialCohortsSummary : DescriptiveSummaryProviderBase<RuminantInitialCohorts>
 {
     List<string> headerLabels = [];
 
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="RuminantInitialCohortsSummary"/> class.
     /// </summary>
     public RuminantInitialCohortsSummary()
     {

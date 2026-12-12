@@ -146,7 +146,8 @@ jobs:
     package-windows-installer:
       if: github.event.pull_request.merged == true
       needs: sign-windows-binaries
-      runs-on: ubuntu-latest
+      # Ubuntu 26.04's Docker 29.4.2 blocks Wine's 32-bit socket calls.
+      runs-on: ubuntu-24.04
       container:
         image: apsiminitiative/apsimng-build:latest
       steps:

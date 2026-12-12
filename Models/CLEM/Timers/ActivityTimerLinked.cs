@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Activities;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Reporting;
@@ -14,7 +14,7 @@ using System.Linq;
 namespace Models.CLEM.Timers
 {
     /// <summary>
-    /// Activity timer based on monthly interval
+    /// Provides an activity timer linked to an existing timer.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -32,13 +32,16 @@ namespace Models.CLEM.Timers
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class ActivityTimerLinked : CLEMModel, IActivityTimer, IActivityPerformedNotifier, IValidatableObject
     {
+        /// <summary>Available timers in the current zone.</summary>
         [NonSerialized]
         private IEnumerable<IActivityTimer> timersAvailable;
+
+        /// <summary>The linked timer selected for use.</summary>
         [NonSerialized]
         private IActivityTimer linkedTimer;
 
         /// <summary>
-        /// Linked existing timer
+        /// Gets or sets the name of the existing timer.
         /// </summary>
         [Description("Existing timer to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetAllTimerNames")]
@@ -46,7 +49,7 @@ namespace Models.CLEM.Timers
         public string ExistingTimerName { get; set; }
 
         /// <summary>
-        /// Notify CLEM that timer was ok
+        /// Notify CLEM that timer was ok.
         /// </summary>
         public event EventHandler ActivityPerformed;
 
@@ -62,12 +65,15 @@ namespace Models.CLEM.Timers
             }
         }
 
+        /// <summary>Provides all enabled timers available in the current zone to timersAvailable.</summary>
         private void GetAllTimersAvailable()
         {
             var zone = Structure.FindParent<Zone>(recurse: true);
             timersAvailable = Structure.FindChildren<IActivityTimer>(relativeTo: zone, recurse: true).Where(a => (a as IModel).Enabled);
         }
 
+        /// <summary>Gets all timer names available for selection.</summary>
+        /// <returns>A list of available timer names.</returns>
         private List<string> GetAllTimerNames()
         {
             GetAllTimersAvailable();
@@ -83,7 +89,7 @@ namespace Models.CLEM.Timers
                 return false;
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialise")]
@@ -122,3 +128,5 @@ namespace Models.CLEM.Timers
         #endregion
     }
 }
+
+

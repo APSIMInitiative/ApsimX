@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
@@ -12,7 +12,7 @@ using System.ServiceModel.Channels;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the initialisation parameters for a fodder type.
+    /// Represents a food resource type available to feed animals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -24,7 +24,10 @@ namespace Models.CLEM.Resources
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class AnimalFoodStoreType : CLEMResourceTypeBase, IResourceWithTransactionType, IFeed, IResourceType, IValidatableObject
     {
+        /// <summary>Represents the validation member name for <see cref="UserNitrogenPercent"/>.</summary>
         private static readonly string[] memberNamesN = ["UserNitrogenPercent"];
+        
+        /// <summary>Represents the validation member name for <see cref="UserCrudeProteinPercent"/>.</summary>
         private static readonly string[] memberNamesCP = ["UserCrudeProteinPercent"];
 
         /// <inheritdoc/>
@@ -60,7 +63,7 @@ namespace Models.CLEM.Resources
         public double DryMatterDigestibility { get; set; }
 
         /// <summary>
-        /// Style of providing the crude protein content
+        /// Gets or sets a value specifying the style used to provide crude protein content.
         /// </summary>
         [Description("Style of providing crude protein")]
         [Required]
@@ -74,7 +77,7 @@ namespace Models.CLEM.Resources
         public double UserNitrogenPercent { get; set; }
 
         /// <summary>
-        /// Crude protein content (%)
+        /// Gets or sets the user-specified crude protein content (%).
         /// </summary>
         [Description("Crude protein percent")]
         [Core.Display(VisibleCallback = "CrudeProteinPropertiesVisible")]
@@ -83,22 +86,23 @@ namespace Models.CLEM.Resources
         public double UserCrudeProteinPercent { get; set; }
 
         /// <summary>
-        /// Crude protein content (%)
+        /// Gets or sets the gut fill proportion.
         /// </summary>
         [Description("Gut fill")]
         [Required, Proportion, GreaterThanEqualValue(0)]
         public double GutFill { get; set; } = 0.08;
 
         /// <summary>
-        /// Crude protein content (%)
+        /// Gets or sets the crude protein content (%).
         /// </summary>
         public double CrudeProteinPercent { get; set; }
 
         /// <summary>
-        /// Nitrogen content (%)
+        /// Gets or sets the nitrogen content (%).
         /// </summary>
         public double NitrogenPercent { get; set; }
 
+        /// <summary>Calculated rumen degradable protein percent.</summary>
         private double rumenDegradableProteinPercent;
 
         /// <inheritdoc/>
@@ -122,7 +126,7 @@ namespace Models.CLEM.Resources
         public double AcidDetergentInsolubleProtein { get; set; }
 
         /// <summary>
-        /// Starting Amount (kg)
+        /// Gets or sets the starting amount (kg).
         /// </summary>
         [Description("Starting Amount (kg)")]
         [Required, GreaterThanEqualValue(0)]
@@ -130,36 +134,36 @@ namespace Models.CLEM.Resources
         public double StartingAmount { get; set; }
 
         /// <summary>
-        /// A packet to pass the current food quality to activities. Allows for mixing of feed into store
+        /// Gets or sets a packet that provides the current food quality to activities.
         /// </summary>
         [JsonIgnore]
         public FoodResourcePacket CurrentStoreDetails { get; set; }
 
         /// <summary>
-        /// A packet to store the quality details of this food
+        /// Gets or sets a packet that stores the quality details of this food.
         /// </summary>
         [JsonIgnore]
         public FoodResourcePacket StoreDetails { get; set; }
 
         /// <summary>
-        /// Determine whether N% or CP% are displayed to user based on CP style.
+        /// Determines whether crude protein properties are visible based on crude protein content style.
         /// </summary>
-        /// <returns>Bool indicating that CP content is needed</returns>
+        /// <returns>True if crude protein content properties should be displayed, otherwise false.</returns>
         public bool CrudeProteinPropertiesVisible()
         {
             return CPContentStyle == CrudeProteinContentStyle.SpecifyCrudeProteinContent;
         }
 
         /// <summary>
-        /// Determine whether N% or CP% are displayed to user based on CP style.
+        /// Determines whether nitrogen properties are visible based on crude protein content style.
         /// </summary>
-        /// <returns>Bool indicating that CP content is needed</returns>
+        /// <returns>True if nitrogen properties should be displayed, otherwise false.</returns>
         public bool NitrogenPropertiesVisible()
         {
             return (CrudeProteinPropertiesVisible() == false);
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseResource")]
@@ -189,12 +193,12 @@ namespace Models.CLEM.Resources
         #region Transactions
 
         /// <summary>
-        /// Add to food store
+        /// Adds resource to the food store.
         /// </summary>
-        /// <param name="resourceAmount">Object to add. This object can be double or contain additional information (e.g. Nitrogen) of food being added</param>
-        /// <param name="activity">Name of activity adding resource</param>
-        /// <param name="relatesToResource">Resource the transasction relates to</param>
-        /// <param name="category">Transaction category</param>
+        /// <param name="resourceAmount">Specifies the object to add. This can be a <see cref="double"/> or a <see cref="FoodResourcePacket"/> containing additional feed information.</param>
+        /// <param name="activity">Specifies the activity adding the resource.</param>
+        /// <param name="relatesToResource">Name of another resource that this transaction relates to.</param>
+        /// <param name="category">Specifies the transaction category.</param>
         public new void AddToResource(object resourceAmount, CLEMModel activity, string relatesToResource, string category)
         {
             FoodResourcePacket foodPacket;
@@ -257,3 +261,5 @@ namespace Models.CLEM.Resources
 
     }
 }
+
+

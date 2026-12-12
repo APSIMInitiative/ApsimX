@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Groupings;
+using Models.CLEM.Groupings;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Groupings;
 
 /// <summary>
-/// Descriptive summary provider for AnimalPriceGroup
+/// Represents descriptive summary provider for AnimalPriceGroup.
 /// </summary>
 public class FilterByPropertySummary : FilterSummaryBase<FilterByProperty>
 {

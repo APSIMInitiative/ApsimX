@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.EMMA;
+using DocumentFormat.OpenXml.EMMA;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Groupings;
 using Models.CLEM.Timers;
@@ -9,7 +9,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Timers;
 
 /// <summary>
-/// Descriptive summary for ActivityTimerSequence component
+/// Represents descriptive summary for ActivityTimerSequence component.
 /// </summary>
 public class ActivityTimerSequenceSummary : TimerSummaryBase<ActivityTimerSequence>
 {

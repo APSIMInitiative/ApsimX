@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using System;
@@ -8,8 +8,7 @@ using System.IO;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the parameters relating to RuminantActivityGrowPF for a ruminant Type (CA - digestibility and CRD - Rumen degradability)
-    /// All default values are provided for Bos taurus cattle with Bos indicus values provided as a comment.
+    /// Represents the parameters relating to RuminantActivityGrowPF for a ruminant Type (CA - digestibility and CRD - Rumen degradability).
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyCategorisedView")]
@@ -21,89 +20,105 @@ namespace Models.CLEM.Resources
     public class RuminantParametersGrowPFCACRD : CLEMModel, ISubParameters, ICloneable
     {
         /// <summary>
-        /// Rumen degradability intercept (SCA CRD1) [Core] [def=] - Growth
+        /// Gets or sets the rumen degradability intercept.
         /// </summary>
-        [Description("Rumen degradability intercept [CRD1]")]
+        /// <reference>SCA CRD1, Table 5</reference>
+        [Description("Rumen degradability intercept")]
         [Category("Breed", "Growth")]
         public double RumenDegradabilityIntercept_CRD1 { get; set; } = 0.3;
 
         /// <summary>
-        /// Rumen degradability slope (SCA CRD2) (SCA CRD1) [Core] [def=] - Growth
+        /// Gets or sets the rumen degradability slope.
         /// </summary>
-        [Description("Rumen degradability slope [CRD2]")]
+        /// <reference>SCA CRD2, Table 5</reference>
+        [Description("Rumen degradability slope")]
         [Category("Breed", "Growth")]
         public double RumenDegradabilitySlope_CRD2 { get; set; } = 0.25;
 
         /// <summary>
-        /// Rumen degradability slope for concentrates/supplements (SCA CRD3) [Core] [def=] - Growth
+        /// Gets or sets the rumen degradability slope for concentrates/supplements.
         /// </summary>
-        [Description("Rumen degradability slope for concentrates [CRD3]")]
+        /// <reference>SCA CRD3, Table 5</reference>
+        [Description("Rumen degradability slope for concentrates/supplements")]
         [Category("Breed", "Growth")]
         public double RumenDegradabilityConcentrateSlope_CRD3 { get; set; } = 0.1;
 
         /// <summary>
-        /// Rumen degradable protein intercept (SCA CRD4) [Core] [def=] - Growth
+        /// Gets or sets the rumen degradable protein intercept.
         /// </summary>
-        [Description("Rumen degradable protein intercept [CRD4]")]
+        /// <reference>SCA CRD4, Table 5</reference>
+        [Description("Rumen degradable protein intercept")]
         [Category("Breed", "Growth")]
+        [Units("kg RDP/MJ FMEI")]
         public double RumenDegradableProteinIntercept_CRD4 { get; set; } = 0.007;
 
         /// <summary>
-        /// Rumen degradable protein slope (SCA CRD5) [Core] [def=] - Growth
+        /// Gets or sets the rumen degradable protein slope.
         /// </summary>
-        [Description("Rumen degradable protein slope [CRD5]")]
-        [Category("Breed", "Growth")]
+        /// <reference>SCA CRD5, Table 5</reference>
+        [Description("Rumen degradable protein slope")]
+        [Category("Core", "Growth")]
+        [Units("kg RDP/MJ FMEI")]
         public double RumenDegradableProteinSlope_CRD5 { get; set; } = 0.005;
 
         /// <summary>
-        /// Rumen degradable protein exponent (SCA CRD6) [Core] [def=] - Growth
+        /// Gets or sets the rumen degradable protein exponent.
         /// </summary>
-        [Description("Rumen degradable protein exponent [CRD6]")]
-        [Category("Breed:CrossBreed", "Growth")]
+        /// <reference>SCA CRD6, Table 5</reference>
+        [Description("Rumen degradable protein exponent")]
+        [Category("Core", "Growth")]
         public double RumenDegradableProteinExponent_CRD6 { get; set; } = 0.35;
 
-        // rumenDegradableProteinTimeOfYear [CRD7] 0.1 - not used
+        // rumenDegradableProteinTimeOfYear [CRD7] 0.1 - not used in CLEM
 
         /// <summary>
-        /// Proportion of protein requirement shortfall overcome by recycling to rumen scalar (for tropical breeds)
+        /// Gets or sets the proportion of protein requirement shortfall overcome by recycling to rumen scalar (for
+        /// tropical breeds).
         /// </summary>
         [Category("Breed:CrossBreed", "Growth")]
         [Description("N recycling to rumen scalar")]
         [Required, GreaterThanEqualValue(0)]
+        [Units("proportion of intake reduced")]
         public double ProteinShortfallAlleviationScalar { get; set; } = 0.0; // B.indicus 0.5, B.indicus x breeds 0.25 sheep 0 bos taurus 0
 
         // CA1- CA4, CA9 hard coded in DUDP calculations FoodResourceStore.DUDP
 
         /// <summary>
-        /// Milk protein digestibility (SCA CA5) [Core] - lactation
+        /// Gets or sets the milk protein digestibility.
         /// </summary>
-        [Description("Milk protein digestibility [CA5]")]
+        /// <reference>SCA CA5, Table 5</reference>
+        [Description("Milk protein digestibility")]
         [Category("Core", "Growth")]
         [Required, Proportion]
+        [Units("proportion")]
         public double MilkProteinDigestibility_CA5 { get; set; } = 0.92;
 
         /// <summary>
-        /// Digestibility of microbial protein (SCA CA7) [Core] - growth 
+        /// Gets or sets the digestibility of microbial protein.
         /// </summary>
-        [Description("Digestibility of microbial protein [CA7]")]
+        /// <reference>SCA CA7, Table 5</reference>
+        [Description("Digestibility of microbial protein")]
         [Category("Core", "Growth")]
         [Required, Proportion]
+        [Units("proportion")]
         public double MicrobialProteinDigestibility_CA7 { get; set; } = 0.6;
 
         /// <summary>
-        /// Faecal protein from MCP (SCA CA8) [Core] - growth
+        /// Gets or sets the faecal protein from MCP.
         /// </summary>
-        [Description("Faecal protein from MCP [CA8]")]
+        /// <reference>SCA CA8, Table 5</reference>
+        [Description("Faecal protein from MCP")]
         [Category("Core", "Growth")]
         [Required, Proportion]
+        [Units("proportion")]
         public double FaecalProteinFromMCP_CA8 { get; set; } = 0.25;
 
         // UDP digestibility in concentrates
 
         /// <summary>
-        /// Create copy of this class
+        /// Creates a copy of this class.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The <see cref="object"/> value.</returns>
         /// <exception cref="NotImplementedException"></exception>
         public object Clone()
         {

@@ -1,36 +1,36 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using System;
 
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// A ruminant attribute that stores an associated object
+    /// Represents a ruminant attribute with associated object that can be inherited.
     /// </summary>
     [Serializable]
     public class IndividualAttribute : IIndividualAttribute
     {
         /// <summary>
-        /// Value object of attribute
+        /// Gets or sets the value object of attribute.
         /// </summary>
         public object StoredValue { get; set; }
 
         /// <summary>
-        /// The value of the attribute of the most recent mate
+        /// Gets or sets the value of the attribute of the most recent mate.
         /// </summary>
         public object StoredMateValue { get; set; }
 
         /// <summary>
-        /// The style of inheritance of the attribute
+        /// Gets or sets a value specifying the style of inheritance of the attribute.
         /// </summary>
         public AttributeInheritanceStyle InheritanceStyle { get; set; }
 
         /// <summary>
-        /// The variability (s.d.) for Mendelian inheritance of attribute
+        /// Gets or sets the the attribute settings.
         /// </summary>
         public ISetAttribute SetAttributeSettings { get; set; }
 
         /// <summary>
-        /// Value as a float
+        /// Gets the value as a float.
         /// </summary>
         public float Value
         {
@@ -45,7 +45,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Mate's Value as a float
+        /// Gets the mate's Value as a float.
         /// </summary>
         public float MateValue
         {
@@ -60,9 +60,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Get the attribute inherited by an offspring given both parent attribute values stored for a breeder
+        /// Provides the attribute inherited by an offspring given both parent attribute values stored for a breeder.
         /// </summary>
-        /// <returns>A ruminant attribute to supply the offspring</returns>
+        /// <returns>A attribute to supply the offspring.</returns>
         public object GetInheritedAttribute()
         {
             IndividualAttribute newAttribute = new()

@@ -1,13 +1,13 @@
-﻿using Models.Core;
+using Models.Core;
 using System;
 using Newtonsoft.Json;
 using Models.Core.Attributes;
 
 namespace Models.CLEM.Activities
 {
-    ///<summary>
-    /// Defines the labour required for an activity where unit size is provided by the parent activity
-    ///</summary> 
+    /// <summary>
+    /// Provides the labour required for an activity where unit size is provided by the parent activity.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -18,7 +18,7 @@ namespace Models.CLEM.Activities
     public class LabourRequirementNoUnitSize: LabourRequirement
     {
         /// <summary>
-        /// Size of unit
+        /// Gets or sets the size of unit for task.
         /// </summary>
         [JsonIgnore]
         public new double UnitSize { get; set; }

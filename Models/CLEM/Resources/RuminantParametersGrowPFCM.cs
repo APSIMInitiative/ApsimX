@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using System;
@@ -7,8 +7,7 @@ using System.IO;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the parameters relating to RuminantActivityGrowPF for a ruminant Type (CM - metabolism parameters)
-    /// All default values are provided for Bos taurus cattle with Bos indicus values provided as a comment.
+    /// Represents the parameters relating to RuminantActivityGrowPF for a ruminant Type (CM - metabolism parameters).
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyCategorisedView")]
@@ -22,47 +21,57 @@ namespace Models.CLEM.Resources
         #region Metabolism CM#
 
         /// <summary>
-        /// Heat production viscera feed level (CM1 in SCA)
+        /// Gets or sets the basal heat production from viscera.
         /// </summary>
+        /// <reference>SCA CM1, Table 4.</reference>
         [Category("Core", "Growth")]
-        [Description("Heat production viscera feed level [CM1]")]
+        [Description("Basal heat production from viscera")]
+        [Units("MJ ME/MJ MEI")]
         public double HPVisceraFL_CM1 { get; set; } = 0.09;
 
         /// <summary>
-        /// Basal heat production scalar (CM2 in SCA)
+        /// Gets or sets the basal heat production from live weight.
         /// </summary>
+        /// <reference>SCA CM2, Table 4.</reference>
         [Category("Breed:CrossBreed", "Growth")]
-        [Description("Basal production scalar [CM2]")]
+        [Description("Basal heat production from live weight")]
+        [Units("MJ ME/kg LWT ^0.75")]
         public double FHPScalar_CM2 { get; set; } = 0.36; // B.indicus 0.31 // sheep 0.26
 
         /// <summary>
-        /// Maintenance exponent for age (SCA CM3)
+        /// Gets or sets the exponent on age for basal heat production.
         /// </summary>
+        /// <reference>SCA CM3, Table 4.</reference>
         [Category("Breed", "Growth")]
-        [Description("Maintenance exponent for age [CM3]")]
+        [Description("Exponent on age for basal heat production")]
+        [Units("1/day")]
         public double MainExponentForAge_CM3 { get; set; } = 8e-5;
 
         /// <summary>
-        /// Age effect min (SCA CM4)
+        /// Gets or sets the max value for exponent on age for basal heat production.
         /// </summary>
+        /// <reference>SCA CM4, Table 4.</reference>
         [Category("Breed", "Growth")]
-        [Description("Age effect min [CM4]")]
+        [Description("Max value for exponent on age for basal heat production")]
+        [Units("1/day")]
         public double AgeEffectMin_CM4 { get; set; } = 0.84;
 
         /// <summary>
-        /// Milk scalar (SCA CM5)
+        /// Gets or sets the maintenance energy scalar from milk consumption in unweaned individuals.
         /// </summary>
+        /// <reference>SCA CM5, Table 4.</reference>
         [Category("Breed", "Growth")]
-        [Description("Milk scalar [CM5]")]
+        [Description("Maintenance energy scalar from milk consumption")]
         public double MilkScalar_CM5 { get; set; } = 0.23;
 
-        // Not in SCA tables. CLEM work around
-        // all converted into grazing energy factor in grazing.
+        // Note: Not in SCA tables. CLEM work around. all converted into grazing energy factor in grazing.
         /// <summary>
-        /// Grazing energy as proportion of metabolic energy
+        /// Gets or sets the chewing cost (energy from grazing).
         /// </summary>
-        [Description("Grazing energy from metabolic scalar [CM6]")]
+        /// <reference>SCA CM6, Table 4.</reference>
+        [Description("Chewing cost (energy from grazing)")]
         [Category("Breed", "Growth")]
+        [Units("MJ/kg LWT")]
         public double GrazingEnergyFromMetabolicScalar_CM6 { get; set; } = 0.0025;
 
         // chewing scalar CM6
@@ -78,31 +87,38 @@ namespace Models.CLEM.Resources
         // milk diet EFP CM11 - hard coded
 
         /// <summary>
-        /// Grazing energy as proportion of metabolic energy
+        /// Gets or sets the endogenous faecal protein from milk in diet.
         /// </summary>
-        [Description("Endogenous Fecal Protein from milk diet [CM11]")]
+        /// <reference>SCA CM11, Table 4.</reference>
+        [Description("Endogenous faecal protein from milk diet")]
         [Category("Breed", "Growth")]
+        [Units("kg/MJ consumed")]
         public double EFPFromMilkDiet_CM11 { get; set; } = 5.26e-4; // sheep 4.6e-4
 
         /// <summary>
-        /// Breed EUP Factor #1 (SCA CM12)
+        /// Gets or sets the endogenous urinary protein slope.
         /// </summary>
+        /// <reference>SCA CM12, Table 4.</reference>
         [Category("Breed:CrossBreed", "Growth")]
-        [Description("Breed EUP Factor #1 [CM12]")]
+        [Description("Endogenous urinary protein slope")]
         public double BreedEUPFactor1_CM12 { get; set; } = 1.61e-2;  // B.indicus 1.29e-2 // sheep 1.47e-4
 
         /// <summary>
-        /// Breed EUP Factor #2 (SCA CM13)
+        /// Gets or sets the endogenous urinary protein intercept.
         /// </summary>
+        /// <reference>SCA CM13, Table 4.</reference>
         [Category("Breed:CrossBreed", "Growth")]
-        [Description("Breed EUP Factor #2 [CM13]")]
+        [Description("Endogenous urinary protein intercept")]
+        [Units("kg")]
         public double BreedEUPFactor2_CM13 { get; set; } = 4.22e-2; // B.indicus 3.38e-2 // sheep 3.375e-3
 
         /// <summary>
-        /// Dermal loss (SCA CM14)
+        /// Gets or sets the endogenous dermal protein slope (for cattle).
         /// </summary>
+        /// <reference>SCA CM14, Table 4.</reference>
         [Category("Breed", "Growth")]
-        [Description("Dermal loss [CM14]")]
+        [Description("Endogenous dermal protein slope (for cattle)")]
+        [Units("kg/kg LWT ^0.75")]
         public double DermalLoss_CM14 { get; set; } = 1.1e-4; // sheep 0
 
         // sme CM15 - hard coded
@@ -114,9 +130,9 @@ namespace Models.CLEM.Resources
         #endregion
 
         /// <summary>
-        /// Create copy of this class
+        /// Provides create copy of this class.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The <see cref="object"/> value.</returns>
         /// <exception cref="NotImplementedException"></exception>
         public object Clone()
         {

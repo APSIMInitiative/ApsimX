@@ -1,4 +1,4 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using DocumentFormat.OpenXml.Drawing.Charts;
 using Models.CLEM.Interfaces;
 using Models.ForageDigestibility;
@@ -12,31 +12,39 @@ using System.Threading.Tasks;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// An adapter to convert an APSIM forage object to a CLEM grazing intake pool
-    ///
+    /// Represents an adapter to convert an APSIM forage object to a CLEM grazing intake pool.
     /// </summary>
     public class GrazeAPSIMForagePool : IGrazeIntakePool
     {
+        /// <summary>The <c>ModelWithDigestibleBiomass</c> being used.</summary>
         private readonly ModelWithDigestibleBiomass biomassModel;
+        
+        /// <summary>The feed details value.</summary>
         private readonly FoodResourcePacket feedDetails;
+        
+        /// <summary>The amount value.</summary>
         private double amount = 0;
+        
+        /// <summary>The nitrogen value.</summary>
         private readonly double nitrogen = 0;
+        
+        /// <summary>The gm2 tokgha value.</summary>
         private const double gm2Tokgha = 10.0;
 
         /// <summary>
-        /// Provides the model with digestibile biomass associated with this pool
+        /// Gets the model with digestible biomass associated with this pool.
         /// </summary>
         public ModelWithDigestibleBiomass BiomassModel => biomassModel;
 
         /// <summary>
-        /// Create the adapter
+        /// Initialises a new instance of the <see cref="GrazeAPSIMForagePool"/> class with the specified parameters.
         /// </summary>
-        /// <param name="details">The IFeed quality details of the pool</param>
+        /// <param name="details">The IFeed quality details of the pool.</param>
         /// <param name="biomassModel">
-        /// The model with digestible biomass associated with the pool
+        /// The model with digestible biomass associated with the pool.
         /// </param>
-        /// <param name="forages"></param>
-        /// <param name="area"></param>
+        /// <param name="forages">The forages.</param>
+        /// <param name="area">The area.</param>
         public GrazeAPSIMForagePool(GrazeFoodStoreAPSIMLink details, ModelWithDigestibleBiomass biomassModel, Forages forages, double area)
         {
             Name = biomassModel.Material.FirstOrDefault().Name;
@@ -65,56 +73,79 @@ namespace Models.CLEM.Resources
 
         /// <inheritdoc/>
         public double Amount { get => amount; }
+
         /// <inheritdoc/>
         public FeedType TypeOfFeed { get => feedDetails.TypeOfFeed; set => throw new NotImplementedException(); }
+
         /// <inheritdoc/>
         public double GrossEnergyContent { get => feedDetails.GrossEnergyContent; set => throw new NotImplementedException(); }
+
         /// <inheritdoc/>
         public double MetabolisableEnergyContent { get => feedDetails.MetabolisableEnergyContent; set => throw new NotImplementedException(); }
+
         /// <inheritdoc/>
         public double DryMatterDigestibility { get => feedDetails.DryMatterDigestibility; set => throw new NotImplementedException(); }
+
         /// <inheritdoc/>
         public double FatPercent { get => feedDetails.FatPercent; set => throw new NotImplementedException(); }
+
         /// <inheritdoc/>
         public double NitrogenPercent { get => nitrogen / amount * 100.0; set => throw new NotImplementedException(); }
+
         /// <inheritdoc/>
         public double CrudeProteinPercent { get => NitrogenPercent * 6.25; set => throw new NotImplementedException(); }
+
         /// <inheritdoc/>
         public double RumenDegradableProteinPercent { get => feedDetails.RumenDegradableProteinPercent; set => throw new NotImplementedException(); }
+
         /// <inheritdoc/>
         public double AcidDetergentInsolubleProtein { get => feedDetails.AcidDetergentInsolubleProtein; set => throw new NotImplementedException(); }
+
         /// <inheritdoc/>
         public double GutFill { get => feedDetails.GutFill; set => throw new NotImplementedException(); }
+
         /// <inheritdoc/>
         public int AgeInDays { get => 10; set => throw new NotImplementedException(); }
+
         /// <inheritdoc/>
         public int AgeInMonths { get => 10; set => throw new NotImplementedException(); }
+
         /// <inheritdoc/>
         public bool IsGrowthThisTimeStep { get; private set; } = false;
+
         /// <inheritdoc/>
         public double Detached { get; set; }
+
         /// <inheritdoc/>
         public double Consumed { get; set; }
+
         /// <inheritdoc/>
         public double Growth => double.NaN;
+
         /// <inheritdoc/>
         public string Name { get; set; }
+
         /// <inheritdoc/>
         public double AmountAvailable => MathUtilities.RoundToZero(amount - AmountPending, 1e-7);
+
         /// <inheritdoc/>
         public double AmountPending { get; private set; }
+
         /// <inheritdoc/>
         public double AmountInitialPending { get; private set; }
+
         /// <inheritdoc/>
         public void Add(GrazeFoodStorePool pool)
         {
             throw new NotImplementedException();
         }
+
         /// <inheritdoc/>
         public void Consume(double amount, bool reducePending = true)
         {
             throw new NotImplementedException();
         }
+
         /// <inheritdoc/>
         public void ConsumePending()
         {
@@ -123,26 +154,31 @@ namespace Models.CLEM.Resources
             AmountPending = 0;
             AmountInitialPending = 0;
         }
+
         /// <inheritdoc/>
         public double Detach(double proportion)
         {
             throw new NotImplementedException();
         }
+
         /// <inheritdoc/>
         public void ReducePending(double amountReturned)
         {
             AmountPending -= Math.Min(AmountPending, amountReturned);
         }
+
         /// <inheritdoc/>
         public void Remove(double removeAmount)
         {
             throw new NotImplementedException();
         }
+
         /// <inheritdoc/>
         public void Reset()
         {
             throw new NotImplementedException();
         }
+
         /// <inheritdoc/>
         public void SetPending(double amountPending)
         {

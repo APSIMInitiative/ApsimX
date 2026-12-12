@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using APSIM.Numerics;
 using DocumentFormat.OpenXml;
 using System;
@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Extras;
 
 /// <summary>
-/// Descriptive summary provider for the Rainfall Shuffler
+/// Represents descriptive summary provider for the Rainfall Shuffler.
 /// </summary>
 public class RelationshipRunningValueSummary : DescriptiveSummaryProviderBase<RelationshipRunningValue>
 {

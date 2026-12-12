@@ -1,4 +1,4 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using Models.CLEM.Groupings;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -12,9 +12,10 @@ using System.Linq;
 
 namespace Models.CLEM.Extras
 {
-    ///<summary>
-    /// Determines the individual ruminants required for the transmutation
-    ///</summary>
+    /// <summary>
+    /// Provides the individual ruminants (B) required for the transmutation of shortfall
+    /// resource (A).
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -24,12 +25,23 @@ namespace Models.CLEM.Extras
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class TransmuteRuminant : CLEMModel, ITransmute, IValidatableObject
     {
+        /// <summary>Represents the <c>resources</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly ResourcesHolder resources = null;
+        
+        /// <summary>Current shortfall packet size value.</summary>
         private double shortfallPacketSize = 1;
+        
+        /// <summary>Indicates whether shortfall whole packets.</summary>
         private bool shortfallWholePackets = false;
+        
+        /// <summary>Cached value used for finance type.</summary>
         private FinanceType financeType = null;
+        
+        /// <summary>Cached value used for shortfall pricing.</summary>
         private ResourcePricing shortfallPricing = null;
+        
+        /// <summary>Cached collection of groupings.</summary>
         private IEnumerable<RuminantGroup> groupings;
 
         /// <inheritdoc/>
@@ -46,7 +58,7 @@ namespace Models.CLEM.Extras
         public TransmuteStyle TransmuteStyle { get ; set; }
 
         /// <summary>
-        /// Style for direct exchange
+        /// Gets or sets a value specifying the pricing style.
         /// </summary>
         [Description("Measure of ruminant (for direct transmute)")]
         public PricingStyleType DirectExchangeStyle { get; set; }
@@ -67,9 +79,13 @@ namespace Models.CLEM.Extras
         public string FinanceTypeForTransactionsName { get; set; } = "No transactions";
 
         /// <summary>
-        /// Method to determine if direct transmute style will enable the amount property
+        /// Determines whether using the direct transmute style with <c>AmountPerPacket</c>.
         /// </summary>
-        public bool AmountPerPacketEnabled() { return TransmuteStyle == TransmuteStyle.Direct; }
+        /// <returns>True if using the direct transmute style with <c>AmountPerPacket</c>, otherwise false.</returns>
+        public bool AmountPerPacketEnabled()
+        {
+            return TransmuteStyle == TransmuteStyle.Direct;
+        }
 
         ///<inheritdoc/>
         public bool DoTransmute(ResourceRequest request, double shortfall, double requiredByActivities, ResourcesHolder holder, bool queryOnly)
@@ -172,7 +188,7 @@ namespace Models.CLEM.Extras
             return unitsNeeded;
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialise</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialise")]
@@ -210,3 +226,5 @@ namespace Models.CLEM.Extras
         #endregion
     }
 }
+
+

@@ -1,4 +1,4 @@
-﻿using APSIM.Shared.Extensions;
+using APSIM.Shared.Extensions;
 using Models.CLEM.Groupings;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
@@ -14,14 +14,17 @@ using System.Xml.Serialization;
 namespace Models.CLEM.Groupings
 {
     /// <summary>
-    /// Implements IFilterGroup for a specific set of filter parameters
+    /// Provides individuals based on a list of filters.
     /// </summary>
     [Serializable]
     public abstract class FilterGroup<TFilter> : CLEMModel, IFilterGroup, IActivityCompanionModel
         where TFilter : IFilterable
     {
+        /// <summary>Represents the <c>IFilterable</c> value.</summary>
         [NonSerialized]
         private protected IEnumerable<Func<IFilterable, bool>> filterRules = null;
+        
+        /// <summary>Represents the <c>sortList</c> value.</summary>
         [NonSerialized]
         private protected IEnumerable<ISort> sortList = null;
 
@@ -31,14 +34,14 @@ namespace Models.CLEM.Groupings
         public bool RandomiseBeforeSorting { get; set; }
 
         /// <summary>
-        /// An identifier for this FilterGroup based on parent requirements
+        /// Gets or sets the identifier for this filter group based on parent requirements.
         /// </summary>
         [Description("Group identifier")]
         [Core.Display(Type = DisplayType.DropDown, Values = "ParentSuppliedIdentifiers", VisibleCallback = "ParentSuppliedIdentifiersPresent")]
         public string Identifier { get; set; }
 
         /// <summary>
-        /// The properties available for filtering
+        /// The properties available for filtering.
         /// </summary>
         [NonSerialized]
         protected Dictionary<string, List<PropertyInfo>> properties;
@@ -84,7 +87,7 @@ namespace Models.CLEM.Groupings
             }
         }
 
-        // add field
+        /// <summary>A dictionary of property accessors used.</summary>
         [NonSerialized]
         private Dictionary<string, Func<object, object>> propertyAccessors;
 
@@ -108,6 +111,9 @@ namespace Models.CLEM.Groupings
             return accessor(parentTopLevel);
         }
 
+        /// <summary>Builds a property accessor delegate from a nested property chain.</summary>
+        /// <param name="chain">The ordered property chain used to build the accessor.</param>
+        /// <returns>A delegate that returns the nested property value for a supplied object instance.</returns>
         private static Func<object, object> BuildAccessor(IReadOnlyList<PropertyInfo> chain)
         {
             var input = Expression.Parameter(typeof(object), "input");
@@ -122,7 +128,7 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// Clear all rules
+        /// Clears all filter rules.
         /// </summary>
         public void ClearRules()
         {
@@ -132,7 +138,9 @@ namespace Models.CLEM.Groupings
             }
         }
 
-        ///<inheritdoc/>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Commencing")]
         protected void OnSimulationCommencing(object sender, EventArgs e)
         {
@@ -145,8 +153,9 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// Initialise filter rules and dropdown lists of properties available for TFilter
+        /// Initialises all filter rules.
         /// </summary>
+        /// <param name="includeBuildRules">A value specifying whether filter rules are built after initialisation.</param>
         public void InitialiseFilters(bool includeBuildRules = true)
         {
             var pp = GetNestedPropertiesYield(typeof(TFilter), []);
@@ -180,11 +189,11 @@ namespace Models.CLEM.Groupings
         }
 
         /// <summary>
-        /// Recursively gets all properties of a type where FilterByPropertyAttribute is present.
+        /// Retrieves all properties of a type where <see cref="FilterByPropertyAttribute"/> is present.
         /// </summary>
-        /// <param name="type">The type to get properties from</param>
-        /// <param name="nestedPropertyList"></param>
-        /// <returns>A list of PropertyInfo objects representing the properties</returns>
+        /// <param name="type">The type to get properties from.</param>
+        /// <param name="nestedPropertyList">The list of parent properties accumulated while traversing nested properties.</param>
+        /// <returns>A list of PropertyInfo objects representing the properties.</returns>
         public static IEnumerable<KeyValuePair<string, List<PropertyInfo>>> GetNestedPropertiesYield(Type type, List<PropertyInfo> nestedPropertyList)
         {
             var props = type.GetProperties(BindingFlags.Public | BindingFlags.DeclaredOnly | BindingFlags.Instance)
@@ -218,11 +227,9 @@ namespace Models.CLEM.Groupings
 
             if (sortList?.Any() ?? false)
             {
-                // add sorting and take specified
                 filtered = filtered.Sort(sortList, RandomiseBeforeSorting);
             }
 
-            // do all takes and skips
             foreach (var take in Structure.FindChildren<TakeFromFiltered>())
             {
                 int number = 0;
@@ -299,3 +306,5 @@ namespace Models.CLEM.Groupings
 
     }
 }
+
+

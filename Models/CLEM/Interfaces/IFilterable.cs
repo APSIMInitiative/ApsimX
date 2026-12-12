@@ -1,7 +1,7 @@
-﻿namespace Models.CLEM.Interfaces
+namespace Models.CLEM.Interfaces
 {
     /// <summary>
-    /// Indicates a resource with properties that can be filtered
+    /// Defines a contract for components that can be filtered by CLEM filter groups.
     /// </summary>
     public interface IFilterable
     { }

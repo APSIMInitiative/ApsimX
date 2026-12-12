@@ -1,25 +1,28 @@
-﻿using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Models.CLEM.Interfaces;
 using System;
 
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Additional information for animal food requests
+    /// Represents a packet of food with details about quality.
     /// </summary>
     [Serializable]
     public class FoodResourcePacket : IFeed
     {
+        /// <summary>Represents the crude protein (CP) to nitrogen (N) ratio of feed.</summary>
         private const double feedCP2N = 6.25;
+        
+        /// <summary>Represents the crude protein (CP) to nitrogen (N) ratio of milk.</summary>
         private const double milkCP2N = 6.38;
 
         /// <summary>
-        /// Protein to nitrogen in milk conversion factor
+        /// The protein to nitrogen in milk conversion factor.
         /// </summary>
         public static double MilkProteinToNitrogenFactor => milkCP2N;
 
         /// <summary>
-        /// Protein to nitrogen in feed conversion factor
+        /// The protein to nitrogen in feed conversion factor.
         /// </summary>
         public static double FeedProteinToNitrogenFactor => feedCP2N;
 
@@ -41,6 +44,7 @@ namespace Models.CLEM.Resources
         /// <inheritdoc/>
         public double NitrogenPercent { get; set; }
 
+        /// <summary>The rumen degradable protein percent.</summary>
         private double rumenDegradableProteinPercent;
 
         /// <inheritdoc/>
@@ -61,12 +65,11 @@ namespace Models.CLEM.Resources
         public double AcidDetergentInsolubleProtein { get; set; }
 
         /// <summary>
-        /// Method to calculate the Acid Detergent Insoluble Protein based on the rumen degradable protein and type of
-        /// feed
+        /// Provides the Acid Detergent Insoluble Protein based on the rumen degradable protein and type of feed.
         /// </summary>
-        /// <param name="rumenDegradableProteinPercent">RDP of feed</param>
-        /// <param name="typeOfFeed">Type of feed to identify forage</param>
-        /// <returns>The proportion of crude protein that is ADIP</returns>
+        /// <param name="rumenDegradableProteinPercent">RDP of feed.</param>
+        /// <param name="typeOfFeed">Type of feed to identify forage.</param>
+        /// <returns>The proportion of crude protein that is ADIP.</returns>
         public static double CalculateAcidDetergentInsolubleProtein(double rumenDegradableProteinPercent, FeedType typeOfFeed)
         {
             if (typeOfFeed == FeedType.Concentrate | typeOfFeed == FeedType.Milk)
@@ -80,7 +83,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Factor used to convert the Nitrogen percentage and DM to crude protein
+        /// Gets the factor used to convert the Nitrogen percentage and DM to crude protein.
         /// </summary>
         public double NitrogenToCrudeProteinFactor
         {
@@ -99,12 +102,12 @@ namespace Models.CLEM.Resources
         public double GutFill { get; set; } = 0.08;
 
         /// <summary>
-        /// Amount of food in packet
+        /// Gets the amount of food in packet.
         /// </summary>
         public double Amount { get; private set; }
 
         /// <summary>
-        /// Set the amount present to zero but maintain the quality details.
+        /// Clears requires stores.
         /// </summary>
         public void ClearAmount()
         {
@@ -112,22 +115,22 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Add a specified amount of current content to this packet
+        /// Sets the amount in the packet.
         /// </summary>
-        /// <param name="amount">The amount to add</param>
+        /// <param name="amount">The amount to set.</param>
         public void SetAmount(double amount) => Amount = amount;
 
         /// <summary>
-        /// Add a specified amount of current content to this packet
+        /// Adds a specified amount to the packet.
         /// </summary>
-        /// <param name="amount">The amount to add</param>
+        /// <param name="amount">The amount to add.</param>
         public void AddAmount(double amount) => Amount += amount;
 
         /// <summary>
-        /// Reduce the take pending by a specified amount
+        /// Reduces the amount in the packet by a specified amount.
         /// </summary>
-        /// <param name="amount">The amount returned from pending request</param>
-        /// <returns>The amount reduced</returns>
+        /// <param name="amount">The amount to reduce.</param>
+        /// <returns>The amount reduced.</returns>
         public double ReduceAmount(double amount)
         {
             double amountReduced = Math.Min(Amount, amount);
@@ -136,7 +139,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Metabolic Energy Content of the food resource packet
+        /// Gets the metabolic Energy Content of the packet.
         /// </summary>
         public double MEContent
         {
@@ -158,7 +161,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Fermentable Metabolic Energy Content of the food resource packet
+        /// Gets the fermentable Metabolic Energy Content of the packet.
         /// </summary>
         public double FMEContent
         {
@@ -169,7 +172,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Calculate Crude Protein from nitrogen content and amount (g/g DM)
+        /// Gets the Crude Protein in the packet.
         /// </summary>
         public double CrudeProtein
         {
@@ -180,12 +183,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Calculate Crude Protein percentage from nitrogen content (%)
+        /// Gets or sets the Crude Protein percentage.
         /// </summary>
         public double CrudeProteinPercent { get; set; }
 
         /// <summary>
-        /// Calculate Undegradable Crude Protein percent (CP% - RDP%)
+        /// Gets the Undegradable Crude Protein percent (CP% - RDP%).
         /// </summary>
         public double UndegradableCrudeProteinPercent
         {
@@ -196,7 +199,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Calculate the Degradable Protein based on feed type equations
+        /// Gets the Degradable Protein based on feed type equations.
         /// </summary>
         public double DegradableProtein
         {
@@ -219,7 +222,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Reset all stores
+        /// Resets all stores.
         /// </summary>
         public void Reset()
         {
@@ -235,9 +238,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Clone this packet
+        /// Provides a clone of this packet.
         /// </summary>
-        /// <returns>A copy of this packet</returns>
+        /// <param name="amount">The amount.</param>
+        /// <returns>A copy of this packet.</returns>
         public FoodResourcePacket Clone(double amount)
         {
             return new FoodResourcePacket(this)
@@ -247,7 +251,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="FoodResourcePacket"/> class.
         /// </summary>
         public FoodResourcePacket()
         {
@@ -255,26 +259,27 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="FoodResourcePacket"/> class with the specified parameters.
         /// </summary>
+        /// <param name="initialAmount">The initial amount.</param>
         public FoodResourcePacket(double initialAmount)
         {
             Amount = initialAmount;
         }
 
         /// <summary>
-        /// Constructor based on an IFeed clone
+        /// Initialises a new instance of the <see cref="FoodResourcePacket"/> class with the specified parameters.
         /// </summary>
-        /// <param name="packet"></param>
+        /// <param name="packet">The packet providing details.</param>
         public FoodResourcePacket(IFeed packet)
         {
             SetPropertiesFromPacket(packet);
         }
 
         /// <summary>
-        /// Set properties based on Ifeed packet
+        /// Sets the quality properties of this class using values from a provided IFeed packet.
         /// </summary>
-        /// <param name="packet">Packet providing quality settings</param>
+        /// <param name="packet">Packet providing quality settings.</param>
         public void SetPropertiesFromPacket(IFeed packet)
         {
             TypeOfFeed = packet.TypeOfFeed;
@@ -290,10 +295,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Set propterties based on Ifeed packet and amount
+        /// Sets the quality and amount of this class using values from a provided IFeed packet and a specified amount.
         /// </summary>
-        /// <param name="packet">Packet providing quality</param>
-        /// <param name="amount">Amount to inialise packet</param>
+        /// <param name="packet">Packet providing quality settings.</param>
+        /// <param name="amount">The amount in the packet.</param>
         public void SetPropertiesFromPacket(IFeed packet, double amount)
         {
             SetPropertiesFromPacket(packet);
@@ -301,11 +306,11 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// A method to add an amount of another packet (i.e. graze food pool) and mix to give amount weighted average
-        /// properties
+        /// Adds a specified amount of another packet (i.e. graze food pool) to this packet using weighted averages to
+        /// track the final mix.
         /// </summary>
-        /// <param name="packet">The details of the packet added</param>
-        /// <param name="amount">The amount of the packet added</param>
+        /// <param name="packet">The details of the packet added.</param>
+        /// <param name="amount">The amount of the packet added.</param>
         public void AddAndMix(IFeed packet, double amount)
         {
             MetabolisableEnergyContent = WeightedAverage("MetabolisableEnergyContent", packet, amount);
@@ -320,6 +325,11 @@ namespace Models.CLEM.Resources
             TypeOfFeed = packet.TypeOfFeed;
         }
 
+        /// <summary>Calculates the weighted average of a specified property.</summary>
+        /// <param name="Property">The measure to consider.</param>
+        /// <param name="packet">The packet to add.</param>
+        /// <param name="amount">The amount to add.</param>
+        /// <returns>The value resulting from the mix.</returns>
         private double WeightedAverage(string Property, IFeed packet, double amount)
         {
             double value = 0;

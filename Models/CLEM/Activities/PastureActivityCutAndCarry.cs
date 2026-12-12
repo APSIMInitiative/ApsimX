@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.CLEM.Limiters;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
@@ -13,7 +13,7 @@ using System.IO;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Activity to perform manual cut and carry from a pasture</summary>
+    /// <summary>Provides a manual cut and carry from a pasture.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -26,16 +26,27 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Pasture/CutAndCarry.htm")]
     public class PastureActivityCutAndCarry : CLEMRuminantActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Represents the <c>events</c> value.</summary>
         [Link(IsOptional = true)]
         private readonly CLEMEvents events = null;
+        
+        /// <summary>Cached value used for pasture.</summary>
         private GrazeFoodStoreType pasture;
+        
+        /// <summary>Cached value used for food store.</summary>
         private AnimalFoodStoreType foodStore;
+        
+        /// <summary>Cached value used for limiter.</summary>
         private ActivityCarryLimiter limiter;
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip;
 
         /// <summary>
-        /// Name of graze food store/paddock to cut and carry from
+        /// Gets or sets the name of paddock (<c>GrazeFoodStoreType</c>) to cut and carry from.
         /// </summary>
         [Description("Graze food store/paddock")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Graze food store where pasture is located required")]
@@ -43,7 +54,7 @@ namespace Models.CLEM.Activities
         public string PaddockName { get; set; }
 
         /// <summary>
-        /// Animal food store to receive pasture
+        /// Gets or sets the animal food store (<c>AnimalFoodStoreType</c>) to receive pasture.
         /// </summary>
         [Description("Animal food store to receive pasture")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Animal food store to receive pasture is required")]
@@ -51,7 +62,7 @@ namespace Models.CLEM.Activities
         public string AnimalFoodStoreName { get; set; }
 
         /// <summary>
-        /// Cut and carry amount type
+        /// Gets or sets a value specifying the style to determine amount to cut and carry.
         /// </summary>
         [System.ComponentModel.DefaultValueAttribute(RuminantFeedActivityTypes.SpecifiedDailyAmount)]
         [Description("Cut and carry amount type")]
@@ -59,33 +70,33 @@ namespace Models.CLEM.Activities
         public RuminantFeedActivityTypes CutStyle { get; set; }
 
         /// <summary>
-        /// Value to supply
+        /// Gets or sets the amount of materilal to supply per day.
         /// </summary>
         [Description("Daily value to supply")]
         [GreaterThanValue("0")]
         public double Supply { get; set; }
 
         /// <summary>
-        /// Amount harvested this time step after limiter accounted for
+        /// Gets or sets the amount harvested after limiter accounted for.
         /// </summary>
         [JsonIgnore]
         public double AmountHarvested { get; set; }
 
         /// <summary>
-        /// Amount available for harvest from crop file
+        /// Gets or sets the amount available for harvest from crop file.
         /// </summary>
         [JsonIgnore]
         public double AmountAvailableForHarvest { get; set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="PastureActivityCutAndCarry"/> class.
         /// </summary>
         public PastureActivityCutAndCarry()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -237,3 +248,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

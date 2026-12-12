@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.EMMA;
+using DocumentFormat.OpenXml.EMMA;
 using Models.CLEM.Groupings;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -12,12 +12,12 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Groupings;
 
 /// <summary>
-/// Descriptive summary provider for AnimalPriceGroup
+/// Represents descriptive summary provider for AnimalPriceGroup.
 /// </summary>
 public class AnimalPriceGroupSummary : DescriptiveSummaryProviderBase<AnimalPriceGroup>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="AnimalPriceGroupSummary"/> class.
     /// </summary>
     public AnimalPriceGroupSummary()
     {
@@ -54,11 +54,9 @@ public class AnimalPriceGroupSummary : DescriptiveSummaryProviderBase<AnimalPric
         }
     }
 
-    /// <summary>
-    /// Convert pricing style into introductory string
-    /// </summary>
-    /// <param name="pricingStyle">pricing style to use</param>
-    /// <returns>Description of style</returns>
+    /// <summary>Provides convert pricing style into introductory string.</summary>
+    /// <param name="pricingStyle">Pricing style to use.</param>
+    /// <returns>Description of style.</returns>
     private static string PricingStyleToFullString(PurchaseOrSalePricingStyleType pricingStyle)
     {
         return pricingStyle switch

@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Models.CLEM.Activities;
 using Models.CLEM.Resources;
 using System;

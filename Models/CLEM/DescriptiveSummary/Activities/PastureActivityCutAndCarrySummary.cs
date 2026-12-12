@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Wordprocessing;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Activities;
 using Models.Core;
 using System;
@@ -9,7 +9,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Pasture Activity CutAndCarry
+/// Represents descriptive summary provider for Pasture Activity CutAndCarry.
 /// </summary>
 public class PastureActivityCutAndCarrySummary : DescriptiveSummaryProviderBase<PastureActivityCutAndCarry>
 {

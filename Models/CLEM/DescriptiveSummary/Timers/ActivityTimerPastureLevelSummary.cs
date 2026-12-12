@@ -1,11 +1,11 @@
-﻿using DocumentFormat.OpenXml.Wordprocessing;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Timers;
 using System.IO;
 
 namespace Models.CLEM.DescriptiveSummary.Timers;
 
 /// <summary>
-/// Descriptive summary for ActivityTimerPastureLevel component
+/// Represents descriptive summary for ActivityTimerPastureLevel component.
 /// </summary>
 public class ActivityTimerPastureLevelSummary : TimerSummaryBase<ActivityTimerPastureLevel>
 {

@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Reporting;
+using Models.CLEM.Reporting;
 using Models.Core;
 using Models.Core.Attributes;
 using Newtonsoft.Json;
@@ -7,10 +7,12 @@ using System.Collections.Generic;
 
 namespace Models.CLEM.Resources
 {
-    ///<summary>
-    /// Store for all the biomass growing in the fields (pasture, crop residue etc)
-    /// This acts like an AnimalFoodStore but in reality the food is in a field
-    ///</summary>
+    /// <summary>
+    /// Represents the resource group that manages all <see cref="GrazeFoodStoreType"/> instances available on the farm.
+    /// </summary>
+    /// <remarks>
+    /// This represents all the paddocks availabe to be managed and grazed.
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -21,17 +23,17 @@ namespace Models.CLEM.Resources
     public class GrazeFoodStore : ResourceBaseWithTransactions
     {
         /// <summary>
-        /// Current state of this resource.
+        /// A list of the <see cref="GrazeFoodStoreType"/> managed.
         /// </summary>
         [JsonIgnore]
         public List<GrazeFoodStoreType> Items;
 
         /// <summary>
-        /// Ecological indicators calculated event
+        /// Ecological indicators calculated event.
         /// </summary>
         public event EventHandler EcologicalIndicatorsCalculated;
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Commencing")]
@@ -54,9 +56,9 @@ namespace Models.CLEM.Resources
             }
         }
 
-        /// <summary>
-        /// Overrides the base class method to allow for clean up
-        /// </summary>
+        /// <summary>An event handler responding to <c>Completed</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         [EventSubscribe("Completed")]
         private new void OnSimulationCompleted(object sender, EventArgs e)
         {
@@ -71,6 +73,9 @@ namespace Models.CLEM.Resources
 
         #region Ecological Indicators calculated
 
+        /// <summary>Handles ecological indicator calculation updates.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The Event Arguments to use.</param>
         private void Resource_EcologicalIndicatorsCalculated(object sender, EventArgs e)
         {
             LastEcologicalIndicators = (e as EcolIndicatorsEventArgs).Indicators;
@@ -78,15 +83,16 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// On ecological indicators calculated event
+        /// Provides an ecological indicators calculated event.
         /// </summary>
+        /// <param name="e">The Event Arguments to use.</param>
         protected void OnEcologicalIndicatorsCalculated(EventArgs e)
         {
             EcologicalIndicatorsCalculated?.Invoke(this, e);
         }
 
         /// <summary>
-        /// Last ecological indicators received
+        /// Gets or sets the last calculation of ecological indicators.
         /// </summary>
         [JsonIgnore]
         public EcologicalIndicators LastEcologicalIndicators { get; set; }
@@ -94,3 +100,5 @@ namespace Models.CLEM.Resources
         #endregion
     }
 }
+
+

@@ -1,4 +1,4 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using APSIM.Shared.Utilities;
 using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
@@ -12,8 +12,9 @@ using System.IO;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Activity fee</summary>
-    /// <summary>This activity will arrange payment of a fee based on a metric value provided by the parent activity</summary>
+    /// <summary>
+    /// Represents performs payment of a fee based on a metric value provided by the parent activity.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -25,58 +26,61 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class ActivityFee : CLEMActivityBase, IActivityCompanionModel
     {
+        /// <summary>Represents the <c>ResourcesHolder</c> component.</summary>
         [Link]
         private readonly ResourcesHolder resources = null;
+
+        /// <summary>Cached value used for resource request.</summary>
         private ResourceRequest resourceRequest;
 
         /// <summary>
-        /// An identifier for this Fee based on parent requirements
+        /// Gets or sets an identifier for this Fee based on metrics reported by the parent activity.
         /// </summary>
         [Description("Fee identifier")]
         [Core.Display(Type = DisplayType.DropDown, Values = "ParentSuppliedIdentifiers", VisibleCallback = "ParentSuppliedIdentifiersPresent")]
         public string Identifier { get; set; }
 
         /// <summary>
-        /// Bank account to use
+        /// Gets or sets the bank account (FinanceResourceType) to use for payment of the fee.
         /// </summary>
-        [Description("Resource to use")]
+        [Description("Resource for payment")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(Finance), typeof(AnimalFoodStore), typeof(Equipment), typeof(HumanFoodStore), typeof(ProductStore) } })]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Resource type required")]
         public string BankAccountName { get; set; }
 
         /// <summary>
-        /// Payment style
+        /// Gets or sets an identifier for the measure to use to calculate the fee.
         /// </summary>
         [Core.Display(Type = DisplayType.DropDown, Values = "ParentSuppliedMeasures", VisibleCallback = "ParentSuppliedMeasuresPresent")]
         [Description("Measure to use")]
         public string Measure { get; set; }
 
         /// <summary>
-        /// Amount
+        /// Gets or sets the amount to charge per unit of measure.
         /// </summary>
         [Description("Rate per measure")]
         [Required, GreaterThanEqualValue(0)]
         public double Amount { get; set; }
 
         /// <summary>
-        /// Store finance type to use
+        /// The resource type being used by the Fee.
         /// </summary>
         public IResourceType BankAccount;
 
         /// <summary>
-        /// Store type to use
+        /// The resource component to be used to pay for this expense.
         /// </summary>
         public ResourceBaseWithTransactions ResourceStore;
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="ActivityFee"/> class with the specified parameters.
         /// </summary>
         public ActivityFee()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]

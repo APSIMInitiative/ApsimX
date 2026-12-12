@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.Core;
 using System;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities
 {
     /// <summary>
-    /// Descriptive summary provider for Resource Activity Process
+    /// Represents descriptive summary provider for Resource Activity Process.
     /// </summary>
     public class ResourceActivitySellSummary : DescriptiveSummaryProviderBase<ResourceActivitySell>
     {

@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Docker.DotNet.Models;
 using Models.CLEM.Interfaces;
 using Models.Core;
@@ -13,7 +13,7 @@ using Models.CLEM.DataReaders;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Holder for all initial ruminant cohorts
+    /// Represents the all ruminant cohorts defining the initial population of a RuminantType.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyMultiModelView")]
@@ -27,42 +27,45 @@ namespace Models.CLEM.Resources
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantInitialCohorts : CLEMModel
     {
+        /// <summary>The resources holder component.</summary>
         [Link]
         private readonly ResourcesHolder resources = null;
+        
+        /// <summary>The name of managed pasture where individuals will be placed.</summary>
         private string nameOfManagedPastureFound = "";
 
         /// <summary>
-        /// Managed pasture to move to
+        /// Gets or sets the managed pasture in which to place the cohorts.
         /// </summary>
         [Description("Pasture to place on")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Not specified", typeof(GrazeFoodStore) } })]
         public string ManagedPastureName { get; set; } = "Not specified";
 
         /// <summary>
-        /// Name of model linked to ManagedPastureName that individuals will be moved to.
+        /// Gets or sets the name of model linked to ManagedPastureName that individuals will be placed in.
         /// </summary>
         public string NameOfManagedPastureForLocation => nameOfManagedPastureFound;
 
         /// <summary>
-        /// Determines if any SetPreviousConception components were found
+        /// Gets or sets a value specifying whether any SetPreviousConception components were found.
         /// </summary>
         [JsonIgnore]
         public bool ConceptionsFound { get; set; } = false;
 
         /// <summary>
-        /// Determines if any SetAttribute components were found
+        /// Gets or sets a value specifying whether any SetAttribute components were found.
         /// </summary>
         [JsonIgnore]
         public bool AttributesFound { get; set; } = false;
 
         /// <summary>
-        /// Records if a warning about set weight occurred
+        /// Gets or sets a value indicating whether a weight warning occurred.
         /// </summary>
         public bool WeightWarningOccurred = false;
 
-        /// <summary>
-        /// Overrides the base class method to allow for initialization and needs to be done before StartOfSimulation.
-        /// </summary>
+        /// <summary>An event handler responding to <c>DoInitialSummary</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         [EventSubscribe("DoInitialSummary")]
         private void OnDoInitialSummary(object sender, EventArgs e)
         {
@@ -86,9 +89,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Create the individual ruminant animals for this Ruminant Type (Breed)
+        /// Creates a list of the individual ruminants for this Ruminant Type (Breed).
         /// </summary>
-        /// <returns>A list of ruminants</returns>
+        /// <param name="date">The date.</param>
+        /// <returns>A list of ruminants.</returns>
         public List<Ruminant> CreateIndividuals(DateTime date)
         {
             List<ISetAttribute> initialCohortAttributes = [.. Structure.FindChildren<ISetAttribute>()];
@@ -101,6 +105,3 @@ namespace Models.CLEM.Resources
         }
     }
 }
-
-
-

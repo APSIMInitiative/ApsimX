@@ -1,4 +1,4 @@
-﻿using Docker.DotNet.Models;
+using Docker.DotNet.Models;
 using Models.CLEM.Activities;
 using System;
 using System.Linq;
@@ -6,7 +6,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Finance Activity Pay Expense
+/// Represents descriptive summary provider for Finance Activity Pay Expense.
 /// </summary>
 public class FinanceActivityPayExpenseSummary : DescriptiveSummaryProviderBase<FinanceActivityPayExpense>
 {

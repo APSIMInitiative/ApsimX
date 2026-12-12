@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
@@ -13,7 +13,7 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Activity to undertake milking of specified herd</summary>
+    /// <summary>Represents performs milking of lactating individuals.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -27,16 +27,29 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class RuminantActivityMilking: CLEMRuminantActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Number to do.</summary>
         private int numberToDo;
+        
+        /// <summary>Number to skip.</summary>
         private int numberToSkip;
+        
+        /// <summary>Current amount to do value.</summary>
         private double amountToDo;
+        
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip;
+        
+        /// <summary>Cached value used for milk store.</summary>
         private object milkStore;
+        
+        /// <summary>Cached collection of unique individuals.</summary>
         private IEnumerable<RuminantFemale> uniqueIndividuals;
+        
+        /// <summary>Cached collection of filter groups.</summary>
         private IEnumerable<RuminantGroup> filterGroups;
 
         /// <summary>
-        /// Resource type to store milk in
+        /// Gets or sets the name of the resource store where to place milk.
         /// </summary>
         [Description("Store to place milk")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(AnimalFoodStore), typeof(HumanFoodStore), typeof(ProductStore) } })]
@@ -68,14 +81,14 @@ namespace Models.CLEM.Activities
         }
 
         /// <summary>
-        /// Constructor for milking activity
+        /// Initialises a new instance of the <see cref="RuminantActivityMilking"/> class with the specified parameters.
         /// </summary>
         public RuminantActivityMilking()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -87,7 +100,7 @@ namespace Models.CLEM.Activities
             milkStore = Resources.FindResourceType<ResourceBaseWithTransactions, IResourceType>(this, ResourceTypeName, OnMissingResourceActionTypes.ReportErrorAndStop, OnMissingResourceActionTypes.ReportErrorAndStop);
         }
 
-        /// <summary>An event handler to call for all herd management activities</summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalMilkProduction</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalMilkProduction")]
@@ -119,7 +132,6 @@ namespace Models.CLEM.Activities
             numberToDo = uniqueIndividuals?.Count() ?? 0;
             amountToDo = uniqueIndividuals.Sum(a => a.Milk.Available);
 
-            // provide updated measure for companion models
             foreach (var valueToSupply in valuesForCompanionModels)
             {
                 int number = numberToDo;
@@ -149,7 +161,6 @@ namespace Models.CLEM.Activities
             IEnumerable<ResourceRequest> shortfalls = MinimumShortfallProportion();
             if (shortfalls.Any())
             {
-                // find shortfall by identifiers as these may have different influence on outcome
                 var numberShort = shortfalls.Where(a => a.CompanionModelDetails.identifier == "Number milked").FirstOrDefault();
                 if (numberShort != null)
                 {
@@ -191,7 +202,6 @@ namespace Models.CLEM.Activities
                     if (amountToDo <= 0)
                         break;
                 }
-                // add clip to stores
                 (milkStore as IResourceType).AddToResource(amountDone, this, PredictedHerdNameToDisplay, TransactionCategory);
 
                 SetStatusSuccessOrPartial((number == numberToDo && amountToDo <= 0) == false);
@@ -199,3 +209,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

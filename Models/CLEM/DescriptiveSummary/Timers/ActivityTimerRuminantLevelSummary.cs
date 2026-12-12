@@ -1,4 +1,4 @@
-﻿using Docker.DotNet.Models;
+using Docker.DotNet.Models;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Groupings;
 using Models.CLEM.Timers;
@@ -9,7 +9,7 @@ using System.Linq.Expressions;
 namespace Models.CLEM.DescriptiveSummary.Timers;
 
 /// <summary>
-/// Descriptive summary for ActivityTimerRuminantLevel component
+/// Represents descriptive summary for ActivityTimerRuminantLevel component.
 /// </summary>
 public class ActivityTimerRuminantLevelSummary : TimerSummaryBase<ActivityTimerRuminantLevel>
 {
@@ -66,9 +66,9 @@ public class ActivityTimerRuminantLevelSummary : TimerSummaryBase<ActivityTimerR
     }
 
     /// <summary>
-    /// Convert the operator to a symbol
+    /// Provides convert the operator to a symbol.
     /// </summary>
-    /// <returns>Operator as symbol</returns>
+    /// <returns>Operator as symbol.</returns>
     protected string OperatorToSymbol()
     {
         return ModelTyped.Operator switch

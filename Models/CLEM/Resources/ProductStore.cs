@@ -1,14 +1,16 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
 
 namespace Models.CLEM.Resources
 {
-    ///<summary>
-    /// Parent model of products stores.
-    /// e.g. manure, cotton, wool
-    ///</summary> 
+    /// <summary>
+    /// Represents the resource group that manages all <see cref="ProductStoreType"/> instances available on the farm.
+    /// </summary>
+    /// <remarks>
+    /// These could include products stores such as manure, cotton, wool.
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]

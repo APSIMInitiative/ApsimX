@@ -6,12 +6,12 @@ using Models.Core;
 namespace Models.CLEM.DescriptiveSummary.DataReaders;
 
 /// <summary>
-/// Descriptive summary provider for FileSQLiteCrop data reader
+/// Represents descriptive summary provider for FileSQLiteCrop data reader.
 /// </summary>
 public class FileSQLiteCropSummary : DescriptiveSummaryProviderBase<FileSQLiteCrop>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="FileSQLiteCropSummary"/> class.
     /// </summary>
     public FileSQLiteCropSummary()
     {

@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using System;
@@ -8,7 +8,7 @@ using System.IO;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the parameters relating to mortality implemented in original RuminantActivityGrow now in RuminantMortalityGroup
+    /// Represents the parameters relating to mortality implemented in original RuminantActivityGrow now in RuminantMortalityGroup.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyCategorisedView")]
@@ -20,7 +20,7 @@ namespace Models.CLEM.Resources
     public class RuminantParametersGrowMortality : CLEMModel, ISubParameters, ICloneable
     {
         /// <summary>
-        /// Mortality rate coefficient
+        /// Gets or sets the annual mortality rate coefficient.
         /// </summary>
         [Category("Breed", "Survival")]
         [Description("Mortality rate coefficient")]
@@ -28,7 +28,7 @@ namespace Models.CLEM.Resources
         public double MortalityCoefficient { get; set; } = 2.5;
 
         /// <summary>
-        /// Mortality rate intercept
+        /// Gets or sets the annual mortality rate intercept.
         /// </summary>
         [Category("Breed", "Survival")]
         [Description("Mortality rate intercept")]
@@ -36,7 +36,7 @@ namespace Models.CLEM.Resources
         public double MortalityIntercept { get; set; } = 0.05;
 
         /// <summary>
-        /// Mortality rate exponent
+        /// Gets or sets the annual mortality rate exponent.
         /// </summary>
         [Category("Breed", "Survival")]
         [Description("Mortality rate exponent")]
@@ -44,7 +44,7 @@ namespace Models.CLEM.Resources
         public double MortalityExponent { get; set; } = 3.0;
 
         /// <summary>
-        /// Juvenile mortality rate coefficient
+        /// Gets or sets the annual juvenile mortality rate coefficient.
         /// </summary>
         [Category("Breed", "Survival")]
         [Description("Juvenile mortality rate coefficient")]
@@ -52,7 +52,7 @@ namespace Models.CLEM.Resources
         public double JuvenileMortalityCoefficient { get; set; } = 3.0;
 
         /// <summary>
-        /// Juvenile mortality rate maximum
+        /// Gets or sets the annual juvenile mortality rate maximum.
         /// </summary>
         [Category("Breed", "Survival")]
         [Description("Juvenile mortality rate maximum")]
@@ -60,7 +60,7 @@ namespace Models.CLEM.Resources
         public double JuvenileMortalityMaximum { get; set; } = 0.2;
 
         /// <summary>
-        /// Juvenile mortality rate exponent
+        /// Gets or sets the annual juvenile mortality rate exponent.
         /// </summary>
         [Category("Breed", "Survival")]
         [Description("Juvenile mortality rate exponent")]
@@ -68,9 +68,9 @@ namespace Models.CLEM.Resources
         public double JuvenileMortalityExponent { get; set; } = 1.8;
 
         /// <summary>
-        /// Create copy of this class
+        /// Provides create copy of this class.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The <see cref="object"/> value.</returns>
         /// <exception cref="NotImplementedException"></exception>
         public object Clone()
         {

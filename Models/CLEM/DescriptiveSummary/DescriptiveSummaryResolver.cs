@@ -10,19 +10,22 @@ using Models.Core;
 namespace Models.CLEM.DescriptiveSummary;
 
 /// <summary>
-/// Descriptive summary provider resolver and cache.
+/// Represents descriptive summary provider resolver and cache.
 /// </summary>
 public static class DescriptiveSummaryResolver
 {
+    /// <summary>Provides the <c>Type</c> operation.</summary>
     private static readonly ConcurrentDictionary<Type, Type?> providerTypeCache = new();
+    
+    /// <summary>Provides the <c>scanLock</c> operation.</summary>
     private static readonly object scanLock = new();
 
     /// <summary>
-    /// Get the provider instance for the supplied model object.
+    /// Provides get the provider instance for the supplied model object.
     /// </summary>
-    /// <param name="modelObj">model for which summary is needed</param>
-    /// <param name="generator">link to the current summary generator to use</param>
-    /// <returns>Returns an instance of the matching closed generic provider implementing IDescriptiveSummaryProvider{TModel} for the provided model object. Returns null if no provider is found</returns>
+    /// <param name="modelObj">Model for which summary is needed.</param>
+    /// <param name="generator">Link to the current summary generator to use.</param>
+    /// <returns>Returns an instance of the matching closed generic provider implementing IDescriptiveSummaryProvider{TModel} for the provided model object. Returns null if no provider is found.</returns>
     public static IDescriptiveSummaryProvider GetProviderInstance(object modelObj, DescriptiveSummaryGenerator generator)
     {
         ArgumentNullException.ThrowIfNull(modelObj);
@@ -76,6 +79,9 @@ public static class DescriptiveSummaryResolver
 
     // Search loaded assemblies for a provider suitable for the supplied model type.
     // Returns the provider Type (class) or null if none found.
+    /// <summary>Provides the <c>FindProviderTypeForModelType</c> operation.</summary>
+    /// <param name="modelType">The modelType.</param>
+    /// <returns>The resulting value.</returns>
     private static Type? FindProviderTypeForModelType(Type modelType)
     {
         // scan for closed-generic implementations of IDescriptiveSummaryProvider<T>
@@ -128,6 +134,10 @@ public static class DescriptiveSummaryResolver
     }
 
     // simple distance: number of steps up inheritance/interfaces from concreteType to targetType
+    /// <summary>Provides the <c>InheritanceDistance</c> operation.</summary>
+    /// <param name="concreteType">The concreteType.</param>
+    /// <param name="targetType">The targetType.</param>
+    /// <returns>The resulting value.</returns>
     private static int InheritanceDistance(Type concreteType, Type targetType)
     {
         if (concreteType == targetType)

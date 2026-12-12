@@ -1,10 +1,10 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Resources;
 
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Activity Folder component descriptive summary
+/// Represents activity Folder component descriptive summary.
 /// </summary>
 public class ActivityFolderSummary : DescriptiveSummaryProviderBase<ActivityFolder>
 {

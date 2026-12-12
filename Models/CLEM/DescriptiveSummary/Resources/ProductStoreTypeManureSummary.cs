@@ -3,7 +3,7 @@ using Models.CLEM.Resources;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for ProductStoreTypeManure (sub-resource)
+/// Represents descriptive summary provider for ProductStoreTypeManure (sub-resource).
 /// </summary>
 public class ProductStoreTypeManureSummary : DescriptiveSummaryProviderBase<ProductStoreTypeManure>
 {

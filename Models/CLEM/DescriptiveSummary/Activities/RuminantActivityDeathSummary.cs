@@ -9,7 +9,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Ruminant Activity Death
+/// Represents descriptive summary provider for Ruminant Activity Death.
 /// </summary>
 public class RuminantActivityDeathSummary : RuminantActivitySummaryBase<RuminantActivityDeath>
 {

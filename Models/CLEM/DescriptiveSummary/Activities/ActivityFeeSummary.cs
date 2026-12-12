@@ -1,4 +1,4 @@
-﻿using Docker.DotNet.Models;
+using Docker.DotNet.Models;
 using Models.CLEM.Activities;
 using System;
 using System.IO;
@@ -7,12 +7,12 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Activity Fee
+/// Represents descriptive summary provider for Activity Fee.
 /// </summary>
 public class ActivityFeeSummary : DescriptiveSummaryProviderBase<ActivityFee>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="ActivityFeeSummary"/> class with the specified parameters.
     /// </summary>
     public ActivityFeeSummary()
     {

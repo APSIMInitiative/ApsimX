@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Activities;
 using Models.CLEM.Groupings;
 using Models.CLEM.Resources;
@@ -12,8 +12,9 @@ using System.Linq;
 
 namespace Models.CLEM.Reporting
 {
-    /// <summary>Ruminant reporting</summary>
-    /// <summary>This activity writes individual ruminant details for reporting</summary>
+    /// <summary>
+    /// Provides reporting for each individual ruminant to data store.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -25,45 +26,46 @@ namespace Models.CLEM.Reporting
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class ReportRuminantHerd : CLEMModel, IValidatableObject
     {
+        /// <summary>Link to the DataStore.</summary>
         [Link(IsOptional = true)]
         private readonly ResourcesHolder resources = null;
+
+        /// <summary>The Ruminant Herd component.</summary>
         private RuminantHerd ruminantHerd;
 
         /// <summary>
-        /// Report at initialisation
+        /// Gets or sets a value specifying whether to report at initialisation.
         /// </summary>
         [Description("Report at start of simulation")]
         public bool ReportAtStart { get; set; } = true;
 
         /// <summary>
-        /// Specify when the report will be generated within time step events
+        /// Gets or sets a value specifying a value to specify when the report will be generated within time step events.
         /// </summary>
         [Description("Within time step reporting style")]
         public WithinTimeStepTimingStyle WithinTimeStepTiming { get; set; } = WithinTimeStepTimingStyle.Normal;
 
         /// <summary>
-        /// Report item was generated event handler
+        /// Report item was generated event handler.
         /// </summary>
         public event EventHandler OnReportItemGenerated;
 
         /// <summary>
-        /// The details of the summary group for reporting
+        /// Gets or sets the the details of the summary group for reporting.
         /// </summary>
         [JsonIgnore]
         public RuminantReportItemEventArgs ReportDetails { get; set; }
 
         /// <summary>
-        /// Report item generated and ready for reporting 
+        /// Reports an item that is generated and ready for reporting.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">The report item event data.</param>
         protected virtual void ReportItemGenerated(RuminantReportItemEventArgs e)
         {
             OnReportItemGenerated?.Invoke(this, e);
         }
 
-        /// <summary>
-        /// Function to report herd individuals each month
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMHerdSummary</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMHerdSummary")]
@@ -75,9 +77,7 @@ namespace Models.CLEM.Reporting
             }
         }
 
-        /// <summary>
-        /// Function to report herd individuals each month
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMAnimalMark</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalMark")]
@@ -89,9 +89,7 @@ namespace Models.CLEM.Reporting
             }
         }
 
-        /// <summary>
-        /// Function to report herd individuals each month
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMDoCutAndCarry</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMDoCutAndCarry")]
@@ -121,9 +119,7 @@ namespace Models.CLEM.Reporting
 
         #endregion
 
-        /// <summary>
-        /// Function to report herd individuals each month
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMValidate</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMValidate")]
@@ -135,10 +131,7 @@ namespace Models.CLEM.Reporting
             }
         }
 
-        /// <summary>
-        /// Do reporting of individuals
-        /// </summary>
-        /// <returns></returns>
+        /// <summary>Reports all selected individuals.</summary>
         private void ReportHerd()
         {
             // warning if the same individual is in multiple filter groups it will be entered more than once
@@ -157,30 +150,36 @@ namespace Models.CLEM.Reporting
     }
 
     /// <summary>
-    /// New ruminant report item event args
+    /// Represents and report item for an individual ruminant.
     /// </summary>
     [Serializable]
     public class RuminantReportItemEventArgs : EventArgs
     {
         /// <summary>
-        /// Individual ruminant to report as Female
+        /// Gets or sets the individual ruminant to report.
         /// </summary>
         public object RumObj { get; set; }
+
         /// <summary>
-        /// Individual ruminant to report
+        /// Gets the individual <c href="Ruminant"/> to report.
         /// </summary>
         public Ruminant Individual { get { return RumObj as Ruminant; } }
+
         /// <summary>
-        /// Individual ruminant to report as Female
+        /// Gets the individual <c href="Ruminant"/> to report as <c href="RuminantFemale"/>.
         /// </summary>
         public RuminantFemale Female { get { return RumObj as RuminantFemale; } }
+
         /// <summary>
-        /// Individual ruminant to report as Male
+        /// Gets the individual <c href="Ruminant"/> to report as <c href="RuminantMale"/>.
         /// </summary>
         public RuminantMale Male { get { return RumObj as RuminantMale; } }
+
         /// <summary>
-        /// Category string
+        /// Gets or sets the category string.
         /// </summary>
         public string Category { get; set; }
     }
 }
+
+

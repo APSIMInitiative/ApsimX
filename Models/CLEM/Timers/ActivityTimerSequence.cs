@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
@@ -10,7 +10,7 @@ using System.Linq;
 namespace Models.CLEM.Timers
 {
     /// <summary>
-    /// Activity timer sequence
+    /// Represents activity timer sequence.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -24,15 +24,16 @@ namespace Models.CLEM.Timers
     public class ActivityTimerSequence : CLEMModel, IValidatableObject
     {
         /// <summary>
-        /// A defined sequence of true-false to determine when timers are used
+        /// Gets or sets a defined sequence of true-false to determine when timers are used.
         /// </summary>
         [Description("Timer sequence (01x20 = false, true, true, false repeated)")]
         [Required]
         public string Sequence { get; set; } = "1";
 
+        /// <summary>Text value used for sequence.</summary>
         private string sequence;
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -43,10 +44,10 @@ namespace Models.CLEM.Timers
         }
 
         /// <summary>  
-        /// Format sequence provided by user to standard  
+        /// Provides format sequence provided by user to standard.
         /// </summary>  
-        /// <param name="sequence"></param>  
-        /// <returns>formatted sequence</returns>  
+        /// <param name="sequence">A string representing the sequence to format.</param>  
+        /// <returns>Formatted sequence.</returns>  
         public static string FormatSequence(string sequence)
         {
             // adjust sequence to standard format of non-separated 0's and 1's  
@@ -82,10 +83,10 @@ namespace Models.CLEM.Timers
         }
 
         /// <summary>
-        /// Determine if the month in sequence is enabled
+        /// Provides determine if the month in sequence is enabled.
         /// </summary>
-        /// <param name="sequenceMonth"></param>
-        /// <returns>Whether timer is enabled</returns>
+        /// <param name="sequenceMonth">The month in the sequence to check.</param>
+        /// <returns>True if the timer is enabled for the specified sequence month, otherwise false.</returns>
         public bool TimerOK(int sequenceMonth)
         {
             int index = sequenceMonth - ((sequenceMonth / sequence.Length) * sequence.Length);
@@ -106,12 +107,12 @@ namespace Models.CLEM.Timers
         #endregion
 
         /// <summary>
-        /// Method to determine if an index is ok within a list of timer sequences
+        /// Determines whether an index is valid within a list of timer sequences.
         /// </summary>
-        /// <param name="timerSequences">List of sequences to consider</param>
-        /// <param name="index">Index in sequence </param>
-        /// <param name="reverseDirection">Work backward through sequence switch</param>
-        /// <returns>Boolean indicating if ok in all sequences</returns>
+        /// <param name="timerSequences">List of sequences to consider.</param>
+        /// <param name="index">Index in sequence.</param>
+        /// <param name="reverseDirection">Work backward through sequence switch.</param>
+        /// <returns>True if the index is valid in all timer sequences, otherwise false.</returns>
         public static bool IsInSequence(IEnumerable<ActivityTimerSequence> timerSequences, int? index, bool reverseDirection = false)
         {
             if (timerSequences.Any())

@@ -1,113 +1,113 @@
-﻿using System;
+using System;
 
 namespace Models.CLEM.DataReaders;
 
 /// <summary>
-/// A structure containing the commonly used weather data.
+/// Provides details for a row entry from a pasture input file.
 /// </summary>
 [Serializable]
 public struct PastureDataType
 {
     /// <summary>
-    /// Climatic Region Number
+    /// Climatic Region Number.
     /// </summary>
     public int Region;
 
     /// <summary>
-    /// Soil Number
+    /// Soil or Land id number.
     /// </summary>
     public int Soil;
 
     /// <summary>
-    /// Forage Number
-    /// nb. This column is to be ignored.
+    /// Forage Number.
     /// </summary>
+    /// <remarks>
+    /// Nb. This column is to be ignored.
+    /// </remarks>
     public int ForageNo;
 
     /// <summary>
-    /// Grass Basal Area
+    /// Grass Basal Area.
     /// </summary>
     public int GrassBA;
 
     /// <summary>
-    /// Land Condition
+    /// Land Condition.
     /// </summary>
     public int LandCon;
 
     /// <summary>
-    /// Stocking Rate
+    /// Stocking Rate.
     /// </summary>
     public int StkRate;
 
     /// <summary>
-    /// Year Number (counting from start of simulation ?)
+    /// Year Number (counting from start of simulation ?).
     /// </summary>
     public int YearNum;
 
     /// <summary>
-    /// Year (eg. 2017)
+    /// Year (eg. 2017).
     /// </summary>
     public int Year;
 
     /// <summary>
-    /// Cut Number in this year
+    /// Cut number in this year.
     /// </summary>
     public int CutNum;
 
     /// <summary>
-    /// Month (eg. 1 is Jan, 2 is Feb)
+    /// Month (eg. 1 is Jan, 2 is Feb).
     /// </summary>
     public int Month;
 
     /// <summary>
-    /// Amount in Kg of Biomass of the pasture
+    /// Amount (kg) of new biomass.
     /// </summary>
     public double Growth;
 
     /// <summary>
-    /// Amount in Kg of By Product 1 of the production of this pasture
+    /// Amount (kg) of By Product 1 of the production of this pasture.
     /// </summary>
     public double BP1;
 
     /// <summary>
-    /// Amount in Kg of By Product 2 of the production of this pasture
+    /// Amount (kg) of By Product 2 of the production of this pasture.
     /// </summary>
     public double BP2;
 
     /// <summary>
-    /// Utilisation
+    /// Utilisation.
     /// </summary>
     public double Utilisn;
 
     /// <summary>
-    /// Soil Loss
+    /// Soil Loss.
     /// </summary>
     public double SoilLoss;
 
     /// <summary>
-    /// Cover
+    /// Cover.
     /// </summary>
     public double Cover;
 
     /// <summary>
-    /// Tree Basal Area
+    /// Tree Basal Area.
     /// </summary>
     public double TreeBA;
 
     /// <summary>
-    /// Rainfall
+    /// Rainfall.
     /// </summary>
     public double Rainfall;
 
     /// <summary>
-    /// Runoff
+    /// Runoff.
     /// </summary>
     public double Runoff;
 
     /// <summary>
-    /// Combine Year and Month to create a DateTime.
-    /// Day is set to the 1st of the month.
+    /// Combined Year and Month to create a DateTime where Day is set to the 1st of the month.
     /// </summary>
     public DateTime CutDate;
-
 }

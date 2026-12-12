@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
@@ -9,9 +9,9 @@ using System.IO;
 
 namespace Models.CLEM.Resources
 {
-    ///<summary>
-    /// Store for bank account
-    ///</summary> 
+    /// <summary>
+    /// Represents a finance store such as a bank account.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -22,14 +22,12 @@ namespace Models.CLEM.Resources
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class FinanceType : CLEMResourceTypeBase, IResourceWithTransactionType, IResourceType
     {
-        /// <summary>
-        /// Unit type
-        /// </summary>
+        /// <inheritdoc/>
         [Description("Units")]
         public string Units { get { return (Parent as Finance).CurrencyName; } }
 
         /// <summary>
-        /// Opening balance
+        /// Gets or sets the opening balance.
         /// </summary>
         [Description("Opening balance")]
         [Required]
@@ -37,14 +35,14 @@ namespace Models.CLEM.Resources
         public double OpeningBalance { get; set; }
 
         /// <summary>
-        /// Enforce withdrawal limit
+        /// Gets or sets a value specifying whether enforce withdrawal limit.
         /// </summary>
         [Description("Enforce withdrawal limit (false, no limit to spending)")]
         [Required]
         public bool EnforceWithdrawalLimit { get; set; }
 
         /// <summary>
-        /// The amount this account can be withdrawn to (-ve)
+        /// Gets or sets the amount this account can be withdrawn to (-ve).
         /// </summary>
         [Description("Withdrawal limit (<0 credit, 0 no credit)")]
         [Core.Display(EnabledCallback = "WithdrawalLimitEnabled")]
@@ -52,7 +50,7 @@ namespace Models.CLEM.Resources
         public double WithdrawalLimit { get; set; }
 
         /// <summary>
-        /// Interest rate (%) charged on negative balance
+        /// Gets or sets the interest rate (%) charged on negative balance.
         /// </summary>
         [Description("Interest rate charged on negative balance")]
         [Required, Percentage]
@@ -60,7 +58,7 @@ namespace Models.CLEM.Resources
         public double InterestRateCharged { get; set; }
 
         /// <summary>
-        /// Interest rate (%) paid on positive balance
+        /// Gets or sets the interest rate (%) paid on positive balance.
         /// </summary>
         [Description("Interest rate paid on positive balance")]
         [Required, Percentage]
@@ -68,7 +66,7 @@ namespace Models.CLEM.Resources
         public double InterestRatePaid { get; set; }
 
         /// <summary>
-        /// Current funds available
+        /// Gets the current funds available.
         /// </summary>
         public double FundsAvailable
         {
@@ -86,7 +84,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Current balance
+        /// Gets the account's current balance.
         /// </summary>
         public double Balance { get { return AmountAvailable; } }
 
@@ -98,15 +96,15 @@ namespace Models.CLEM.Resources
         public new double? Value => null;
 
         /// <summary>
-        /// Determines whether the withdrawal limit has been set for enabling amount property
+        /// Determines whether the withdrawal limit has been set.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>True if the withdrawal limit is enabled, otherwise false.</returns>
         public bool WithdrawalLimitEnabled()
         {
             return EnforceWithdrawalLimit;
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseResource")]
@@ -120,13 +118,7 @@ namespace Models.CLEM.Resources
 
         #region Transactions
 
-        /// <summary>
-        /// Add money to account
-        /// </summary>
-        /// <param name="resourceAmount">Object to add. This object can be double or contain additional information (e.g. Nitrogen) of food being added</param>
-        /// <param name="activity">Name of activity adding resource</param>
-        /// <param name="relatesToResource"></param>
-        /// <param name="category"></param>
+        /// <inheritdoc/>
         public new void AddToResource(object resourceAmount, CLEMModel activity, string relatesToResource, string category)
         {
             double multiplier = 0;
@@ -177,10 +169,7 @@ namespace Models.CLEM.Resources
             return amountRemoved;
         }
 
-        /// <summary>
-        /// Set the amount in an account.
-        /// </summary>
-        /// <param name="newAmount"></param>
+        /// <inheritdoc/>
         public new void Set(double newAmount)
         {
             newAmount = Math.Round(newAmount, 2, MidpointRounding.ToEven);
@@ -191,3 +180,4 @@ namespace Models.CLEM.Resources
 
     }
 }
+

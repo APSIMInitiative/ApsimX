@@ -21,12 +21,12 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for RuminantTypeCohort
+/// Represents descriptive summary provider for RuminantTypeCohort.
 /// </summary>
 public class RuminantTypeCohortSummary : DescriptiveSummaryProviderBase<RuminantTypeCohort>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="RuminantTypeCohortSummary"/> class.
     /// </summary>
     public RuminantTypeCohortSummary()
     {

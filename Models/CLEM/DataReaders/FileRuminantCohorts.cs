@@ -1,4 +1,4 @@
-﻿using APSIM.Shared.Utilities;
+using APSIM.Shared.Utilities;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
 using Models.Core;
@@ -12,9 +12,9 @@ using System.IO;
 
 namespace Models.CLEM.DataReaders;
 
-///<summary>
-/// Reads in ruminant cohorts from an input file and makes it available to other models.
-///</summary>
+/// <summary>
+/// Represents performs the importing of ruminant cohorts from a file to provide cohorts at the start of the simulation.
+/// </summary>
 [Serializable]
 [ViewName("UserInterface.Views.PropertyView")]
 [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -26,7 +26,7 @@ namespace Models.CLEM.DataReaders;
 public class FileRuminantCohorts : CLEMModel, IValidatableObject
 {
     /// <summary>
-    /// Gets or sets the file name. Should be relative filename where possible.
+    /// Gets or sets the file name.
     /// </summary>
     [Summary]
     [Description("File name")]
@@ -35,21 +35,21 @@ public class FileRuminantCohorts : CLEMModel, IValidatableObject
     public string FileName { get; set; }
 
     /// <summary>
-    /// Used to hold the WorkSheet Name if data retrieved from an Excel file
+    /// Gets or sets the WorkSheet Name if data retrieved from an Excel file.
     /// </summary>
     [Summary]
     [Description("Worksheet name if spreadsheet")]
     public string ExcelWorkSheetName { get; set; }
 
     /// <summary>
-    /// Name of column cohort name
+    /// Gets or sets the name of cohort column.
     /// </summary>
     [Summary]
     [Description("Column name for name of cohort")]
     public string NameColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding sex
+    /// Gets or sets the name of sex column.
     /// </summary>
     [Summary]
     [Description("Column name for sex of individual")]
@@ -57,100 +57,98 @@ public class FileRuminantCohorts : CLEMModel, IValidatableObject
     public string SexColumnName { get; set; } = "Sex";
 
     /// <summary>
-    /// Name of column holding age
+    /// Gets or sets the name of age column.
     /// </summary>
     [Summary]
     [Description("Column name for age")]
     public string AgeColumnName { get; set; } = "Age";
 
     /// <summary>
-    /// Name of column holding age standard deviation
+    /// Gets or sets the name of age standard deviation column.
     /// </summary>
     [Summary]
     [Description("Column name for age standard deviation")]
     public string AgeSDColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding number of individuals
+    /// Gets or sets the name of number of individuals column.
     /// </summary>
     [Summary]
     [Description("Column name for number of individuals")]
     public string NumberColumnName { get; set; } = "Number";
 
     /// <summary>
-    /// Name of column holding weight
+    /// Gets or sets the name of weight column.
     /// </summary>
     [Summary]
     [Description("Column name for live weight (kg)")]
     public string WeightColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding weight standard deviation
+    /// Gets or sets the name of weight standard deviation column.
     /// </summary>
     [Summary]
     [Description("Column name for weight standard deviation")]
     public string WeightSDColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding initial fat protein allocation style
+    /// Gets or sets the name of initial fat protein allocation style column.
     /// </summary>
     [Summary]
     [Description("Column name for fat & protein allocation style")]
     public string FatProteinAllocationColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding initial fat protein values
+    /// Gets or sets the name of initial fat protein values column.
     /// </summary>
     [Summary]
-    [Description("Column name for fat & protien values")]
+    [Description("Column name for fat & protein values")]
     public string FatProteinColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding sire status
+    /// Gets or sets the name of sire status column.
     /// </summary>
     [Summary]
     [Description("Column name for sire status")]
     public string SireColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding suckling status
+    /// Gets or sets the name of suckling status column.
     /// </summary>
     [Summary]
     [Description("Column name for suckling status")]
     public string SucklingColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding castration status
+    /// Gets or sets the name of castration status column.
     /// </summary>
     [Summary]
     [Description("Column name for castration status")]
     public string CastratedColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding proportion of fleece present
+    /// Gets or sets the name of proportion of fleece column.
     /// </summary>
     [Summary]
     [Description("Column name for proportion of fleece")]
     public string ProportionFleeceColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding number of days pregnant for breeders
+    /// Gets or sets the name of number of days pregnant column for breeders.
     /// </summary>
     [Summary]
     [Description("Column name for number days pregnant")]
     public string DaysPregnantColumnName { get; set; }
 
     /// <summary>
-    /// Name of column holding the location where individuals are to be placed when created
+    /// Gets or sets the name of location column where individuals are to be placed when created.
     /// </summary>
     [Summary]
     [Description("Column name for location")]
     public string LocationColumnName { get; set; }
 
     /// <summary>
-    /// Gets or sets the full file name (with path). 
-    /// The Commands.ChangeProperty() uses this property to change the model.
-    /// This is done after the user changes the file using the browse button in the View.
+    /// Gets the full file name.
     /// </summary>
     [JsonIgnore]
     public string FullFileName
@@ -177,7 +175,7 @@ public class FileRuminantCohorts : CLEMModel, IValidatableObject
     }
 
     /// <summary>
-    /// Does file exist
+    /// Gets a value indicating whether the file exists.
     /// </summary>
     public bool FileExists
     {
@@ -186,18 +184,14 @@ public class FileRuminantCohorts : CLEMModel, IValidatableObject
 
     /// <summary>
     /// Provides an error message to display if something is wrong.
-    /// Used by the UserInterface to give a warning of what is wrong
-    /// 
-    /// When the user selects a file using the browse button in the UserInterface 
-    /// and the file can not be displayed for some reason in the UserInterface.
     /// </summary>
     [JsonIgnore]
     public string ErrorMessage = string.Empty;
 
     /// <summary>
-    /// Reads the specified file and returns a list of RuminantTypeCohort objects.
+    /// Reads the specified file.
     /// </summary>
-    /// <returns>List of RuminantTypeCohort objects.</returns>
+    /// <returns>List of RuminantTypeCohort to use.</returns>
     public List<RuminantTypeCohort> ReadCohortsFromFile()
     {
         string fileName = FullFileName;
@@ -216,7 +210,6 @@ public class FileRuminantCohorts : CLEMModel, IValidatableObject
         DataTable table;
         int rowCount = 1;
 
-        // Determine file type and read into DataTable
         if (fileName.EndsWith(".xls", StringComparison.OrdinalIgnoreCase) ||
             fileName.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
         {
@@ -482,7 +475,11 @@ public class FileRuminantCohorts : CLEMModel, IValidatableObject
         return result;
     }
 
-    // Helper method to parse a string like "1,2,3" into an int[]
+    /// <summary>Parses a delimited text value into an array of integers.</summary>
+    /// <param name="input">The delimited text value to parse.</param>
+    /// <param name="result">The parsed integer values when parsing succeeds.</param>
+    /// <param name="isAgeSpecifier">A value specifying whether parsing should enforce age-specifier segment limits.</param>
+    /// <returns>True if parsing succeeds, otherwise false.</returns>
     private static bool TryParseIntArray(string input, out int[] result, bool isAgeSpecifier = false)
     {
         result = null;
@@ -518,7 +515,10 @@ public class FileRuminantCohorts : CLEMModel, IValidatableObject
         return true;
     }
 
-    // Helper method to parse a string like "1.4,2.5,3.6" into an double[]
+    /// <summary>Parses a delimited text value into an array of double values.</summary>
+    /// <param name="input">The delimited text value to parse.</param>
+    /// <param name="result">The parsed double values when parsing succeeds.</param>
+    /// <returns>True if parsing succeeds, otherwise false.</returns>
     private static bool TryParseDoubleArray(string input, out double[] result)
     {
         result = null;

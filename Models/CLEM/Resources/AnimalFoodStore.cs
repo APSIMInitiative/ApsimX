@@ -1,13 +1,13 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
 
 namespace Models.CLEM.Resources
 {
-    ///<summary>
-    /// Store for all the food designated for animals to eat (eg. Forages and Supplements)
-    ///</summary> 
+    /// <summary>
+    /// Represents the resource group that manages all <see cref="AnimalFoodStoreType"/> instances available on the farm.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]

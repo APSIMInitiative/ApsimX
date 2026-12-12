@@ -1,9 +1,9 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 
 namespace Models.CLEM.DescriptiveSummary.Resources;
 
 /// <summary>
-/// Descriptive summary provider for the Greenhouse gases type
+/// Represents descriptive summary provider for the Greenhouse gases type.
 /// </summary>
 public class GreenhouseGasesTypeSummary : DescriptiveSummaryProviderBase<GreenhouseGasesType>
 {

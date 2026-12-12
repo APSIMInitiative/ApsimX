@@ -12,9 +12,9 @@ using System.Globalization;
 
 namespace Models.CLEM.DataReaders;
 
-///<summary>
-/// Reads in pasture production and makes it available to other models.
-///</summary>
+/// <summary>
+/// Represents performs importing of pasture growth from a file and makes it available to activities.
+/// </summary>
 [Serializable]
 [ViewName("UserInterface.Views.GridView")]
 [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -24,115 +24,60 @@ namespace Models.CLEM.DataReaders;
 [HelpUri(@"Content/Features/DataReaders/PastureDataReader.htm")]
 public class FilePasture : CLEMModel, IFilePasture
 {
+    /// <summary>Represents the <c>events</c> value.</summary>
     [Link]
     private readonly CLEMEvents events = null;
 
-    /// <summary>
-    /// A reference to the text file reader object
-    /// </summary>
+    /// <summary>A reference to the text file reader object.</summary>
     [NonSerialized]
     private ApsimTextFile reader = null;
 
-    /// <summary>
-    /// The index of the climate region number column in the Pasture database
-    /// </summary>
+    /// <summary>The index of the climate region number column in the Pasture database.</summary>
     private int regionIndex;
 
-    /// <summary>
-    /// The index of the soil number column in the Pasture database
-    /// </summary>
+    /// <summary>The index of the soil number column in the Pasture database.</summary>
     private int soilIndex;
 
-    /// <summary>
-    /// The index of the forage number column in the Pasture database
-    /// nb. This column is to be ignored.
-    /// It is a legacy column in the Pasture database and is not used any more.
-    /// </summary>
+    /// <summary>The index of the forage number column in the Pasture database nb. This column is to be ignored It is a legacy column in the Pasture database and is not used any more.</summary>
     private int forageNoIndex;
 
-    /// <summary>
-    /// The index of the grass basal area column in the Pasture database
-    /// </summary>
+    /// <summary>The index of the grass basal area column in the Pasture database.</summary>
     private int grassBAIndex;
 
-    /// <summary>
-    /// The index of the land condition column in the Pasture database
-    /// </summary>
+    /// <summary>The index of the land condition column in the Pasture database.</summary>
     private int landConIndex;
 
-    /// <summary>
-    /// The index of the stocking rate column in the Pasture database
-    /// nb. a row does NOT exist for every stocking rate.
-    /// instead only certain stocking rate categories have rows.
-    /// We need to find the closest categegory in the Pasture database
-    /// to the actual stocking rate in any given month.
-    /// These stocking rate categories vary between Pasture databases
-    /// and are not standarised categories.
-    /// </summary>
+    /// <summary>The index of the stocking rate column in the Pasture database nb. a row does NOT exist for every stocking rate instead only certain stocking rate categories have rows We need to find the closest categegory in the Pasture database to the actual stocking rate in any given month These stocking rate categories vary between Pasture databases and are not standarised categories.</summary>
     private int stkRateIndex;
 
-    /// <summary>
-    /// The index of the year number column in the Pasture database
-    /// This is NOT the actually date year, this is the number of
-    /// years since the start of the pasture model run that generated the
-    /// pasture data.
-    /// eg. it starts at 1 and goes up sequentially
-    /// for however many years the pasture model run went for.
-    /// </summary>
+    /// <summary>The index of the year number column in the Pasture database This is NOT the actually date year, this is the number of years since the start of the pasture model run that generated the pasture data eg. it starts at 1 and goes up sequentially for however many years the pasture model run went for.</summary>
     private int yearNumIndex;
 
     /// <summary>
     /// The index of the year column in the Pasture database
     /// This is the actual date year
-    /// eg.1975
+    /// eg.1975.
     /// </summary>
     private int yearIndex;
 
-    /// <summary>
-    /// The index of the cut number column in the Pasture database
-    /// Some crops such as lucerne are ratooning crops.
-    /// So we need to provide a cut number to keep track of
-    /// how many harvests from the original planting of the
-    /// crop. Cut Number = 1 is the first harvest after planting
-    /// and it goes up from there until it is pulled out and
-    /// replanted.
-    /// nb. you may have multiple cuts in the one month so
-    /// year and month does not uniquely identify the monthly
-    /// yield data for that month.
-    /// We need to add up all the cuts within that month and use
-    /// this as the monthly yield data for these crops.
-    /// </summary>
+    /// <summary>The index of the cut number column in the Pasture database Some crops such as lucerne are ratooning crops So we need to provide a cut number to keep track of how many harvests from the original planting of the crop. Cut Number = 1 is the first harvest after planting and it goes up from there until it is pulled out and replanted nb. you may have multiple cuts in the one month so year and month does not uniquely identify the monthly yield data for that month We need to add up all the cuts within that month and use this as the monthly yield data for these crops.</summary>
     private int cutNumIndex;
 
     /// <summary>
     /// The index of the month number column in the Pasture database
-    /// eg. 1 to 12 (for Jan to Dec)
+    /// eg. 1 to 12 (for Jan to Dec).
     /// </summary>
     private int monthIndex;
 
     /// <summary>
-    /// The index of the growth amount column in the Pasture database
+    /// The index of the growth amount column in the Pasture database.
     /// </summary>
     private int growthIndex;
 
-    /// <summary>
-    /// The index of the by product 1 column in the Pasture database
-    /// Crops can have by products that are produced as a consequence
-    /// of growing the crop.
-    /// This is the amount of the first by product of this crop
-    /// Eg. straw from growing wheat grain.
-    /// nb. THIS IS NOT REALLY USED BY PASTURES
-    /// </summary>
+    /// <summary>The index of the by product 1 column in the Pasture database Crops can have by products that are produced as a consequence of growing the crop This is the amount of the first by product of this crop Eg. straw from growing wheat grain nb. THIS IS NOT REALLY USED BY PASTURES.</summary>
     private int bp1Index;
 
-    /// <summary>
-    /// The index of the by product 2 (second) column in the Pasture database
-    /// Crops can have by products that are produced as a consequence
-    /// of growing the crop.
-    /// This is the amount of the second by product of this crop
-    /// Eg. grain husks from growing wheat grain.
-    /// nb. THIS IS NOT REALLY USED BY PASTURES.
-    /// </summary>
+    /// <summary>The index of the by product 2 (second) column in the Pasture database Crops can have by products that are produced as a consequence of growing the crop This is the amount of the second by product of this crop Eg. grain husks from growing wheat grain nb. THIS IS NOT REALLY USED BY PASTURES.</summary>
     private int bp2Index;
 
     /// <summary>
@@ -141,45 +86,29 @@ public class FilePasture : CLEMModel, IFilePasture
     /// </summary>
     private int utilisnIndex;
 
-    /// <summary>
-    /// The index of the soil loss column in the Pasture database
-    /// erosion caused to soil by your stocking number on this pasture growth.
-    /// </summary>
+    /// <summary>The index of the soil loss column in the Pasture database erosion caused to soil by your stocking number on this pasture growth.</summary>
     private int soillossIndex;
 
-    /// <summary>
-    /// The index of the cover column in the Pasture database
-    /// fraction of the soil surface that has cover (both dead and green) over it.
-    /// </summary>
+    /// <summary>The index of the cover column in the Pasture database fraction of the soil surface that has cover (both dead and green) over it.</summary>
     private int coverIndex;
 
-    /// <summary>
-    /// The index of the tree basal area column in the Pasture database
-    /// </summary>
+    /// <summary>The index of the tree basal area column in the Pasture database.</summary>
     private int treeBAIndex;
 
-    /// <summary>
-    /// The index of the rainfall column in the Pasture database
-    /// </summary>
+    /// <summary>The index of the rainfall column in the Pasture database.</summary>
     private int rainfallIndex;
 
-    /// <summary>
-    /// The index of the runoff column in the Pasture database
-    /// </summary>
+    /// <summary>The index of the runoff column in the Pasture database.</summary>
     private int runoffIndex;
 
-    /// <summary>
-    /// The entire pasture File read in as a DataTable with Primary Keys assigned.
-    /// </summary>
+    /// <summary>The entire pasture File read in as a DataTable with Primary Keys assigned.</summary>
     private DataTable pastureFileAsTable;
 
-    /// <summary>
-    /// All the distinct Stocking Rates that were found in the PastureFileAsDataTable
-    /// </summary>
+    /// <summary>All the distinct Stocking Rates that were found in the PastureFileAsDataTable.</summary>
     private double[] distinctStkRates;
 
     /// <summary>
-    /// Does file exist
+    /// Gets a value indicating whether the file exists.
     /// </summary>
     public bool FileExists
     {
@@ -196,7 +125,7 @@ public class FilePasture : CLEMModel, IFilePasture
     public string FileName { get; set; }
 
     /// <summary>
-    /// Gets or sets the full file name (with path). The user interface uses this.
+    /// Gets the full file name (with path). The user interface uses this.
     /// </summary>
     [JsonIgnore]
     public string FullFileName
@@ -216,13 +145,13 @@ public class FilePasture : CLEMModel, IFilePasture
     }
 
     /// <summary>
-    /// Used to hold the WorkSheet Name if data retrieved from an Excel file
+    /// Gets or sets the used to hold the WorkSheet Name if data retrieved from an Excel file.
     /// </summary>
     public string ExcelWorkSheetName { get; set; }
 
-    /// <summary>
-    /// Overrides the base class method to allow for initialization.
-    /// </summary>
+    /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
+    /// <param name="sender">The sender.</param>
+    /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
     [EventSubscribe("Commencing")]
     private void OnSimulationCommencing(object sender, EventArgs e)
     {
@@ -256,9 +185,9 @@ public class FilePasture : CLEMModel, IFilePasture
         this.distinctStkRates = GetStkRateCategories();
     }
 
-    /// <summary>
-    /// Overrides the base class method to allow for clean up
-    /// </summary>
+    /// <summary>An event handler responding to <c>Completed</c> for handling the event.</summary>
+    /// <param name="sender">The sender.</param>
+    /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
     [EventSubscribe("Completed")]
     private void OnSimulationCompleted(object sender, EventArgs e)
     {
@@ -270,7 +199,7 @@ public class FilePasture : CLEMModel, IFilePasture
     }
 
     /// <summary>
-    /// Provides an error message to display if something is wrong.
+    /// Provides an error message to display if something is wrong
     /// Used by the UserInterface to give a warning of what is wrong
     ///
     /// When the user selects a file using the browse button in the UserInterface
@@ -281,7 +210,7 @@ public class FilePasture : CLEMModel, IFilePasture
     /// <summary>
     ///
     /// </summary>
-    /// <returns></returns>
+    /// <returns>The <see cref="DataTable"/> value.</returns>
     public DataTable GetTable()
     {
         try
@@ -297,21 +226,21 @@ public class FilePasture : CLEMModel, IFilePasture
 
 
     /// <summary>
-    /// returns the number of records for a given condition
-    /// Not used in this type
+    /// Returns the number of records for a given condition
+    /// Not used in this type.
     /// </summary>
-    /// <param name="table"></param>
-    /// <param name="value"></param>
-    /// <returns></returns>
+    /// <param name="table">The table.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>The <see cref="int"/> value.</returns>
     public int RecordsFound(string table, object value)
     {
         return 1;
     }
 
     /// <summary>
-    /// Get the DataTable view of this data
+    /// Provides get the DataTable view of this data.
     /// </summary>
-    /// <returns>The DataTable</returns>
+    /// <returns>The DataTable.</returns>
     public DataTable GetAllData()
     {
         this.reader = null;
@@ -364,10 +293,8 @@ public class FilePasture : CLEMModel, IFilePasture
         }
     }
 
-    /// <summary>
-    /// Searches the DataTable created from the Pasture model for all the distinct StkRate values.
-    /// </summary>
-    /// <returns></returns>
+    /// <summary>Searches the DataTable created from the Pasture model for all the distinct StkRate values.</summary>
+    /// <returns>Provides the distinct stocking rate categories.</returns>
     private double[] GetStkRateCategories()
     {
 
@@ -385,16 +312,9 @@ public class FilePasture : CLEMModel, IFilePasture
         return results;
     }
 
-    /// <summary>
-    /// Finds the closest Stocking Rate Category in the Pasture database for a given Stocking Rate.
-    /// The Pasture database does not have every stocking rate.
-    /// Each Pasture database has its own set of stocking rate value categories
-    /// Need to find the closest the stocking rate category in the Pasture database for this stocking rate.
-    /// It will find the category with the next largest value to the actual stocking rate.
-    /// So if the stocking rate is 0 the category with the next largest value will normally be 1
-    /// </summary>
-    /// <param name="stockingRate"></param>
-    /// <returns></returns>
+    /// <summary>Finds the closest Stocking Rate Category in the Pasture database for a given Stocking Rate The Pasture database does not have every stocking rate Each Pasture database has its own set of stocking rate value categories Need to find the closest the stocking rate category in the Pasture database for this stocking rate It will find the category with the next largest value to the actual stocking rate So if the stocking rate is 0 the category with the next largest value will normally be 1.</summary>
+    /// <param name="stockingRate">The stockingRate.</param>
+    /// <returns>The <see cref="double"/> value.</returns>
     private double FindClosestStkRateCategory(double stockingRate)
     {
         //https://stackoverflow.com/questions/41277957/get-closest-value-in-an-array
@@ -408,14 +328,14 @@ public class FilePasture : CLEMModel, IFilePasture
     /// <summary>
     /// Searches the DataTable created from the Pasture database using the specified parameters.
     /// </summary>
-    /// <param name="region"></param>
-    /// <param name="soil"></param>
-    /// <param name="grassBasalArea"></param>
-    /// <param name="landCondition"></param>
-    /// <param name="stockingRate"></param>
-    /// <param name="ecolCalculationDate"></param>
-    /// <param name="ecolCalculationInterval"></param>
-    /// <returns></returns>
+    /// <param name="region">The region.</param>
+    /// <param name="soil">The soil.</param>
+    /// <param name="grassBasalArea">The grassBasalArea.</param>
+    /// <param name="landCondition">The landCondition.</param>
+    /// <param name="stockingRate">The stockingRate.</param>
+    /// <param name="ecolCalculationDate">The ecolCalculationDate.</param>
+    /// <param name="ecolCalculationInterval">The ecolCalculationInterval.</param>
+    /// <returns>Provides the matching <see cref="PastureDataType"/> entries.</returns>
     public List<PastureDataType> GetIntervalsPastureData(int region, string soil, double grassBasalArea, double landCondition, double stockingRate,
                                      DateTime ecolCalculationDate, int ecolCalculationInterval)
     {
@@ -469,17 +389,15 @@ public class FilePasture : CLEMModel, IFilePasture
         return filtered;
     }
 
-    /// <summary>
-    /// Do simple error checking to make sure the data retrieved is usable
-    /// </summary>
-    /// <param name="filtered"></param>
-    /// <param name="startDate"></param>
-    /// <param name="endDate"></param>
-    /// <param name="region"></param>
-    /// <param name="soil"></param>
-    /// <param name="grassBasalArea"></param>
-    /// <param name="landCondition"></param>
-    /// <param name="stockingRate"></param>
+    /// <summary>Provides do simple error checking to make sure the data retrieved is usable.</summary>
+    /// <param name="filtered">The filtered.</param>
+    /// <param name="startDate">The startDate.</param>
+    /// <param name="endDate">The endDate.</param>
+    /// <param name="region">The region.</param>
+    /// <param name="soil">The soil.</param>
+    /// <param name="grassBasalArea">The grassBasalArea.</param>
+    /// <param name="landCondition">The landCondition.</param>
+    /// <param name="stockingRate">The stockingRate.</param>
     private void CheckAllMonthsWereRetrieved(List<PastureDataType> filtered, DateTime startDate, DateTime endDate,
         int region, string soil, double grassBasalArea, double landCondition, double stockingRate)
     {
@@ -516,15 +434,15 @@ public class FilePasture : CLEMModel, IFilePasture
     /// <summary>
     /// Searches the DataTable created from the PastureFile using the specified parameters.
     /// </summary>
-    /// <param name="region"></param>
-    /// <param name="soil"></param>
-    /// <param name="forageNo"></param>
-    /// <param name="grassBasalArea"></param>
-    /// <param name="landCondition"></param>
-    /// <param name="stockingRate"></param>
-    /// <param name="year"></param>
-    /// <param name="month"></param>
-    /// <returns>CropDataType containing the crop data for this month</returns>
+    /// <param name="region">The region.</param>
+    /// <param name="soil">The soil.</param>
+    /// <param name="forageNo">The forageNo.</param>
+    /// <param name="grassBasalArea">The grassBasalArea.</param>
+    /// <param name="landCondition">The landCondition.</param>
+    /// <param name="stockingRate">The stockingRate.</param>
+    /// <param name="year">The year.</param>
+    /// <param name="month">The month.</param>
+    /// <returns>CropDataType containing the crop data for this month.</returns>
     public PastureDataType GetMonthsPastureData(int region, int soil, int forageNo, int grassBasalArea, int landCondition, int stockingRate,
                                      int year, int month)
     {
@@ -552,6 +470,9 @@ public class FilePasture : CLEMModel, IFilePasture
         }
     }
 
+    /// <summary>Provides a <see cref="PastureDataType"/> created from a <see cref="DataRow"/> entry.</summary>
+    /// <param name="dr">The data row containing pasture values.</param>
+    /// <returns>The created <see cref="PastureDataType"/> instance.</returns>
     private static PastureDataType DataRow2PastureDataType(DataRow dr)
     {
         PastureDataType pastureData = new()
@@ -581,9 +502,9 @@ public class FilePasture : CLEMModel, IFilePasture
     }
 
     /// <summary>
-    /// Open the pasture database file.
+    /// Opens the pasture database file.
     /// </summary>
-    /// <returns>True if the file was successfully opened</returns>
+    /// <returns>True if the file is opened successfully, otherwise false.</returns>
     public bool OpenDataFile()
     {
         if (this.FullFileName == null || this.FullFileName == "")
@@ -710,10 +631,12 @@ public class FilePasture : CLEMModel, IFilePasture
         }
     }
 
-    /// <summary>Close the datafile.</summary>
+    /// <summary>Provides close the datafile.</summary>
     public void CloseDataFile()
     {
         reader?.Close();
         reader = null;
     }
 }
+
+

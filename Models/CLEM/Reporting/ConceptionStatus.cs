@@ -1,44 +1,44 @@
-﻿namespace Models.CLEM.Reporting
+namespace Models.CLEM.Reporting
 {
     /// <summary>
-    /// Conception status
+    /// Represents the conception status of a female ruminant for the time step.
     /// </summary>
     public enum ConceptionStatus
     {
         /// <summary>
-        /// Female just conceived
+        /// Female conceived.
         /// </summary>
         Conceived,
         /// <summary>
-        /// Prenatal or at birth mortality
+        /// Prenatal or at birth mortality.
         /// </summary>
         Failed,
         /// <summary>
-        /// Successful birth
+        /// Successful birth occurred.
         /// </summary>
         Birth,
         /// <summary>
-        /// Survived to wean
+        /// Offspring survived to weaning.
         /// </summary>
         Weaned,
         /// <summary>
-        /// Unsuccessful mating
+        /// Mating was unsuccessful.
         /// </summary>
         Unsuccessful,
         /// <summary>
-        /// Not mated
+        /// Not mated.
         /// </summary>
         NotMated,
         /// <summary>
-        /// Not ready
+        /// Not ready for mating.
         /// </summary>
         NotReady,
         /// <summary>
-        /// Not available
+        /// Not available for mating.
         /// </summary>
         NotAvailable,
         /// <summary>
-        /// No breeding has happened
+        /// No breeding occurred.
         /// </summary>
         NoBreeding
     }

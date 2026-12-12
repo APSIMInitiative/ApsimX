@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Extras;
 using Models.CLEM.Groupings;
 using Models.CLEM.Interfaces;
@@ -12,7 +12,7 @@ using System.Linq;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// A component to specify an attribute value from herd summary
+    /// Represents a component to set an attribute with a value from the herd for individuals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.GridView")]
@@ -23,8 +23,13 @@ namespace Models.CLEM.Resources
     [Version(1, 0, 1, "")]
     public class SetAttributeFromHerd : CLEMModel, ISetAttribute
     {
+        /// <summary>The last instance value.</summary>
         private IndividualAttribute lastInstance = null;
+        
+        /// <summary>The filter groups used.</summary>
         private IEnumerable<RuminantGroup> filterGroups;
+        
+        /// <summary>The ruminant activity component.</summary>
         private CLEMRuminantActivityBase ruminantActivity;
 
         /// <inheritdoc/>
@@ -48,13 +53,13 @@ namespace Models.CLEM.Resources
         public bool Mandatory { get; set; }
 
         /// <summary>
-        /// Multiplier to adjust calculated value
+        /// Gets or sets a multiplier to adjust the calculated value.
         /// </summary>
         [Description("Value multiplier")]
         [Required]
         public float Multiplier { get; set; } = 1;
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -112,29 +117,31 @@ namespace Models.CLEM.Resources
     }
 
     /// <summary>
-    /// Options for determining attribute value from herd
+    /// Represents options for determining attribute value from herd.
     /// </summary>
     public enum SetAttributeFromHerdType
     {
         /// <summary>
-        /// Use herd mean
+        /// Use herd mean.
         /// </summary>
         Mean,
         /// <summary>
-        /// Use herd median
+        /// Use herd median.
         /// </summary>
         Median,
         /// <summary>
-        /// Use herd maximum
+        /// Use herd maximum.
         /// </summary>
         Minimum,
         /// <summary>
-        /// Use herd minimum
+        /// Use herd minimum.
         /// </summary>
         Maximum,
         /// <summary>
-        /// Use random individual
+        /// Use random individual.
         /// </summary>
         Random
     }
 }
+
+

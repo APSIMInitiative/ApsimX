@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.Core;
 using Models.Core.Attributes;
 using Newtonsoft.Json;
@@ -9,9 +9,14 @@ using System.Linq;
 
 namespace Models.CLEM.Resources
 {
-    ///<summary>
-    /// Parent model of Land Types.
-    ///</summary>
+    /// <summary>
+    /// Represents the resource group that manages all <see cref="LandType"/> instances available on the farm.
+    /// </summary>
+    /// <remarks>
+    /// Note: The different LandTypes represent different soil or land classification that may result in different
+    /// production outcomes. These do not neccessarily relate to different land uses by activities (i.e. paddocks,
+    /// fields) as these can be provided from a single LandType.
+    /// </remarks>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -22,36 +27,37 @@ namespace Models.CLEM.Resources
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class Land : ResourceBaseWithTransactions
     {
+        /// <summary>The change occurred value.</summary>
         private bool changeOccurred = false;
 
         /// <summary>
-        /// Unit of area to be used in this simulation
+        /// Gets or sets the unit of area to be used in this simulation.
         /// </summary>
         [Description("Unit of area to be used in this simulation")]
         [Required]
         public string UnitsOfArea { get; set; } = "hectares";
 
         /// <summary>
-        /// Conversion of unit of area to hectares (10,000 square metres)
+        /// Gets or sets the conversion of unit of area to hectares (10,000 square metres).
         /// </summary>
         [Description("Unit of area conversion to hectares")]
         [Required, GreaterThanEqualValue(0)]
         public double UnitsOfAreaToHaConversion { get; set; } = 1;
 
         /// <summary>
-        /// A method with argument to test
+        /// Provides a method with argument to test.
         /// </summary>
-        /// <param name="txt"></param>
-        /// <param name="intarg"></param>
-        /// <param name="doublearg"></param>
-        /// <returns></returns>
+        /// <param name="txt">The txt.</param>
+        /// <param name="intarg">The intarg.</param>
+        /// <param name="doublearg">The doublearg.</param>
+        /// <returns>The <see cref="string"/> value.</returns>
         public static string TestMethod(string txt, int intarg, double doublearg)
         {
             return "string:" + txt + "_int:" + intarg.ToString() + "_double:" + doublearg.ToString();
         }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="Land"/> class with the specified parameters.
         /// </summary>
         public Land()
         {
@@ -59,14 +65,14 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Land allocation details for reporting
+        /// Gets or sets the land allocation details for reporting.
         /// </summary>
         [JsonIgnore]
         public LandActivityAllocation ReportedLandAllocation { get; set; }
 
-        /// <summary>
-        /// Report allocatios at start of timestep
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         [EventSubscribe("CLEMStartOfTimeStep")]
         private void OnCLEMStartOfTimeStep(object sender, EventArgs e)
         {
@@ -98,16 +104,19 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Override base event
+        /// Provides override base event.
         /// </summary>
+        /// <param name="e">The e.</param>
         protected void OnAllocationReported(EventArgs e)
         {
             AllocationReported?.Invoke(this, e);
         }
 
         /// <summary>
-        /// Override base event
+        /// Override base event.
         /// </summary>
         public event EventHandler AllocationReported;
     }
 }
+
+

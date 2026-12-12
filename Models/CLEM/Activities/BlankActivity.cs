@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Models.CLEM.Resources;
 using Models.CLEM.Interfaces;
@@ -6,7 +6,7 @@ using Models.CLEM.Interfaces;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Blank activity for passing details
+    /// Represents blank activity for passing details.
     /// </summary>
     public class BlankActivity : CLEMActivityBase, IHandlesActivityCompanionModels
     {

@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using Models.CLEM.Interfaces;
 using System;
@@ -8,8 +8,9 @@ using System.Linq;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Labour activity task</summary>
-    /// <summary>Defines a labour activity task with associated costs</summary>
+    /// <summary>
+    /// Represents performs a stand alone labour task.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -21,6 +22,7 @@ namespace Models.CLEM.Activities
     [Version(1, 0, 1, "")]
     public class LabourActivityTask : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Current amount to skip value.</summary>
         private double amountToSkip = 0;
 
         /// <inheritdoc/>

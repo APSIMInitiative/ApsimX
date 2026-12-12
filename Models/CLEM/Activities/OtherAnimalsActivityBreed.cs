@@ -1,20 +1,19 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Newtonsoft.Json;
 using Models.Core.Attributes;
-using DocumentFormat.OpenXml.Drawing.Charts;
 using Models.CLEM.Interfaces;
 using System.Collections.Generic;
-using System.IO;
 using Models.CLEM.Extras;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Other animals breed activity</summary>
-    /// <summary>This activity handles breeding in other animals types</summary>
+    /// <summary>
+    /// Represents performs breeding in other animals.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -26,11 +25,14 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/OtherAnimals/OtherAnimalsActivityBreed.htm")]
     public class OtherAnimalsActivityBreed : CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Current male breeders value.</summary>
         private int maleBreeders = 0;
+        
+        /// <summary>Current breeders value.</summary>
         private int breeders = 0;
 
         /// <summary>
-        /// name of other animal type
+        /// Gets or sets the name of other animal type.
         /// </summary>
         [Description("Other animal type")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Name of other animal type required")]
@@ -38,47 +40,47 @@ namespace Models.CLEM.Activities
         public string AnimalTypeName { get; set; }
 
         /// <summary>
-        /// Offspring per female breeder
+        /// Gets or sets the number of offspring per female breeder.
         /// </summary>
         [Description("Offspring per female breeder")]
         [Required, GreaterThanValue(0)]
         public double OffspringPerBreeder { get; set; }
 
         /// <summary>
-        /// Breeding female age
+        /// Gets or sets the age from which females are considered breeders.
         /// </summary>
         [Description("Breeding age")]
         [Units("years, months, days")]
         public AgeSpecifier BreedingAge { get; set; } = new int[] { 18, 0 };
 
         /// <summary>
-        /// Use local males for breeding
+        /// Gets or sets a value specifying whether to only use local males for breeding.
         /// </summary>
         [Description("Use local males for breeding")]
         [Required]
         public bool UseLocalMales { get; set; }
 
         /// <summary>
-        /// The Other animal type this group points to
+        /// Provides the <c>OtherAnimalsType</c> considered in this breeding.
         /// </summary>
         [JsonIgnore]
         public OtherAnimalsType SelectedOtherAnimalsType;
 
         /// <summary>
-        /// Month this timer is next due.
+        /// Gets or sets the when the next breeding is due based on timers.
         /// </summary>
         [JsonIgnore]
         public DateTime NextDueDate { get; set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="OtherAnimalsActivityBreed"/> class with the specified parameters.
         /// </summary>
         public OtherAnimalsActivityBreed()
         {
             AllocationStyle = ResourceAllocationStyle.Manual;
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -157,7 +159,9 @@ namespace Models.CLEM.Activities
             }
         }
 
-        /// <inheritdoc/>
+        /// <summary>An event handler responding to <c>CLEMAnimalBreeding</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAnimalBreeding")]
         private void OnCLEMAnimalBreeding(object sender, EventArgs e)
         {
@@ -230,3 +234,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

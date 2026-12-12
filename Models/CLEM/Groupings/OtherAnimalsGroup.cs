@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.Core;
@@ -10,7 +10,7 @@ using System.ComponentModel.DataAnnotations;
 namespace Models.CLEM.Groupings
 {
     ///<summary>
-    /// Contains a group of filters to identify individual other animals
+    /// Represents contains a group of filters to identify individual other animals.
     ///</summary> 
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -23,13 +23,13 @@ namespace Models.CLEM.Groupings
     public class OtherAnimalsGroup : FilterGroup<OtherAnimalsTypeCohort>
     {
         /// <summary>
-        /// A protected link to the CLEM resource holder
+        /// A protected link to the CLEM resource holder.
         /// </summary>
         [Link(ByName = true)]
         protected ResourcesHolder Resources = null;
 
         /// <summary>
-        /// name of other animal type
+        /// Gets or sets the name of other animal type.
         /// </summary>
         [Description("Name of other animal type")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Name of Other Animal Type required")]
@@ -37,11 +37,11 @@ namespace Models.CLEM.Groupings
         public string AnimalTypeName { get; set; }
 
         /// <summary>
-        /// The Other animal type this group points to
+        /// The Other animal type this group points to.
         /// </summary>
         public OtherAnimalsType SelectedOtherAnimalsType = null;
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]

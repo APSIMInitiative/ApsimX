@@ -1,14 +1,14 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 
 namespace Models.CLEM.Interfaces
 {
     /// <summary>
-    /// Describes an individual with an attribute list
+    /// Defines a contract for individuals that expose an attribute list.
     /// </summary>
     public interface IAttributable
     {
         /// <summary>
-        /// A list of attributes added to this individual
+        /// Gets or sets the list of attributes added to the individual.
         /// </summary>
         IndividualAttributeList Attributes { get; set; }
     }

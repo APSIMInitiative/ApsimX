@@ -14,28 +14,35 @@ using System.Text.Json.Serialization;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Object for an individual Ruminant Animal.
+    /// Represents an individual ruminant animal on the farm.
     /// </summary>
     [Serializable]
     public abstract class Ruminant : IFilterable, IAttributable
     {
+        /// <summary>The mother ruminant.</summary>
         private RuminantFemale mother;
+        
+        /// <summary>The age in days.</summary>
         private int age;
+        
+        /// <summary>A value indicating whether the ruminant is sterilised.</summary>
         private bool sterilised = false;
+        
+        /// <summary>The number of days in the time step the individual is suckling.</summary>
         private int daysInTimeStepSuckling = 0;
 
         /// <summary>
-        /// The number of days pregnant in the time-step
+        /// Gets the number of days in the time step the individual is suckling.
         /// </summary>
         public int DaysSucklingInTimeStep { get { return daysInTimeStepSuckling; } }
 
         /// <summary>
-        /// Switch to determine if maturity conditions have been met
+        /// Gets a value indicating whether the ruminant is mature.
         /// </summary>
         public bool IsMature { get; private set; } = false;
         
         /// <summary>
-        /// Set mature status to true
+        /// Sets the mature status to true.
         /// </summary>
         public void SetMature()
         {
@@ -48,7 +55,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Provide the estimated number of days until mature for pre-breeders based on current growth rate
+        /// Gets the estimated number of days until mature for pre-breeders based on current growth rate.
         /// </summary>
         public int EstimatedDaysToMaturity
         { 
@@ -65,34 +72,34 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Ruminant intake manager
+        /// Gets or sets the ruminant intake manager.
         /// </summary>
         [JsonIgnore]
         [FilterByProperty]
         public RuminantIntake Intake { get; set; } = new();
 
         /// <summary>
-        /// Store for tracking energy use
+        /// Gets or sets the store for tracking energy relations.
         /// </summary>
         [JsonIgnore]
         [FilterByProperty]
         public RuminantInfoEnergy Energy { get; set; }
 
         /// <summary>
-        /// Store for tracking ruminant outputs
+        /// Gets or sets the store for tracking ruminant outputs.
         /// </summary>
         [JsonIgnore]
         public RuminantInfoOutput Output { get; set; } = new RuminantInfoOutput();
 
         /// <summary>
-        /// Store for tracking all weights
+        /// Gets or sets the store for tracking weight.
         /// </summary>
         [JsonIgnore]
         [FilterByProperty]
         public RuminantInfoWeight Weight { get; set; }
 
         /// <summary>
-        /// Current animal price group for this individual 
+        /// Gets or sets the current animal price group for this individual.
         /// </summary>
         public (AnimalPriceGroup Buy, AnimalPriceGroup Sell) CurrentPriceGroups { get; set; } = (null, null);
 
@@ -100,12 +107,12 @@ namespace Models.CLEM.Resources
         public IndividualAttributeList Attributes { get; set; } = new IndividualAttributeList();
 
         /// <summary>
-        /// Provide a string of all custom attributes of the individual
+        /// Gets a string of all custom attributes of the individual.
         /// </summary>
         public string AttributesAsString { get { return Attributes.Items.Select(a => a.Key).Join(","); } }
 
         /// <summary>
-        /// Report total intake as a proportion of live weight
+        /// Gets the total intake as a proportion of live weight.
         /// </summary>
         public double IntakeAsProportionLiveWeight 
         {
@@ -118,30 +125,30 @@ namespace Models.CLEM.Resources
         #region General properties
 
         /// <summary>
-        /// Reference to the Breed Parameters.
+        /// The breed parameters for the individual.
         /// </summary>
         public RuminantParameters Parameters;
 
         /// <summary>
-        /// Breed of individual
+        /// Gets the breed of individual.
         /// </summary>
         [FilterByProperty]
         public string Breed { get { return Parameters.General?.Breed ?? "Unknown"; } }
 
         /// <summary>
-        /// Herd individual belongs to
+        /// Gets the herd the individual belongs to.
         /// </summary>
         [FilterByProperty]
         public string HerdName { get { return Parameters.Details?.Name ?? "Unknown"; } }
 
         /// <summary>
-        /// Unique ID of individual
+        /// Gets or sets the unique ID of the individual.
         /// </summary>
         [FilterByProperty]
         public int ID { get; set; }
 
         /// <summary>
-        /// Link to individual's mother
+        /// Gets the link to the individual's mother.
         /// </summary>
         public RuminantFemale Mother
         {
@@ -158,25 +165,27 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Link to individual's mother
+        /// Gets the ID of the individual's mother.
         /// </summary>
         public int MotherID { get; private set; }
 
         /// <summary>
-        /// Individual is suckling, still with mother and not weaned
+        /// Gets a value indicating whether the individual is suckling, still with mother, and not weaned.
         /// </summary>
         public bool IsSucklingWithMother { get { return !IsWeaned && mother is not null; } }
 
+        /// <summary>The date of weaning.</summary>
         private DateTime dateOfWeaning = default;
 
         /// <summary>
-        /// Weaned individual flag
+        /// Gets a value indicating whether the individual is weaned.
         /// </summary>
         [FilterByProperty]
         public bool IsWeaned { get { return dateOfWeaning != default; } }
 
         /// <summary>
-        /// Method to check weaned status and set the number of days suckling in time-step if weaning occurs to adjust suckling days and mother's lactation days
+        /// Undertakes a check of the weaning status and set the number of days suckling in time step if weaning
+        /// occurs to adjust suckling days and mother's lactation days.
         /// </summary>
         public void CheckWeanedStatus()
         {
@@ -197,7 +206,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Number of days since weaned
+        /// Gets the number of days since weaned.
         /// </summary>
         [FilterByProperty]
         public int DaysSinceWeaned
@@ -212,7 +221,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Determine if weaned and less that 12 months old. Weaner
+        /// Gets a value indicating whether the individual is weaned and less than 12 months old.
         /// </summary>
         [FilterByProperty]
         public bool IsWeaner
@@ -224,7 +233,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Determine if unweaned suckling
+        /// Gets a value indicating whether the individual is unweaned and suckling.
         /// </summary>
         [FilterByProperty]
         public bool IsSuckling
@@ -236,18 +245,18 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Number in this class (1 if individual model)
+        /// Gets or sets the number in this class (1 if individual model).
         /// </summary>
         public double Number { get; set; } = 1;
 
         /// <summary>
-        /// Unique ID of the managed paddock the individual is located in.
+        /// Gets or sets the unique ID of the managed paddock in which the individual is located.
         /// </summary>
         [FilterByProperty]
         public string Location { get; set; }
 
         /// <summary>
-        /// Indicates if this individual has died before removal from herd
+        /// Gets or sets a value specifying whether this individual has died before removal from herd.
         /// </summary>
         [FilterByProperty]
         public bool Died { get; set; }
@@ -257,14 +266,15 @@ namespace Models.CLEM.Resources
         #region Breeding properties
 
         /// <summary>
-        /// Sex of individual
+        /// Gets a value indicating the sex of the individual.
         /// </summary>
         [FilterByProperty]
         public abstract Sex Sex { get; }
 
         /// <summary>
-        /// Sterilise individual
+        /// Sterilises the individual.
         /// </summary>
+        /// <param name="castration">A value specifying whether the individual is being castrated.</param>
         public void Sterilise(bool castration = false)
         {
             sterilised = true;
@@ -280,29 +290,29 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Check for maturity
+        /// Performs all checks and updates breeding details.
         /// </summary>
         public abstract void UpdateBreedingDetails();
 
         /// <summary>
-        /// A state of breeding readiness for reporting
+        /// Gets a state of breeding readiness for reporting.
         /// </summary>
         public abstract string BreedingStatus { get; }
 
         /// <summary>
-        /// Has the individual been sterilised (webbed, spayed or castrated)
+        /// Gets a value indicating whether has the individual been sterilised (webbed, spayed or castrated).
         /// </summary>
         [FilterByProperty]
         public bool IsSterilised { get { return sterilised; } }
 
         /// <summary>
-        /// Marked as a replacement breeder
+        /// Gets or sets a value specifying whether the individual is marked as a replacement breeder.
         /// </summary>
         [FilterByProperty]
         public bool IsReplacementBreeder { get; set; }
 
         /// <summary>
-        /// Is this individual a valid breeder and in condition
+        /// Gets a value indicating whether the individual is a valid breeder and in condition.
         /// </summary>
         [FilterByProperty]
         public virtual bool IsAbleToBreed { get { return false; } }
@@ -312,24 +322,25 @@ namespace Models.CLEM.Resources
         #region Age properties
 
         /// <summary>
-        /// Date of birth
+        /// Gets or sets the date of birth.
         /// </summary>
         public DateTime DateOfBirth { get; init; }
 
         /// <summary>
-        /// Method to increase age
+        /// Increases the age of the individual in days.
         /// </summary>
+        /// <param name="currentDate">The current date.</param>
         public void UpdateAgeInDays(DateTime currentDate)
         {
             AgeInDays = DaysSince(RuminantTimeSpanTypes.Birth, 0, currentDate);
         }
 
         /// <summary>
-        /// The time-span since the various occasions in individual's life
+        /// Provides the time-span since various occasions in individual's life.
         /// </summary>
-        /// <param name="spanType">The measure to provide</param>
-        /// <param name="toDate">Date to calculate to or omit to use date known by individual</param>
-        /// <returns>A TimeSpan representing the days since age of the individual</returns>
+        /// <param name="spanType">A value specifying the time span type.</param>
+        /// <param name="toDate">Date to calculate to or omit to use date known by individual.</param>
+        /// <returns>A TimeSpan since the event.</returns>
         public TimeSpan TimeSince(RuminantTimeSpanTypes spanType, DateTime toDate = default)
         {
             DateTime fromDate = default;
@@ -367,12 +378,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// The number of days (inc fraction) since a specified occasion in individual's life
+        /// Provides the number of days (inc fraction) since a specified occasion in individual's life.
         /// </summary>
-        /// <param name="spanType">The measure to provide</param>
-        /// <param name="defaultValue">Value to provide when time span cannot be determined</param>
-        /// <param name="toDate">Date to calculate to or omit to use date known by individual</param>
-        /// <returns>The number of days in the time span</returns>
+        /// <param name="spanType">A value specifying the time span type.</param>
+        /// <param name="defaultValue">Value to provide when time span cannot be determined.</param>
+        /// <param name="toDate">Date to calculate to or omit to use date known by individual.</param>
+        /// <returns>The number of days (double) in the time span.</returns>
         public double DaysSince(RuminantTimeSpanTypes spanType, double defaultValue, DateTime toDate = default)
         {
             TimeSpan result = TimeSince(spanType, toDate);
@@ -382,12 +393,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// The number of days (inc fraction) since a specified occasion in individual's life
+        /// Provides the number of days since a specified occasion in individual's life.
         /// </summary>
-        /// <param name="spanType">The measure to provide</param>
-        /// <param name="defaultValue">Value to provide when time span cannot be determined</param>
-        /// <param name="toDate">Date to calculate to or omit to use date known by individual</param>
-        /// <returns>The number of days in the time span</returns>
+        /// <param name="spanType">A value specifying the time span type.</param>
+        /// <param name="defaultValue">Value to provide when time span cannot be determined.</param>
+        /// <param name="toDate">Date to calculate to or omit to use date known by individual.</param>
+        /// <returns>The number of days (int) in the time span.</returns>
         public int DaysSince(RuminantTimeSpanTypes spanType, int defaultValue, DateTime toDate = default)
         {
             TimeSpan result = TimeSince(spanType, toDate);
@@ -397,9 +408,11 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Age (Years) estimated assuming 365.2425 days per year
+        /// Gets the age in years.
         /// </summary>
-        /// <units>Years</units>
+        /// <remarks>
+        /// Estimated using age in days and assuming 365.2425 days per year.
+        /// </remarks>
         [FilterByProperty]
         public double AgeInYears
         {
@@ -410,9 +423,11 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Age (whole years)
+        /// Gets the age (whole years).
         /// </summary>
-        /// <units>Whole years</units>
+        /// <remarks>
+        /// The floor(AgeInYears).
+        /// </remarks>
         [FilterByProperty]
         public int AgeInWholeYears
         {
@@ -423,9 +438,8 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Age (days)
+        /// Gets the age in days.
         /// </summary>
-        /// <units>Days</units>
         [FilterByProperty]
         public int AgeInDays
         {
@@ -448,7 +462,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Provides the number of days the individual was present in the time-step to account for births during the time step
+        /// Gets the number of days the individual was present in the time step to account for births during the time step.
         /// </summary>
         public int DaysInTimeStep
         {
@@ -463,19 +477,18 @@ namespace Models.CLEM.Resources
 
 
         /// <summary>
-        /// Date individual entered simulation 
+        /// Gets or sets the date the individual entered simulation.
         /// </summary>
         public DateTime DateEnteredSimulation { get; set; } = default;
 
         /// <summary>
-        /// Date individual was purchased 
+        /// Gets or sets the date the individual was purchased.
         /// </summary>
         public DateTime DateOfPurchase { get; set; } = default;
 
         /// <summary>
-        /// The age (days) this individual entered the simulation.
+        /// Gets the age (days) this individual was when it entered the simulation.
         /// </summary>
-        /// <units>Days</units>
         [FilterByProperty]
         public double AgeEnteredSimulation 
         {
@@ -486,10 +499,11 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// The age (days) of this individual at purchase.
-        /// Inf value represents individuals that were not purchased.
+        /// Gets the age (days) of this individual was at purchase.
         /// </summary>
-        /// <units>Days</units>
+        /// <remarks>
+        /// Inf value represents individuals that were not purchased.
+        /// </remarks>
         [FilterByProperty]
         public double AgeAtPurchase
         {
@@ -501,7 +515,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Number of days since purchased
+        /// Gets the number of days since purchased.
         /// </summary>
         [FilterByProperty]
         public double DaysSincePurchase
@@ -518,12 +532,12 @@ namespace Models.CLEM.Resources
         #region Weight properties
 
         /// <summary>
-        /// Calculate normalised weight from age of individual (in days)
+        /// Provides calculate normalised weight from age of individual (in days).
         /// </summary>
-        /// <param name="age">Age in days</param>
-        /// <param name="forceNormMax">Use the max Norm</param>
-        /// <param name="setForIndividual">Set individuals Normal weight after calculation</param>
-        /// <returns>Normalised weight (kg)</returns>
+        /// <param name="age">Age in days.</param>
+        /// <param name="forceNormMax">Use the max Norm.</param>
+        /// <param name="setForIndividual">Set individuals Normal weight after calculation.</param>
+        /// <returns>Normalised weight (kg).</returns>
         public double CalculateNormalisedWeight(int age, bool forceNormMax = false, bool setForIndividual = true)
         {
             // Original CLEM assumes 
@@ -554,12 +568,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Estimate the age (in days) from a given normalised weight using the growth equation.
+        /// Provides estimate the age (in days) from a given normalised weight using the growth equation.
         /// </summary>
-        /// <param name="weight">The normalised weight (kg)</param>
-        /// <param name="SRW">Standard reference weight of individuals</param>
-        /// <param name="parametersGeneral">Access to the general ruminant parameter set</param>
-        /// <returns>Estimated age in days</returns>
+        /// <param name="weight">The normalised weight (kg).</param>
+        /// <param name="SRW">Standard reference weight of individuals.</param>
+        /// <param name="parametersGeneral">Access to the general ruminant parameter set.</param>
+        /// <returns>Estimated age in days.</returns>
         public static int EstimateAgeFromNormalisedWeight(double weight, double SRW, RuminantParametersGeneral parametersGeneral)
         {
             if (parametersGeneral == null)
@@ -580,7 +594,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Body condition score
+        /// Gets the body condition score.
         /// </summary>
         [FilterByProperty]
         public double BodyConditionScore
@@ -593,7 +607,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Current fleece weight as proportion of fleece weight expected for age
+        /// Gets the current fleece weight as proportion of fleece weight expected for age.
         /// </summary>
         public double ProportionFleeceAttained 
         {
@@ -607,8 +621,8 @@ namespace Models.CLEM.Resources
 
         #region Classification properties
 
-        // Ruminant classification provides a means of understanding the state of individuals in the model
-        // The various Ruminant.Class properties are used primarily for reporting at the end of the time-step and are based on the underlying properties to determine status
+        // Ruminant classification provides a means of understanding the state of individuals in the model.
+        // The various Ruminant.Class properties are used primarily for reporting at the end of the time step and are based on the underlying properties to determine status.
         // The class is calculated for every call as the status may have changed during the time step. 
         // A flag is set if the status (broad ruminant class) changes in a time step which permits the tracking of individuals moving between classes.
         // The classification now involves two parts
@@ -617,27 +631,25 @@ namespace Models.CLEM.Resources
         // Class can be reported alone, with the status, and including sex at the start
 
         /// <summary>
-        /// Additional status provided along with a ruminant class to provide more information about the individual
+        /// Gets the additional status provided along with a ruminant class to provide more information about the individual.
         /// </summary>
         public abstract string ClassStatus { get; }
 
         /// <summary>
-        /// Determines whether the value of the class changed (individual matured) in the current time-step
+        /// Gets a value indicating whether the value of the class changed (e.g. individual matured) in the current time step.
         /// </summary>
         public bool ClassChanged { get { return ruminantClassLastChanged == Parameters.Details.CurrentTimeStep.IntervalIndex; } }
 
-        /// <summary>
-        /// The index of the time-step where the class last changed
-        /// </summary>
+        /// <summary>The index of the time step where the class last changed.</summary>
         private int ruminantClassLastChanged = 0;
 
         /// <summary>
-        /// Class details
+        /// The class details.
         /// </summary>
         public (RuminantClass Name, string Status) ClassDetails { get; private set; } = new (RuminantClass.Suckling, "");
 
         /// <summary>
-        /// Method to determine the current class and status of the individual prior to any reporting
+        /// Determines the current class and status of the individual prior to any reporting.
         /// </summary>
         public void SetClass()
         {
@@ -667,7 +679,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Provide the Ruminant class of this individual as a string
+        /// Gets the Ruminant class of this individual as a string.
         /// </summary>
         [FilterByProperty]
         public string Class
@@ -680,7 +692,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Provide the Ruminant class and additional status of this individual as a string
+        /// Gets the Ruminant class and additional status of this individual as a string.
         /// </summary>
         [FilterByProperty]
         public string FullClass
@@ -696,7 +708,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// A label combining sex and class for reporting
+        /// Gets a label combining sex and class for reporting.
         /// </summary>
         [FilterByProperty]
         public string SexAndClass
@@ -708,7 +720,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// A label combining sex and the full class details for reporting
+        /// Gets a label combining sex and the full class details for reporting.
         /// </summary>
         [FilterByProperty]
         public string SexAndFullClass
@@ -720,11 +732,11 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Get the value to use for the transaction style requested
+        /// Provides the transaction category.
         /// </summary>
-        /// <param name="transactionStyle">Style of transaction grouping</param>
-        /// <param name="pricingStyle">Style of pricing if necessary</param>
-        /// <returns>Label to group by</returns>
+        /// <param name="transactionStyle">A value specifying the style of transaction grouping.</param>
+        /// <param name="pricingStyle">A value specifying the style of pricing if necessary.</param>
+        /// <returns>Label to group by.</returns>
         public string GetTransactionCategory(RuminantTransactionsGroupingStyle transactionStyle, PurchaseOrSalePricingStyleType pricingStyle = PurchaseOrSalePricingStyleType.Both)
         {
             string result = "N/A";
@@ -751,8 +763,7 @@ namespace Models.CLEM.Resources
         #endregion
 
         /// <summary>
-        /// Return intake as a proportion of the potential intake.
-        /// This includes milk for sucklings.
+        /// Gets the intake as a proportion of the potential intake This includes milk for sucklings.
         /// </summary>
         [FilterByProperty]
         public double ProportionOfPotentialIntakeObtained
@@ -765,19 +776,19 @@ namespace Models.CLEM.Resources
 
         // to do: remove this old Grow property and replace with ind.Intake.Solids.Actual
         /// <summary>
-        /// Current monthly metabolic intake after crude protein adjustment (Grow v1)
+        /// Gets or sets the current monthly metabolic intake after crude protein adjustment (Grow v1).
         /// </summary>
         /// <units>kg/month</units>
         public double MetabolicIntake { get; set; }
 
         /// <summary>
-        /// Flag to identify individual ready for sale
+        /// Gets or sets a value specifying a value to indicate if the individual is ready for sale.
         /// </summary>
         [FilterByProperty]
         public HerdChangeReason SaleFlag { get; set; } = HerdChangeReason.None;
 
         /// <summary>
-        /// Determines if the change reason is positive or negative
+        /// Gets an integer indicating the population change direction based on the sale flag.
         /// </summary>
         public int PopulationChangeDirection
         {
@@ -815,13 +826,13 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Is the individual currently marked for sale?
+        /// Gets a value indicating whether the individual is currently marked for sale.
         /// </summary>
         [FilterByProperty]
         public bool IsReadyForSale { get { return SaleFlag != HerdChangeReason.None; } }
 
         /// <summary>
-        /// Method called on offspring when mother is lost (e.g. dies or sold)
+        /// Provides method called on offspring when mother is lost (e.g. dies or sold).
         /// </summary>
         public void MotherLost()
         {
@@ -830,8 +841,11 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Wean this individual
+        /// Weans this individual.
         /// </summary>
+        /// <param name="report">A value indicating whether to report the weaning event.</param>
+        /// <param name="reason">The reason for weaning.</param>
+        /// <param name="date">The date.</param>
         public void Wean(bool report, string reason, DateTime date)
         {
             dateOfWeaning = date;
@@ -858,7 +872,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Age when individual must be weaned
+        /// Gets the age when individual must be weaned (natural weaning).
         /// </summary>
         public int AgeToWeanNaturally
         {
@@ -869,7 +883,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Milk production currently available for each offspring from mother (MJ day-1)
+        /// Gets the milk production currently available for each offspring from mother (MJ day-1).
         /// </summary>
         public double MothersMilkProductionAvailable
         {
@@ -891,15 +905,18 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Constructor based on Ruminant Cohort details
+        /// Initialises a new instance of the <see cref="Ruminant"/> class with the specified parameters.
         /// </summary>
-        /// <param name="date">The date of creation</param>
-        /// <param name="setParams">The breed parameters for the individual</param>
-        /// <param name="setAge">The age (days) of the individual</param>
-        /// <param name="setWeight">The weight of the individual at creation</param>
-        /// <param name="id">Unique id for individual (null if id not required e.g. purchases)</param>
-        /// <param name="cohort">The cohort details for the individual</param>
-        /// <param name="initialAttributes">The initial attributes specified for the individual</param>
+        /// <remarks>
+        /// This represents creating individual ruminants at the start of the simulation or from purchases.
+        /// </remarks>
+        /// <param name="date">The date of creation.</param>
+        /// <param name="setParams">The breed parameters for the individual.</param>
+        /// <param name="setAge">The age (days) of the individual.</param>
+        /// <param name="setWeight">The weight of the individual at creation.</param>
+        /// <param name="id">Unique id for individual (null if id not required e.g. purchases).</param>
+        /// <param name="cohort">The cohort details for the individual.</param>
+        /// <param name="initialAttributes">The initial attributes specified for the individual.</param>
         public Ruminant(DateTime date, RuminantParameters setParams, int setAge, double setWeight, int? id, RuminantTypeCohort cohort, IEnumerable<ISetAttribute> initialAttributes = null)
         {
             if (setParams is null)
@@ -994,11 +1011,14 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Constructor based on details from mother for newborn
+        /// Initialises a new instance of the <see cref="Ruminant"/> class assuming a birth with details provided by the
+        /// mother.
         /// </summary>
-        /// <param name="id">Unique id for individual (null if id not required e.g. purchases)</param>
-        /// <param name="mother">The mother of newborn</param>
-        /// <param name="growActivity">Ruminant Grow Activity for fat and protein allocation if needed</param>
+        /// <param name="id">Unique id for individual.</param>
+        /// <param name="mother">The mother of newborn.</param>
+        /// <param name="growActivity">
+        /// Ruminant Grow Activity to provide fat and protein allocation if needed.
+        /// </param>
         public Ruminant(int id, RuminantFemale mother, IRuminantActivityGrow growActivity)
         {
             // GrowPF Activity will have the weight.fetus.amount set before births
@@ -1073,17 +1093,27 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Constructor to create an empty ruminant with a specified id for reported once dead
+        /// Constructor to create an empty ruminant with a specified id for reporting once dead.
         /// </summary>
-        /// <param name="id">Unique id for individual (null if id not required e.g. purchases)</param>
+        /// <param name="id">Unique id for individual.</param>
         public Ruminant(int id)
         {
             ID = id;
         }
 
         /// <summary>
-        /// Factory for creating a Ruminant based on values provided from a ruminant cohort
+        /// Provides factory for creating a Ruminant based on values provided from a ruminant cohort.
         /// </summary>
+        /// <param name="sex">A value in the <see cref="Sex"/> enumeration representing the sex.</param>
+        /// <param name="date">The date.</param>
+        /// <param name="parameters">The parameters component to use.</param>
+        /// <param name="age">The age.</param>
+        /// <param name="weight">The weight.</param>
+        /// <param name="id">The unique id.</param>
+        /// <param name="cohortDetails">The cohortDetails.</param>
+        /// <param name="initialAttributes">The initialAttributes.</param>
+        /// <param name="previousConception">The previousConception.</param>
+        /// <returns>The new ruminant.</returns>
         public static Ruminant Create(Sex sex, DateTime date, RuminantParameters parameters, int age, double weight = 0, int? id = null, RuminantTypeCohort cohortDetails = null, IEnumerable<ISetAttribute> initialAttributes = null, SetPreviousConception previousConception = null)
         {
             if (sex == Sex.Male)
@@ -1093,8 +1123,15 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Factory for creating a new born Ruminant based on details obtained from mother
+        /// Provides factory for creating a new born Ruminant based on details obtained from mother.
         /// </summary>
+        /// <param name="sex">The sex.</param>
+        /// <param name="id">The id.</param>
+        /// <param name="mother">The mother.</param>
+        /// <param name="growthActivity">
+        /// Ruminant Grow Activity to provide fat and protein allocation if needed..
+        /// </param>
+        /// <returns>The new individual.</returns>
         public static Ruminant Create(Sex sex, int id, RuminantFemale mother, IRuminantActivityGrow growthActivity)
         {
             if (sex == Sex.Male)
@@ -1103,11 +1140,10 @@ namespace Models.CLEM.Resources
                 return new RuminantFemale(id, mother, growthActivity);
         }
 
-
         /// <summary>
-        /// Adds an attribute to an individual with ability to modify properties associated with the genotype
+        /// Adds an inherited attribute to an individual with ability to modify properties associated with the genotype.
         /// </summary>
-        /// <param name="attribute">base attribute from mother</param>
+        /// <param name="attribute">Base attribute from mother.</param>
         public void AddInheritedAttribute(KeyValuePair<string, IIndividualAttribute> attribute)
         {
             // get inherited value
@@ -1134,9 +1170,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Adds an attribute to an individual with ability to modify properties associated with the genotype
+        /// Adds a new attribute to an individual with ability to modify properties associated with the genotype.
         /// </summary>
-        /// <param name="attribute">base attribute from mother</param>
+        /// <param name="attribute">Base attribute from mother.</param>
         public void AddNewAttribute(ISetAttribute attribute)
         {
             if (attribute is SetAttributeWithValue att)
@@ -1157,21 +1193,19 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Add an attribute to this individual's list
+        /// Adds a new attribute to this individual's list.
         /// </summary>
-        /// <param name="tag">Attribute label</param>
-        /// <param name="category">Special category for the label</param>
-        /// <param name="value">Value to set or change</param>
+        /// <param name="tag">Attribute label.</param>
+        /// <param name="category">A value indicating the attribute category type.</param>
+        /// <param name="value">Value to set or change.</param>
         public void AddNewAttribute(string tag, RuminantAttributeCategoryTypes category, IIndividualAttribute value = null)
         {
             Sterilise(category);
             Attributes.Add(tag, value);
         }
 
-        /// <summary>
-        /// Sterilise based on sex and category
-        /// </summary>
-        /// <param name="category"></param>
+        /// <summary>Sterilises the individual based on category type.</summary>
+        /// <param name="category">A value indicating the attribute category type.</param>
         private void Sterilise(RuminantAttributeCategoryTypes category)
         {
             switch (category)
@@ -1195,16 +1229,16 @@ namespace Models.CLEM.Resources
     }
 
     /// <summary>
-    /// Sex of individuals
+    /// Represents the sex of individuals.
     /// </summary>
     public enum Sex
     {
         /// <summary>
-        /// Female
+        /// Female.
         /// </summary>
         Female,
         /// <summary>
-        /// Male
+        /// Male.
         /// </summary>
         Male
     };

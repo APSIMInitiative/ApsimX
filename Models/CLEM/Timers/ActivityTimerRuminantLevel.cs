@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using MathNet.Numerics.Statistics;
 using Models.CLEM.Activities;
 using Models.CLEM.Groupings;
@@ -18,7 +18,7 @@ using System.Reflection;
 namespace Models.CLEM.Timers
 {
     /// <summary>
-    /// Activity timer based on the number or summarised value of a property of selected ruminants
+    /// Provides a timer based on the number of, or summarised value of a property, for selected ruminants.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -30,37 +30,58 @@ namespace Models.CLEM.Timers
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class ActivityTimerRuminantLevel : CLEMModel, IActivityTimer, IActivityPerformedNotifier
     {
+        /// <summary>
+        /// Clock used to access the current simulation date.
+        /// </summary>
         [Link] readonly IClock clock = null;
 
+        /// <summary>
+        /// Ruminant amount at first check.
+        /// </summary>
         double amountAtFirstCheck;
+
+        /// <summary>
+        /// Last date checked by the timer.
+        /// </summary>
         DateTime checkDate = DateTime.Now;
+
+        /// <summary>Unique ruminant individuals included in checks.</summary>
         private IEnumerable<Ruminant> uniqueIndividuals;
+
+        /// <summary>Ruminant filter groups applied to the timer.</summary>
         private IEnumerable<RuminantGroup> filterGroups = [];
+
+        /// <summary>Parent ruminant activity.</summary>
         private CLEMRuminantActivityBase parentRuminantBase = null;
+
+        /// <summary>Property metadata used for timer calculations.</summary>
         [NonSerialized]
         private PropertyInfo propertyInfo = null;
 
         /// <summary>
-        /// Style of this ruminant timer
+        /// Gets or sets a value specifying the style of this ruminant timer.
         /// </summary>
         [Description("Style of timer")]
         [Required]
         public ActivityTimerRuminantLevelStyle TimerStyle { get; set; }
 
         /// <summary>
-        /// Name of property to use
+        /// Gets or sets the name of the property to use.
         /// </summary>
         [Description("Ruminant property to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = nameof(GetParameters), VisibleCallback = nameof(PropertyNameNeeded))]
         public string RuminantProperty { get; set; }
 
         /// <summary>
-        /// Operator to filter with
+        /// Gets or sets a value indicating the operator to filter with.
         /// </summary>
         [Description("Operator to use for filtering")]
         [Required]
         [Core.Display(Type = DisplayType.DropDown, Values = nameof(GetOperators))]
         public ExpressionType Operator { get; set; }
+
+        /// <summary>Gets the operators available for filtering.</summary>
+        /// <returns>The available comparison operators.</returns>
         private static object[] GetOperators() =>
         [
             ExpressionType.Equal,
@@ -72,16 +93,19 @@ namespace Models.CLEM.Timers
         ];
 
         /// <summary>
-        /// Amount
+        /// Gets or sets the amount.
         /// </summary>
         [Description("Amount")]
         public double Amount { get; set; }
 
         /// <summary>
-        /// Determines if a property name is needed from user
+        /// Determines whether a property name is needed from the user.
         /// </summary>
+        /// <returns>True if a property name is needed, otherwise false.</returns>
         public bool PropertyNameNeeded() => TimerStyle != ActivityTimerRuminantLevelStyle.NumberOfIndividuals;
 
+        /// <summary>Provides the available ruminant numeric property names for timer selection.</summary>
+        /// <returns>The ordered set of ruminant property names that can be used by this timer.</returns>
         private static IEnumerable<string> GetParameters() => typeof(Ruminant).GetProperties().Where(a => a.PropertyType == typeof(double) || a.PropertyType == typeof(int)).Select(a => a.Name).OrderBy(k => k);
 
         /// <summary>
@@ -89,7 +113,7 @@ namespace Models.CLEM.Timers
         /// </summary>
         public event EventHandler ActivityPerformed;
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for initialising timer resource links and evaluation state.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -200,3 +224,5 @@ namespace Models.CLEM.Timers
         }
     }
 }
+
+

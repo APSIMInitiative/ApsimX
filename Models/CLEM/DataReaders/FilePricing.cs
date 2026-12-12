@@ -1,4 +1,4 @@
-﻿using APSIM.Shared.Utilities;
+using APSIM.Shared.Utilities;
 using Models.CLEM.Activities;
 using Models.CLEM.Interfaces;
 using Models.Core;
@@ -13,12 +13,9 @@ using System.Linq;
 
 namespace Models.CLEM.DataReaders;
 
-///<summary>
-/// Reads in external pricing input data and adjusts resource pricing as specified through simulation.
-///</summary>
-///
-///<remarks>
-///</remarks>
+/// <summary>
+/// Represents performs the importing of external pricing from a file and adjusts resource pricing as specified throughout the simulation.
+/// </summary>
 [Serializable]
 [ViewName("UserInterface.Views.PropertyView")]
 [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -30,11 +27,12 @@ namespace Models.CLEM.DataReaders;
 [HelpUri(@"Content/Features/DataReaders/PriceDataReader.htm")]
 public class FilePricing : CLEMModel, IValidatableObject
 {
+    /// <summary>Represents the <c>events</c> value.</summary>
     [Link]
     private readonly CLEMEvents events = null;
 
     /// <summary>
-    /// Gets or sets the file name. Should be relative filename where possible.
+    /// Gets or sets the file name.
     /// </summary>
     [Summary]
     [Description("File name")]
@@ -43,31 +41,34 @@ public class FilePricing : CLEMModel, IValidatableObject
     public string FileName { get; set; }
 
     /// <summary>
-    /// Used to hold the WorkSheet Name if data retrieved from an Excel file
+    /// Gets or sets the WorkSheet Name if data retrieved from an Excel file.
     /// </summary>
     [Summary]
     [Description("Worksheet name if spreadsheet")]
     public string ExcelWorkSheetName { get; set; }
 
     /// <summary>
-    /// Name of column holding date data
+    /// Gets or sets the name of column holding date data.
     /// </summary>
     [Summary]
     [Description("Column name for date")]
     [Required(AllowEmptyStrings = false, ErrorMessage = "Date column name must be supplied")]
     public string DateColumnName { get; set; } = "Date";
 
+    /// <summary>A reference to the text file reader object.</summary>
     [NonSerialized]
     private ApsimTextFile reader = null;
+
+    /// <summary>A collection of datarows provided.</summary>
     [NonSerialized]
     private DataRowCollection priceFileAsRows;
+
+    /// <summary>A list of pricing components in the simulation.</summary>
     [NonSerialized]
     private List<IResourcePricing> pricingComponentsFound;
 
     /// <summary>
-    /// Gets or sets the full file name (with path).
-    /// The Commands.ChangeProperty() uses this property to change the model.
-    /// This is done after the user changes the file using the browse button in the View.
+    /// Gets the full file name.
     /// </summary>
     [JsonIgnore]
     public string FullFileName
@@ -94,16 +95,16 @@ public class FilePricing : CLEMModel, IValidatableObject
     }
 
     /// <summary>
-    /// Does file exist
+    /// Gets a value indicating whether the file exists.
     /// </summary>
     public bool FileExists
     {
         get { return File.Exists(this.FullFileName); }
     }
 
-    /// <summary>
-    /// Overrides the base class method to allow for initialization.
-    /// </summary>
+    /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
+    /// <param name="sender">The sender.</param>
+    /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
     [EventSubscribe("CLEMInitialiseResource")]
     private void OnCLEMInitialiseResource(object sender, EventArgs e)
     {
@@ -119,8 +120,6 @@ public class FilePricing : CLEMModel, IValidatableObject
             throw new ApsimXException(this, errorMsg);
         }
 
-        // get all pricing component names
-        // put in a list that provides a link to the object so we can use this to set values
         var resources = Structure.FindParents<Zone>().FirstOrDefault();
         if (resources != null)
         {
@@ -136,9 +135,9 @@ public class FilePricing : CLEMModel, IValidatableObject
         UpdatePricingToDate(events.Clock.StartDate);
     }
 
-    /// <summary>
-    /// Overrides the base class method to allow for clean up
-    /// </summary>
+    /// <summary>An event handler responding to <c>Completed</c> for handling the event.</summary>
+    /// <param name="sender">The sender.</param>
+    /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
     [EventSubscribe("Completed")]
     private void OnSimulationCompleted(object sender, EventArgs e)
     {
@@ -146,7 +145,7 @@ public class FilePricing : CLEMModel, IValidatableObject
         this.reader = null;
     }
 
-    /// <summary>Function to determine naturally wean individuals at start of timestep</summary>
+    /// <summary>An event handler responding to <c>CLEMStartOfTimeStep</c> for handling the event.</summary>
     /// <param name="sender">The sender.</param>
     /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
     [EventSubscribe("CLEMStartOfTimeStep")]
@@ -157,6 +156,8 @@ public class FilePricing : CLEMModel, IValidatableObject
         UpdatePricingToDate(events.TimeStepEnd);
     }
 
+    /// <summary>Updates pricing values up to the specified date.</summary>
+    /// <param name="date">The date up to which pricing values are applied.</param>
     private void UpdatePricingToDate(DateTime date)
     {
         // work through to date
@@ -181,25 +182,23 @@ public class FilePricing : CLEMModel, IValidatableObject
                 }
                 cnt++;
             }
-            // remove row
             priceFileAsRows.RemoveAt(0);
         }
     }
 
     /// <summary>
     /// Provides an error message to display if something is wrong.
-    /// Used by the UserInterface to give a warning of what is wrong
-    ///
-    /// When the user selects a file using the browse button in the UserInterface
-    /// and the file can not be displayed for some reason in the UserInterface.
     /// </summary>
+    /// <remarks>
+    /// Used by the UserInterface to give a warning of what is wrong.
+    /// </remarks>
     [JsonIgnore]
     public string ErrorMessage = string.Empty;
 
     /// <summary>
-    /// Get the DataTable view of this data
+    /// Provides provide the DataTable with all data.
     /// </summary>
-    /// <returns>The DataTable</returns>
+    /// <returns>The DataTable.</returns>
     public DataTable GetAllData()
     {
         this.reader = null;
@@ -226,9 +225,9 @@ public class FilePricing : CLEMModel, IValidatableObject
     }
 
     /// <summary>
-    /// Open the data file.
+    /// Opens the data file.
     /// </summary>
-    /// <returns>True if the file was successfully opened</returns>
+    /// <returns>True if the file is opened successfully, otherwise false.</returns>
     public bool OpenDataFile()
     {
         if (File.Exists(FullFileName))
@@ -278,7 +277,7 @@ public class FilePricing : CLEMModel, IValidatableObject
         }
     }
 
-    /// <summary>Close the datafile.</summary>
+    /// <summary>Closes the datafile.</summary>
     public void CloseDataFile()
     {
         reader?.Close();
@@ -297,3 +296,5 @@ public class FilePricing : CLEMModel, IValidatableObject
     }
     #endregion
 }
+
+

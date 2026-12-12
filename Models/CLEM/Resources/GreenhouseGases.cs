@@ -1,13 +1,13 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
 
 namespace Models.CLEM.Resources
 {
-    ///<summary>
-    /// Parent model of emission stores.
-    ///</summary> 
+    /// <summary>
+    /// Represents the resource group that manages all <see cref="GreenhouseGasTypes"/> storing emissions on the farm.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]

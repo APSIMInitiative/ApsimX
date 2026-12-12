@@ -6,12 +6,12 @@ using Models.Core;
 namespace Models.CLEM.DescriptiveSummary.DataReaders;
 
 /// <summary>
-/// Descriptive summary provider for FileRuminantCohorts data reader
+/// Represents a descriptive summary provider for the <see cref="FileRuminantCohorts"/> data reader.
 /// </summary>
 public class FileRuminantCohortsSummary : DescriptiveSummaryProviderBase<FileRuminantCohorts>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="FileRuminantCohortsSummary"/> class.
     /// </summary>
     public FileRuminantCohortsSummary()
     {

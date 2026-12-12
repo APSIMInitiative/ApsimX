@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.Core;
 using Models.Core.Attributes;
 using System;
@@ -7,9 +7,9 @@ using System.IO;
 
 namespace Models.CLEM.Resources
 {
-    ///<summary>
-    /// Parent model of finance models.
-    ///</summary>
+    /// <summary>
+    /// Represents the resource group that manages all <see cref="FinanceType"/> instances available on the farm.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -20,17 +20,20 @@ namespace Models.CLEM.Resources
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class Finance : ResourceBaseWithTransactions
     {
+        /// <summary>
+        /// A link to the Clock component.
+        /// </summary>
         [Link]
         readonly IClock Clock = null;
 
         /// <summary>
-        /// Currency used
+        /// Gets or sets the name of the currency used.
         /// </summary>
         [Description("Name of currency")]
         public string CurrencyName { get; set; }
 
         /// <summary>
-        /// Start of financial year
+        /// Gets or sets a value specifying the month of the start of financial year.
         /// </summary>
         [Description("Start of financial year")]
         [System.ComponentModel.DefaultValueAttribute(7)]
@@ -38,9 +41,9 @@ namespace Models.CLEM.Resources
         public MonthsOfYear FirstMonthOfFinancialYear { get; set; }
 
         /// <summary>
-        /// Property to determine the financial year from current date
+        /// Gets the financial year from current date.
         /// </summary>
-        /// <returns>The financial year</returns>
+        /// <returns>The financial year.</returns>
         public int FinancialYear
         {
             get

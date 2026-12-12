@@ -1,10 +1,10 @@
-﻿using Models.CLEM.Timers;
+using Models.CLEM.Timers;
 using System.IO;
 
 namespace Models.CLEM.DescriptiveSummary.Timers;
 
 /// <summary>
-/// Descriptive summary for ActivityTimerBreedForMilkingSummary component
+/// Represents descriptive summary for ActivityTimerBreedForMilkingSummary component.
 /// </summary>
 public class ActivityTimerBreedForMilkingSummary : TimerSummaryBase<ActivityTimerBreedForMilking>
 {

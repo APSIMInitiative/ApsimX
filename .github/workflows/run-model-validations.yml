@@ -27,16 +27,6 @@ jobs:
           fetch-depth: 1
           allow-unsafe-pr-checkout: true
 
-      - name: Check A.V.A is up
-        run: bash ./.github/workflows/scripts/ava-scripts/check-ava-health.sh
-
-      - name: Register pull request with validation API
-        env:
-          PULL_REQUEST: ${{ github.event.pull_request.number }}
-          COMMIT: ${{ github.event.pull_request.head.sha }}
-          AUTHOR: ${{ github.event.pull_request.user.login }}
-        run: bash ./.github/workflows/scripts/ava-scripts/open-validation-record.sh
-
       - name: Setup .NET Core
         uses: actions/setup-dotnet@v6
         with:
@@ -55,12 +45,6 @@ jobs:
           INCOMING_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           AZURE_ENV_CONTENTS: ${{ secrets.AZURE_ENV_CONTENTS }}
         run: ./.github/workflows/scripts/split-large-files.sh
-
-      - name: Start validation process
-        env:
-          PULL_REQUEST: ${{ github.event.pull_request.number }}
-          COMMIT: ${{ github.event.pull_request.head.sha }}
-        run: bash ./.github/workflows/scripts/ava-scripts/start-validation.sh
 
       - name: Create Azure Validation Jobs
         id: submit_azure_jobs

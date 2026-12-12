@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Groupings;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
@@ -11,7 +11,7 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Pasture Activity Manage
+/// Represents descriptive summary provider for Pasture Activity Manage.
 /// </summary>
 public class PastureActivityManageSummary : DescriptiveSummaryProviderBase<PastureActivityManage>
 {

@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using Models.CLEM.Interfaces;
 using Models.Core;
@@ -7,7 +7,7 @@ using System;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the parameters for ruminant SCA07 growth model
+    /// Represents this stores the parameters for ruminant SCA07 growth model.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyCategorisedView")]
@@ -20,16 +20,16 @@ namespace Models.CLEM.Resources
     public class RuminantParametersGrowSCA07 : CLEMModel, ISubParameters, ICloneable
     {
         /// <summary>
-        /// The maintenance breed factor
+        /// Gets or sets the maintenance breed factor.
         /// </summary>
         [Category("Breed", "Growth")]
         [Description("Breed based maintenance factor")]
         public double MaintenanceFactor { get; set; } = 1.4; // cattle. 1.0 sheep
 
         /// <summary>
-        /// Create a clone of this class
+        /// Provides create a clone of this class.
         /// </summary>
-        /// <returns>A copy of the class</returns>
+        /// <returns>A copy of the class.</returns>
         public object Clone()
         {
             RuminantParametersGrowSCA07 clonedParameters = new()

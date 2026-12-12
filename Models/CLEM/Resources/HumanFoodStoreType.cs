@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
@@ -12,7 +12,7 @@ using System.Linq;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the initialisation parameters for a Home Food Store type.
+    /// Represents a human food store type.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -23,28 +23,26 @@ namespace Models.CLEM.Resources
     [HelpUri(@"Content/Features/Resources/Human food store/HumanFoodStoreType.htm")]
     public class HumanFoodStoreType : CLEMResourceTypeBase, IResourceWithTransactionType, IResourceType
     {
-        /// <summary>
-        /// Unit type
-        /// </summary>
+        /// <inheritdoc/>
         [Description("Units (nominal)")]
         public string Units { get; set; }
 
         /// <summary>
-        /// Convert to kg
+        /// Gets or sets the conversion from units to kg.
         /// </summary>
         [Description("kg per unit")]
         [Required, GreaterThanValue(0)]
         public double ConvertToKg { get; set; } = 1;
 
         /// <summary>
-        /// Edible proportion of raw product
+        /// Gets or sets the edible proportion of raw product.
         /// </summary>
         [Description("Edible proportion of raw product")]
         [Required, GreaterThanValue(0), Proportion]
         public double EdibleProportion { get; set; } = 1;
 
         /// <summary>
-        /// The number of months before this food store spoils and is unfit for consumption by humans
+        /// Gets or sets the number of months before this food store spoils and is unfit for consumption by humans.
         /// </summary>
         [Description("Use by age (0 unlimited)")]
         [Units("months")]
@@ -52,14 +50,14 @@ namespace Models.CLEM.Resources
         public int UseByAge { get; set; }
 
         /// <summary>
-        /// Starting Amount
+        /// Gets or sets the starting Amount.
         /// </summary>
         [Description("Starting amount")]
         [Required, GreaterThanEqualValue(0)]
         public double StartingAmount { get; set; }
 
         /// <summary>
-        /// Starting age of the food
+        /// Gets or sets the starting age of the food.
         /// </summary>
         [Description("Starting age")]
         [Units("months")]
@@ -67,7 +65,7 @@ namespace Models.CLEM.Resources
         public int StartingAge { get; set; }
 
         /// <summary>
-        /// List of pools available
+        /// A list of pools available.
         /// </summary>
         [JsonIgnore]
         public List<HumanFoodStorePool> Pools = [];
@@ -76,7 +74,7 @@ namespace Models.CLEM.Resources
         [JsonIgnore]
         public new double AmountTotal => Pools.Sum(a => a.Amount);
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseResource</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseResource")]
@@ -89,9 +87,9 @@ namespace Models.CLEM.Resources
             }
         }
 
-        /// <summary>
-        /// Cleans up pools
-        /// </summary>
+        /// <summary>An event handler responding to <c>Completed</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         [EventSubscribe("Completed")]
         private void OnSimulationCompleted(object sender, EventArgs e)
         {
@@ -99,9 +97,7 @@ namespace Models.CLEM.Resources
             Pools = null;
         }
 
-        /// <summary>
-        /// Function to age resource pools
-        /// </summary>
+        /// <summary>An event handler responding to <c>CLEMAgeResources</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMAgeResources")]
@@ -128,12 +124,12 @@ namespace Models.CLEM.Resources
         #region Transactions
 
         /// <summary>
-        /// Add to food store
+        /// Provides add to food store.
         /// </summary>
-        /// <param name="resourceAmount">Object to add. This object can be double or contain additional information (e.g. Nitrogen) of food being added</param>
-        /// <param name="activity">Name of activity adding resource</param>
-        /// <param name="relatesToResource"></param>
-        /// <param name="category"></param>
+        /// <param name="resourceAmount">Object to add. This object can be double or contain additional information (e.g. Nitrogen) of food being added.</param>
+        /// <param name="activity">Name of activity adding resource.</param>
+        /// <param name="relatesToResource">Name of another resource that this transaction relates to.</param>
+        /// <param name="category">The category.</param>
         public new void AddToResource(object resourceAmount, CLEMModel activity, string relatesToResource, string category)
         {
             HumanFoodStorePool pool = resourceAmount switch
@@ -206,3 +202,7 @@ namespace Models.CLEM.Resources
         #endregion
     }
 }
+
+
+
+

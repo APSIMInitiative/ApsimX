@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using APSIM.Core;
 using APSIM.Shared.Utilities;
 using Models.CLEM.Activities;
@@ -13,7 +13,7 @@ using System.Linq;
 namespace Models.CLEM.Reporting
 {
     /// <summary>
-    /// A report class for writing output to the data store.
+    /// Provides reporting of grazing efficiency to the data store.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.ReportView")]
@@ -27,50 +27,50 @@ namespace Models.CLEM.Reporting
     public class ReportGrazingEfficiency : Models.Report
     {
         /// <summary>
-        /// Includes the potential intake modifier from pasture quality
+        /// Gets or sets a value specifying whether to include the potential intake modifier from pasture quality.
         /// </summary>
         [Description("Include pasture quality potential intake modifier")]
         [System.ComponentModel.DefaultValue(true)]
         public bool IncludePastureQualityLimiter { get; set; }
 
         /// <summary>
-        /// Includes the potential intake modifier from pasture biomass
+        /// Gets or sets a value specifying whether to include the potential intake modifier from pasture biomass.
         /// </summary>
         [Description("Include pasture biomass potential intake modifier")]
         [System.ComponentModel.DefaultValue(true)]
         public bool IncludePastureBiomassLimiter { get; set; }
 
         /// <summary>
-        /// Includes the potential intake modifier from grazing time
+        /// Gets or sets a value specifying whether to include the potential intake modifier from grazing time.
         /// </summary>
         [Description("Include grazing time potential intake modifier")]
         [System.ComponentModel.DefaultValue(true)]
         public bool IncludeGrazingTimeLimiter { get; set; }
 
         /// <summary>
-        /// Includes the potential intake modifier from competition
+        /// Gets or sets a value specifying whether to include the potential intake modifier from competition.
         /// </summary>
         [Description("Include pasture shortfall potential intake modifier")]
         [System.ComponentModel.DefaultValue(true)]
         public bool IncludeCompetitionLimiter { get; set; }
 
         /// <summary>
-        /// Provide the max proprtion of diet than can be green
+        /// Gets or sets a value specifying whether to include the max proportion of diet that can be green.
         /// </summary>
         [Description("Include potential intake max green proportion")]
         [System.ComponentModel.DefaultValue(true)]
         public bool IncludeIntakeGreenProportion { get; set; }
 
         /// <summary>
-        /// Includes the potential intake combined modifier
+        /// Gets or sets a value specifying whether to include the potential intake combined modifier.
         /// </summary>
         [Description("Include combined potential intake modifier")]
         [System.ComponentModel.DefaultValue(true)]
         public bool IncludeCombinedLimit { get; set; }
 
-        /// <summary>An event handler to allow us to initialize ourselves.</summary>
-        /// <param name="sender">Event sender</param>
-        /// <param name="e">Event arguments</param>
+        /// <summary>An event handler responding to <c>FinalInitialise</c> for handling the event.</summary>
+        /// <param name="sender">Event sender.</param>
+        /// <param name="e">Event arguments.</param>
         [EventSubscribe("FinalInitialise")]
         private void OnCommencing(object sender, EventArgs e)
         {
@@ -108,6 +108,12 @@ namespace Models.CLEM.Reporting
             SubscribeToEvents();
         }
 
+        /// <summary>Builds a pasture-herd identifier for report column naming.</summary>
+        /// <param name="modelName">The source model name.</param>
+        /// <param name="multiPasture">A value specifying whether multiple pastures are present.</param>
+        /// <param name="multiHerd">A value specifying whether multiple herds are present.</param>
+        /// <param name="propertyName">The property name suffix.</param>
+        /// <returns>The generated identifier string.</returns>
         private static string PastureHerdIdenifier(string modelName, bool multiPasture, bool multiHerd, string propertyName)
         {
             var nameParts = modelName.Split('_').Select(a => a.Replace(" ", "")).Skip(1).ToList();
@@ -127,3 +133,5 @@ namespace Models.CLEM.Reporting
 
     }
 }
+
+

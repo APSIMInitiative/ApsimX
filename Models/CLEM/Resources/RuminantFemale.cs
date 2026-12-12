@@ -11,40 +11,46 @@ using Models.CLEM.Extras;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Object for an individual female Ruminant.
+    /// Represents individual female ruminant.
     /// </summary>
     [Serializable]
     public class RuminantFemale : Ruminant
     {
+        /// <summary>A list of all dates the female is in heat for the current time step.</summary>
         private readonly List<(DateTime InHeatDate, DateTime OestrusDate)> inHeatDetails = [];
+        
+        /// <summary>The next oestrus date.</summary>
         private DateTime nextOestrusDate = default;
+        
+        /// <summary>The days in time step pregnant.</summary>
         private int daysInTimeStepPregnant = 0;
+        
+        /// <summary>The days in time step lactating.</summary>
         private int daysInTimeStepLactating = 0;
 
         /// <summary>
-        /// The number of days lactating in the time-step
+        /// Gets or sets the number of days lactating in the time step.
         /// </summary>
         public int DaysLactatingInTimeStep { get { return daysInTimeStepLactating; } set { daysInTimeStepLactating = value; } }
 
         /// <summary>
-        /// The number of days pregnant in the time-step
+        /// Gets the number of days pregnant in the time step.
         /// </summary>
         [FilterByProperty]
         public int DaysPregnantInTimeStep { get { return daysInTimeStepPregnant; } }
 
         /// <summary>
-        /// Is female mature and cycling?
+        /// Gets a value indicating whether is female mature and cycling?.
         /// </summary>
         public bool IsOestrusCycling { get { return nextOestrusDate != default; } }
 
         /// <summary>
-        /// Next Oestrus date
+        /// Gets the next Oestrus date.
         /// </summary>
         public DateTime NextOestrusDate { get { return nextOestrusDate; } }
 
-
         /// <summary>
-        /// A list off all dates the female is inheat for the current time step
+        /// A list of all dates the female is in heat for the current time step.
         /// </summary>
         public List<(DateTime inHeatDate, DateTime OestrusDate)> InHeatDetails { get { return inHeatDetails; } }
 
@@ -117,19 +123,19 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Is the female webbed
+        /// Gets a value indicating whether the female has been webbed.
         /// </summary>
         [FilterByProperty]
         public bool IsWebbed { get { return IsSterilised && Attributes.Exists("Webbed"); } }
 
         /// <summary>
-        /// Is the female spayed
+        /// Gets a value indicating whether the female has been spayed.
         /// </summary>
         [FilterByProperty]
         public bool IsSpayed { get { return IsSterilised && Attributes.Exists("Spayed"); } }
 
         /// <summary>
-        /// Is female weaned and of minimum breeding age and weight and not sterilised 
+        /// Gets a value indicating whether the female is weaned, of minimum breeding age and weight, and not sterilised.
         /// </summary>
         [FilterByProperty]
         public bool IsBreeder
@@ -140,9 +146,7 @@ namespace Models.CLEM.Resources
             }
         }
 
-        /// <summary>
-        /// Is this individual a valid breeder and in heat
-        /// </summary>
+        /// <inheritdoc/>
         public override bool IsAbleToBreed
         {
             get
@@ -152,8 +156,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Indicates if this female is a heifer
-        /// Heifer equals less than min breed age and no offspring
+        /// Gets a value indicating whether this female is a heifer (i.e. less than min breed age and no offspring).
         /// </summary>
         [FilterByProperty]
         public bool IsHeifer
@@ -168,7 +171,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Indicates if this female is a weaned but less than age at first mating
+        /// Gets a value indicating whether if this female is a weaned but less than age at first mating.
         /// </summary>
         [FilterByProperty]
         public bool IsPreBreeder
@@ -179,115 +182,120 @@ namespace Models.CLEM.Resources
             }
         }
 
+        /// <summary>The date of last birth.</summary>
         private DateTime dateOfLastBirth = default;
+        
+        /// <summary>The date of last conception.</summary>
         private DateTime dateOfLastConception = default;
 
         /// <summary>
-        /// Date of last birth
+        /// Gets the date of last birth.
         /// </summary>
         public DateTime DateOfLastBirth { get { return dateOfLastBirth; } }
 
         /// <summary>
-        /// Set date of last birth
+        /// Sets the date of last birth.
         /// </summary>
+        /// <param name="date">The date.</param>
         public void SetDateOfLastBirth(DateTime date)
         {
             dateOfLastBirth = date;
         }
 
         /// <summary>
-        /// Date of last conception
+        /// Gets the date of last conception.
         /// </summary>
         public DateTime DateOfLastConception { get { return dateOfLastConception; } }
 
         /// <summary>
-        /// Set date of last conception
+        /// Sets the date of last conception.
         /// </summary>
+        /// <param name="date">The date.</param>
         public void SetDateOfLastConception(DateTime date)
         {
             dateOfLastConception = date;
         }
 
         /// <summary>
-        /// Number of births for the female (twins = 1 birth)
+        /// Gets or sets the number of births for the female (twins = 1 birth).
         /// </summary>
         [FilterByProperty]
         public int NumberOfBirths { get; set; }
 
         /// <summary>
-        /// Number of fetuses conceived in last conception
+        /// Gets or sets the number of fetuses conceived in last conception.
         /// </summary>
         [FilterByProperty]
         public int NumberOfFetuses { get; set; }
 
         /// <summary>
-        /// Number of current sucklings
+        /// Gets the number of current sucklings.
         /// </summary>
         [FilterByProperty]
         public int NumberOfSucklings { get { return SucklingOffspringList.Count; } }
 
         /// <summary>
-        /// Number of offspring for the female
+        /// Gets or sets the number of offspring for the female.
         /// </summary>
         [FilterByProperty]
         public int NumberOfOffspring { get; set; }
 
         /// <summary>
-        /// Number of weaned offspring for the female
+        /// Gets or sets the number of weaned offspring for the female.
         /// </summary>
         [FilterByProperty]
         public int NumberOfWeaned { get; set; }
 
         /// <summary>
-        /// Number of conceptions for the female
+        /// Gets or sets the number of conceptions for the female.
         /// </summary>
         [FilterByProperty]
         public int NumberOfConceptions { get; set; }
 
         /// <summary>
-        /// Births this timestep
+        /// Gets or sets the number of births this time step.
         /// </summary>
         public int NumberOfBirthsThisTimestep { get; set; }
 
         /// <summary>
-        /// Weight at time of conception
+        /// Gets or sets the weight at time of conception.
         /// </summary>
         public double WeightAtConception { get; set; }
 
         /// <summary>
-        /// Live weight at parturition
+        /// Gets or sets the live weight at parturition.
         /// </summary>
         public double WeightAtParturition { get; set; }
 
         /// <summary>
-        /// Highest weight achieved when not pregnant
+        /// Gets the highest weight achieved when not pregnant.
         /// </summary>
         public double HighWeightWhenNotPregnant { get; private set; }
 
         /// <summary>
-        /// Empty Body Mass at 70% of pregnancy
+        /// Gets or sets the empty Body Mass at 70% of pregnancy.
         /// </summary>
         public double EBMAt70PctPregnant { get; set; }
 
         /// <summary>
-        /// Previous conception rate
+        /// Gets or sets the previous conception rate.
         /// </summary>
         public double PreviousConceptionRate { get; set; }
 
         /// <summary>
-        /// Store for the style of mating
+        /// Gets or sets a value specifying the style of last mating.
         /// </summary>
         [FilterByProperty]
         public MatingStyle LastMatingStyle { get; set; } = MatingStyle.NotMated;
 
         /// <summary>
-        /// Store for the style of mating
+        /// Gets or sets a value specifying the last conception status.
         /// </summary>
         [FilterByProperty]
         public ConceptionStatus LastConceptionStatus { get; set; } = ConceptionStatus.NotReady;
 
         /// <summary>
-        /// The number of days from conception to the start of the current time-step
+        /// Gets the number of days from conception to the start of the current time step.
         /// </summary>
         public double DaysPregnant
         {
@@ -301,24 +309,28 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Indicates if birth is due this time-step. 
-        /// Knows whether the fetus(es) have survived
+        /// Gets a value indicating whether birth is due this time step.
         /// </summary>
+        /// <remarks>
+        /// Knows whether the fetus(es) have survived.
+        /// </remarks>
         public bool IsBirthDue { get; private set; }
 
         /// <summary>
-        /// The date births are due or null if not pregnant. 
+        /// Gets the date births are due or Default(Date) if not pregnant.
         /// </summary>
         public DateTime BirthDueDate { get; private set; } = default;
 
         /// <summary>
-        /// The difference in days between expected birth due date and the start of the time step when due.
+        /// Gets the difference in days between expected birth due date and the start of the time step when due.
         /// </summary>
         public int LastBirthOffsetDays { get; private set; } = 0;
 
         /// <summary>
-        /// Proportion of pregnancy achieved
+        /// Provides proportion of pregnancy achieved.
         /// </summary>
+        /// <param name="offset">The offset.</param>
+        /// <returns>Last birth offset.</returns>
         public double ProportionOfPregnancy(double offset = 0)
         {
             if (IsPregnant)
@@ -327,7 +339,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Days since last birth
+        /// Gets the days since last birth.
         /// </summary>
         [FilterByProperty]
         public double DaysSinceLastBirth
@@ -339,7 +351,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Days since last birth
+        /// Gets the days since last conceived.
         /// </summary>
         [FilterByProperty]
         public double DaysSinceLastConceived
@@ -351,12 +363,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Allows an activity to pre calculate conception rate
+        /// Gets or sets an activity pre-calculated conception rate.
         /// </summary>
         public double? ActivityDeterminedConceptionRate { get; set; }
 
         /// <summary>
-        /// Indicates if the individual is pregnant
+        /// Gets a value indicating whether the individual is pregnant.
         /// </summary>
         [FilterByProperty]
         public bool IsPregnant
@@ -368,7 +380,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Current birth scalar based on number of fetus carried
+        /// Gets the current birth scalar based on number of fetus carried.
         /// </summary>
         [FilterByProperty]
         public double CurrentBirthScalar
@@ -381,15 +393,13 @@ namespace Models.CLEM.Resources
             }
         }
 
-        /// <summary>
-        /// The sex of each fetus
-        /// </summary>
+        /// <summary>Gets or sets the sex of each fetus.</summary>
         private List<Sex> Fetuses { get; set; } = [];
 
         /// <summary>
-        /// Add fetus to female conception
+        /// Adds a fetus to female conception.
         /// </summary>
-        /// <param name="sex"></param>
+        /// <param name="sex">A value specifying the sex of the fetus.</param>
         public void AddFetus(Sex sex)
         {
             Fetuses.Add(sex);
@@ -404,17 +414,17 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Are the fetuses of a multiple birth mixed sex
+        /// Gets a value indicating whether the fetuses of a multiple birth mixed sex.
         /// </summary>
         public bool MixedSexMultipleFetuses { get; private set; }
 
         /// <summary>
-        /// The number of fetuses being carryied
+        /// Gets the number of fetuses being carried.
         /// </summary>
         public int CarryingCount { get { return Fetuses.Count; } }
 
         /// <summary>
-        /// Was the last pregnancy successful
+        /// Gets a value indicating whether the last pregnancy was successful.
         /// </summary>
         public bool SuccessfulPregnancy
         {
@@ -425,7 +435,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Predicted birth weight of offspring scaled by mother's relative weight
+        /// Gets the predicted birth weight of offspring scaled by mother's relative weight.
         /// </summary>
         public double ScaledBirthWeight
         {
@@ -438,7 +448,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Indicates if the individual is lactating
+        /// Gets a value indicating whether the individual is lactating.
         /// </summary>
         [FilterByProperty]
         public bool IsLactating
@@ -454,24 +464,24 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Lactation information
+        /// Gets or sets the lactation details.
         /// </summary>
         [JsonIgnore]
         [FilterByProperty]
         public RuminantInfoLactation Milk { get; set; } = new RuminantInfoLactation();
 
         /// <summary>
-        /// The body condition score at birth.
+        /// Gets or sets the relative condition at birth.
         /// </summary>
         public double RelativeConditionAtParturition { get; set; }
 
         /// <summary>
-        /// A list of individuals currently suckling this female
+        /// Gets or sets a list of individuals currently suckling this female.
         /// </summary>
         public List<Ruminant> SucklingOffspringList { get; set; }
 
         /// <summary>
-        /// Method to clear all breeding details
+        /// Clears all breeding details.
         /// </summary>
         public void DisableBreeding()
         {
@@ -481,7 +491,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Method to clear all breeding details
+        /// Clears details after a failed mating.
         /// </summary>
         public void MatingFailed()
         {
@@ -593,11 +603,11 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Calculate the dates and cycle id for oestrus cycle within the current time step.
+        /// Calculates the dates and cycle id for oestrus cycle within the current time step.
         /// </summary>
         public void UpdateInHeatDetailsForTimeStep()
         {
-            // move cycle formward by length across or later than start of current time-step
+            // move cycle forward by length across or later than start of current time-step
             while (nextOestrusDate.AddDays(Parameters.Breeding.DaysInHeat - 1) < Parameters.Details.CurrentTimeStep.TimeStepStart)
             {
                 nextOestrusDate = nextOestrusDate.AddDays(Parameters.Breeding.OestrusCycleLength);
@@ -623,7 +633,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Cancel the current oestrus cycle based on an unsuccessful mating
+        /// Cancels the current oestrus cycle based on an unsuccessful mating.
         /// </summary>
         public void CancelOestrusCycle()
         {
@@ -633,9 +643,9 @@ namespace Models.CLEM.Resources
 
 
         /// <summary>
-        /// Track the highest weight of a female when not pregnant
+        /// Tracks the highest weight of a female when not pregnant.
         /// </summary>
-        /// <param name="weight"></param>
+        /// <param name="weight">The weight achieved.</param>
         public void UpdateHighWeightWhenNotPregnant(double weight)
         {
             if(!IsPregnant)
@@ -645,9 +655,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Calculate the number of offspring this preganacy given multiple offspring rates
+        /// Calculates the number of offspring this pregnancy given multiple offspring rates.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The number of offspring.</returns>
         public int CalulateNumberOfOffspringThisPregnancy()
         {
             int birthCount = 1;
@@ -670,9 +680,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Predict how many individuals were in the birth for a random individual
+        /// Predicts how many individuals were in the birth for a random individual.
         /// </summary>
-        /// <returns>Number of individuals from birth</returns>
+        /// <param name="mutibirthrates">The mutibirthrates.</param>
+        /// <returns>Number of individuals from birth.</returns>
         public static int PredictNumberOfSiblingsFromBirthOfIndividual(double[] mutibirthrates)
         {
             int[] number = new int[mutibirthrates.Length + 1];
@@ -694,8 +705,9 @@ namespace Models.CLEM.Resources
 
 
         /// <summary>
-        /// Method to remove one offspring that dies between conception and death
+        /// Removes one offspring that dies between conception and death.
         /// </summary>
+        /// <param name="date">The date.</param>
         public void OneFetusDies(DateTime date)
         {
             Fetuses.RemoveAt(0);
@@ -705,8 +717,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Method to handle conception changes
+        /// Handles conception changes.
         /// </summary>
+        /// <param name="number">The number of offspring.</param>
+        /// <param name="rate">The conception rate.</param>
+        /// <param name="ageOffset">The age offset.</param>
+        /// <param name="date">The date.</param>
         public void UpdateConceptionDetails(int number, double rate, int ageOffset, DateTime date)
         {
             // if she was dry breeder remove flag as she has become pregnant.
@@ -757,11 +773,12 @@ namespace Models.CLEM.Resources
         //}
 
         /// <summary>
-        /// Give birth to all fetuses
+        /// Gives birth to all fetuses.
         /// </summary>
-        /// <param name="herd">The the ruminant herd to place newborn</param>
-        /// <param name="conceptionArgs">The standard conception args to use for reporting</param>
-        /// <param name="activity">The activity model calling this method for reporting</param>
+        /// <param name="herd">The ruminant herd to place newborn.</param>
+        /// <param name="conceptionArgs">The standard conception args to use for reporting.</param>
+        /// <param name="activity">The activity model calling this method for reporting.</param>
+        /// <returns>True if births occurred, otherwise false.</returns>
         public bool GiveBirth(RuminantHerd herd, ConceptionStatusChangedEventArgs conceptionArgs, IModel activity)
         {
             if (!IsBirthDue)
@@ -796,8 +813,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Method to handle birth changes
+        /// Updates birth details.
         /// </summary>
+        /// <param name="date">The date.</param>
         public void UpdateBirthDetails(DateTime date)
         {
             if (Fetuses.Count != 0)
@@ -823,11 +841,11 @@ namespace Models.CLEM.Resources
             BirthDueDate = default;
         }
 
-
         /// <summary>
-        /// Calculate the the number of days lacating for the individual
+        /// Calculates the number of days lactating for the individual.
         /// </summary>
-        /// <param name="useTimeStepMidPoint">Calculate days based on mid point of current time-step</param>
+        /// <param name="useTimeStepMidPoint">Calculate days based on mid point of current time step.</param>
+        /// <returns>The number of days lactating.</returns>
         public double DaysLactating(bool useTimeStepMidPoint = false)
         {
             if (IsLactating)
@@ -841,7 +859,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Constructor based on cohort details
+        /// Initialises a new instance of the <see cref="RuminantFemale"/> class with the specified parameters.
         /// </summary>
         public RuminantFemale(DateTime date, RuminantParameters setParams, int setAge, double setWeight, int? id, RuminantTypeCohort cohortDetails, IEnumerable<ISetAttribute> initialAttributes = null, SetPreviousConception conception = null)
             : base(date, setParams, setAge, setWeight, id, cohortDetails, initialAttributes)
@@ -868,7 +886,7 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Constructor for new born female ruminant
+        /// Initialises a new instance of the <see cref="RuminantFemale"/> class for a new born female ruminant.
         /// </summary>
         public RuminantFemale(int id, RuminantFemale mother, IRuminantActivityGrow growActivity)
             : base(id, mother, growActivity)
@@ -878,7 +896,8 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Constructor for blank female ruminant with specificed id.
+        /// Initialises a new instance of the <see cref="RuminantFemale"/> class for a blank female ruminant with
+        /// specified id.
         /// </summary>
         public RuminantFemale(int id)
             : base(id)

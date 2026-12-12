@@ -1,33 +1,34 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using Models.CLEM.Interfaces;
 using System;
 
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Ruminant tracking item with protein functionality
+    /// Represents a protein specific store for a ruminant.
     /// </summary>
     public class RuminantTrackingItemProtein: RuminantTrackingItemBodyStore
     {
+        /// <summary>A reference to the intake details.</summary>
         private readonly RuminantIntake intake;
 
         /// <summary>
-        /// The proportion of dry relative to wet protein mass
+        /// Gets the proportion of dry relative to wet protein mass.
         /// </summary>
         public double ProportionDry { get; private set; } = 0.0;
 
         /// <summary>
-        /// The total mass of wet protein (plus water and ash) as used by Oddy et a Model and live weight calculations
+        /// Gets the total mass of wet protein (plus water and ash) as used by Oddy et a to model and live weight calculations.
         /// </summary>
         public double AmountWet { get { return Amount / ProportionDry; } }
 
         /// <summary>
-        /// Change in the total mass of wet protein (kg time step-1)
+        /// Gets the change in the total wet protein mass.
         /// </summary>
         public double ChangeWet { get { return Change / ProportionDry; } }
 
         /// <summary>
-        /// Previous total mass of wet protein (kg time step-1)
+        /// Gets the previous total wet protein mass.
         /// </summary>
         public double PreviousWet { get { return Previous / ProportionDry; } }
 
@@ -36,87 +37,93 @@ namespace Models.CLEM.Resources
         // Note: Net must use total cp from intake as ForUrinary and ForFaecal use the protein not included in dietary protein leaving the stomach
 
         /// <summary>
-        /// Normal protein mass by body size
+        /// Gets or sets the normal protein mass by body size.
         /// </summary>
         public double Normal { get; set; }
 
         /// <summary>
-        /// Total protein needed to reach normal protein mass by body size
+        /// Gets or sets the total protein needed to reach normal protein mass by body size.
         /// </summary>
         public double NormalShortfallTimeStep { get; set; }
 
         /// <summary>
-        /// Protein needed dailly to reach normal protein mass by body size
+        /// Gets or sets the daily protein needed to reach normal protein mass by body size.
         /// </summary>
         public double NormalShortfall { get; set; }
 
         /// <summary>
-        /// Used as Endogenous Urinary Protein (kg day-1)
+        /// Gets or sets the daily Endogenous Urinary Protein.
         /// </summary>
         public double ForEndogenousUrinary { get; set; }
 
         /// <summary>
-        /// Used as Urinary Protein (kg day-1). Set in Grow Activities if needed.
+        /// Gets or sets the daily Urinary Protein.
         /// </summary>
+        /// <remarks>
+        /// Set in Grow Activities if needed.
+        /// </remarks>
         public double ForUrinary { get; set; }
 
         /// <summary>
-        /// Used as Endogenous Fecal Protein (kg day-1)
+        /// Gets or sets the daily Endogenous Fecal Protein.
         /// </summary>
         public double ForEndogenousFaecal { get; set; }
 
         /// <summary>
-        /// Used as fecal Protein (kg day-1). Set in Grow Activities if needed.
+        /// Gets or sets the daily Fecal Protein.
         /// </summary>
+        /// <remarks>
+        /// Set in Grow Activities if needed.
+        /// </remarks>
         public double ForFaecal { get; set; }
 
         /// <summary>
-        /// Used as Dermal Protein (kg day-1)
+        /// Gets or sets the daily Dermal Protein.
         /// </summary>
         public double ForDermal { get; set; }
 
         /// <summary>
-        /// Used for maintenance (kg day-1)
+        /// Gets the daily amount used for maintenance.
         /// </summary>
         public double ForMaintenance { get { return ForEndogenousUrinary + ForEndogenousFaecal + ForDermal; } }
 
         /// <summary>
-        /// Used for wool (kg day-1)
+        /// Gets or sets the daily amount used for wool.
         /// </summary>
         public double ForWool { get; set; }
 
         /// <summary>
-        /// Used for pregnancy (fetus + conceptus) (kg day-1)
+        /// Gets or sets the daily amount used for pregnancy (fetus + conceptus).
         /// </summary>
         public double ForPregnancy { get; set; }
 
         /// <summary>
-        /// Net used for lactation (kg day-1)
+        /// Gets or sets the daily net amount used for lactation.
         /// </summary>
         public double ForLactationActual { get; set; }
 
         /// <summary>
-        /// Total demanded for lactation (kg day-1)
+        /// Gets the total daily amount demanded for lactation.
         /// </summary>
         public double ForLactationTotalRequired { get { return ForLactationActual + LactationReduction; } }
 
         /// <summary>
-        /// Amount used for lactation from intake and excluding that achieved by mobilisation (kg day-1)
+        /// Gets the daily amount used for lactation from intake and excluding that achieved by mobilisation.
         /// </summary>
         public double ForLactationFromIntake { get { return ForLactationActual - GetMobilisationProvidedByReason(MobilisationReasonType.LactationProtein); } }
 
         /// <summary>
-        /// The body protein present at the start of lactation
+        /// Gets or sets the body protein present at the start of lactation.
         /// </summary>
         public double AtStartLactation { get; set; } = 0;
 
         /// <summary>
-        /// Protein freed from reduced lactation when protein deficit (kg day-1)
+        /// Gets or sets the daily protein freed from reduced lactation when protein deficit.
         /// </summary>
         public double LactationReduction { get; set; }
 
         /// <summary>
-        /// The proportion of the protein remaining after accounting for protein limited milk production
+        /// Gets the proportion of the protein remaining after accounting for protein limited milk production.
         /// </summary>
         public double ProteinToReducedLactationScalar
         {
@@ -129,40 +136,42 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Provide protein required for maintenance, pregnancy, lactation (kg day-1)
-        /// Protein mobilised from body to meet minimum lactation will be accounted for at growth
+        /// Gets the daily protein required for maintenance, pregnancy, lactation.
         /// </summary>
+        /// <remarks>
+        /// Protein mobilised from body to meet minimum lactation will be accounted for at growth.
+        /// </remarks>
         public double BeforeGrowth { get { return ForMaintenance + ForPregnancy + ForLactationActual; } }
 
         /// <summary>
-        /// Report protein required for kg gain defined from net energy (kg day-1)
+        /// Gets or sets the daily protein required for gain defined from net energy.
         /// </summary>
         public double ForGain { get; set; }
 
         /// <summary>
-        /// Report protein available after leaving stomach and accounting for other protein use (kg day-1)
+        /// Gets or sets the daily protein available after leaving stomach and accounting for other protein use.
         /// </summary>
         public double AvailableForGain { get; set; }
 
         /// <summary>
-        /// Total crude protein provided from intake (kg day-1)
+        /// Gets the total crude protein provided from daily intake.
         /// </summary>
         public double FromIntakeTotal { get { return intake.CrudeProtein; } }
 
         /// <summary>
-        /// Protein available from intake (DPLS, kg day-1)
+        /// Gets the crude protein available from daily intake (DPLS).
         /// </summary>
         public double FromIntakeAvailable { get { return intake.DPLS; } }
 
         /// <summary>
-        /// Protein mass at mature (kg)
+        /// Gets the protein mass at Standard Reference Weight.
         /// </summary>
         public double MassAtSRW { get; private set; }
 
         /// <summary>
-        /// Set the protein mass expected at Standard Reference Weight
+        /// Sets the protein mass expected at Standard Reference Weight.
         /// </summary>
-        /// <param name="ind">The individual ruminant</param>
+        /// <param name="ind">The individual ruminant.</param>
         public void SetProteinMassAtSRW(Ruminant ind) 
         {
             double EBFMature = ind.Parameters.General.ProportionEBWFatFemale;
@@ -174,8 +183,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="RuminantTrackingItemProtein"/> class with the specified parameters.
         /// </summary>
+        /// <param name="ind">The individual ruminant.</param>
+        /// <param name="initialAmount">The initial amount of protein.</param>
         public RuminantTrackingItemProtein(Ruminant ind, double initialAmount = 0)
         {
             // ToDo: work out what to do for Oddy and SCA07 that have their own protein content 
@@ -197,10 +208,8 @@ namespace Models.CLEM.Resources
             Amount += Change;
         }
 
-        /// <summary>
-        /// Method to determine the proportion dry of the protein mass and include age of the individual to account for higher water content in younger animals if needed
-        /// </summary>
-        /// <param name="ind"></param>
+        /// <summary>Determines the proportion dry of the protein mass and includes the age of the individual to account for higher water content in younger animals if needed.</summary>
+        /// <param name="ind">The individual ruminant.</param>
         private void CalculateProportionDry(Ruminant ind)
         {
             if (MathUtilities.IsGreaterThanOrEqual(ProportionDry, ind.Parameters.GrowPF_CG.ProteinContentOfFatFreeTissueGainWetBasis))
@@ -224,13 +233,13 @@ namespace Models.CLEM.Resources
             ForEndogenousFaecal = 0;
             ForEndogenousUrinary = 0;
             ForDermal = 0;
-        //    ForPregnancy = 0;
+            // ForPregnancy = 0;
             ForGain = 0;
             AvailableForGain = 0;
             ForWool = 0;
             ForLactationActual = 0;
             LactationReduction = 0;
-            //Net = 0;
+            // Net = 0;
             ForUrinary = 0;
             ForFaecal = 0;
 
@@ -249,10 +258,10 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// A method to return the proportion of energy provided for a pahse of allocation
+        /// Provides return the proportion of protein provided for a phase of allocation for reporting.
         /// </summary>
-        /// <param name="allocationPhase">The name of the allocation phase</param>
-        /// <returns>Proportion of energy provided for the phase or -9999 if phase unknown</returns>
+        /// <param name="allocationPhase">The name of the allocation phase.</param>
+        /// <returns>Proportion of protein provided for the phase or -9999 if phase unknown.</returns>
         public double ProportionAvailable(string allocationPhase)
         {
             double needed;

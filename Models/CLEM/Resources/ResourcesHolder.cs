@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using APSIM.Core;
 using Models.CLEM.Interfaces;
 using Models.Core;
@@ -12,9 +12,9 @@ using System.Reflection;
 
 namespace Models.CLEM.Resources
 {
-    ///<summary>
-    /// Manger for all resources available to the model
-    ///</summary>
+    /// <summary>
+    /// Represents manages all resources available on the farm.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -27,52 +27,53 @@ namespace Models.CLEM.Resources
     [ModelAssociations(singleInstance:true)]
     public class ResourcesHolder : CLEMModel, IValidatableObject, IReportPricingChange
     {
+        /// <summary>The resource group list value.</summary>
         [JsonIgnore]
         private IEnumerable<IModel> ResourceGroupList;
 
+        /// <summary>Provides the initialisation of the list of resource groups.</summary>
         private void InitialiseResourceGroupList()
         {
             ResourceGroupList ??= Structure.FindChildren<IModel>().Where(a => a.Enabled);
         }
 
         /// <summary>
-        /// Finds a shared marketplace
+        /// Gets the shared marketplace.
         /// </summary>
-        /// <returns>Market</returns>
+        /// <returns>A market or null if no market found.</returns>
         [JsonIgnore]
         public Market FoundMarket { get; private set; }
 
         /// <summary>
-        /// Determines if a market has been located
+        /// Gets a value indicating whether a market has been located.
         /// </summary>
-        /// <returns>Whether a market has been found</returns>
+        /// <returns>True if a market has been found, otherwise false.</returns>
         public bool MarketPresent { get { return FoundMarket is not null; } }
 
-
         /// <summary>
-        /// Finds a resource in the the resource holder
+        /// Finds a resource in the the resource holder.
         /// </summary>
-        /// <returns>The resource</returns>
+        /// <returns>The resource.</returns>
         public T FindResource<T>() where T : ResourceBaseWithTransactions
         {
             return Structure.FindChild<T>();
         }
 
         /// <summary>
-        /// Finds a resource in the the resource holder
+        /// Finds a resource by name in the the resource holder.
         /// </summary>
-        /// <param name="name">Name of the resource</param>
-        /// <returns>The resource</returns>
+        /// <param name="name">Name of the resource.</param>
+        /// <returns>The resource.</returns>
         public T FindResource<T>(string name) where T : ResourceBaseWithTransactions
         {
             return this.Node.FindChild<T>(name);
         }
 
         /// <summary>
-        /// Finds a resource in the the resource holder
+        /// Finds a resource by type in the the resource holder.
         /// </summary>
-        /// <param name="type">The type of the resource</param>
-        /// <returns>The resource</returns>
+        /// <param name="type">The type of the resource.</param>
+        /// <returns>The resource.</returns>
         public ResourceBaseWithTransactions FindResource(Type type)
         {
             ArgumentNullException.ThrowIfNull(type);
@@ -83,15 +84,15 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Find a resource type from type of resources and name of resource type component
+        /// Finds a resource type from type of resources and name of resource type component.
         /// </summary>
-        /// <typeparam name="T">Type of ResourceType to return</typeparam>
-        /// <typeparam name="R">Type of Resource group containing resource type</typeparam>
-        /// <param name="requestingModel">The model requesting this resource</param>
-        /// <param name="resourceName">The name identifier NameOfResource.NameOfResourceType or simply NameOfResourceType</param>
-        /// <param name="missingResourceAction">Action if resource group missing</param>
-        /// <param name="missingResourceTypeAction">Action if resource type is missing</param>
-        /// <returns>A resource type component</returns>
+        /// <typeparam name="T">Type of ResourceType to return.</typeparam>
+        /// <typeparam name="R">Type of Resource group containing resource type.</typeparam>
+        /// <param name="requestingModel">The model requesting this resource.</param>
+        /// <param name="resourceName">The name identifier NameOfResource.NameOfResourceType or simply NameOfResourceType.</param>
+        /// <param name="missingResourceAction">A value specifying the action if the resource group is missing.</param>
+        /// <param name="missingResourceTypeAction">A value specifying the action if the resource type is missing.</param>
+        /// <returns>The resource type found.</returns>
         public T FindResourceType<R, T>(CLEMModel requestingModel, string resourceName, OnMissingResourceActionTypes missingResourceAction = OnMissingResourceActionTypes.Ignore, OnMissingResourceActionTypes missingResourceTypeAction = OnMissingResourceActionTypes.Ignore) where T : IResourceType where R : ResourceBaseWithTransactions
         {
             // if resourceName is null return empty T as this is from the UI and user has not supplied the resource name
@@ -185,14 +186,14 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Find a resource type from details supplied from a ResourceRequest
+        /// Finds a resource type from details supplied from a ResourceRequest.
         /// </summary>
-        /// <typeparam name="T">Type of ResourceType to return</typeparam>
-        /// <typeparam name="R">Type of Resource group containing resource type</typeparam>
-        /// <param name="request">Resource request with all required information</param>
-        /// <param name="missingResourceAction">Action if resource group missing</param>
-        /// <param name="missingResourceTypeAction">Action if resource type is missing</param>
-        /// <returns>A resource type component</returns>
+        /// <typeparam name="T">Type of ResourceType to return.</typeparam>
+        /// <typeparam name="R">Type of Resource group containing resource type.</typeparam>
+        /// <param name="request">Resource request with all required information.</param>
+        /// <param name="missingResourceAction">A value specifying the action if the resource group is missing.</param>
+        /// <param name="missingResourceTypeAction">A value specifying the action if the resource type is missing.</param>
+        /// <returns>The resource type found.</returns>
         public T FindResourceType<R, T>(ResourceRequest request, OnMissingResourceActionTypes missingResourceAction = OnMissingResourceActionTypes.Ignore, OnMissingResourceActionTypes missingResourceTypeAction = OnMissingResourceActionTypes.Ignore) where T : IResourceType where R : ResourceBaseWithTransactions
         {
             if (request.Resource is T)
@@ -202,9 +203,9 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Determines whether resource items of the specified group type exist
+        /// Determines whether resource items of the specified group type exist.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>True if resource items of the specified group type exist, otherwise false.</returns>
         public bool ResourceItemsExist<T>()
         {
             if (Structure.FindChildren<T>().FirstOrDefault() is IModel resourceGroup)
@@ -213,30 +214,33 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Determines whether resource group of the specified type exist
+        /// Determines whether a resource group of the specified type exists.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>True if a resource group of the specified type exists, otherwise false.</returns>
         public bool ResourceGroupExists<T>()
         {
             return Structure.FindChildren<T>().Any();
         }
 
         /// <summary>
-        /// Returns resource group of the specified type if enabled (for use in UI)
+        /// Provides the enabled resource group of the specified type for UI use.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The enabled resource group of the specified type, if found.</returns>
         public T FindResourceGroup<T>()
         {
             return Structure.FindChildren<T>().FirstOrDefault(a => (a as IModel).Enabled);
         }
 
         /// <summary>
-        /// Returns the link to the matching resource in the market place if found or creates a new clone copy for future transactions
-        /// This allows this action to be performed once to store the link rather than at every transaction
-        /// This functionality allows resources not in the market at the start of the simulation to be traded.
+        /// Returns the link to the matching resource in the market place if found or creates a new clone copy for
+        /// future transactions.
         /// </summary>
-        /// <param name="resourceType">The resource type to trade</param>
-        /// <returns>Whether the search was successful</returns>
+        /// <remarks>
+        /// This allows this action to be performed once to store the link rather than at every transaction and allows
+        /// resources not in the market at the start of the simulation to be traded.
+        /// </remarks>
+        /// <param name="resourceType">The resource type to trade.</param>
+        /// <returns>The resource component from the market.</returns>
         public IResourceWithTransactionType LinkToMarketResourceType(CLEMResourceTypeBase resourceType)
         {
             if (Parent is not Market)
@@ -275,7 +279,7 @@ namespace Models.CLEM.Resources
             return resType as IResourceWithTransactionType;
         }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Commencing")]
@@ -297,9 +301,9 @@ namespace Models.CLEM.Resources
             InitialiseResourceGroupList();
         }
 
-        /// <summary>
-        /// Overrides the base class method to allow for clean up
-        /// </summary>
+        /// <summary>An event handler responding to <c>Completed</c> for handling the event.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("Completed")]
         private void OnSimulationCompleted(object sender, EventArgs e)
         {
@@ -308,10 +312,12 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Performs the transmutation of resources into a required resource
+        /// Performs the transmutation of resources into a required resource.
         /// </summary>
-        /// <param name="requests">The shortfall requests to try and transmutate</param>
-        /// <param name="queryOnly">A switch to detemrine if this is a query where no resources are taken</param>
+        /// <param name="requests">The shortfall requests to try and transmutate.</param>
+        /// <param name="queryOnly">
+        /// A value indicating whether this is a query where no resources are taken.
+        /// </param>
         public void TransmutateShortfall(IEnumerable<ResourceRequest> requests, bool queryOnly = true)
         {
             // Search through all limited resources and determine if transmutation available
@@ -430,14 +436,17 @@ namespace Models.CLEM.Resources
         public event EventHandler PriceChangeOccurred;
 
         /// <summary>
-        /// Price changed event
+        /// Provides price changed event.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         protected void OnPriceChanged(PriceChangeEventArgs e)
         {
             PriceChangeOccurred?.Invoke(this, e);
         }
 
+        /// <summary>Provides event handler responding to OnPriceChanged.</summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void Resource_PricingChangeOccurred(object sender, EventArgs e)
         {
             LastPriceChange = (e as PriceChangeEventArgs).Details;
@@ -468,3 +477,5 @@ namespace Models.CLEM.Resources
         #endregion
     }
 }
+
+

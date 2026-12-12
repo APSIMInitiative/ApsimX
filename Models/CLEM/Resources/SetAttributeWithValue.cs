@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
@@ -10,7 +10,7 @@ using System.IO;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// A component to specify an attribute to be applied to initial herd/individual cohort
+    /// Represents a component to set an attribute with a value for individuals.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.GridView")]
@@ -24,27 +24,25 @@ namespace Models.CLEM.Resources
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class SetAttributeWithValue : CLEMModel, ISetAttribute
     {
-        /// <summary>
-        /// Store of last instance of the individual attribute defined
-        /// </summary>
+        /// <summary>Store of last instance of the individual attribute defined.</summary>
         private IndividualAttribute lastInstance = null;
 
         /// <summary>
-        /// Name of attribute
+        /// Gets or sets the name of attribute.
         /// </summary>
         [Description("Name of attribute")]
         [Required(AllowEmptyStrings = false)]
         public string AttributeName { get; set; }
 
         /// <summary>
-        /// Special category for attribute to allow other functionality
+        /// Gets or sets a value specifying the special category type to allow other functionality.
         /// </summary>
         [Description("Special category")]
         [Required]
         public RuminantAttributeCategoryTypes Category { get; set; } = RuminantAttributeCategoryTypes.None;
 
         /// <summary>
-        /// Attribute value
+        /// Gets or sets the attribute value.
         /// </summary>
         [Description("Value of attribute")]
         [GreaterThanEqual("Value", ErrorMessage = "Value must be greater than or equal to minimum value")]
@@ -52,14 +50,14 @@ namespace Models.CLEM.Resources
         public float Value { get; set; }
 
         /// <summary>
-        /// Minimum of value
+        /// Gets or sets the minimum of value.
         /// </summary>
         [Description("Minimum value")]
         [Required]
         public float MinimumValue { get; set; }
 
         /// <summary>
-        /// Minumum of value
+        /// Gets or sets the minumum of value.
         /// </summary>
         [Description("Maximum value")]
         [Required]
@@ -67,35 +65,35 @@ namespace Models.CLEM.Resources
         public float MaximumValue { get; set; } = 100;
 
         /// <summary>
-        /// Standard deviation as spread when applied to population
+        /// Gets or sets the standard deviation as spread when applied to population.
         /// </summary>
         [Description("Standard deviation of individuals")]
         [Required]
         public float StandardDeviation { get; set; }
 
         /// <summary>
-        /// Select from tail of normal distribution based on the sign (+ve, -ve) of the standard deviation provided
+        /// Gets or sets a value specifying whether to select from the tail of the normal distribution based on the sign (+ve, -ve) of the standard deviation provided.
         /// </summary>
         [Description("Use s.d. sign to specify distribution tail to use")]
         [Required]
         public bool UseStandardDeviationSign { get; set; } = false;
 
         /// <summary>
-        /// Inheritance style
+        /// Gets or sets a value specifying the inheritance style.
         /// </summary>
         [Description("Style of inheritance")]
         [Required]
         public AttributeInheritanceStyle InheritanceStyle { get; set; } = AttributeInheritanceStyle.None;
 
         /// <summary>
-        /// Genotype variability
+        /// Gets or sets the genotype variability (s.d.).
         /// </summary>
         [Description("Genotype expression variability (s.d.)")]
         [Required]
         public float GenotypeStandardDeviation { get; set; }
 
         /// <summary>
-        /// Mandatory attribute
+        /// Gets or sets a value specifying whether the attribute is mandatory.
         /// </summary>
         [Description("Mandatory attribute")]
         [Required]
@@ -117,12 +115,16 @@ namespace Models.CLEM.Resources
         }
 
         /// <summary>
-        /// Provide a modified value of the attribute based on the variability of the attribute
+        /// Provides a modified value of the attribute based on the variability of the attribute.
         /// </summary>
-        /// <param name="value">The value of the attribute</param>
-        /// <param name="useGenotypeSD">Switch to use genotype sd rather than population sd</param>
-        /// <param name="allowOneTailedIfSpecfied">Determine whether the one tailed selection from normal distribution is permitted when specfied</param>
-        /// <returns>A new value obeying the minimum and maximum limits</returns>
+        /// <param name="value">The value of the attribute.</param>
+        /// <param name="useGenotypeSD">
+        /// A value specifying whether to use genotype s.d. rather than population s.d.
+        /// </param>
+        /// <param name="allowOneTailedIfSpecfied">
+        /// A value specifying whether the one tailed selection from normal distribution is permitted when specified.
+        /// </param>
+        /// <returns>A new value obeying the minimum and maximum limits.</returns>
         public float ApplyVariabilityToAttributeValue(float value, bool useGenotypeSD = false, bool allowOneTailedIfSpecfied = false)
         {
             double randStdNormal = 0;

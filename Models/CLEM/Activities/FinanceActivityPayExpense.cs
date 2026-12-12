@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using System;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ using System.IO;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Activity to arrange and pay an enterprise expenses
+    /// <summary>Performs an expense payment.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -25,24 +25,25 @@ namespace Models.CLEM.Activities
     [MinimumTimeStepPermitted(TimeStepTypes.Daily)]
     public class FinanceActivityPayExpense : CLEMActivityBase
     {
+        /// <summary>Cached value used for bank account.</summary>
         private FinanceType bankAccount;
 
         /// <summary>
-        /// Amount payable
+        /// Gets or sets the amount payable.
         /// </summary>
         [Description("Amount payable")]
         [Required, GreaterThanValue(0)]
         public double Amount { get; set; }
 
         /// <summary>
-        /// Account to use
+        /// Gets or sets the account to use.
         /// </summary>
         [Description("Account to use")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new Type[] { typeof(Finance) } })]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Account to use required")]
         public string AccountName { get; set; }
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -84,3 +85,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using Models.Core.Attributes;
@@ -9,7 +9,7 @@ using System.IO;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// Ruminant conception based on body condition: current weight as prop or high weight
+    /// Represents ruminant conception based on body condition: current weight as proportion of high weight.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -22,21 +22,23 @@ namespace Models.CLEM.Resources
     public class RuminantConceptionByCondition : CLEMModel, IConceptionModel
     {
         /// <summary>
-        /// Style of calculating condition-based conception
+        /// Gets or sets a value specifying the style of calculating condition-based conception.
         /// </summary>
         [Description("Style of calculating condition-based conception")]
         [System.ComponentModel.DefaultValue(ConditionBasedCalculationStyle.None)]
         [Required]
         public ConditionBasedCalculationStyle ConditionBasedConceptionStyle { get; set; }
+
         /// <summary>
-        /// Cut-off for condition-based conception
+        /// Gets or sets the cut-off for condition-based conception.
         /// </summary>
         [Category("Farm", "Survival")]
         [Description("Cut-off for condition-based conception")]
         [Required, GreaterThanEqualValue(0)]
         public double ConditionBasedConceptionCutOff { get; set; }
+
         /// <summary>
-        /// Probability of dying if less than condition-based mortality cut-off
+        /// Gets or sets a value indicating the probability of conception when above the cut-off.
         /// </summary>
         [Category("Farm", "Survival")]
         [Description("Probability of conception when above cut-off")]
@@ -45,11 +47,11 @@ namespace Models.CLEM.Resources
         public double ConditionBasedConceptionProbability { get; set; }
 
         /// <summary>
-        /// Calculate conception rate for a female based on condition score
+        /// Calculates the conception rate for a female based on condition score.
         /// </summary>
-        /// <param name="female">Female to calculate conception rate for</param>
-        /// <returns>Conception rate (0-1)</returns>
-        /// <remarks>A negative value for Condition index will use the Body Condition Score approach</remarks>
+        /// <param name="female">Female to consider.</param>
+        /// <returns>Probability of conceiving.</returns>
+        /// <remarks>A negative value for Condition index will use the Body Condition Score approach.</remarks>
         public double ConceptionRate(RuminantFemale female)
         {
             return ConditionBasedConceptionStyle switch

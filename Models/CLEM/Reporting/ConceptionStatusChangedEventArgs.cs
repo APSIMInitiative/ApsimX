@@ -1,32 +1,32 @@
-﻿using Models.CLEM.Resources;
+using Models.CLEM.Resources;
 using System;
 using System.Globalization;
 
 namespace Models.CLEM.Reporting
 {
     /// <summary>
-    /// Class for reporting conception status change details
+    /// Represents conception status change details for reporting.
     /// </summary>
     [Serializable]
     public class ConceptionStatusChangedEventArgs : EventArgs
     {
         /// <summary>
-        /// Current status to report
+        /// Gets or sets a value specifying the current conception status.
         /// </summary>
         public ConceptionStatus Status { get; set; }
 
         /// <summary>
-        /// Female being reported
+        /// Gets or sets the female being reported.
         /// </summary>
         public RuminantFemale Female { get; set; }
 
         /// <summary>
-        /// Date of conception
+        /// Gets or sets the date of conception.
         /// </summary>
         public DateTime ConceptionDate { get; set; }
 
         /// <summary>
-        /// Default constructor
+        /// Initialises a new instance of the <see cref="ConceptionStatusChangedEventArgs"/> class.
         /// </summary>
         public ConceptionStatusChangedEventArgs()
         {
@@ -34,26 +34,26 @@ namespace Models.CLEM.Reporting
         }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="ConceptionStatusChangedEventArgs"/> class with the specified parameters.
         /// </summary>
-        /// <param name="status">Change status</param>
-        /// <param name="female">Individual being reported</param>
-        /// <param name="dateTime">Current clock</param>
-        /// <param name="offspring">The offspring related to</param>
-        /// <param name="events"></param>
+        /// <param name="status">Conception status.</param>
+        /// <param name="female">Individual being reported.</param>
+        /// <param name="dateTime">Date of reporting.</param>
+        /// <param name="offspring">The offspring the conception status relates to.</param>
+        /// <param name="events">The CLEMEvents component to determine time step ranges.</param>
         public ConceptionStatusChangedEventArgs(ConceptionStatus status, RuminantFemale female, DateTime dateTime, Ruminant offspring = null, CLEMEvents events = null)
         {
             Update(status, female, dateTime, offspring, events);
         }
 
         /// <summary>
-        /// Update the conception status of an individual for reporting
+        /// Updates the conception status of an individual for reporting.
         /// </summary>
-        /// <param name="status">Status to use</param>
-        /// <param name="female">Female this change applies to</param>
-        /// <param name="date">Date of change</param>
-        /// <param name="offspring">Offspring included</param>
-        /// <param name="events"></param>
+        /// <param name="status">Conception status.</param>
+        /// <param name="female">Individual being reported.</param>
+        /// <param name="date">Date of reporting.</param>
+        /// <param name="offspring">The offspring the conception status relates to.</param>
+        /// <param name="events">The CLEMEvents component to determine time step ranges.</param>
         public void Update(ConceptionStatus status, RuminantFemale female, DateTime date, Ruminant offspring = null, CLEMEvents events = null)
         {
             Status = status;

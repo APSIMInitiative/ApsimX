@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using DocumentFormat.OpenXml.Bibliography;
 using Models.CLEM.Activities;
 using Models.CLEM.Interfaces;
@@ -16,7 +16,7 @@ using System.Linq;
 namespace Models.CLEM.Reporting
 {
     /// <summary>
-    /// A report class for writing output to the data store.
+    /// Provides reporting of the status of all activities at the end of the time step to the data store.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.CLEMView")]
@@ -35,31 +35,31 @@ namespace Models.CLEM.Reporting
     public class ReportActivitiesPerformed : Report, ICLEMUI, ISpecificOutputFilename
     {
         /// <summary>
-        /// Includes folders in simulation as placeholders in output
+        /// Gets or sets a value specifying whether to include folders in simulation as placeholders in the output.
         /// </summary>
         [Description("Include folders in output")]
         public bool IncludeFolders { get; set; } = true;
 
         /// <summary>
-        /// The style timers are handled in report
+        /// Gets or sets a value specifying the style of handling timers in the report.
         /// </summary>
         [Description("Style of handling timers")]
         public ReportActivitiesPerformedTimerHandleStyle HandleTimers { get; set; } = ReportActivitiesPerformedTimerHandleStyle.InPosition;
 
         /// <summary>
-        /// Create html version of summary
+        /// Gets or sets a value specifying whether to create an HTML version of the summary.
         /// </summary>
         [Description("Create HTML version")]
         public bool CreateHTML { get; set; }
 
         /// <summary>
-        /// Rotate report so months are columns
+        /// Gets or sets a value specifying whether to rotate the report so months are columns.
         /// </summary>
         [Description("Rotate report for HTML version")]
         public bool RotateReport { get; set; }
 
         /// <summary>
-        /// Automatically create html version of summary at end of simulation
+        /// Gets or sets a value specifying whether to automatically create an HTML version of the summary at the end of the simulation.
         /// </summary>
         [Description("Automatically create HTML report at end of simulation")]
         public bool AutoCreateHTML { get; set; }
@@ -68,7 +68,7 @@ namespace Models.CLEM.Reporting
         public string SelectedTab { get; set; }
 
         /// <summary>
-        /// Name of filename to save labour report
+        /// Gets the output file name for the HTML report.
         /// </summary>
         public string HtmlOutputFilename { get { return "ActivitiesPerformedSummary.html"; } }
 
@@ -76,9 +76,9 @@ namespace Models.CLEM.Reporting
         [JsonIgnore]
         public DescriptiveSummaryMemoReportingType ReportMemosType { get; set; } = DescriptiveSummaryMemoReportingType.InPlace;
 
-        /// <summary>An event handler to allow us to initialize ourselves.</summary>
-        /// <param name="sender">Event sender</param>
-        /// <param name="e">Event arguments</param>
+        /// <summary>An event handler responding to <c>Commencing</c> for handling the event.</summary>
+        /// <param name="sender">Event sender.</param>
+        /// <param name="e">Event arguments.</param>
         [EventSubscribe("Commencing")]
         private void OnCommencing(object sender, EventArgs e)
         {
@@ -95,11 +95,9 @@ namespace Models.CLEM.Reporting
             SubscribeToEvents();
         }
 
-        /// <summary>
-        /// Get the data for display
-        /// </summary>
-        /// <param name="dataStore">The datastore to use</param>
-        /// <returns>Data as a datatable</returns>
+        /// <summary>Gets the data for display.</summary>
+        /// <param name="dataStore">The datastore to use.</param>
+        /// <returns>Data as a datatable.</returns>
         private DataTable GetData(IDataStore dataStore)
         {
             DataTable data = null;
@@ -174,11 +172,9 @@ namespace Models.CLEM.Reporting
             return data;
         }
 
-        /// <summary>
-        /// Method to transpose columns
-        /// </summary>
-        /// <param name="dt">Data as DataTable</param>
-        /// <returns>Transposed DataTable</returns>
+        /// <summary>Transposes columns.</summary>
+        /// <param name="dt">Data as DataTable.</param>
+        /// <returns>Transposed DataTable.</returns>
         private static DataTable Transpose(DataTable dt)
         {
             DataTable dtNew = new();
@@ -219,8 +215,12 @@ namespace Models.CLEM.Reporting
         }
 
         /// <summary>
-        /// Method to create data table
+        /// Creates the data table.
         /// </summary>
+        /// <param name="dataStore">The data store used to load report data.</param>
+        /// <param name="directoryPath">The output directory path.</param>
+        /// <param name="darkTheme">A value specifying whether dark theme output is used.</param>
+        /// <returns>The generated data table.</returns>
         public DataTable CreateDataTable(IDataStore dataStore, string directoryPath, bool darkTheme)
         {
             using DataTable data = GetData(dataStore);
@@ -297,8 +297,11 @@ namespace Models.CLEM.Reporting
         }
 
         /// <summary>
-        /// Create a html rendered version of this report
+        /// Creates an HTML-rendered version of this report.
         /// </summary>
+        /// <param name="data">The data table to render.</param>
+        /// <param name="directoryPath">The output directory path.</param>
+        /// <param name="darkTheme">A value specifying whether dark theme output is used.</param>
         public void CreateHTMLVersion(DataTable data, string directoryPath, bool darkTheme = false)
         {
             string html = "<!DOCTYPE html>\r\n" +
@@ -483,25 +486,27 @@ namespace Models.CLEM.Reporting
     }
 
     /// <summary>
-    /// Style of reporting timers
+    /// Represents style of reporting timers.
     /// </summary>
     public enum ReportActivitiesPerformedTimerHandleStyle
     {
         /// <summary>
-        /// Do not include timers in report
+        /// Do not include timers in report.
         /// </summary>
         Ignore,
         /// <summary>
-        /// Place timers are position in tree
+        /// Place timers are position in tree.
         /// </summary>
         InPosition,
         /// <summary>
-        /// Place all timers at start
+        /// Place all timers at start.
         /// </summary>
         PlaceAtStart,
         /// <summary>
-        /// Place all timers at end
+        /// Place all timers at end.
         /// </summary>
         PlaceAtEnd
     }
 }
+
+

@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Activities;
+using Models.CLEM.Activities;
 using Models.Core;
 using System;
 using System.Collections.Generic;
@@ -8,12 +8,12 @@ using System.Linq;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Labour Activity Feed
+/// Represents descriptive summary provider for Labour Activity Feed.
 /// </summary>
 public class LabourActivityFeedTargetsSummary : DescriptiveSummaryProviderBase<LabourActivityFeedTarget>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="LabourActivityFeedTargetsSummary"/> class with the specified parameters.
     /// </summary>
     public LabourActivityFeedTargetsSummary()
     {

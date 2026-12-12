@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.CLEM.Extras;
 using Newtonsoft.Json;
 using System;
@@ -7,186 +7,211 @@ using System.Collections.Generic;
 namespace Models.CLEM.Resources
 {
     ///<summary>
-    /// Resource request for Resource from a ResourceType
+    /// Represents a request for resources to be provided from a ResourceType.
     ///</summary> 
     [Serializable]
     public class ResourceRequest
     {
         ///<summary>
-        /// Link to resource being requested 
+        /// Gets or sets the link to resource being requested.
         ///</summary> 
         [JsonIgnore]
         public IResourceType Resource { get; set; }
+
         ///<summary>
-        /// Type of resource being requested 
+        /// Gets or sets the type of resource being requested.
         ///</summary> 
         [JsonIgnore]
         [field: NonSerialized]
         public Type ResourceType { get; set; }
+
         ///<summary>
-        /// Name of resource type being requested 
+        /// Gets or sets the name of resource type being requested.
         ///</summary> 
         public string ResourceTypeName { get; set; }
+
         ///<summary>
-        /// Name of activity requesting resource
+        /// Gets or sets the Activity component requesting resource.
         ///</summary> 
         public CLEMModel ActivityModel { get; set; }
-        ///<summary>
-        /// Unique identifier for instance of activity request
+
+        /// <summary>
+        /// Gets or sets the unique identifier for instance of activity requesting resources.
+        /// </summary>
+        /// <remarks>
         /// Used to allow multiple concurrent resource requests i.e labour types.
-        ///</summary> 
+        /// </remarks>
         public Guid ActivityID { get; set; }
+
         ///<summary>
-        /// Category for requesting resource
+        /// Gets or sets the category to associate with the request.
         ///</summary> 
         public string Category { get; set; }
+
         ///<summary>
-        /// Resource this transaction relates to (not uses)
+        /// Gets or sets the another resource this transaction relates to (not uses).
         ///</summary> 
         public string RelatesToResource { get; set; }
+
         ///<summary>
-        /// Amount required 
+        /// Gets or sets the amount required.
         ///</summary> 
         public double Required { get; set; }
+
         ///<summary>
-        /// Amount available
+        /// Gets or sets the amount available.
         ///</summary> 
         public double Available { get; set; }
+
         ///<summary>
-        /// Amount provided
+        /// Gets or sets the amount provided.
         ///</summary> 
         public double Provided { get; set; }
+
         ///<summary>
-        /// Value provided
+        /// Gets or sets the value of the resource provided.
         ///</summary> 
         public double Value { get; set; }
+
         ///<summary>
-        /// Filtering and sorting items list
+        /// Gets or sets the filtering and sorting items list.
         ///</summary> 
         public List<object> FilterDetails { get; set; }
+
         ///<summary>
-        /// Additional details for this request
+        /// Gets or sets the additional details provided with this request.
         ///</summary> 
         public object AdditionalDetails { get; set; }
+
         ///<summary>
-        /// Allow transmutation
+        /// Gets or sets a value specifying whether to allow transmutation.
         ///</summary> 
         public bool AllowTransmutation { get; set; } = false;
+
         ///<summary>
-        /// Successful transmutation
+        /// Gets or sets the successful transmutation.
         ///</summary> 
         public Transmutation SuccessfulTransmutation { get; set; } = null;
+
         ///<summary>
-        /// Is Transmutation possible?
+        /// Gets a value indicating whether transmutation is possible.
         ///</summary> 
         public bool TransmutationPossible { get { return (SuccessfulTransmutation != null); } }
-        ///<summary>
-        /// Market transactions multiplier
-        /// 0 (default) = not a market transaction
-        ///</summary> 
-        public double MarketTransactionMultiplier { get; set; }
+
         /// <summary>
-        /// The details if this request comes from an companion model managing resources
+        /// Gets or sets the market transactions multiplier.
+        /// </summary>
+        /// <remarks>
+        /// Default 0 does not apply multiplier.
+        /// </remarks>
+        public double MarketTransactionMultiplier { get; set; }
+
+        /// <summary>
+        /// The details if this request comes from a companion model managing resources.
         /// </summary>
         public (string type, string identifier, string unit) CompanionModelDetails { get; set; }
+
         /// <summary>
-        /// The final outcome if shortfall for reporting to shortfall reports
+        /// Gets or sets the final outcome if shortfall for reporting to shortfall reports.
         /// </summary>
         public string ShortfallStatus { get; set; }
 
         /// <summary>
-        /// Indicates that this request should use the pending resource pathway and the transaction reported at a later time.
+        /// Gets or sets a value specifying whether this request uses the pending resource pathway with the transaction reported at a later time.
         /// </summary>
         public bool TransactionPending { get; set; } = false;
     }
 
     ///<summary>
-    /// Information for a food parcel eaten
+    /// Represents information for a food parcel eaten.
     ///</summary> 
     public class HumanFoodParcel
     {
         /// <summary>
-        /// Link to the food store
+        /// Gets or sets the link to the food store.
         /// </summary>
         public HumanFoodStoreType FoodStore { get; set; }
+
         /// <summary>
-        /// The pool of food
+        /// Gets or sets the pool of food.
         /// </summary>
         public HumanFoodStorePool Pool { get; set; }
+
         /// <summary>
-        /// Number of months before expires
+        /// Gets or sets the number of months before expires.
         /// </summary>
         public int Expires { get; set; }
+
         /// <summary>
-        /// Proportion eaten
+        /// Gets or sets the proportion eaten.
         /// </summary>
         public double Proportion { get; set; }
     }
 
     /// <summary>
-    /// Class for reporting transaction details in OnTransactionEvents
+    /// Represents arguments for reporting transaction details.
     /// </summary>
     [Serializable]
     public class ResourceRequestEventArgs : EventArgs
     {
         /// <summary>
-        /// Resource request details
+        /// Gets or sets the resource request details.
         /// </summary>
         public ResourceRequest Request { get; set; }
     }
 
     /// <summary>
-    /// Class for reporting last activity performed details in OnActivityPerformed
+    /// Represents arguments for reporting last activity performed details.
     /// </summary>
     [Serializable]
     public class ActivityPerformedEventArgs : EventArgs
     {
         /// <summary>
-        /// Name of activity
+        /// Gets or sets the name of activity.
         /// </summary>
         public string Name { get; set; }
 
         /// <summary>
-        /// Status at time of reporting
+        /// Gets or sets a value specifying the status at time of reporting.
         /// </summary>
         public ActivityStatus Status { get; set; }
 
         /// <summary>
-        /// Status at time of reporting
+        /// Gets or sets the additional status message.
         /// </summary>
         public string StatusMessage { get; set; }
 
         /// <summary>
-        /// Activity unique Id
+        /// Gets or sets the unique activity Id.
         /// </summary>
         public string Id { get; set; }
 
         /// <summary>
-        /// The type of model reported
+        /// Gets or sets the type of model reported.
         /// </summary>
         public int ModelType { get; set; }
 
         /// <summary>
-        /// Indentation level of activity in tree
+        /// Gets or sets the indentation level of the activity in the tree.
         /// </summary>
         public int Indent { get; set; }
     }
 
     /// <summary>
-    /// Type of activity performed
+    /// Provides the types of activities performed.
     /// </summary>
     public enum ActivityPerformedType
     {
         /// <summary>
-        /// Activity
+        /// Activity.
         /// </summary>
         Activity = 0,
         /// <summary>
-        /// Activity folder
+        /// Activity folder.
         /// </summary>
         Folder = 1,
         /// <summary>
-        /// Activity timer
+        /// Activity timer.
         /// </summary>
         Timer = 2
 

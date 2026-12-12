@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,51 +8,51 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 namespace Models.CLEM.Timers
 {
     /// <summary>
-    /// Class to hold the start or end of range details
+    /// Represents the start or end details of a timer range.
     /// </summary>
     public class TimerRangeItem
     {
         /// <summary>
-        /// Date of range item
+        /// Gets or sets the date of the range item.
         /// </summary>
         public DateTime Date { get; set; }
 
         /// <summary>
-        /// 
+        /// A tuple representing the year, month, and day of the range item.
         /// </summary>
         public (int year, int month, int day) ymd = (0, 0, 0);
 
         /// <summary>
-        /// Determines if this is a month only range item
+        /// Gets or sets a value specifying whether this is a month-only range item.
         /// </summary>
         public bool IsMonthOnly { get; set; } = false;
 
         /// <summary>
-        /// Determines if this is item represents the start of a range
+        /// Gets or sets a value specifying whether this item represents the start of a range.
         /// </summary>
         public bool IsStartOfRange { get; set; } = false;
 
         /// <summary>
-        /// Provides the time step index for this range date item
+        /// Gets or sets the time step index for this range date item.
         /// </summary>
         public int TimeStepIndex { get; set; }
 
         /// <summary>
-        /// A list of error messages generated while creating this item
+        /// Gets or sets a list of error messages generated while creating this item.
         /// </summary>
         public List<string> ErrorMessages { get; set; } = [];
 
         /// <summary>
-        /// Offset for year to allow for month range across Dec-Jan
+        /// Gets or sets the year offset to allow month ranges across Dec-Jan.
         /// </summary>
         public int YearOffset { get; set; }
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="TimerRangeItem"/> class with the specified parameters.
         /// </summary>
-        /// <param name="events">Access to CLEMEvents model</param>
-        /// <param name="details">Details specifying the date and time as an AgeSpecifier</param>
-        /// <param name="startOfRange">Determines if this is a date unit at start of range</param>
+        /// <param name="events">Access to CLEMEvents model.</param>
+        /// <param name="details">Details specifying the date and time as an AgeSpecifier.</param>
+        /// <param name="startOfRange">Determines if this is a date unit at start of range.</param>
         public TimerRangeItem(CLEMEvents events, AgeSpecifier details, bool startOfRange)
         {
             this.IsStartOfRange = startOfRange;
@@ -94,6 +94,8 @@ namespace Models.CLEM.Timers
             return dateString;
         }
 
+        /// <summary>Updates the date using the provided event clock and date parts.</summary>
+        /// <param name="events">The CLEM events used to access clock details.</param>
         private void UpdateDate(CLEMEvents events)
         {
             if (ErrorMessages.Count > 0)
@@ -125,6 +127,10 @@ namespace Models.CLEM.Timers
             }
         }
 
+        /// <summary>Provides the date parts (y, m, d) from an <c href="AgeSpecifer"/>.</summary>
+        /// <param name="details">An AgeSpefier providing details,.</param>
+        /// <param name="events">The CLEMEvents component.</param>
+        /// <returns>The year, month, and day values extracted from the supplied date details.</returns>
         private (int year, int month, int day) GetDateParts(AgeSpecifier details, CLEMEvents events)
         {
             (int year, int month, int day) dateParts = (0, 0, 0);

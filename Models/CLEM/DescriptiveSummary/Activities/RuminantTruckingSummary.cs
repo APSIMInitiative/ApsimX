@@ -9,12 +9,12 @@ using Models.CLEM.DescriptiveSummary.Activities;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Ruminant Trucking
+/// Represents descriptive summary provider for Ruminant Trucking.
 /// </summary>
 public class RuminantTruckingSummary : RuminantActivitySummaryBase<RuminantTrucking>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="RuminantTruckingSummary"/> class.
     /// </summary>
     public RuminantTruckingSummary()
     {

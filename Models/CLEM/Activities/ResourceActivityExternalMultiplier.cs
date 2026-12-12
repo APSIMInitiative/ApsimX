@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Interfaces;
+using Models.CLEM.Interfaces;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
 using Models.Core;
@@ -11,7 +11,7 @@ using System.IO;
 namespace Models.CLEM.Activities
 {
     /// <summary>
-    /// Activity to provide a multiplier for specified external resources from resource reader
+    /// Provides a multiplier applied for an external resources managed by a resource reader.
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
@@ -23,7 +23,7 @@ namespace Models.CLEM.Activities
     public class ResourceActivityExternalMultiplier : CLEMActivityBase, IValidatableObject
     {
         /// <summary>
-        /// Name of the resource this multiplier applies to
+        /// Gets or sets the name of the resource to be multiplied.
         /// </summary>
         [Description("Name of resource")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Resource Type required")]
@@ -31,7 +31,7 @@ namespace Models.CLEM.Activities
         public string ResourceTypeName { get; set; }
 
         /// <summary>
-        /// Multiplier value
+        /// Gets or sets the multiplier to apply.
         /// </summary>
         [Description("Multiplier")]
         [GreaterThanEqualValue(0)]

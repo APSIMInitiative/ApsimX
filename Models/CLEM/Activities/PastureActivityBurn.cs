@@ -1,4 +1,4 @@
-﻿using Models.Core;
+using Models.Core;
 using Models.CLEM.Resources;
 using Models.CLEM.Extras;
 using System;
@@ -13,7 +13,7 @@ using APSIM.Numerics;
 
 namespace Models.CLEM.Activities
 {
-    /// <summary>Activity to perform controlled burning of native pastures</summary>
+    /// <summary>Represents performs controlled burning of pastures.</summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -25,22 +25,33 @@ namespace Models.CLEM.Activities
     [HelpUri(@"Content/Features/Activities/Pasture/BurnPasture.htm")]
     public class PastureActivityBurn: CLEMActivityBase, IHandlesActivityCompanionModels
     {
+        /// <summary>Cached value used for pasture.</summary>
         private GrazeFoodStoreType pasture;
+        
+        /// <summary>Cached value used for methane store.</summary>
         private GreenhouseGasesType methaneStore;
+        
+        /// <summary>Cached value used for n2o store.</summary>
         private GreenhouseGasesType n2oStore;
+        
+        /// <summary>Current area to do value.</summary>
         private double areaToDo;
+        
+        /// <summary>Current pasture to do value.</summary>
         private double pastureToDo;
+        
+        /// <summary>Current area to skip value.</summary>
         private double areaToSkip;
 
         /// <summary>
-        /// Minimum proportion green for fire to carry
+        /// Gets or sets the minimum proportion green biomass to allow for fire to carry.
         /// </summary>
         [Description("Minimum proportion green for fire to carry")]
         [Required(AllowEmptyStrings = false), Proportion]
         public double MinimumProportionGreen { get; set; } = 0.5;
 
         /// <summary>
-        /// Name of graze food store/paddock to burn
+        /// Gets or sets the name of paddock (<c>GrazeFoodStoreType</c>) to burn.
         /// </summary>
         [Description("Name of graze food store/paddock to burn")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { typeof(GrazeFoodStore) } })]
@@ -48,35 +59,35 @@ namespace Models.CLEM.Activities
         public string PaddockName { get; set; }
 
         /// <summary>
-        /// Methane store for emissions
+        /// Gets or sets the name of Methane store (<c>GreenhouseGasesType</c>) for emissions.
         /// </summary>
         [Description("Greenhouse gas store for methane emissions")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Use store named Methane if present", typeof(GreenhouseGases) } })]
         public string MethaneStoreName { get; set; } = "Use store named Methane if present";
 
         /// <summary>
-        /// Nitrous oxide store for emissions
+        /// Gets or sets the name of Nitrous oxide store (<c>GreenhouseGasesType</c>) for emissions.
         /// </summary>
         [Description("Greenhouse gas store for nitrous oxide emissions")]
         [Core.Display(Type = DisplayType.DropDown, Values = "GetResourcesAvailableByName", ValuesArgs = new object[] { new object[] { "Use store named N2O if present", typeof(GreenhouseGases) } })]
         public string NitrousOxideStoreName { get; set; } = "Use store named N2O if present";
 
         /// <summary>
-        /// Burning efficiency
+        /// Gets or sets the biomass burning efficiency.
         /// </summary>
         [Description("Biomass burning efficiency")]
         [Required, GreaterThanValue(0)]
         public double BurningEfficiency { get; set; } = 0.76;
 
         /// <summary>
-        /// Percent carbon of fuel (g/g DM * 100)
+        /// Gets or sets the carbon of fuel (g/g DM * 100) as a percentage.
         /// </summary>
         [Description("Carbon content of fuel")]
         [Required, GreaterThanValue(0), Percentage]
         [Units("%")]
         public double CarbonPercent { get; set; } = 46.0;
 
-        /// <summary>An event handler to allow us to initialise ourselves.</summary>
+        /// <summary>An event handler responding to <c>CLEMInitialiseActivity</c> for handling the event.</summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         [EventSubscribe("CLEMInitialiseActivity")]
@@ -181,3 +192,5 @@ namespace Models.CLEM.Activities
         }
     }
 }
+
+

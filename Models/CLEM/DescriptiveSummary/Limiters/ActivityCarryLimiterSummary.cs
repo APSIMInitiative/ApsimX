@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Limiters;
+using Models.CLEM.Limiters;
 using Models.CLEM.DescriptiveSummary.Timers;
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace Models.CLEM.DescriptiveSummary.Limiters;
 
 /// <summary>
-/// Descriptive summary provider for the Activity Carry Limiter
+/// Represents descriptive summary provider for the Activity Carry Limiter.
 /// </summary>
 public class ActivityCarryLimiterSummary : TimerSummaryBase<ActivityCarryLimiter>
 {

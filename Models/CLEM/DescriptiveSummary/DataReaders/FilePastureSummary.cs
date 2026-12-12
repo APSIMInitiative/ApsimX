@@ -6,12 +6,12 @@ using Models.Core;
 namespace Models.CLEM.DescriptiveSummary.DataReaders;
 
 /// <summary>
-/// Descriptive summary provider for FilePasture data reader
+/// Represents descriptive summary provider for FilePasture data reader.
 /// </summary>
 public class FilePastureSummary : DescriptiveSummaryProviderBase<FilePasture>
 {
     /// <summary>
-    /// Constructor
+    /// Initialises a new instance of the <see cref="FilePastureSummary"/> class.
     /// </summary>
     public FilePastureSummary()
     {

@@ -1,4 +1,4 @@
-﻿using APSIM.Numerics;
+using APSIM.Numerics;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Models.CLEM.Activities;
 using Models.CLEM.Extras;
@@ -13,9 +13,9 @@ using System.Linq;
 
 namespace Models.CLEM.Groupings
 {
-    ///<summary>
-    /// Contains a group of filters to identify individual ruminants for determining death by a current condition
-    ///</summary> 
+    /// <summary>
+    /// Represents applies mortality to ruminants using body condition and cutoffs based on a group of filters.
+    /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
@@ -26,7 +26,7 @@ namespace Models.CLEM.Groupings
     public class RuminantDeathGroupCondition : RuminantDeathGroup, IRuminantDeathGroup
     {
         /// <summary>
-        /// Metric for calculating condition-based mortality
+        /// Gets or sets a value specifying the metric for calculating condition-based mortality.
         /// </summary>
         [Category("Farm", "Survival")]
         [Description("Condition metric to use")]
@@ -35,18 +35,18 @@ namespace Models.CLEM.Groupings
         public ConditionBasedCalculationStyle ConditionMetric { get; set; }
 
         /// <summary>
-        /// Cut-off for condition-based mortality
+        /// Gets or sets the cut-off for condition-based mortality.
         /// </summary>
         [Category("Farm", "Survival")]
-        [Description("Cut-off for condition-based mortality")]
+        [Description("Cut-off for death")]
         [Required, GreaterThanValue(0)]
         public double CutOff { get; set; }
 
         /// <summary>
-        /// Probability of dying if less than condition-based mortality cut-off
+        /// Gets or sets the probability of dying when the cut-off condition is met.
         /// </summary>
         [Category("Farm", "Survival")]
-        [Description("Probability of death if below condition-based cut-off")]
+        [Description("Probability of death when condition met.")]
         [System.ComponentModel.DefaultValue(1)]
         [Required, GreaterThanValue(0), Proportion]
         public double ProbabilityOfDying { get; set; }

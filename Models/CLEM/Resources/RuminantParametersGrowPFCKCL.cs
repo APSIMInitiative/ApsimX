@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using Models.CLEM.Interfaces;
 using Models.Core;
 using System;
@@ -8,8 +8,7 @@ using System.IO;
 namespace Models.CLEM.Resources
 {
     /// <summary>
-    /// This stores the parameters relating to RuminantActivityGrowPF for a ruminant Type (CK- efficiency) (CL - lactation)
-    /// All default values are provided for Bos taurus cattle with Bos indicus values provided as a comment.
+    /// Represents the parameters relating to RuminantActivityGrowPF for a ruminant Type (CK- efficiency) (CL - lactation).
     /// </summary>
     [Serializable]
     [ViewName("UserInterface.Views.PropertyCategorisedView")]
@@ -27,19 +26,22 @@ namespace Models.CLEM.Resources
         // CK4 not used
 
         /// <summary>
-        /// Energy lactation efficiency intercept (SCA CK5)
+        /// Gets or sets the intercept for lactation efficiency (kl) for lactating animals.
         /// </summary>
+        /// <reference>SCA CK5, Table 3.</reference>
         [Category("Breed", "Growth")]
-        [Description("Energy lactation efficiency intercept [CK5]")]
+        [Description("Energy lactation efficiency intercept")]
         [Required, GreaterThanValue(0), Proportion]
         public double ELactationEfficiencyIntercept_CK5 { get; set; } = 0.4;
 
         /// <summary>
-        /// Energy lactation efficiency coefficient (SCA CK6)
+        /// Gets or sets the slope for lactation efficiency (kl) for lactating animals.
         /// </summary>
+        /// <reference>SCA CK6, Table 3.</reference>
         [Category("Breed", "Growth")]
-        [Description("Energy lactation efficiency coefficient [CK6]")]
+        [Description("Energy lactation efficiency slope")]
         [Required, GreaterThanValue(0), Proportion]
+        [Units("MJ/MD solid diet")]
         public double ELactationEfficiencyCoefficient_CK6 { get; set; } = 0.02;
 
         // CK7 - Not used
@@ -50,158 +52,182 @@ namespace Models.CLEM.Resources
 
         #region Lactation CL#
         /// <summary>
-        /// Expected Peak yield lactation for milking 
+        /// Gets or sets the expected peak yield lactation.
         /// </summary>
         [Category("Farm:Summary", "Lactation")]
-        [Description("Expected peak lactation (kg) when milking")]
+        [Description("Expected peak yield from lactation")]
         [Required, GreaterThanEqualValue(0)]
+        [Units("kg")]
         public double ExpectedPeakYield { get; set; } = 20.0;
 
         /// <summary>
-        /// Peak yield lactation scalar (SCA CL0) 
+        /// Gets or sets the peak yield scalar for if suckling based on n offspring [1,2,..].
         /// </summary>
+        /// <reference>SCA CL0Y, Table 7.</reference>
         [Category("Breed", "Lactation")]
-        [Description("Peak lactation yield scalar [CL0]")]
+        [Description("Peak lactation yield scalar if suckling based on n offspring [1,2,..]")]
         [Required, MinLength(1)]
+        [Units("MJ/kg SRW^0.75")]
         public double[] PeakYieldScalar_CL0 { get; set; } = [0.375, 0.375];  // sheep 0.486, 0.778, 0.934
 
         /// <summary>
-        /// Metabolisability of milk (SCA CL5)
+        /// Gets or sets the metabolisability of milk (ME to GE).
         /// </summary>
+        /// <reference>SCA CL5, Table 7.</reference>
         [Category("Core", "Lactation")]
-        [Description("Metabolisability of milk [CL5]")]
+        [Description("Metabolisability of milk (ME to GE)")]
         [Required, GreaterThanValue(0)]
+        [Units("proportion")]
         public double MetabolisabilityOfMilk_CL5 { get; set; } = 0.94;
 
         /// <summary>
-        /// Energy content of milk (MJ kg-1, SCA CL6)
+        /// Gets or sets the energy content of milk (gross energy, i.e. what is leaving the dam).
         /// </summary>
+        /// <reference>SCA CL6, Table 7.</reference>
         [Category("Farm:Summary", "Lactation")]
-        [Description("Energy content of milk [CL6]")]
+        [Description("Energy content of milk (gross, what leaves mother)")]
         [Required, GreaterThanValue(0)]
+        [Units("MJ/kg fluid")]
         public double EnergyContentMilk_CL6 { get; set; } = 0.031; // sheep 0.047
 
         /// <summary>
-        /// Lactation energy deficit (CL7 in SCA)
+        /// Gets or sets the lactation energy deficit term.
         /// </summary>
+        /// <reference>SCA CL7, Table 7.</reference> 
         [Category("Core", "Lactation")]
-        [Description("Lactation energy deficit [CL7]")]
+        [Description("Lactation energy deficit term")]
         [Required, GreaterThanValue(0)]
         public double LactationEnergyDeficit_CL7 { get; set; } = 1.17;
 
         // CL8 - CL11 Not Used
 
         /// <summary>
-        /// Milk consumption limit 1 (CL12 in SCA)
+        /// Gets or sets the intercept for suckling young milk consumption limit.
         /// </summary>
+        /// <reference>SCA CL12, Table 7.</reference>
         [Category("Breed", "Lactation")]
-        [Description("Milk consumption limit 1 [CL12]")]
+        [Description("Milk consumption limit intercept")]
         [Required, GreaterThanValue(0)]
+        [Units("kg/kg^0.75")]
         public double MilkConsumptionLimit1_CL12 { get; set; } = 0.42; // sheep 0.3
 
         /// <summary>
-        /// Milk consumption limit 2 (CL13 in SCA)
+        /// Gets or sets the slope on age #1 for suckling milk consumption limit.
         /// </summary>
+        /// <reference>SCA CL13, Table 7.</reference>
         [Category("Breed", "Lactation")]
-        [Description("Milk consumption limit 2 [CL13]")]
+        [Description("Milk consumption limit slope #1")]
         [Required, GreaterThanValue(0)]
+        [Units("kg/kg^0.75")]
         public double MilkConsumptionLimit2_CL13 { get; set; } = 0.58; // sheep 0.41
 
         /// <summary>
-        /// Milk consumption limit 3 (CL14 in SCA)
+        /// Gets or sets the slope on age #2 for suckling milk consumption limit.
         /// </summary>
+        /// <reference>SCA CL14, Table 7.</reference>
         [Category("Breed", "Lactation")]
-        [Description("Milk consumption limit 3 [CL14]")]
+        [Description("Milk consumption limit slope #2")]
         [Required, GreaterThanValue(0)]
+        [Units("days")]
         public double MilkConsumptionLimit3_CL14 { get; set; } = 0.036;  // sheep 0.071
 
         /// <summary>
-        /// Protein content of milk as percent (%, SCA CL15)
+        /// Gets or sets the average protein percent of milk.
         /// </summary>
+        /// <reference>SCA CL15, Table 7.</reference>
         [Category("Farm:Summary", "Lactation")]
-        [Description("Protein percent of milk [CL15]")]
+        [Description("Average protein percent of milk")]
         [Required, GreaterThanValue(0)]
         [Units("%")]
         public double ProteinPercentMilk_CL15 { get; set; } = 3.2; // sheep 4.5
 
         /// <summary>
-        /// Adjustment of potential lactation yield reduction (CL16 in SCA)
+        /// Gets or sets the potential lactation yield reduction coefficient #1.
         /// </summary>
+        /// <reference>SCA CL16, Table 7.</reference>
         [Category("Breed", "Lactation")]
-        [Description("Adjustment of potential lactation yield reduction [CL16]")]
+        [Description("Potential lactation yield reduction coefficient #1")]
         [Required, GreaterThanValue(0)]
         public double AdjustmentOfPotentialYieldReduction_CL16 { get; set; } = 0.7;
 
         /// <summary>
-        /// Potential lactation yield reduction (CL17 in SCA)
+        /// Gets or sets the potential lactation yield reduction coefficient #2.
         /// </summary>
+        /// <reference>SCA CL17, Table 7.</reference>
         [Category("Breed", "Lactation")]
-        [Description("Potential lactation yield reduction [CL17]")]
+        [Description("Potential lactation yield reduction coefficient #2")]
         [Required, GreaterThanValue(0)]
         public double PotentialYieldReduction_CL17 { get; set; } = 0.01;
 
         /// <summary>
-        /// Potential lactation yield reduction 2 (CL18 in SCA)
+        /// Gets or sets the potential lactation yield reduction coefficient #3.
         /// </summary>
+        /// <reference>SCA CL18, Table 7.</reference>
         [Category("Breed", "Lactation")]
-        [Description("Potential lactation yield reduction 2 [CL18]")]
+        [Description("Potential lactation yield reduction coefficient #3")]
         [Required, GreaterThanValue(0)]
         public double PotentialYieldReduction2_CL18 { get; set; } = 0.1;
 
         /// <summary>
-        /// Potential lactation yield (CL19 in SCA)
+        /// Gets or sets the energy defecit adjustment intercept for lactation.
         /// </summary>
+        /// <reference>SCA CL19, Table 7.</reference>
         [Category("Breed", "Lactation")]
-        [Description("Potential lactation yield [CL19]")]
+        [Description("Energy defecit adjustment intercept for lactation")]
         [Required, GreaterThanValue(0)]
         public double PotentialLactationYieldParameter_CL19 { get; set; } = 1.6;
 
         /// <summary>
-        /// Potential lactation yield MEI effect (CL20 in SCA)
+        /// Gets or sets the energy defecit slope on ME available.
         /// </summary>
+        /// <reference>SCA CL20, Table 7.</reference>
         [Category("Breed", "Lactation")]
-        [Description("Potential lactation yield MEI effect [CL20]")]
+        [Description("Energy defecit slope on ME available")]
         [Required, GreaterThanValue(0)]
         public double PotentialYieldMEIEffect_CL20 { get; set; } = 4.0;
 
         /// <summary>
-        /// Potential yield lactation effect 1 (CL21 in SCA)
+        /// Gets or sets the energy defecit slope on age and ME available.
         /// </summary>
+        /// <reference>SCA CL21, Table 7.</reference>
         [Category("Breed", "Lactation")]
-        [Description("Potential yield lactation effect 1 [CL21]")]
+        [Description("Energy defecit slope on age and ME available")]
         [Required, GreaterThanValue(0)]
         public double PotentialYieldLactationEffect_CL21 { get; set; } = 0.004; // sheep 0.008
 
         /// <summary>
-        /// Potential yield lactation effect 2 (CL22 in SCA)
+        /// Gets or sets the energy defecit slope on age.
         /// </summary>
+        /// <reference>SCA CL22, Table 7.</reference>
         [Category("Breed", "Lactation")]
-        [Description("Potential yield lactation effect 2 [CL22]")]
+        [Description("Energy defecit slope on age")]
         [Required, GreaterThanValue(0)]
         public double PotentialYieldLactationEffect2_CL22 { get; set; } = 0.006;  // sheep 0.012
 
         /// <summary>
-        /// Potential lactation yield condition effect 1 (CL23 in SCA)
+        /// Gets or sets the energy defecit slope on relative condition.
         /// </summary>
+        /// <reference>SCA CL23, Table 7.</reference>
         [Category("Breed", "Lactation")]
-        [Description("Potential lactation yield condition effect [CL23]")]
+        [Description("Energy defecit slope on relative condition")]
         [Required, GreaterThanValue(0)]
         public double PotentialYieldConditionEffect_CL23 { get; set; } = 3.0;
 
         /// <summary>
-        /// Potential lactation yield condition effect 2 (CL24 in SCA)
+        /// Gets or sets the energy defecit slope on ME and relative condition.
         /// </summary>
+        /// <reference>SCA CL24, Table 7.</reference>
         [Category("Breed", "Lactation")]
-        [Description("Potential lactation yield condition effect 2 [CL24]")]
+        [Description("Energy defecit slope on ME and relative condition")]
         [Required, GreaterThanValue(0)]
         public double PotentialYieldConditionEffect2_CL24 { get; set; } = 0.6;
 
         #endregion
 
         /// <summary>
-        /// Create copy of this class
+        /// Creates a copy of this class.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The <see cref="object"/> value.</returns>
         /// <exception cref="NotImplementedException"></exception>
         public object Clone()
         {

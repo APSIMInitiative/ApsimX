@@ -1,4 +1,4 @@
-﻿using Models.CLEM.Extras;
+using Models.CLEM.Extras;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,37 +6,41 @@ using System.Linq;
 namespace Models.CLEM.Timers
 {
     /// <summary>
-    /// The range class for timers
+    /// Represents the range class for timers.
     /// </summary>
     public class TimerRange
     {
+        /// <summary>Cached value used for events.</summary>
         private readonly CLEMEvents events;
+        /// <summary>Indicates whether minimal setup.</summary>
         private readonly bool minimalSetup;
 
         /// <summary>
-        /// Start of range
+        /// Gets or sets the start of range.
         /// </summary>
         public TimerRangeItem Start { get; set; }
         /// <summary>
-        /// End of range
+        /// Gets or sets the end of range.
         /// </summary>
         public TimerRangeItem End { get; set; }
 
         /// <summary>
-        /// Is this a floating range
+        /// Gets or sets a value specifying whether is this a floating range.
         /// </summary>
         public bool IsFloatingRange { get; set; } = false;
 
         /// <summary>
-        /// Must use whole time-step in range
+        /// Gets or sets a value specifying whether must use whole time step in range.
         /// </summary>
         public bool WholeTimeStepInRange { get; set; } = false;
 
+        /// <summary>Cached collection of sequence timer list.</summary>
         private readonly IEnumerable<ActivityTimerSequence> sequenceTimerList;
+        /// <summary>Cached value used for repeat interval.</summary>
         private readonly AgeSpecifier repeatInterval = new int[] { 0, 0, 0 };
 
         /// <summary>
-        /// Constructor
+        /// Initialises a new instance of the <see cref="TimerRange"/> class with the specified parameters.
         /// </summary>
         public TimerRange(CLEMEvents events, AgeSpecifier startDetails, AgeSpecifier endDetails, AgeSpecifier repeatInterval, bool wholeTimeStepInRange, IEnumerable<ActivityTimerSequence> sequences, bool minimalSetup = false)
         {
@@ -58,9 +62,9 @@ namespace Models.CLEM.Timers
         }
 
         /// <summary>
-        /// Convert the repeat interval to a string
+        /// Provides convert the repeat interval to a string.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The <see cref="string"/> value.</returns>
         public string RepeatIntervalToString()
         {
             string repeatString = "";
@@ -92,7 +96,7 @@ namespace Models.CLEM.Timers
         }
 
         /// <summary>
-        /// Initialisation of the range based on intial dates provided.
+        /// Provides initialisation of the range based on intial dates provided.
         /// </summary>
         public void InitialiseRange()
         {
@@ -141,7 +145,7 @@ namespace Models.CLEM.Timers
         }
 
         /// <summary>
-        /// Shift the range to the next defined occurence
+        /// Provides shift the range to the next defined occurence.
         /// </summary>
         public void MoveToNextRange()
         {
@@ -166,9 +170,7 @@ namespace Models.CLEM.Timers
             TrimAndIdentifyTimeStepIndex();
         }
 
-        /// <summary>
-        /// Shift the range to the next defined occurrence
-        /// </summary>
+        /// <summary>Provides shift the range to the next defined occurrence.</summary>
         private void TrimAndIdentifyTimeStepIndex()
         {
             // alter start and end dates to be in range if whole time step in range required
@@ -185,10 +187,10 @@ namespace Models.CLEM.Timers
         }
 
         /// <summary>
-        /// Is date in range
+        /// Is date in range.
         /// </summary>
-        /// <param name="date"></param>
-        /// <returns>True if date is in this range</returns>
+        /// <param name="date">The date to check.</param>
+        /// <returns>True if the date is in this range, otherwise false.</returns>
         public bool IsInRange(DateTime date)
         {
             _ = events.CalculateTimeStepIntervalIndex(date);
@@ -210,9 +212,9 @@ namespace Models.CLEM.Timers
         }
 
         /// <summary>
-        /// Is current CLEMEvents.TimeStep in range
+        /// Is current time step in range.
         /// </summary>
-        /// <returns>True if the current time-step is in this range</returns>
+        /// <returns>True if the current time step is in this range, otherwise false.</returns>
         public bool IsInRange()
         {
             if (events is null)
@@ -224,10 +226,10 @@ namespace Models.CLEM.Timers
         }
 
         /// <summary>
-        /// Is time-step index in range
+        /// Is time step index in range.
         /// </summary>
-        /// <param name="timeStepIndex">The index of the current time step</param>
-        /// <returns>True if index is in this range</returns>
+        /// <param name="timeStepIndex">The index of the current time step.</param>
+        /// <returns>True if the index is in this range, otherwise false.</returns>
         public bool IsInRange(int timeStepIndex)
         {
             if (events is null)

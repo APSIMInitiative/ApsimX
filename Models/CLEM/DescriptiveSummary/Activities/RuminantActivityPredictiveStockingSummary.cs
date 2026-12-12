@@ -6,7 +6,7 @@ using System.IO;
 namespace Models.CLEM.DescriptiveSummary.Activities;
 
 /// <summary>
-/// Descriptive summary provider for Ruminant Activity PredictiveStocking
+/// Represents descriptive summary provider for Ruminant Activity PredictiveStocking.
 /// </summary>
 public class RuminantActivityPredictiveStockingSummary : RuminantActivitySummaryBase<RuminantActivityPredictiveStocking>
 {
