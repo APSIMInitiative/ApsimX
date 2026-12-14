@@ -86,7 +86,7 @@ namespace Models.PMF.Phen
             breg.RemovalType = RemovalType;
             PhenologyDefoliate?.Invoke(this, breg);
             PropOfDayToUse = 1.0;
-            return false;
+            return true;
         }
 
         /// <summary>Resets the phase.</summary>
