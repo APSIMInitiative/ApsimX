@@ -648,8 +648,8 @@ namespace Models.PMF.Phen
                     PhaseChangedData.StageName = CurrentPhase.Start;
                     PhaseChanged?.Invoke(plant, PhaseChangedData);
 
-                    if (CurrentPhase is GotoPhase) //If new phase is one that sets a new stage, do them now
-                        CurrentPhase.DoTimeStep(ref propOfDayToUse);
+                    //if (CurrentPhase is GotoPhase) //If new phase is one that sets a new stage, do them now
+                    //    CurrentPhase.DoTimeStep(ref propOfDayToUse);
 
                     incrementPhase = CurrentPhase.DoTimeStep(ref propOfDayToUse);
                 }
