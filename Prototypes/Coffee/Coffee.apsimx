@@ -7337,53 +7337,6 @@
               "Children": [],
               "Enabled": true,
               "ReadOnly": false
-            },
-            {
-              "$type": "Models.Manager, Models",
-              "CodeArray": [
-                "using APSIM.Shared.Utilities;",
-                "using Models.Utilities;",
-                "using Models.Soils;",
-                "using Models.PMF.Phen;",
-                "using Models.Core;",
-                "using System;",
-                "using System.Linq;",
-                "using System.Diagnostics;",
-                "",
-                "namespace Models",
-                "{",
-                "    [Serializable] ",
-                "    public class Script : Model",
-                "    {",
-                "        [Link] private Phenology phenology { get; set; }",
-                "        ",
-                "        [Description(\"Crop\")]",
-                "        public IPlant coffee { get; set; }",
-                "        ",
-                "        [EventSubscribe(\"DoManagementCalculations\")]",
-                "        private void OnDoManagementCalculations(object sender, EventArgs e)",
-                "        {",
-                "            ",
-                "            if (phenology.CurrentStageName == \"BudDormancy\")",
-                "            {",
-                "                coffee.Harvest();",
-                "            }",
-                "        }",
-                "    }",
-                "}",
-                "       "
-              ],
-              "Parameters": [
-                {
-                  "Key": "coffee",
-                  "Value": "[Coffee]"
-                }
-              ],
-              "Name": "Harvesting",
-              "ResourceName": null,
-              "Children": [],
-              "Enabled": false,
-              "ReadOnly": false
             }
           ],
           "Enabled": true,
