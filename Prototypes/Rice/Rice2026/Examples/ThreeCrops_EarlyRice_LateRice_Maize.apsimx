@@ -1,6 +1,6 @@
 {
   "$type": "Models.Core.Simulations, Models",
-  "Version": 222,
+  "Version": 224,
   "Name": "Simulations",
   "ResourceName": null,
   "Children": [
@@ -13440,7 +13440,6 @@
             {
               "$type": "Models.Surface.SurfaceOrganicMatter, Models",
               "SurfOM": [],
-              "Canopies": [],
               "InitialResidueName": "wheat_stubble",
               "InitialResidueType": "wheat",
               "InitialResidueMass": 1000.0,
@@ -14321,7 +14320,7 @@
                     },
                     {
                       "Key": "TransplantDate",
-                      "Value": "10-Apr"
+                      "Value": "8-Apr"
                     },
                     {
                       "Key": "SeedbedZone",
@@ -15200,7 +15199,7 @@
                     },
                     {
                       "Key": "SowDate",
-                      "Value": "5-Jul"
+                      "Value": "25-Jun"
                     },
                     {
                       "Key": "PlantingMethod",
@@ -15208,7 +15207,7 @@
                     },
                     {
                       "Key": "TransplantDate",
-                      "Value": "22-Jul"
+                      "Value": "18-Jul"
                     },
                     {
                       "Key": "SeedbedZone",
@@ -17490,11 +17489,11 @@
                   "Parameters": [
                     {
                       "Key": "SeasonStartDate",
-                      "Value": "8-Apr"
+                      "Value": "6-Apr"
                     },
                     {
                       "Key": "SeasonEndDate",
-                      "Value": "18-Jul"
+                      "Value": "14-Jul"
                     },
                     {
                       "Key": "BundHeight",
@@ -17506,7 +17505,7 @@
                     },
                     {
                       "Key": "FloodStartDate",
-                      "Value": "10-Apr"
+                      "Value": "8-Apr"
                     },
                     {
                       "Key": "DrainStartDAS",
@@ -17518,7 +17517,7 @@
                     },
                     {
                       "Key": "FinalDrainDate",
-                      "Value": "24-Jun"
+                      "Value": "22-Jun"
                     },
                     {
                       "Key": "IrrigationDates",
@@ -17762,7 +17761,7 @@
                   "Parameters": [
                     {
                       "Key": "SeasonStartDate",
-                      "Value": "19-Jul"
+                      "Value": "15-Jul"
                     },
                     {
                       "Key": "SeasonEndDate",
@@ -17778,7 +17777,7 @@
                     },
                     {
                       "Key": "FloodStartDate",
-                      "Value": "22-Jul"
+                      "Value": "18-Jul"
                     },
                     {
                       "Key": "DrainStartDAS",
@@ -17790,7 +17789,7 @@
                     },
                     {
                       "Key": "FinalDrainDate",
-                      "Value": "22-Oct"
+                      "Value": "18-Oct"
                     },
                     {
                       "Key": "IrrigationDates",
@@ -26399,7 +26398,6 @@
             {
               "$type": "Models.Surface.SurfaceOrganicMatter, Models",
               "SurfOM": [],
-              "Canopies": [],
               "InitialResidueName": "wheat_stubble",
               "InitialResidueType": "wheat",
               "InitialResidueMass": 1000.0,
