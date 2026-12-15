@@ -61267,24 +61267,6 @@
           "ResourceName": null,
           "Children": [
             {
-              "$type": "Models.Memo, Models",
-              "Text": "Applied on 28 April",
-              "Name": "Defoliant",
-              "ResourceName": null,
-              "Children": [],
-              "Enabled": true,
-              "ReadOnly": false
-            },
-            {
-              "$type": "Models.Memo, Models",
-              "Text": "Email from Neil Huth on 10/01/2024: \n\n\"The plots are being sprayed over the weekend for herbicide andPGR.\"\n\n--> This suggests that PGR was applied on 13/14 January 2024, but did this actually happen?",
-              "Name": "Growth regulator details",
-              "ResourceName": null,
-              "Children": [],
-              "Enabled": true,
-              "ReadOnly": false
-            },
-            {
               "$type": "Models.Factorial.Experiment, Models",
               "DisabledSimNames": null,
               "Name": "ForestHill2026",
@@ -61411,7 +61393,7 @@
                     {
                       "$type": "Models.Clock, Models",
                       "Start": "2026-09-01T00:00:00",
-                      "End": "2026-12-13T00:00:00",
+                      "End": "2026-12-15T00:00:00",
                       "Name": "clock",
                       "ResourceName": null,
                       "Children": [],
