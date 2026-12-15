@@ -186,112 +186,6 @@
             }
         },
         {
-            "name": "APSIM.Validation: Debug",
-            "type": "coreclr",
-            "request": "launch",
-            "program": "${workspaceFolder}/bin/Debug/net10.0/APSIM.Validation.dll",
-            "preLaunchTask": "Build Debug",
-            "cwd": "${workspaceFolder}",
-            "console": "integratedTerminal",
-            "justMyCode": false,
-            "requireExactSource": false,
-            "logging": {
-                "moduleLoad": false,
-                "threadExit": false
-            },
-            "args": [
-                "-d",
-                "C:/Users/RIC394/source/repos/ApsimX/Tests/Validation/Canola",
-                // "C:/Users/RIC394/source/repos/ApsimX/Tests/Validation/Maize",
-                "-v",
-                // "-l"
-            ],
-            "presentation": {
-                "hidden": false,
-                "group": "Workflow",
-                "order": 1,
-            }
-
-        },
-        {
-            "name": "APSIM.Validation: Splitter",
-            "type": "coreclr",
-            "request": "launch",
-            "program": "${workspaceFolder}/bin/Debug/net10.0/APSIM.Validation.dll",
-            "preLaunchTask": "Build Debug",
-            "cwd": "${workspaceFolder}",
-            "console": "integratedTerminal",
-            "justMyCode": false,
-            "requireExactSource": false,
-            "logging": {
-                "moduleLoad": false,
-                "threadExit": false
-            },
-            "symbolOptions": {
-                "searchMicrosoftSymbolServer": false
-            },
-            "args": [
-                "-d",
-                "${workspaceFolder}/Tests/Validation/Barley/Barley.apsimx",
-                "-s",
-                "${workspaceFolder}/Tests/Validation/Barley/split.json"
-            ]
-        },
-        {
-            "name": "APSIM.Validation: Sim Count",
-            "type": "coreclr",
-            "request": "launch",
-            "program": "${workspaceFolder}/bin/Debug/net10.0/APSIM.Validation.dll",
-            "preLaunchTask": "Build Debug",
-            "cwd": "${workspaceFolder}",
-            "console": "integratedTerminal",
-            "justMyCode": false,
-            "requireExactSource": false,
-            "logging": {
-                "moduleLoad": false,
-                "threadExit": false
-            },
-            "symbolOptions": {
-                "searchMicrosoftSymbolServer": false
-            },
-            "args": [
-                "--sim-count",
-                ""
-            ],
-            "presentation": {
-                "hidden": false,
-                "group": "Workflow",
-                "order": 11
-            }
-        },
-        {
-            "name": "APSIM.Validation: List directories",
-            "type": "coreclr",
-            "request": "launch",
-            "program": "${workspaceFolder}/bin/Debug/net10.0/APSIM.Validation.dll",
-            "preLaunchTask": "Build Debug",
-            "cwd": "${workspaceFolder}",
-            "console": "integratedTerminal",
-            "justMyCode": false,
-            "requireExactSource": false,
-            "logging": {
-                "moduleLoad": false,
-                "threadExit": false
-            },
-            "symbolOptions": {
-                "searchMicrosoftSymbolServer": false
-            },
-            "args": [
-                "-l",
-                ""
-            ],
-            "presentation": {
-                "hidden": false,
-                "group": "Workflow",
-                "order": 4
-            }
-        },
-        {
             "name": "Generate Single: APSIM.Documentation",
             "type": "coreclr",
             "request": "launch",
@@ -332,12 +226,14 @@
             "preLaunchTask": "Build Debug",
             "program": "${workspaceFolder}/bin/Debug/net10.0/APSIM.Validation.dll",
             "args":[
+                "--token",
+                "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiI0ZDVlNTBlMDdjNDI0NjQzODhiMGU1Yjg5ZDhhZjUxYiIsImFjY2Vzc19wdXJwb3NlIjoiYWRtaW4tYWNjZXNzIiwidG9rZW5fdHlwZSI6ImVuZHBvaW50X2FjY2VzcyIsIm5iZiI6MTc5Njk3MDU1MywiZXhwIjoxNzk2OTcxMTUzLCJpc3MiOiJBUFNJTS5BY2NlcHRhbmNlVGVzdHNXZWJBUEkiLCJhdWQiOiJBUFNJTS5BY2NlcHRhbmNlVGVzdHNXZWJBUEkuQ2xpZW50In0.QtAC338GcqoiURAkgF7ULbMFT1bQEcHMWCB3J7iRKuw",
                 "--pullRequest",
-                "12345",
-                "-commit",
-                "abcd1234",
+                "11839",
+                "--commit",
+                "ffee318786e7dd6a8aa35808cee1337ccbb1ff20",
                 "--author",
-                "ric394"
+                "par456"
             ],
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",

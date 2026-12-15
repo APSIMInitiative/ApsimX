@@ -1,4 +1,5 @@
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -33,13 +34,20 @@ public static class Web
     /// </summary>
     /// <param name="url"></param>
     /// <param name="json"></param>
-    public static async Task<string> PostAsync(string url, string json)
+    public static async Task<string> PostAsync(string url, string token, string json)
     {
         //create json object
         using StringContent content = new StringContent(json, Encoding.UTF8, "application/json");
 
+        using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, url)
+        {
+            Content = content
+        };
+
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
         // Serializes your object to JSON, sets Content-Type to application/json, and sends the POST
-        using HttpResponseMessage response = await _httpClient.PostAsync(url, content);
+        using HttpResponseMessage response = await _httpClient.SendAsync(request);
 
         // Throws an HttpRequestException if the status code isn't 200-299
         response.EnsureSuccessStatusCode();

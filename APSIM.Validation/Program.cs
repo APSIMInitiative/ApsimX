@@ -64,7 +64,7 @@ public class Program
     private static async Task RunWorkflow(Options options)
     {
         // Tell Ava to start pool
-        Utilities.Ava.OpenResponse openResponse = await Utilities.Ava.Open(options.PullRequest, options.Commit, options.Author);
+        Utilities.Ava.OpenResponse openResponse = await Utilities.Ava.Open(options.Token, options.PullRequest, options.Commit, options.Author);
 
         // Package file
         string packagePath = PackageFiles();
@@ -73,7 +73,7 @@ public class Program
         Utilities.Azure.UploadPackage(openResponse.connection, packagePath);
 
         // Get list of files to run
-        IEnumerable<string> tasks = GetListOfJobs();        
+        IEnumerable<string> tasks = GetListOfTasks();
 
         // Tell POStats a job is starting
         int count = tasks.Count();
@@ -81,7 +81,7 @@ public class Program
         await Utilities.Web.GetAsync(url);
         
         // Send list of jobs to run to Ava
-        await Utilities.Ava.Start(openResponse.id, tasks);
+        await Utilities.Ava.Start(openResponse.oneUseToken, openResponse.id, tasks);
     }
 
     private static string PackageFiles()
@@ -114,7 +114,7 @@ public class Program
         return outputPath;
     }
 
-    private static IEnumerable<string> GetListOfJobs()
+    private static IEnumerable<string> GetListOfTasks()
     {
         List<string> jobs = Utilities.FileLocations.GetValidationFilePaths().ToList();
 

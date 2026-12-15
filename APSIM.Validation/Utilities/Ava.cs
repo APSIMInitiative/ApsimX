@@ -20,19 +20,23 @@ public static class Ava
 
         /// <summary>Connection string for sending files to Azure</summary>
         public string connection { get; set; } = "";
+
+        /// <summary>API token to use for Start api call</summary>
+        public string oneUseToken { get; set; } = "";
     }
 
     /// <summary>Base URL of the A.V.A API. Routes are appended to this.</summary>
-    public const string ApiBaseUrl = "https://ava.apsim.info/api/";
+    public const string ApiBaseUrl = "https://ava.apsim.info/api/pr/";
 
     /// <summary>
     /// Opens an A.V.A run for a pull request.
     /// </summary>
+    /// <param name="token"></param>
     /// <param name="pullRequest">Pull request number.</param>
     /// <param name="commit">Commit hash.</param>
     /// <param name="author">Pull request author.</param>
     /// <returns></returns>
-    public static async Task<OpenResponse> Open(string pullRequest, string commit, string author)
+    public static async Task<OpenResponse> Open(string token, string pullRequest, string commit, string author)
     {
         if (string.IsNullOrEmpty(pullRequest))
             throw new Exception("Pull Request number cannot be null or empty");
@@ -49,7 +53,7 @@ public static class Ava
         };
         string json = JsonSerializer.Serialize(payload);
 
-        string response = await Web.PostAsync(ApiBaseUrl + "open/", json);
+        string response = await Web.PostAsync(ApiBaseUrl + "open/", token, json);
 
         Dictionary<string, string> dict = JsonSerializer.Deserialize<Dictionary<string, string>>(response);
         OpenResponse result = new OpenResponse();
@@ -63,7 +67,7 @@ public static class Ava
     /// 
     /// </summary>
     /// <returns></returns>
-    public static async Task<bool> Start(string id, IEnumerable<string> jobs)
+    public static async Task<bool> Start(string token, string id, IEnumerable<string> jobs)
     {
         if (string.IsNullOrEmpty(id))
             throw new Exception("Job id cannot be null or empty");
@@ -75,7 +79,7 @@ public static class Ava
         };
         string json = JsonSerializer.Serialize(payload);
 
-        string response = await Web.PostAsync(ApiBaseUrl + "Start/", json);
+        string response = await Web.PostAsync(ApiBaseUrl + "start/", token, json);
 
         return true;
     }

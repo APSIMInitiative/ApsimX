@@ -73,4 +73,4 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_COMMIT: ${{ github.event.pull_request.head.sha }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-        run: ../app/APSIM.Validation --pullRequest $PR_NUMBER --commit $PR_COMMIT --author $PR_AUTHOR
+        run: ../app/APSIM.Validation --token $AVA_TOKEN --pullRequest $PR_NUMBER --commit $PR_COMMIT --author $PR_AUTHOR
