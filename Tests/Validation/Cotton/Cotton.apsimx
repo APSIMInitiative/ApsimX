@@ -30,7 +30,8 @@
             "Observed/Narrabri23.xlsx",
             "Observed/DouglasDaly2021.xlsx",
             "Observed/DouglasDaly21Observed_20251202.xlsx",
-            "Observed/Emerald2015Observed.xlsx"
+            "Observed/Emerald2015Observed.xlsx",
+            "Observed/ForestHill2026Observed.xlsx"
           ],
           "SheetNames": [
             "CottonObserved",
@@ -61295,168 +61296,102 @@
                   "ResourceName": null,
                   "Children": [
                     {
-                      "$type": "Models.Factorial.CompositeFactor, Models",
-                      "Specifications": [
-                        "[Operations]"
-                      ],
-                      "CustomDescriptors": [
-                        {
-                          "$type": "Models.Core.Run.SimulationDescriptor, Models",
-                          "Name": "Irrigation",
-                          "Value": "Full"
-                        }
-                      ],
-                      "Name": "IrrigationFull",
+                      "$type": "Models.Factorial.Permutation, Models",
+                      "Name": "Permutation",
                       "ResourceName": null,
                       "Children": [
                         {
-                          "$type": "Models.Operations, Models",
-                          "OperationsList": [
+                          "$type": "Models.Factorial.Factor, Models",
+                          "Specification": "[NOperations]",
+                          "Name": "N",
+                          "ResourceName": null,
+                          "Children": [
                             {
-                              "$type": "Models.Operation, Models",
+                              "$type": "Models.Operations, Models",
+                              "OperationsList": [
+                                {
+                                  "$type": "Models.Operation, Models",
+                                  "Enabled": true,
+                                  "Date": "2023-11-02",
+                                  "Action": "[Fertiliser].Apply(300, \"UreaN\",10);",
+                                  "Line": "2023-11-02 [Fertiliser].Apply(300, \"UreaN\",10);"
+                                }
+                              ],
+                              "Name": "High",
+                              "ResourceName": null,
+                              "Children": [],
                               "Enabled": true,
-                              "Date": "2023-10-25",
-                              "Action": "[Irrigation].Apply(50);",
-                              "Line": "2023-10-25 [Irrigation].Apply(50);"
+                              "ReadOnly": false
                             },
                             {
-                              "$type": "Models.Operation, Models",
+                              "$type": "Models.Operations, Models",
+                              "OperationsList": [
+                                {
+                                  "$type": "Models.Operation, Models",
+                                  "Enabled": true,
+                                  "Date": "2023-11-02",
+                                  "Action": "[Fertiliser].Apply(300, \"UreaN\",10);",
+                                  "Line": "2023-11-02 [Fertiliser].Apply(300, \"UreaN\",10);"
+                                }
+                              ],
+                              "Name": "Low",
+                              "ResourceName": null,
+                              "Children": [],
                               "Enabled": true,
-                              "Date": "2023-11-02",
-                              "Action": "[Fertiliser].Apply(300, \"UreaN\",10);",
-                              "Line": "2023-11-02 [Fertiliser].Apply(300, \"UreaN\",10);"
-                            },
-                            {
-                              "$type": "Models.Operation, Models",
-                              "Enabled": true,
-                              "Date": "2023-11-08",
-                              "Action": "[Irrigation].Apply(30);",
-                              "Line": "2023-11-08 [Irrigation].Apply(30);"
-                            },
-                            {
-                              "$type": "Models.Operation, Models",
-                              "Enabled": true,
-                              "Date": "2023-11-09",
-                              "Action": "[Cotton].Sow(population: 12, cultivar: 748V2C , depth: 20, rowSpacing: 1080);",
-                              "Line": "2023-11-09 [Cotton].Sow(population: 12, cultivar: 748V2C , depth: 20, rowSpacing: 1080);"
-                            },
-                            {
-                              "$type": "Models.Operation, Models",
-                              "Enabled": true,
-                              "Date": "2023-11-15",
-                              "Action": "[Irrigation].Apply(40);",
-                              "Line": "2023-11-15 [Irrigation].Apply(40);"
-                            },
-                            {
-                              "$type": "Models.Operation, Models",
-                              "Enabled": true,
-                              "Date": "2023-12-19",
-                              "Action": "[Irrigation].Apply(40);",
-                              "Line": "2023-12-19 [Irrigation].Apply(40);"
-                            },
-                            {
-                              "$type": "Models.Operation, Models",
-                              "Enabled": true,
-                              "Date": "2024-01-19",
-                              "Action": "[Irrigation].Apply(50);",
-                              "Line": "2024-01-19 [Irrigation].Apply(50);"
-                            },
-                            {
-                              "$type": "Models.Operation, Models",
-                              "Enabled": true,
-                              "Date": "2024-01-25",
-                              "Action": "[Irrigation].Apply(50);",
-                              "Line": "2024-01-25 [Irrigation].Apply(50);"
-                            },
-                            {
-                              "$type": "Models.Operation, Models",
-                              "Enabled": true,
-                              "Date": "2024-02-09",
-                              "Action": "[Irrigation].Apply(50);",
-                              "Line": "2024-02-09 [Irrigation].Apply(50);"
-                            },
-                            {
-                              "$type": "Models.Operation, Models",
-                              "Enabled": true,
-                              "Date": "2024-03-06",
-                              "Action": "[Irrigation].Apply(50);",
-                              "Line": "2024-03-06 [Irrigation].Apply(50);"
+                              "ReadOnly": false
                             }
                           ],
-                          "Name": "Operations",
-                          "ResourceName": null,
-                          "Children": [],
                           "Enabled": true,
                           "ReadOnly": false
-                        }
-                      ],
-                      "Enabled": true,
-                      "ReadOnly": false
-                    },
-                    {
-                      "$type": "Models.Factorial.CompositeFactor, Models",
-                      "Specifications": [
-                        "[Operations]"
-                      ],
-                      "CustomDescriptors": [
+                        },
                         {
-                          "$type": "Models.Core.Run.SimulationDescriptor, Models",
-                          "Name": "Irrigation",
-                          "Value": "Partial"
-                        }
-                      ],
-                      "Name": "IrrigationPartial",
-                      "ResourceName": null,
-                      "Children": [
-                        {
-                          "$type": "Models.Operations, Models",
-                          "OperationsList": [
+                          "$type": "Models.Factorial.Factor, Models",
+                          "Specification": "[SowOperations]",
+                          "Name": "Pop",
+                          "ResourceName": null,
+                          "Children": [
                             {
-                              "$type": "Models.Operation, Models",
+                              "$type": "Models.Operations, Models",
+                              "OperationsList": [
+                                {
+                                  "$type": "Models.Operation, Models",
+                                  "Enabled": false,
+                                  "Date": null,
+                                  "Action": null,
+                                  "Line": ""
+                                },
+                                {
+                                  "$type": "Models.Operation, Models",
+                                  "Enabled": true,
+                                  "Date": "2026-11-27",
+                                  "Action": "[Cotton].Sow(population: 6, cultivar: 748V2C , depth: 20, rowSpacing: 1000);",
+                                  "Line": "2026-11-27 [Cotton].Sow(population: 6, cultivar: 748V2C , depth: 20, rowSpacing: 1000);"
+                                }
+                              ],
+                              "Name": "High",
+                              "ResourceName": null,
+                              "Children": [],
                               "Enabled": true,
-                              "Date": "2023-10-25",
-                              "Action": "[Irrigation].Apply(50);",
-                              "Line": "2023-10-25 [Irrigation].Apply(50);"
+                              "ReadOnly": false
                             },
                             {
-                              "$type": "Models.Operation, Models",
+                              "$type": "Models.Operations, Models",
+                              "OperationsList": [
+                                {
+                                  "$type": "Models.Operation, Models",
+                                  "Enabled": true,
+                                  "Date": "2026-11-27",
+                                  "Action": "[Cotton].Sow(population: 3, cultivar: 748V2C , depth: 20, rowSpacing: 1000);",
+                                  "Line": "2026-11-27 [Cotton].Sow(population: 3, cultivar: 748V2C , depth: 20, rowSpacing: 1000);"
+                                }
+                              ],
+                              "Name": "Low",
+                              "ResourceName": null,
+                              "Children": [],
                               "Enabled": true,
-                              "Date": "2023-11-02",
-                              "Action": "[Fertiliser].Apply(300, \"UreaN\",10);",
-                              "Line": "2023-11-02 [Fertiliser].Apply(300, \"UreaN\",10);"
-                            },
-                            {
-                              "$type": "Models.Operation, Models",
-                              "Enabled": true,
-                              "Date": "2023-11-08",
-                              "Action": "[Irrigation].Apply(30);",
-                              "Line": "2023-11-08 [Irrigation].Apply(30);"
-                            },
-                            {
-                              "$type": "Models.Operation, Models",
-                              "Enabled": true,
-                              "Date": "2023-11-09",
-                              "Action": "[Cotton].Sow(population: 12, cultivar: 748V2C , depth: 20, rowSpacing: 1080);",
-                              "Line": "2023-11-09 [Cotton].Sow(population: 12, cultivar: 748V2C , depth: 20, rowSpacing: 1080);"
-                            },
-                            {
-                              "$type": "Models.Operation, Models",
-                              "Enabled": true,
-                              "Date": "2023-11-15",
-                              "Action": "[Irrigation].Apply(40);",
-                              "Line": "2023-11-15 [Irrigation].Apply(40);"
-                            },
-                            {
-                              "$type": "Models.Operation, Models",
-                              "Enabled": true,
-                              "Date": "2023-12-19",
-                              "Action": "[Irrigation].Apply(40);",
-                              "Line": "2023-12-19 [Irrigation].Apply(40);"
+                              "ReadOnly": false
                             }
                           ],
-                          "Name": "Operations",
-                          "ResourceName": null,
-                          "Children": [],
                           "Enabled": true,
                           "ReadOnly": false
                         }
@@ -61475,8 +61410,8 @@
                   "Children": [
                     {
                       "$type": "Models.Clock, Models",
-                      "Start": "2023-11-01T00:00:00",
-                      "End": "2024-05-01T00:00:00",
+                      "Start": "2026-09-01T00:00:00",
+                      "End": "2026-12-13T00:00:00",
                       "Name": "clock",
                       "ResourceName": null,
                       "Children": [],
@@ -61495,7 +61430,7 @@
                     {
                       "$type": "Models.Climate.Weather, Models",
                       "ConstantsFile": null,
-                      "FileName": "Weatherfiles/ForestHill.met",
+                      "FileName": "Weatherfiles/ForestHill2026.met",
                       "ExcelWorkSheetName": "",
                       "Name": "Weather",
                       "ResourceName": null,
@@ -61557,6 +61492,40 @@
                             }
                           ],
                           "Name": "Operations",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Operations, Models",
+                          "OperationsList": [
+                            {
+                              "$type": "Models.Operation, Models",
+                              "Enabled": true,
+                              "Date": "2023-11-02",
+                              "Action": "[Fertiliser].Apply(300, Fertiliser.Types.UreaN,10);",
+                              "Line": "2023-11-2 [Fertiliser].Apply(300, Fertiliser.Types.UreaN,10);"
+                            }
+                          ],
+                          "Name": "NOperations",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Operations, Models",
+                          "OperationsList": [
+                            {
+                              "$type": "Models.Operation, Models",
+                              "Enabled": true,
+                              "Date": "2023-11-02",
+                              "Action": "[Fertiliser].Apply(300, Fertiliser.Types.UreaN,10);",
+                              "Line": "2023-11-2 [Fertiliser].Apply(300, Fertiliser.Types.UreaN,10);"
+                            }
+                          ],
+                          "Name": "SowOperations",
                           "ResourceName": null,
                           "Children": [],
                           "Enabled": true,
