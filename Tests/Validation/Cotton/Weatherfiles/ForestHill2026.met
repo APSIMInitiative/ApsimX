@@ -3,7 +3,7 @@
 latitude = -27.5831  (DECIMAL DEGREES)
 longitude = 152.3806  (DECIMAL DEGREES)
 tav = 19.90 (oC) ! Source - Long Paddock
-amp = 12.51 (oC) ! Source - Long Paddock
+amp = 12.52 (oC) ! Source - Long Paddock
 
 year    date         radn         maxt    mint    rain
 ()      ()           (MJ/m^2)     (oC)    (oC)    (mm)
@@ -111,3 +111,5 @@ year    date         radn         maxt    mint    rain
 2026    2026-12-11   31.5         36.2    20.5    0.0
 2026    2026-12-12   29.9         37.1    22.4    0.0
 2026    2026-12-13   27.7         36.4    24.1    0.0
+2026    2026-12-14   29.3         35.3    22.4    0.0
+2026    2026-12-15   27.8         34.9    22.4    0.0
