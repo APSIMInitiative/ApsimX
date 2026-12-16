@@ -1938,7 +1938,7 @@
             },
             {
               "$type": "Models.Surface.ResidueType, Models",
-              "DerivedFrom": "base_type",
+              "DerivedFrom": null,
               "FractionC": 0.5,
               "PO4ppm": 0.0,
               "NH4ppm": 0.0,
