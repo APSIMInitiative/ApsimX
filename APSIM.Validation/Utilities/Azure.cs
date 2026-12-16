@@ -17,11 +17,11 @@ public class Azure
     /// <summary>
     /// 
     /// </summary>
-    /// <param name="connection"></param>
+    /// <param name="sas"></param>
     /// <param name="packagePath"></param>
-    public static void UploadPackage(string connection, string packagePath)
+    public static void UploadPackage(string sas, string packagePath)
     {
-        Uri sasUri = new Uri(connection);
+        Uri sasUri = new Uri(sas);
         BlobContainerClient container = new BlobContainerClient(sasUri);
 
         using FileStream data = File.OpenRead(packagePath);

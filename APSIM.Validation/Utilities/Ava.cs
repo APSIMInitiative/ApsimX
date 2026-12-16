@@ -13,17 +13,7 @@ public static class Ava
     /// <summary>
     /// Object that holds the details for the response from AVA after Open requests
     /// </summary>
-    public class OpenResponse
-    {
-        /// <summary>ID of job running for future requests to ava</summary>
-        public string id { get; set; } = "";
-
-        /// <summary>Connection string for sending files to Azure</summary>
-        public string connection { get; set; } = "";
-
-        /// <summary>API token to use for Start api call</summary>
-        public string oneUseToken { get; set; } = "";
-    }
+    public sealed record OpenResponse(string Status, string Token, string Id, string UploadSas);
 
     /// <summary>Base URL of the A.V.A API. Routes are appended to this.</summary>
     public const string ApiBaseUrl = "https://ava.apsim.info/api/pr/";
@@ -56,10 +46,7 @@ public static class Ava
         string response = await Web.PostAsync(ApiBaseUrl + "open/", token, json);
 
         Dictionary<string, string> dict = JsonSerializer.Deserialize<Dictionary<string, string>>(response);
-        OpenResponse result = new OpenResponse();
-        result.id = dict["id"];
-        result.connection = dict["connection"];
-
+        OpenResponse result = new OpenResponse(dict["status"], dict["token"], dict["id"], dict["uploadSas"]);
         return result; //id of job and create key for uploading
     }
 

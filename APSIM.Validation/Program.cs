@@ -70,7 +70,7 @@ public class Program
         string packagePath = PackageFiles();
 
         // Send package to Azure
-        Utilities.Azure.UploadPackage(openResponse.connection, packagePath);
+        Utilities.Azure.UploadPackage(openResponse.UploadSas, packagePath);
 
         // Get list of files to run
         IEnumerable<string> tasks = GetListOfTasks();
@@ -81,7 +81,7 @@ public class Program
         await Utilities.Web.GetAsync(url);
         
         // Send list of jobs to run to Ava
-        await Utilities.Ava.Start(openResponse.oneUseToken, openResponse.id, tasks);
+        await Utilities.Ava.Start(openResponse.Token, openResponse.Id, tasks);
     }
 
     private static string PackageFiles()
