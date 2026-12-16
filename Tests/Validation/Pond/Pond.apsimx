@@ -1,0 +1,3409 @@
+{
+  "$type": "Models.Core.Simulations, Models",
+  "Version": 168,
+  "Name": "Simulations",
+  "ResourceName": null,
+  "Enabled": true,
+  "ReadOnly": false,
+  "Children": [
+    {
+      "$type": "Models.Memo, Models",
+      "Text": "# Flooded rice fields (APSIM Classic Pond)\n\nThe floodwater of flooded (ponded) rice fields and its effects on the soil water, carbon and nitrogen cycles are simulated in the existing soil models: the floodwater itself in the soil water model (SoilWater: bund height MaxPond), the floodwater chemistry and algae in a Floodwater model inside Nutrient (Soil > Nutrient > Floodwater), the anaerobic soil processes in the Nutrient functions, and the flooded-residue and fertiliser processes in SurfaceOrganicMatter and Fertiliser. This is a port of the APSIM Classic Pond module (Gaydon et al., 2012a) and of the flooded-soil parts of the APSIM Classic SoilWat, SoilN, SurfaceOM and Fertiliser modules. Without a bund (MaxPond = 0, the default) there is no floodwater and all results are exactly the same as before. The flooded or non-flooded state is determined every day from the simulated floodwater, so rotations of flooded rice with dryland crops (e.g. rice-wheat) can be simulated: a manager sets the bund height for the rice season and sets it to zero for the dryland crop.\n\n## Floodwater hydrology (SoilWater)\n\nWater that backs up to the soil surface because the soil profile is saturated and drainage is limited by the saturated hydraulic conductivity (KS) is stored on the soil surface as floodwater, up to the bund height (MaxPond, mm). Each day the floodwater of the previous day plus the potential runoff of today's rain is offered to the soil again; water above the bund height runs off. The water that backs up after drainage becomes the new floodwater (up to the bund height; the rest runs off). The floodwater evaporates at the potential soil evaporation rate (Eos, not reduced by surface residues while flooded) before the soil evaporates; only the part of Eos not used by the floodwater is available for soil evaporation. Floodwater only forms if the soil has KS values that restrict drainage.\n\nPuddling: as in APSIM Classic, a puddled plough pan is represented by a low KS of the plough pan layer in the soil inputs (Physical).\n\n## Floodwater chemistry (Nutrient > Floodwater)\n\nThe floodwater holds urea, NH4 and NO3 (kg N/ha). Concentrations (mg/L) are the amount x 100 / floodwater depth (mm). On each flooded day the following processes are calculated in this order:\n\n1. Floodwater temperature: maximum = air maximum + (8 - LAI), minimum = air minimum + 2 (Kuwagata 2008; R. Buresh, pers. comm.). LAI is the largest leaf area index of the crops.\n2. Algal activity (CERES-Rice; Godwin and Singh, 1991): the minimum of a light index (radiation below the crop canopy), a temperature index, a nitrogen index (floodwater NH4 + NO3) and a phosphorus index (1). Algae grow at MaxRatePAB x activity (kg/ha/d) up to 500 kg/ha; algae above 500 kg/ha, and all algae at the end of the flooded season (5 dry days), are added to the surface residues as the residue type 'algae' (40 % C, C:N 8; Roger, 1996); this adds N fixed by the algae to the system. Once per flooded season the algae immobilise up to 8 kg N/ha of floodwater mineral N, which is returned as algal residue when the algal activity declines for two days or at the end of the flooded season.\n3. Floodwater N lost in runoff, in proportion to the floodwater lost in runoff.\n4. Twelve two-hour time steps of urea hydrolysis (rate from the organic carbon of the top soil layer, algal activity and floodwater temperature), floodwater pH (a daily cycle driven by algal photosynthesis plus the effect of urea hydrolysis) and ammonia volatilisation. Ammonia loss is calculated from the NH3 partial pressure of the floodwater (Freney et al., 1981), a wind term derived from the floodwater evaporation and crop LAI, and the floodwater depth (Godwin, Singh, Buresh and De Datta, 1990), multiplied by AmmoniaLossFactor (0.4 in APSIM Classic; Gaydon et al., 2012a).\n5. Mass flow of urea, NH4 and NO3 into the top soil layer with the infiltrating floodwater (taken as the water draining out of soil layer 2).\n6. Diffusion of urea, NO3 and NH4 between the floodwater and the top soil layer, driven by the concentration difference; the diffusible soil NH4 and the NH4 buffering power come from a Langmuir isotherm based on the cation exchange capacity (CEC) of the top soil layer (CERES-Rice; the CEC of the soil Chemical model, which the soil model estimates from organic carbon, clay and sand when it is not given).\n\nWhen the floodwater disappears its urea, NH4 and NO3 move into the top soil layer.\n\n## Flooded soil (Nutrient, SurfaceOrganicMatter, Fertiliser)\n\nA soil layer is anaerobic when the field is flooded and the layer is saturated (water content within SaturationTolerance of SAT; Gaydon et al., 2012a, Fig. 3b). In anaerobic layers:\n\n* organic matter decomposes at the anaerobic potential rates (APSIM Classic SoilN; Gaydon et al., 2012a, Table 1): microbial biomass 0.004 /d (sand 0.015), humus 0.00007, FOM carbohydrate 0.1, cellulose 0.025 and lignin 0.003 /d. This is set up in the Nutrient functions of this simulation: the decomposition Rate of each pool is PotentialRate x TF x WF (x CNRF), with PotentialRate = aerobic rate x [Floodwater].Aerobic + anaerobic rate x [Floodwater].Anaerobic (Floodwater outputs the anaerobic state of each layer);\n* the mineralisation water factor (also used for urea hydrolysis) is 1 (CERESMineralisationWaterFactor);\n* nitrification stops (the Reduction of the Nitrification flow is [Floodwater].Aerobic).\n\nWhile the field is flooded, surface residues decompose with a moisture factor of 0.5 in the floodwater: the retained residue C goes to the microbial biomass (90 %, C:N 8) and humus (10 %, C:N 30) of the top soil layer, the N needed comes from the residue N and the floodwater NH4 and NO3, and N released goes into the floodwater NH4.\n\nFertiliser applied at the soil surface (depth 0) of a flooded field goes into the floodwater (urea, NH4 and NO3; other components into the top soil layer). Fertiliser applied below the surface (e.g. basal fertiliser incorporated into the puddled soil, or deep placement) goes into the soil.\n\n## Using the model\n\nAdd a Floodwater model to the Nutrient of the soil, and set up the anaerobic decomposition rates and nitrification in the Nutrient functions as in this simulation. Use a manager to set the bund height (e.g. [SoilWater].MaxPond = 100 while the field is to be flooded, 0 for mid-season or final drainage and for dryland crops) and to irrigate the floodwater to the required depth (e.g. irrigate MaxDepth - [Soil].SoilWater.Pond). The soil needs KS values (e.g. a puddled plough pan) that restrict drainage, otherwise no floodwater forms.\n\n## Differences from APSIM Classic\n\nThe port follows the algorithms of APSIM Classic (Pond.f90, SoilWat.for, SoilN.f90, SurfaceOM.f90, Fertiliser.for) with these corrections of errors in Classic:\n\n1. Residue decomposition in the floodwater is active. In Classic the number of residues was never set in Pond, so surface residues did not decompose while the field was flooded (SoilN skipped them as well); the floodwater mineral N available for immobilisation was also not initialised. The humus and biomass formed get N at their C:N ratios (Classic recalculated the soil N from the soil C:N ratio).\n2. When the floodwater disappears its urea, NH4 and NO3 move into the top soil layer (Classic kept them in the pond until the next flood).\n3. Floodwater evaporation uses Eos before soil evaporation is calculated (Classic evaporated both the floodwater and the soil at the potential rate).\n4. Urea hydrolysis in the floodwater cannot be negative (Classic had no lower limit, giving reverse hydrolysis below 5 oC).\n5. Diffusion fluxes are limited to the amounts present in the floodwater and in the top soil layer.\n6. N lost in runoff is the fraction of the floodwater plus runoff lost in runoff (Classic divided the runoff by the floodwater depth after runoff).\n7. N immobilised by algae is returned as algal residue when the algae die or at the end of the flooded season (Classic lost it), and there is no immobilisation by algae when no algae are present.\n8. The flooded season is re-initialised once when the field is flooded again after at least 5 dry days, and the algae go to the surface residues once (Classic could reset the algae without returning them and repeated the event every dry day).\n9. Anaerobic conditions are determined for each soil layer on the same day (Classic switched the whole profile on the pond status of the previous day).\n10. Fertiliser goes into the floodwater when applied at the surface of a flooded field; fertiliser applied below the surface goes into the soil (Classic used the ORYZA crop stage and lost the N of fertiliser placed below layer 1 of a flooded field, and other components such as P).\n\n## Parameters\n\n| Parameter | Model | Description | Default |\n|---|---|---|---|\n| MaxPond | SoilWater | Bund height: maximum floodwater depth (mm); a run-time variable set by a manager (not shown in the user interface) | 0 |\n| CEC | Chemical | Cation exchange capacity of the soil layers (cmol/kg); the top layer is used | estimated from OC, clay and sand |\n| AlgaePresent | Nutrient > Floodwater | Are algae present in the floodwater? | true |\n| MaxRatePAB | Nutrient > Floodwater | Maximum algal growth rate (kg/ha/d); 20 until 2011 and 150 since in APSIM Classic | 150 |\n| AmmoniaLossFactor | Nutrient > Floodwater | Factor applied to the calculated ammonia loss | 0.4 |\n| SaturationTolerance | Nutrient > Floodwater | A flooded layer is anaerobic within this amount of SAT (mm/mm) | 0.001 |\n\n## References\n\n* Freney, J.R., Simpson, J.R., Denmead, O.T., 1981. Ammonia volatilization. Ecological Bulletins 33, 291-302.\n* Gaydon, D.S., Probert, M.E., Buresh, R.J., Meinke, H., Suriadi, A., Dobermann, A., Bouman, B., Timsina, J., 2012a. Rice in cropping systems - Modelling transitions between flooded and non-flooded soil environments. European Journal of Agronomy 39, 9-24.\n* Godwin, D.C., Singh, U., 1991. Modelling nitrogen dynamics in rice cropping systems. In: Deturck, P., Ponnamperuma, F.N. (Eds.), Rice Production on Acid Soils of the Tropics. Institute of Fundamental Studies, Kandy, Sri Lanka, pp. 287-294.\n* Godwin, D.C., Singh, U., Buresh, R.J., De Datta, S.K., 1990. Modelling of N dynamics in relation to rice growth and yield. Transactions of the 14th International Congress of Soil Science, Kyoto, Japan, Vol. IV, pp. 320-325.\n* Roger, P.A., 1996. Biology and Management of the Floodwater Ecosystem in Ricefields. International Rice Research Institute, Manila.\n",
+      "Name": "Introduction",
+      "ResourceName": null,
+      "Children": [],
+      "Enabled": true,
+      "ReadOnly": false
+    },
+    {
+      "$type": "Models.Storage.DataStore, Models",
+      "useFirebird": false,
+      "CustomFileName": null,
+      "Name": "DataStore",
+      "ResourceName": null,
+      "Enabled": true,
+      "ReadOnly": false,
+      "Children": [
+        {
+          "$type": "Models.PostSimulationTools.ExcelInput, Models",
+          "FileNames": [
+            "Classic.xlsx"
+          ],
+          "SheetNames": [
+            "Classic"
+          ],
+          "Name": "Classic",
+          "ResourceName": null,
+          "Children": [],
+          "Enabled": true,
+          "ReadOnly": false
+        }
+      ]
+    },
+    {
+      "$type": "Models.Core.Folder, Models",
+      "ShowInDocs": true,
+      "GraphsPerPage": 6,
+      "Name": "Classic",
+      "ResourceName": null,
+      "Enabled": true,
+      "ReadOnly": false,
+      "Children": [
+        {
+          "$type": "Models.Memo, Models",
+          "Text": "The APSIM Classic Pond test simulation (Tests/Pond/pond.par; IRRI experiment RB85, Los Banos, Philippines, 1985) reproduced in APSIM NG. A clay soil with an impermeable third layer, a 50 mm bund from day 1, the floodwater topped up to 50 mm every day after day 10, and 60 kg N/ha of urea broadcast into the floodwater 18 and 38 days after transplanting (days 53 and 73). The APSIM Classic output (pond.out) is shown for comparison. The Classic simulation included an ORYZA rice crop (transplanted on day 35), which the APSIM NG simulation does not include, so the crop LAI used by the floodwater model for light, temperature and wind is zero here; the floodwater is therefore warmer and the algal activity higher. Other differences come from the corrections listed in the model description (e.g. pond N moving into the soil when the floodwater is gone, no double evaporation).",
+          "Name": "Memo",
+          "ResourceName": null,
+          "Children": [],
+          "Enabled": true,
+          "ReadOnly": false
+        },
+        {
+          "$type": "Models.Core.Simulation, Models",
+          "Descriptors": null,
+          "Name": "RB85",
+          "ResourceName": null,
+          "Children": [
+            {
+              "$type": "Models.Clock, Models",
+              "Start": "1985-01-01T00:00:00",
+              "End": "1985-06-30T00:00:00",
+              "Name": "Clock",
+              "ResourceName": null,
+              "Children": [],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Summary, Models",
+              "Verbosity": 100,
+              "Name": "SummaryFile",
+              "ResourceName": null,
+              "Children": [],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Climate.Weather, Models",
+              "ConstantsFile": null,
+              "FileName": "IRRI1985.met",
+              "ExcelWorkSheetName": null,
+              "Name": "Weather",
+              "ResourceName": null,
+              "Children": [],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.MicroClimate, Models",
+              "a_interception": 0.0,
+              "b_interception": 1.0,
+              "c_interception": 0.0,
+              "d_interception": 0.0,
+              "SoilHeatFluxFraction": 0.4,
+              "MinimumHeightDiffForNewLayer": 0.0,
+              "NightInterceptionFraction": 0.5,
+              "ReferenceHeight": 2.0,
+              "Name": "MicroClimate",
+              "ResourceName": null,
+              "Children": [],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Soils.Arbitrator.SoilArbitrator, Models",
+              "Name": "SoilArbitrator",
+              "ResourceName": null,
+              "Children": [],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Core.Zone, Models",
+              "Area": 1.0,
+              "Slope": 0.0,
+              "AspectAngle": 0.0,
+              "Altitude": 50.0,
+              "Name": "Field",
+              "ResourceName": null,
+              "Children": [
+                {
+                  "$type": "Models.Fertiliser, Models",
+                  "Name": "Fertiliser",
+                  "ResourceName": "Fertiliser",
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Soils.Soil, Models",
+                  "RecordNumber": 0,
+                  "ASCOrder": "Vertosol",
+                  "ASCSubOrder": "Black",
+                  "SoilType": "Clay",
+                  "LocalName": null,
+                  "Site": "Norwin",
+                  "NearestTown": "Norwin",
+                  "Region": "Darling Downs and Granite Belt",
+                  "State": "Queensland",
+                  "Country": "Australia",
+                  "NaturalVegetation": "Qld. Bluegrass, possible Qld. Blue gum",
+                  "ApsoilNumber": "900",
+                  "Latitude": -27.581836,
+                  "Longitude": 151.320206,
+                  "LocationAccuracy": " +/- 20m",
+                  "YearOfSampling": null,
+                  "DataSource": "CSIRO Sustainable Ecosystems, Toowoomba; Characteriesd as part of the GRDC funded project\"Doing it better, doing it smarter, managing soil water in Australian agriculture' 2011",
+                  "Comments": "OC, CLL for all crops estimated-based on Bongeen Mywybilla Soil No1",
+                  "Name": "Soil",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Soils.Physical, Models",
+                      "Thickness": [
+                        150.0,
+                        150.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0
+                      ],
+                      "ParticleSizeClay": null,
+                      "ParticleSizeSand": null,
+                      "ParticleSizeSilt": null,
+                      "Rocks": null,
+                      "Texture": null,
+                      "BD": [
+                        1.02,
+                        1.03,
+                        1.02,
+                        1.02,
+                        1.06,
+                        1.11,
+                        1.12,
+                        1.15,
+                        1.18,
+                        1.2,
+                        1.25
+                      ],
+                      "AirDry": [
+                        0.145,
+                        0.26,
+                        0.29,
+                        0.29,
+                        0.3,
+                        0.31,
+                        0.32,
+                        0.33,
+                        0.34,
+                        0.35,
+                        0.36
+                      ],
+                      "LL15": [
+                        0.29,
+                        0.29,
+                        0.29,
+                        0.29,
+                        0.3,
+                        0.31,
+                        0.32,
+                        0.33,
+                        0.34,
+                        0.35,
+                        0.36
+                      ],
+                      "DUL": [
+                        0.54,
+                        0.53,
+                        0.54,
+                        0.54,
+                        0.52,
+                        0.5,
+                        0.5,
+                        0.48,
+                        0.47,
+                        0.46,
+                        0.44
+                      ],
+                      "SAT": [
+                        0.59,
+                        0.58,
+                        0.59,
+                        0.58,
+                        0.57,
+                        0.55,
+                        0.55,
+                        0.53,
+                        0.52,
+                        0.51,
+                        0.49
+                      ],
+                      "KS": [
+                        10000.0,
+                        10000.0,
+                        4.5,
+                        10000.0,
+                        10000.0,
+                        10000.0,
+                        10000.0,
+                        10000.0,
+                        10000.0,
+                        10000.0,
+                        10000.0
+                      ],
+                      "BDMetadata": null,
+                      "AirDryMetadata": null,
+                      "LL15Metadata": null,
+                      "DULMetadata": null,
+                      "SATMetadata": null,
+                      "KSMetadata": null,
+                      "RocksMetadata": null,
+                      "TextureMetadata": null,
+                      "ParticleSizeSandMetadata": null,
+                      "ParticleSizeSiltMetadata": null,
+                      "ParticleSizeClayMetadata": null,
+                      "Name": "Physical",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Soils.SoilCrop, Models",
+                          "LL": [
+                            0.29,
+                            0.29,
+                            0.29,
+                            0.29,
+                            0.3,
+                            0.31,
+                            0.32,
+                            0.33,
+                            0.34,
+                            0.35,
+                            0.36
+                          ],
+                          "KL": [
+                            0.06,
+                            0.06,
+                            0.06,
+                            0.06,
+                            0.06,
+                            0.06,
+                            0.06,
+                            0.06,
+                            0.06,
+                            0.06,
+                            0.06
+                          ],
+                          "XF": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                          ],
+                          "LLMetadata": null,
+                          "KLMetadata": null,
+                          "XFMetadata": null,
+                          "Name": "WheatSoil",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.WaterModel.WaterBalance, Models",
+                      "SummerDate": "1-Nov",
+                      "SummerU": 6.0,
+                      "SummerCona": 3.5,
+                      "WinterDate": "1-Apr",
+                      "WinterU": 6.0,
+                      "WinterCona": 3.5,
+                      "DiffusConst": 40.0,
+                      "DiffusSlope": 16.0,
+                      "Salb": 0.13,
+                      "CN2Bare": 73.0,
+                      "CNRed": 20.0,
+                      "CNCov": 0.8,
+                      "DischargeWidth": "NaN",
+                      "CatchmentArea": "NaN",
+                      "PSIDul": -100.0,
+                      "Thickness": [
+                        150.0,
+                        150.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0
+                      ],
+                      "SWCON": [
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.3
+                      ],
+                      "KLAT": null,
+                      "Name": "SoilWater",
+                      "ResourceName": "WaterBalance",
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Soils.Organic, Models",
+                      "FOMCNRatio": 40.0,
+                      "Thickness": [
+                        150.0,
+                        150.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0
+                      ],
+                      "Carbon": [
+                        1.04,
+                        0.89,
+                        0.89,
+                        0.89,
+                        0.77,
+                        0.45,
+                        0.27,
+                        0.22,
+                        0.16,
+                        0.13,
+                        0.12
+                      ],
+                      "CarbonUnits": 0,
+                      "SoilCNRatio": [
+                        12.5,
+                        12.5,
+                        12.5,
+                        12.5,
+                        12.5,
+                        12.5,
+                        12.5,
+                        12.5,
+                        12.5,
+                        12.5,
+                        12.5
+                      ],
+                      "FBiom": [
+                        0.025,
+                        0.02,
+                        0.015,
+                        0.01,
+                        0.01,
+                        0.01,
+                        0.01,
+                        0.01,
+                        0.01,
+                        0.01,
+                        0.01
+                      ],
+                      "FInert": [
+                        0.4,
+                        0.6,
+                        0.8,
+                        0.9,
+                        0.95,
+                        0.95,
+                        0.95,
+                        0.95,
+                        0.95,
+                        0.95,
+                        0.95
+                      ],
+                      "FOM": [
+                        80.0,
+                        50.0,
+                        30.0,
+                        20.0,
+                        10.0,
+                        6.0,
+                        4.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                      ],
+                      "CarbonMetadata": null,
+                      "FOMMetadata": null,
+                      "Name": "Organic",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Soils.Chemical, Models",
+                      "Thickness": [
+                        150.0,
+                        150.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0
+                      ],
+                      "PH": [
+                        8.4,
+                        8.8,
+                        9,
+                        9.2,
+                        9.2,
+                        9.1,
+                        9,
+                        9,
+                        8.9,
+                        8.9,
+                        8.9
+                      ],
+                      "PHUnits": 0,
+                      "EC": null,
+                      "ESP": null,
+                      "CEC": [
+                        40.0,
+                        40.0,
+                        40.0,
+                        40.0,
+                        40.0,
+                        40.0,
+                        40.0,
+                        40.0,
+                        40.0,
+                        40.0,
+                        40.0
+                      ],
+                      "ECMetadata": null,
+                      "CLMetadata": null,
+                      "ESPMetadata": null,
+                      "PHMetadata": null,
+                      "Name": "Chemical",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Soils.Water, Models",
+                      "Thickness": [
+                        150.0,
+                        150.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0
+                      ],
+                      "InitialValues": [
+                        0.54,
+                        0.53,
+                        0.54,
+                        0.54,
+                        0.52,
+                        0.5,
+                        0.5,
+                        0.48,
+                        0.47,
+                        0.46,
+                        0.44
+                      ],
+                      "RelativeTo": "LL15",
+                      "FilledFromTop": false,
+                      "Name": "Water",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Soils.CERESSoilTemperature, Models",
+                      "Name": "Temperature",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Soils.Nutrients.Nutrient, Models",
+                      "DirectedGraphInfo": {
+                        "$type": "APSIM.Shared.Graphing.DirectedGraph, APSIM.Shared",
+                        "Nodes": [
+                          {
+                            "$type": "APSIM.Shared.Graphing.Node, APSIM.Shared",
+                            "Description": "",
+                            "Transparent": false,
+                            "ID": 0,
+                            "Name": "Inert",
+                            "Location": "708, 382",
+                            "Colour": "0, 158, 115"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Node, APSIM.Shared",
+                            "Description": "",
+                            "Transparent": false,
+                            "ID": 0,
+                            "Name": "FOMLignin",
+                            "Location": "479, 108",
+                            "Colour": "0, 158, 115"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Node, APSIM.Shared",
+                            "Description": "",
+                            "Transparent": false,
+                            "ID": 0,
+                            "Name": "FOMCellulose",
+                            "Location": "706, 103",
+                            "Colour": "0, 158, 115"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Node, APSIM.Shared",
+                            "Description": "",
+                            "Transparent": false,
+                            "ID": 0,
+                            "Name": "FOMCarbohydrate",
+                            "Location": "268, 103",
+                            "Colour": "0, 158, 115"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Node, APSIM.Shared",
+                            "Description": "",
+                            "Transparent": false,
+                            "ID": 0,
+                            "Name": "Microbial",
+                            "Location": "217, 390",
+                            "Colour": "0, 158, 115"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Node, APSIM.Shared",
+                            "Description": "",
+                            "Transparent": false,
+                            "ID": 0,
+                            "Name": "Humic",
+                            "Location": "449, 379",
+                            "Colour": "0, 158, 115"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Node, APSIM.Shared",
+                            "Description": "",
+                            "Transparent": false,
+                            "ID": 0,
+                            "Name": "Urea",
+                            "Location": "709, 562",
+                            "Colour": "86, 180, 233"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Node, APSIM.Shared",
+                            "Description": "",
+                            "Transparent": false,
+                            "ID": 0,
+                            "Name": "NO3",
+                            "Location": "219, 553",
+                            "Colour": "86, 180, 233"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Node, APSIM.Shared",
+                            "Description": "",
+                            "Transparent": false,
+                            "ID": 0,
+                            "Name": "NH4",
+                            "Location": "456, 551",
+                            "Colour": "86, 180, 233"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Node, APSIM.Shared",
+                            "Description": "",
+                            "Transparent": true,
+                            "ID": 0,
+                            "Name": "Atmosphere",
+                            "Location": "226, 750",
+                            "Colour": "Beige"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Node, APSIM.Shared",
+                            "Description": "",
+                            "Transparent": false,
+                            "ID": 0,
+                            "Name": "SurfaceResidue",
+                            "Location": "65, 105",
+                            "Colour": "0, 158, 115"
+                          }
+                        ],
+                        "Arcs": [
+                          {
+                            "$type": "APSIM.Shared.Graphing.Arc, APSIM.Shared",
+                            "SourceID": 0,
+                            "DestinationID": 0,
+                            "Conditions": null,
+                            "Actions": null,
+                            "ID": 0,
+                            "Name": null,
+                            "Location": "259, 221",
+                            "Colour": "Black"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Arc, APSIM.Shared",
+                            "SourceID": 0,
+                            "DestinationID": 0,
+                            "Conditions": null,
+                            "Actions": null,
+                            "ID": 0,
+                            "Name": null,
+                            "Location": "412, 196",
+                            "Colour": "Black"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Arc, APSIM.Shared",
+                            "SourceID": 0,
+                            "DestinationID": 0,
+                            "Conditions": null,
+                            "Actions": null,
+                            "ID": 0,
+                            "Name": null,
+                            "Location": "395, 235",
+                            "Colour": "Black"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Arc, APSIM.Shared",
+                            "SourceID": 0,
+                            "DestinationID": 0,
+                            "Conditions": null,
+                            "Actions": null,
+                            "ID": 0,
+                            "Name": null,
+                            "Location": "604, 282",
+                            "Colour": "Black"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Arc, APSIM.Shared",
+                            "SourceID": 0,
+                            "DestinationID": 0,
+                            "Conditions": null,
+                            "Actions": null,
+                            "ID": 0,
+                            "Name": null,
+                            "Location": "187, 227",
+                            "Colour": "Black"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Arc, APSIM.Shared",
+                            "SourceID": 0,
+                            "DestinationID": 0,
+                            "Conditions": null,
+                            "Actions": null,
+                            "ID": 0,
+                            "Name": null,
+                            "Location": "329, 173",
+                            "Colour": "Black"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Arc, APSIM.Shared",
+                            "SourceID": 0,
+                            "DestinationID": 0,
+                            "Conditions": null,
+                            "Actions": null,
+                            "ID": 0,
+                            "Name": null,
+                            "Location": "340, 471",
+                            "Colour": "Black"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Arc, APSIM.Shared",
+                            "SourceID": 0,
+                            "DestinationID": 0,
+                            "Conditions": null,
+                            "Actions": null,
+                            "ID": 0,
+                            "Name": null,
+                            "Location": "345, 400",
+                            "Colour": "Black"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Arc, APSIM.Shared",
+                            "SourceID": 0,
+                            "DestinationID": 0,
+                            "Conditions": null,
+                            "Actions": null,
+                            "ID": 0,
+                            "Name": null,
+                            "Location": "334, 340",
+                            "Colour": "Black"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Arc, APSIM.Shared",
+                            "SourceID": 0,
+                            "DestinationID": 0,
+                            "Conditions": null,
+                            "Actions": null,
+                            "ID": 0,
+                            "Name": null,
+                            "Location": "578, 491",
+                            "Colour": "Black"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Arc, APSIM.Shared",
+                            "SourceID": 0,
+                            "DestinationID": 0,
+                            "Conditions": null,
+                            "Actions": null,
+                            "ID": 0,
+                            "Name": null,
+                            "Location": "126, 634",
+                            "Colour": "Black"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Arc, APSIM.Shared",
+                            "SourceID": 0,
+                            "DestinationID": 0,
+                            "Conditions": null,
+                            "Actions": null,
+                            "ID": 0,
+                            "Name": null,
+                            "Location": "327, 466",
+                            "Colour": "Black"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Arc, APSIM.Shared",
+                            "SourceID": 0,
+                            "DestinationID": 0,
+                            "Conditions": null,
+                            "Actions": null,
+                            "ID": 0,
+                            "Name": null,
+                            "Location": "82, 264",
+                            "Colour": "Black"
+                          },
+                          {
+                            "$type": "APSIM.Shared.Graphing.Arc, APSIM.Shared",
+                            "SourceID": 0,
+                            "DestinationID": 0,
+                            "Conditions": null,
+                            "Actions": null,
+                            "ID": 0,
+                            "Name": null,
+                            "Location": "201, 199",
+                            "Colour": "Black"
+                          }
+                        ]
+                      },
+                      "Name": "Nutrient",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Memo, Models",
+                          "Text": "This work builds upon earlier APSIM soil organic matter models such as SoilN ([#Probert1998APSIM]).\n\nThe N pools / flows simulate the nitrate content of each soil layer.  Much of the capability has been taken from implementation in the APSIM SoilN model ([#Probert1998APSIM]), which was derived from approaches in CERES-Maize ([#jones_ceres-maize:_1986]).",
+                          "Name": "Introduction",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Soils.Nutrients.OrganicPool, Models",
+                          "Name": "Inert",
+                          "ResourceName": null,
+                          "Children": [
+                            {
+                              "$type": "Models.Memo, Models",
+                              "Text": "The inert pool captures organic matter that either does not decompose, or decomposes at a rate slow enough to be of little importance to simulations.  Such an approach was also captured in the APSIM SoilN model ([#probert_apsims_1998]).",
+                              "Name": "Memo",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "[Soil].Organic.FInert * [Soil].Organic.Carbon * 100 * [Soil].Physical.BD * [Soil].Physical.Thickness",
+                              "Name": "InitialCarbon",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "Initial C (kg/ha) is calculated as an assumed inert fraction of the measured bulk soil organic C, bulk density and layer thickness.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "[Inert].C / [Soil].Organic.CNR",
+                              "Name": "InitialNitrogen",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "Initial N (kg/ha) is calculated with the assumption that the inert pool has the same C:N ratio as the bulk soil.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "[Inert].C / [Inert].InitialCPRatio",
+                              "Name": "InitialPhosphorus",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "Initial N (kg/ha) is calculated with the assumption that the inert pool has the same C:N ratio as the bulk soil.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 100.0,
+                              "Units": null,
+                              "Name": "InitialCPRatio",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Soils.Nutrients.OrganicPool, Models",
+                          "Name": "FOMLignin",
+                          "ResourceName": null,
+                          "Children": [
+                            {
+                              "$type": "Models.Memo, Models",
+                              "Text": "The FOMLignin pool captures \"lignin-like\" material within fresh organic matter (FOM).  Such as approach was also captured in the APSIM SoilN model ([#probert_apsims_1998]) and in CERES Maize([#jones_ceres-maize:_1986]). This pool has the slowest decomposition rate of the three FOM pools.",
+                              "Name": "Memo",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "[Soil].Organic.FOM * 0.1 * 0.4",
+                              "Name": "InitialCarbon",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "This C in this pool is initialised as a set fraction of the initial root residue mass at initialisation.  This mass is assumed to be 40% Carbon.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "[FOMLignin].C / [Soil].Organic.FOMCNRatio",
+                              "Name": "InitialNitrogen",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "It is assumed that the C:N ratio of this pool is the same as the C:N of the total root residue material.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 0.0,
+                              "Units": null,
+                              "Name": "InitialPhosphorus",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Soils.Nutrients.OrganicFlow, Models",
+                              "DestinationNames": [
+                                "Microbial",
+                                "Humic"
+                              ],
+                              "DestinationFraction": [
+                                0.9,
+                                0.1
+                              ],
+                              "Name": "Decomposition",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Functions.MultiplyFunction, Models",
+                                  "Name": "Rate",
+                                  "ResourceName": null,
+                                  "Children": [
+                                    {
+                                      "$type": "Models.Functions.AddFunction, Models",
+                                      "Name": "PotentialRate",
+                                      "ResourceName": null,
+                                      "Children": [
+                                        {
+                                          "$type": "Models.Functions.MultiplyFunction, Models",
+                                          "Name": "Aerobic",
+                                          "ResourceName": null,
+                                          "Children": [
+                                            {
+                                              "$type": "Models.Functions.Constant, Models",
+                                              "Name": "Rate",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "FixedValue": 0.0095,
+                                              "Units": null
+                                            },
+                                            {
+                                              "$type": "Models.Functions.VariableReference, Models",
+                                              "Name": "Fraction",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "VariableName": "[Floodwater].Aerobic"
+                                            }
+                                          ],
+                                          "Enabled": true,
+                                          "ReadOnly": false
+                                        },
+                                        {
+                                          "$type": "Models.Functions.MultiplyFunction, Models",
+                                          "Name": "Anaerobic",
+                                          "ResourceName": null,
+                                          "Children": [
+                                            {
+                                              "$type": "Models.Functions.Constant, Models",
+                                              "Name": "Rate",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "FixedValue": 0.003,
+                                              "Units": null
+                                            },
+                                            {
+                                              "$type": "Models.Functions.VariableReference, Models",
+                                              "Name": "Fraction",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "VariableName": "[Floodwater].Anaerobic"
+                                            }
+                                          ],
+                                          "Enabled": true,
+                                          "ReadOnly": false
+                                        }
+                                      ],
+                                      "Enabled": true,
+                                      "ReadOnly": false
+                                    },
+                                    {
+                                      "$type": "Models.Functions.VariableReference, Models",
+                                      "Name": "TFactor",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false,
+                                      "VariableName": "[Nutrient].TF"
+                                    },
+                                    {
+                                      "$type": "Models.Functions.VariableReference, Models",
+                                      "Name": "WFactor",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false,
+                                      "VariableName": "[Nutrient].WF"
+                                    },
+                                    {
+                                      "$type": "Models.Functions.VariableReference, Models",
+                                      "VariableName": "[Nutrient].CNRF",
+                                      "Name": "CNRF",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false
+                                    }
+                                  ],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Soils.Nutrients.OrganicPool, Models",
+                          "Name": "FOMCellulose",
+                          "ResourceName": null,
+                          "Children": [
+                            {
+                              "$type": "Models.Memo, Models",
+                              "Text": "The FOMCellulose pool captures \"cellulose-like\" material within fresh organic matter (FOM).  Such as approach was also captured in the APSIM SoilN model ([#probert_apsims_1998]) and in CERES Maize([#jones_ceres-maize:_1986]). ",
+                              "Name": "Memo",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "[Soil].Organic.FOM * 0.7 * 0.4",
+                              "Name": "InitialCarbon",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "This C in this pool is initialised as a set fraction of the initial root residue mass at initialisation.  This mass is assumed to be 40% Carbon.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "[FOMCellulose].C / [Soil].Organic.FOMCNRatio",
+                              "Name": "InitialNitrogen",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "It is assumed that the C:N ratio of this pool is the same as the C:N of the total root residue material.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 0.0,
+                              "Units": null,
+                              "Name": "InitialPhosphorus",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Soils.Nutrients.OrganicFlow, Models",
+                              "DestinationNames": [
+                                "Microbial",
+                                "Humic"
+                              ],
+                              "DestinationFraction": [
+                                0.9,
+                                0.1
+                              ],
+                              "Name": "Decomposition",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Functions.MultiplyFunction, Models",
+                                  "Name": "Rate",
+                                  "ResourceName": null,
+                                  "Children": [
+                                    {
+                                      "$type": "Models.Functions.AddFunction, Models",
+                                      "Name": "PotentialRate",
+                                      "ResourceName": null,
+                                      "Children": [
+                                        {
+                                          "$type": "Models.Functions.MultiplyFunction, Models",
+                                          "Name": "Aerobic",
+                                          "ResourceName": null,
+                                          "Children": [
+                                            {
+                                              "$type": "Models.Functions.Constant, Models",
+                                              "Name": "Rate",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "FixedValue": 0.05,
+                                              "Units": null
+                                            },
+                                            {
+                                              "$type": "Models.Functions.VariableReference, Models",
+                                              "Name": "Fraction",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "VariableName": "[Floodwater].Aerobic"
+                                            }
+                                          ],
+                                          "Enabled": true,
+                                          "ReadOnly": false
+                                        },
+                                        {
+                                          "$type": "Models.Functions.MultiplyFunction, Models",
+                                          "Name": "Anaerobic",
+                                          "ResourceName": null,
+                                          "Children": [
+                                            {
+                                              "$type": "Models.Functions.Constant, Models",
+                                              "Name": "Rate",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "FixedValue": 0.025,
+                                              "Units": null
+                                            },
+                                            {
+                                              "$type": "Models.Functions.VariableReference, Models",
+                                              "Name": "Fraction",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "VariableName": "[Floodwater].Anaerobic"
+                                            }
+                                          ],
+                                          "Enabled": true,
+                                          "ReadOnly": false
+                                        }
+                                      ],
+                                      "Enabled": true,
+                                      "ReadOnly": false
+                                    },
+                                    {
+                                      "$type": "Models.Functions.VariableReference, Models",
+                                      "Name": "TFactor",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false,
+                                      "VariableName": "[Nutrient].TF"
+                                    },
+                                    {
+                                      "$type": "Models.Functions.VariableReference, Models",
+                                      "Name": "WFactor",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false,
+                                      "VariableName": "[Nutrient].WF"
+                                    },
+                                    {
+                                      "$type": "Models.Functions.VariableReference, Models",
+                                      "VariableName": "[Nutrient].CNRF",
+                                      "Name": "CNRF",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false
+                                    }
+                                  ],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Soils.Nutrients.OrganicPool, Models",
+                          "Name": "FOMCarbohydrate",
+                          "ResourceName": null,
+                          "Children": [
+                            {
+                              "$type": "Models.Memo, Models",
+                              "Text": "The FOMCarbohydrate pool captures \"carbohydrate-like\" material within fresh organic matter (FOM).  Such as approach was also captured in the APSIM SoilN model ([#probert_apsims_1998]) and in CERES Maize([#jones_ceres-maize:_1986]). This pool has the fastest decomposition rate of the three FOM pools.",
+                              "Name": "Memo",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "[Soil].Organic.FOM * 0.2 * 0.4",
+                              "Name": "InitialCarbon",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "This C in this pool is initialised as a set fraction of the initial root residue mass at initialisation.  This mass is assumed to be 40% Carbon.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "[FOMCarbohydrate].C / [Soil].Organic.FOMCNRatio",
+                              "Name": "InitialNitrogen",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "It is assumed that the C:N ratio of this pool is the same as the C:N of the total root residue material.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 0.0,
+                              "Units": null,
+                              "Name": "InitialPhosphorus",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Soils.Nutrients.OrganicFlow, Models",
+                              "DestinationNames": [
+                                "Microbial",
+                                "Humic"
+                              ],
+                              "DestinationFraction": [
+                                0.9,
+                                0.1
+                              ],
+                              "Name": "Decomposition",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Functions.MultiplyFunction, Models",
+                                  "Name": "Rate",
+                                  "ResourceName": null,
+                                  "Children": [
+                                    {
+                                      "$type": "Models.Functions.AddFunction, Models",
+                                      "Name": "PotentialRate",
+                                      "ResourceName": null,
+                                      "Children": [
+                                        {
+                                          "$type": "Models.Functions.MultiplyFunction, Models",
+                                          "Name": "Aerobic",
+                                          "ResourceName": null,
+                                          "Children": [
+                                            {
+                                              "$type": "Models.Functions.Constant, Models",
+                                              "Name": "Rate",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "FixedValue": 0.2,
+                                              "Units": null
+                                            },
+                                            {
+                                              "$type": "Models.Functions.VariableReference, Models",
+                                              "Name": "Fraction",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "VariableName": "[Floodwater].Aerobic"
+                                            }
+                                          ],
+                                          "Enabled": true,
+                                          "ReadOnly": false
+                                        },
+                                        {
+                                          "$type": "Models.Functions.MultiplyFunction, Models",
+                                          "Name": "Anaerobic",
+                                          "ResourceName": null,
+                                          "Children": [
+                                            {
+                                              "$type": "Models.Functions.Constant, Models",
+                                              "Name": "Rate",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "FixedValue": 0.1,
+                                              "Units": null
+                                            },
+                                            {
+                                              "$type": "Models.Functions.VariableReference, Models",
+                                              "Name": "Fraction",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "VariableName": "[Floodwater].Anaerobic"
+                                            }
+                                          ],
+                                          "Enabled": true,
+                                          "ReadOnly": false
+                                        }
+                                      ],
+                                      "Enabled": true,
+                                      "ReadOnly": false
+                                    },
+                                    {
+                                      "$type": "Models.Functions.VariableReference, Models",
+                                      "Name": "TFactor",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false,
+                                      "VariableName": "[Nutrient].TF"
+                                    },
+                                    {
+                                      "$type": "Models.Functions.VariableReference, Models",
+                                      "Name": "WFactor",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false,
+                                      "VariableName": "[Nutrient].WF"
+                                    },
+                                    {
+                                      "$type": "Models.Functions.VariableReference, Models",
+                                      "VariableName": "[Nutrient].CNRF",
+                                      "Name": "CNRF",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false
+                                    }
+                                  ],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Soils.Nutrients.OrganicPool, Models",
+                          "Name": "Microbial",
+                          "ResourceName": null,
+                          "Children": [
+                            {
+                              "$type": "Models.Memo, Models",
+                              "Text": "The microbial pool (formally Biom pool in APSIM SoilNitrogen) represents the more labile, soil microbial biomass and microbial products.",
+                              "Name": "Memo",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "(([Soil].Organic.Carbon * 100 * [Soil].Physical.BD * [Soil].Physical.Thickness -[Inert].C) * [Soil].Organic.FBiom) / (1 + [Soil].Organic.FBiom)",
+                              "Name": "InitialCarbon",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "Initial C (kg/ha) is calculated from an assumed biomass fraction of the non-inert soil organic C, bulk density and layer thickness.\n",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "[Microbial].C /  [CNRatio]",
+                              "Name": "InitialNitrogen",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "Initial N (kg/ha) is calculated with the assumption that microbial biomass maintains a constant C:N ratio.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "[Microbial].C / [Microbial].InitialCPRatio",
+                              "Name": "InitialPhosphorus",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "Initial N (kg/ha) is calculated with the assumption that the inert pool has the same C:N ratio as the bulk soil.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 8.0,
+                              "Units": null,
+                              "Name": "CNRatio",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 60.0,
+                              "Units": null,
+                              "Name": "InitialCPRatio",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Soils.Nutrients.OrganicFlow, Models",
+                              "DestinationNames": [
+                                "Microbial",
+                                "Humic"
+                              ],
+                              "DestinationFraction": [
+                                0.6,
+                                0.4
+                              ],
+                              "Name": "Decomposition",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "Decomposition of this pool is calculated as a first-order process with rate constants modified by factors such as soil temperature and moisture. There is also an internal cycling of carbon and nitrogen (ie microbes feeding on microbial products).",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.MultiplyFunction, Models",
+                                  "Name": "Rate",
+                                  "ResourceName": null,
+                                  "Children": [
+                                    {
+                                      "$type": "Models.Functions.AddFunction, Models",
+                                      "Name": "PotentialRate",
+                                      "ResourceName": null,
+                                      "Children": [
+                                        {
+                                          "$type": "Models.Functions.MultiplyFunction, Models",
+                                          "Name": "Aerobic",
+                                          "ResourceName": null,
+                                          "Children": [
+                                            {
+                                              "$type": "Models.Functions.CalculateOnceFunction, Models",
+                                              "Name": "Rate",
+                                              "ResourceName": null,
+                                              "Children": [
+                                                {
+                                                  "$type": "Models.Functions.StringComparisonFunction, Models",
+                                                  "PropertyName": "[Soil].SoilType",
+                                                  "StringValue": "sand",
+                                                  "Name": "ConstantValue",
+                                                  "ResourceName": null,
+                                                  "Children": [
+                                                    {
+                                                      "$type": "Models.Memo, Models",
+                                                      "Text": "The default potential decomposition rate comes from SoilN ([#probert_apsims_1998]). For sandy soils, the rate is modified as per [#Asseng1998163].",
+                                                      "Name": "Memo",
+                                                      "ResourceName": null,
+                                                      "Children": [],
+                                                      "Enabled": true,
+                                                      "ReadOnly": false
+                                                    },
+                                                    {
+                                                      "$type": "Models.Functions.Constant, Models",
+                                                      "FixedValue": 0.0324,
+                                                      "Units": null,
+                                                      "Name": "TrueValue",
+                                                      "ResourceName": null,
+                                                      "Children": [],
+                                                      "Enabled": true,
+                                                      "ReadOnly": false
+                                                    },
+                                                    {
+                                                      "$type": "Models.Functions.Constant, Models",
+                                                      "FixedValue": 0.0081,
+                                                      "Units": null,
+                                                      "Name": "FalseValue",
+                                                      "ResourceName": null,
+                                                      "Children": [],
+                                                      "Enabled": true,
+                                                      "ReadOnly": false
+                                                    }
+                                                  ],
+                                                  "Enabled": true,
+                                                  "ReadOnly": false
+                                                }
+                                              ],
+                                              "Enabled": true,
+                                              "ReadOnly": false
+                                            },
+                                            {
+                                              "$type": "Models.Functions.VariableReference, Models",
+                                              "Name": "Fraction",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "VariableName": "[Floodwater].Aerobic"
+                                            }
+                                          ],
+                                          "Enabled": true,
+                                          "ReadOnly": false
+                                        },
+                                        {
+                                          "$type": "Models.Functions.MultiplyFunction, Models",
+                                          "Name": "Anaerobic",
+                                          "ResourceName": null,
+                                          "Children": [
+                                            {
+                                              "$type": "Models.Functions.CalculateOnceFunction, Models",
+                                              "Name": "Rate",
+                                              "ResourceName": null,
+                                              "Children": [
+                                                {
+                                                  "$type": "Models.Functions.StringComparisonFunction, Models",
+                                                  "PropertyName": "[Soil].SoilType",
+                                                  "StringValue": "sand",
+                                                  "Name": "ConstantValue",
+                                                  "ResourceName": null,
+                                                  "Children": [
+                                                    {
+                                                      "$type": "Models.Memo, Models",
+                                                      "Text": "The default potential decomposition rate comes from SoilN ([#probert_apsims_1998]). For sandy soils, the rate is modified as per [#Asseng1998163].",
+                                                      "Name": "Memo",
+                                                      "ResourceName": null,
+                                                      "Children": [],
+                                                      "Enabled": true,
+                                                      "ReadOnly": false
+                                                    },
+                                                    {
+                                                      "$type": "Models.Functions.Constant, Models",
+                                                      "FixedValue": 0.015,
+                                                      "Units": null,
+                                                      "Name": "TrueValue",
+                                                      "ResourceName": null,
+                                                      "Children": [],
+                                                      "Enabled": true,
+                                                      "ReadOnly": false
+                                                    },
+                                                    {
+                                                      "$type": "Models.Functions.Constant, Models",
+                                                      "FixedValue": 0.004,
+                                                      "Units": null,
+                                                      "Name": "FalseValue",
+                                                      "ResourceName": null,
+                                                      "Children": [],
+                                                      "Enabled": true,
+                                                      "ReadOnly": false
+                                                    }
+                                                  ],
+                                                  "Enabled": true,
+                                                  "ReadOnly": false
+                                                }
+                                              ],
+                                              "Enabled": true,
+                                              "ReadOnly": false
+                                            },
+                                            {
+                                              "$type": "Models.Functions.VariableReference, Models",
+                                              "Name": "Fraction",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "VariableName": "[Floodwater].Anaerobic"
+                                            }
+                                          ],
+                                          "Enabled": true,
+                                          "ReadOnly": false
+                                        }
+                                      ],
+                                      "Enabled": true,
+                                      "ReadOnly": false
+                                    },
+                                    {
+                                      "$type": "Models.Functions.VariableReference, Models",
+                                      "VariableName": "[Nutrient].WF",
+                                      "Name": "WFactor",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false
+                                    },
+                                    {
+                                      "$type": "Models.Functions.VariableReference, Models",
+                                      "VariableName": "[Nutrient].TF",
+                                      "Name": "TFFactor",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false
+                                    }
+                                  ],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Soils.Nutrients.OrganicPool, Models",
+                          "Name": "Humic",
+                          "ResourceName": null,
+                          "Children": [
+                            {
+                              "$type": "Models.Memo, Models",
+                              "Text": "The humic pool represents the largest soil organic matter pool consisting of organic matter with much lower decomposition rate.",
+                              "Name": "Memo",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "(1-[Soil].Organic.FInert)*[Soil].Organic.Carbon * 100 * [Soil].Physical.BD * [Soil].Physical.Thickness - [Microbial].C",
+                              "Name": "InitialCarbon",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "Initial C (kg/ha) is calculated as that component of the total soil carbon that has not been already attributed to the other soil carbon pools.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "[Humic].C / [Soil].Organic.CNR",
+                              "Name": "InitialNitrogen",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "Initial N (kg/ha) is calculated with the assumption that the inert pool has the same C:N ratio as the bulk soil.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.ExpressionFunction, Models",
+                              "Units": null,
+                              "Expression": "[Humic].C / [Humic].InitialCPRatio",
+                              "Name": "InitialPhosphorus",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "Initial N (kg/ha) is calculated with the assumption that the inert pool has the same C:N ratio as the bulk soil.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Soils.Nutrients.OrganicFlow, Models",
+                              "DestinationNames": [
+                                "Microbial"
+                              ],
+                              "DestinationFraction": [
+                                1.0
+                              ],
+                              "Name": "Decomposition",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "Decomposition of this pool is calculated as a first-order process with rate constants modified by factors such as soil temperature and moisture.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.MultiplyFunction, Models",
+                                  "Name": "Rate",
+                                  "ResourceName": null,
+                                  "Children": [
+                                    {
+                                      "$type": "Models.Functions.AddFunction, Models",
+                                      "Name": "PotentialRate",
+                                      "ResourceName": null,
+                                      "Children": [
+                                        {
+                                          "$type": "Models.Functions.MultiplyFunction, Models",
+                                          "Name": "Aerobic",
+                                          "ResourceName": null,
+                                          "Children": [
+                                            {
+                                              "$type": "Models.Functions.Constant, Models",
+                                              "Name": "Rate",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "FixedValue": 0.00015,
+                                              "Units": null
+                                            },
+                                            {
+                                              "$type": "Models.Functions.VariableReference, Models",
+                                              "Name": "Fraction",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "VariableName": "[Floodwater].Aerobic"
+                                            }
+                                          ],
+                                          "Enabled": true,
+                                          "ReadOnly": false
+                                        },
+                                        {
+                                          "$type": "Models.Functions.MultiplyFunction, Models",
+                                          "Name": "Anaerobic",
+                                          "ResourceName": null,
+                                          "Children": [
+                                            {
+                                              "$type": "Models.Functions.Constant, Models",
+                                              "Name": "Rate",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "FixedValue": 7e-05,
+                                              "Units": null
+                                            },
+                                            {
+                                              "$type": "Models.Functions.VariableReference, Models",
+                                              "Name": "Fraction",
+                                              "ResourceName": null,
+                                              "Children": [],
+                                              "Enabled": true,
+                                              "ReadOnly": false,
+                                              "VariableName": "[Floodwater].Anaerobic"
+                                            }
+                                          ],
+                                          "Enabled": true,
+                                          "ReadOnly": false
+                                        }
+                                      ],
+                                      "Enabled": true,
+                                      "ReadOnly": false
+                                    },
+                                    {
+                                      "$type": "Models.Functions.VariableReference, Models",
+                                      "Name": "TFactor",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false,
+                                      "VariableName": "[Nutrient].TF"
+                                    },
+                                    {
+                                      "$type": "Models.Functions.VariableReference, Models",
+                                      "Name": "WFactor",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false,
+                                      "VariableName": "[Nutrient].WF"
+                                    }
+                                  ],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 100.0,
+                              "Units": null,
+                              "Name": "InitialCPRatio",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.StringComparisonFunction, Models",
+                          "PropertyName": "[Soil].SoilType",
+                          "StringValue": "Sand",
+                          "Name": "WaterFactorForMineralisation",
+                          "ResourceName": null,
+                          "Children": [
+                            {
+                              "$type": "Models.Functions.LinearInterpolationFunction, Models",
+                              "Name": "TrueValue",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Functions.SoilWaterScale, Models",
+                                  "LLModel": 1,
+                                  "Name": "SoilWaterScale",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.XYPairs, Models",
+                                  "X": [
+                                    0.0,
+                                    0.5,
+                                    1.0,
+                                    2.0
+                                  ],
+                                  "Y": [
+                                    0.05,
+                                    1.0,
+                                    1.0,
+                                    0.5
+                                  ],
+                                  "Name": "XYPairs",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.VariableReference, Models",
+                                  "VariableName": "[SoilWaterScale]",
+                                  "Name": "XValue",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.LinearInterpolationFunction, Models",
+                              "Name": "FalseValue",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Functions.SoilWaterScale, Models",
+                                  "LLModel": 1,
+                                  "Name": "SoilWaterScale",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.XYPairs, Models",
+                                  "X": [
+                                    0.0,
+                                    0.5,
+                                    1.0,
+                                    2.0
+                                  ],
+                                  "Y": [
+                                    0.0,
+                                    1.0,
+                                    1.0,
+                                    0.5
+                                  ],
+                                  "Name": "XYPairs",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.VariableReference, Models",
+                                  "VariableName": "[SoilWaterScale]",
+                                  "Name": "XValue",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.CERESMineralisationWaterFactor, Models",
+                          "Name": "WF",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.CERESMineralisationTemperatureFactor, Models",
+                          "MineralisationSTBase": 0.0,
+                          "MineralisationSTOpt": 32.0,
+                          "Name": "TF",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.ExpressionFunction, Models",
+                          "Units": null,
+                          "Expression": "([Soil].Physical.BD*[Soil].Physical.Thickness)/100",
+                          "Name": "ppm2kgha",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.LinearInterpolationFunction, Models",
+                          "Name": "WaterFactorForPAvailabilityLoss",
+                          "ResourceName": null,
+                          "Children": [
+                            {
+                              "$type": "Models.Functions.SoilWaterScale, Models",
+                              "LLModel": 1,
+                              "Name": "SoilWaterScale",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.XYPairs, Models",
+                              "X": [
+                                0.0,
+                                0.5,
+                                1.0,
+                                2.0
+                              ],
+                              "Y": [
+                                0.6,
+                                1.0,
+                                1.0,
+                                1.0
+                              ],
+                              "Name": "XYPairs",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.VariableReference, Models",
+                              "VariableName": "[SoilWaterScale]",
+                              "Name": "XValue",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.001,
+                          "Units": null,
+                          "Name": "RateLossAvailableP",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.1,
+                          "Units": null,
+                          "Name": "AvailablePRatio",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Soils.Nutrients.NFlow, Models",
+                          "SourceName": "Urea",
+                          "DestinationName": "NH4",
+                          "Name": "Hydrolysis",
+                          "ResourceName": null,
+                          "Children": [
+                            {
+                              "$type": "Models.Memo, Models",
+                              "Text": "The nitrogen flow captures the conversion of urea to ammonium by urease enzymes from soil bacteria ([#Godwin1991Nitrogen]).\n\nFurther information on soil nitrogen modelling can be found: [#VERBURG2025104213]",
+                              "Name": "Memo",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.CERESUreaHydrolysisModel, Models",
+                              "Name": "Rate",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Functions.CERESMineralisationWaterFactor, Models",
+                                  "Name": "CERESMineralisationWaterFactor",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 1.0,
+                              "Units": null,
+                              "Name": "Reduction",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 0.0,
+                              "Units": null,
+                              "Name": "NLoss",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 0.0,
+                              "Units": null,
+                              "Name": "N2OFraction",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Soils.Nutrients.NFlow, Models",
+                          "SourceName": "NO3",
+                          "DestinationName": null,
+                          "Name": "Denitrification",
+                          "ResourceName": null,
+                          "Children": [
+                            {
+                              "$type": "Models.Memo, Models",
+                              "Text": "Denitrification is simulated using the approaches initially used in CERES Maize ([#jones_ceres-maize:_1986]) as implemented in APSIM SoilN ([#Probert1998APSIM]).  These were based upon the work of [#Rolston1984].  Denitrification rate is calculated using this approach to account for the effect of soil carbon, temperature and water on the fraction of nitrate lost on a daily basis. \n\nFurther information on soil nitrogen modelling can be found: [#VERBURG2025104213]",
+                              "Name": "Memo",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.CERESDenitrificationModel, Models",
+                              "DenitrificationRateModifier": 0.0006,
+                              "DenitrificationCarbonSlopeFactor": 0.0031,
+                              "DenitrificationCarbonOffsetFactor": 24.5,
+                              "IsInertActive": true,
+                              "Name": "Rate",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Functions.CERESDenitrificationTemperatureFactor, Models",
+                                  "Name": "CERESDenitrificationTemperatureFactor",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.CERESDenitrificationWaterFactor, Models",
+                                  "Name": "CERESDenitrificationWaterFactor",
+                                  "ResourceName": null,
+                                  "Children": [
+                                    {
+                                      "$type": "Models.Functions.VariableReference, Models",
+                                      "VariableName": "[Physical].DUL",
+                                      "Name": "CriticalAerationForDenitrification",
+                                      "ResourceName": null,
+                                      "Children": [],
+                                      "Enabled": true,
+                                      "ReadOnly": false
+                                    }
+                                  ],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 1.0,
+                              "Units": null,
+                              "Name": "Reduction",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 1.0,
+                              "Units": null,
+                              "Name": "NLoss",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.DayCentN2OFractionModel, Models",
+                              "N2ODiffusionCoefficient": 25.1,
+                              "Name": "N2OFraction",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "The emission of N2O during denitrification is calculated from an N2:N2O ratio using the approach from the DayCent model ([#PARTON1998]) as previously tested in APSIM ([#THORBURN2010]).\n\n\nFor access to the equations: [#VERBURG2025104213]",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Soils.Nutrients.NFlow, Models",
+                          "SourceName": "NH4",
+                          "DestinationName": "NO3",
+                          "Name": "Nitrification",
+                          "ResourceName": null,
+                          "Children": [
+                            {
+                              "$type": "Models.Memo, Models",
+                              "Text": "Nitrification is simulated using the approaches initially used in CERES Maize ([#jones_ceres-maize:_1986]) as implemented in APSIM SoilN ([#Probert1998APSIM]). \n\nFurther information on soil nitrogen modelling can be found: [#VERBURG2025104213]",
+                              "Name": "Memo",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.CERESNitrificationModel, Models",
+                              "PotentialNitrificationRate": 40.0,
+                              "ConcentrationAtHalfMax": 90.0,
+                              "Name": "Rate",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Functions.CERESNitrificationWaterFactor, Models",
+                                  "Name": "CERESNitrificationWaterFactor",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.CERESNitrificationpHFactor, Models",
+                                  "Name": "CERESNitrificationpHFactor",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.VariableReference, Models",
+                              "Name": "Reduction",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false,
+                              "VariableName": "[Floodwater].Aerobic"
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 0.002,
+                              "Units": null,
+                              "Name": "NLoss",
+                              "ResourceName": null,
+                              "Children": [],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            },
+                            {
+                              "$type": "Models.Functions.Constant, Models",
+                              "FixedValue": 1.0,
+                              "Units": null,
+                              "Name": "N2OFraction",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Memo, Models",
+                                  "Text": "Currently, no N2 is assumed to be produced during nitrification processes.",
+                                  "Name": "Memo",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Soils.Nutrients.PFlow, Models",
+                          "Value": null,
+                          "sourceName": "LabileP",
+                          "destinationName": "UnavailableP",
+                          "Name": "LabileToUnavailablePFlow",
+                          "ResourceName": null,
+                          "Children": [
+                            {
+                              "$type": "Models.Functions.MultiplyFunction, Models",
+                              "Name": "Rate",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Functions.VariableReference, Models",
+                                  "VariableName": "[Nutrient].RateLossAvailableP",
+                                  "Name": "LossRate",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.VariableReference, Models",
+                                  "VariableName": "[Nutrient].WaterFactorForPAvailabilityLoss",
+                                  "Name": "WaterFactor",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.PAvailabilityLossTemperatureFactor, Models",
+                                  "Name": "PAvailabilityLossTemperatureFactor",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Soils.Nutrients.PFlow, Models",
+                          "Value": null,
+                          "sourceName": "UnavailableP",
+                          "destinationName": "LabileP",
+                          "Name": "UnavailableToLabilePFlow",
+                          "ResourceName": null,
+                          "Children": [
+                            {
+                              "$type": "Models.Functions.MultiplyFunction, Models",
+                              "Name": "Rate",
+                              "ResourceName": null,
+                              "Children": [
+                                {
+                                  "$type": "Models.Functions.VariableReference, Models",
+                                  "VariableName": "[Nutrient].RateLossAvailableP",
+                                  "Name": "LossRate",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.VariableReference, Models",
+                                  "VariableName": "[Nutrient].WaterFactorForPAvailabilityLoss",
+                                  "Name": "WaterFactor",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.PAvailabilityLossTemperatureFactor, Models",
+                                  "Name": "PAvailabilityLossTemperatureFactor",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                },
+                                {
+                                  "$type": "Models.Functions.VariableReference, Models",
+                                  "VariableName": "[Nutrient].AvailablePRatio",
+                                  "Name": "AvailablePRatio",
+                                  "ResourceName": null,
+                                  "Children": [],
+                                  "Enabled": true,
+                                  "ReadOnly": false
+                                }
+                              ],
+                              "Enabled": true,
+                              "ReadOnly": false
+                            }
+                          ],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.Constant, Models",
+                          "FixedValue": 0.4,
+                          "Units": null,
+                          "Name": "CO2Efficiency",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.CERESMineralisationFOMCNRFactor, Models",
+                          "Name": "CNRF",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Soils.Nutrients.Floodwater, Models",
+                          "Name": "Floodwater",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false,
+                          "AlgaePresent": true,
+                          "MaxRatePAB": 150.0,
+                          "AmmoniaLossFactor": 0.4,
+                          "SaturationTolerance": 0.001
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Soils.Solute, Models",
+                      "Thickness": [
+                        150.0,
+                        150.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0
+                      ],
+                      "InitialValues": [
+                        6.5,
+                        2.1,
+                        2.1,
+                        1.7,
+                        1.7,
+                        1.7,
+                        1.7,
+                        1.7,
+                        1.7,
+                        1.7,
+                        1.7
+                      ],
+                      "InitialValuesUnits": 0,
+                      "WaterTableConcentration": 0.0,
+                      "D0": 0.0,
+                      "Exco": null,
+                      "FIP": null,
+                      "DepthConstant": 0.0,
+                      "MaxDepthSoluteAccessible": 0.0,
+                      "RunoffEffectivenessAtMovingSolute": 0.0,
+                      "MaxEffectiveRunoff": 0.0,
+                      "Name": "NO3",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Soils.Solute, Models",
+                      "Thickness": [
+                        150.0,
+                        150.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0
+                      ],
+                      "InitialValues": [
+                        0.6,
+                        0.1,
+                        0.1,
+                        0.1,
+                        0.1,
+                        0.1,
+                        0.1,
+                        0.1,
+                        0.1,
+                        0.1,
+                        0.1
+                      ],
+                      "InitialValuesUnits": 0,
+                      "WaterTableConcentration": 0.0,
+                      "D0": 0.0,
+                      "Exco": null,
+                      "FIP": null,
+                      "DepthConstant": 0.0,
+                      "MaxDepthSoluteAccessible": 0.0,
+                      "RunoffEffectivenessAtMovingSolute": 0.0,
+                      "MaxEffectiveRunoff": 0.0,
+                      "Name": "NH4",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    },
+                    {
+                      "$type": "Models.Soils.Solute, Models",
+                      "Thickness": [
+                        150.0,
+                        150.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0,
+                        300.0
+                      ],
+                      "InitialValues": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                      ],
+                      "InitialValuesUnits": 0,
+                      "WaterTableConcentration": 0.0,
+                      "D0": 0.0,
+                      "Exco": null,
+                      "FIP": null,
+                      "DepthConstant": 0.0,
+                      "MaxDepthSoluteAccessible": 0.0,
+                      "RunoffEffectivenessAtMovingSolute": 0.0,
+                      "MaxEffectiveRunoff": 0.0,
+                      "Name": "Urea",
+                      "ResourceName": null,
+                      "Children": [],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Surface.SurfaceOrganicMatter, Models",
+                  "SurfOM": [],
+                  "Canopies": [],
+                  "InitialResidueName": "wheat",
+                  "InitialResidueType": "wheat",
+                  "InitialResidueMass": 2000.0,
+                  "InitialStandingFraction": 0.0,
+                  "InitialCPR": 0.0,
+                  "InitialCNR": 80.0,
+                  "Name": "SurfaceOrganicMatter",
+                  "ResourceName": "SurfaceOrganicMatter",
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Irrigation, Models",
+                  "Name": "Irrigation",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Manager, Models",
+                  "CodeArray": [
+                    "using System;",
+                    "using Models.Core;",
+                    "using Models.Soils;",
+                    "using Models.Interfaces;",
+                    "using Models.WaterModel;",
+                    "",
+                    "namespace Models",
+                    "{",
+                    "    /// <summary>Management of the APSIM Classic Pond test (IRRI experiment RB85): bund height 50 mm from day 1, the floodwater",
+                    "    /// topped up to 50 mm every day after day 10, and urea broadcast into the floodwater on days 53 (2/3 of the N) and 73 (1/3).</summary>",
+                    "    [Serializable]",
+                    "    public class Script : Model",
+                    "    {",
+                    "        [Link] private Clock clock = null;",
+                    "        [Link] private WaterBalance soilWater = null;",
+                    "        [Link] private Irrigation irrigation = null;",
+                    "        [Link] private Fertiliser fertiliser = null;",
+                    "",
+                    "        [Description(\"Bund height (mm)\")] public double BundHeight { get; set; } = 50;",
+                    "        [Description(\"Total N applied (kg/ha)\")] public double TotalN { get; set; } = 60;",
+                    "",
+                    "        [EventSubscribe(\"DoManagement\")]",
+                    "        private void OnDoManagement(object sender, EventArgs e)",
+                    "        {",
+                    "            soilWater.MaxPond = BundHeight;",
+                    "            if (clock.Today.DayOfYear > 10 && soilWater.Pond < BundHeight)",
+                    "                irrigation.Apply(BundHeight - soilWater.Pond);",
+                    "            if (clock.Today.DayOfYear == 53)",
+                    "                fertiliser.Apply(TotalN * 2.0 / 3.0, \"UreaN\", 0);",
+                    "            if (clock.Today.DayOfYear == 73)",
+                    "                fertiliser.Apply(TotalN / 3.0, \"UreaN\", 0);",
+                    "        }",
+                    "    }",
+                    "}"
+                  ],
+                  "Parameters": [],
+                  "Name": "Flooding",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Report, Models",
+                  "VariableNames": [
+                    "[Clock].Today",
+                    "[Floodwater].Active",
+                    "[Floodwater].Depth",
+                    "[Floodwater].Evaporation",
+                    "[Floodwater].Urea",
+                    "[Floodwater].NH4",
+                    "[Floodwater].NO3",
+                    "[Floodwater].PH",
+                    "[Floodwater].MaxT",
+                    "[Floodwater].MinT",
+                    "[Floodwater].AlgalActivity",
+                    "[Floodwater].AlgalMass",
+                    "[Floodwater].AlgalNFixed",
+                    "[Floodwater].NH3Loss",
+                    "[Floodwater].CumulativeNH3Loss",
+                    "[Floodwater].RunoffN",
+                    "[Floodwater].UreaInfiltrated",
+                    "[Floodwater].NH4Infiltrated",
+                    "[Floodwater].NO3Infiltrated",
+                    "[Floodwater].ResidueCDecomposed",
+                    "sum([Floodwater].Anaerobic) as AnaerobicLayers",
+                    "[Soil].SoilWater.Runoff",
+                    "[Soil].SoilWater.Drainage",
+                    "[Soil].SoilWater.Es",
+                    "[Irrigation].IrrigationApplied",
+                    "[Soil].Urea.kgha[1] as Urea1",
+                    "[Soil].NH4.kgha[1] as NH41",
+                    "sum([NO3].kgha) as NO3Total",
+                    "sum([Nutrient].Denitrification.Natm) as Denitrification",
+                    "sum([Nutrient].Nitrification.Value) as Nitrification"
+                  ],
+                  "EventNames": [
+                    "[Clock].DoReport"
+                  ],
+                  "GroupByVariableName": null,
+                  "Name": "Report",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                }
+              ],
+              "Enabled": true,
+              "ReadOnly": false
+            }
+          ],
+          "Enabled": true,
+          "ReadOnly": false
+        },
+        {
+          "$type": "Models.Core.Folder, Models",
+          "ShowInDocs": true,
+          "GraphsPerPage": 6,
+          "Name": "Graphs",
+          "ResourceName": null,
+          "Enabled": true,
+          "ReadOnly": false,
+          "Children": [
+            {
+              "$type": "Models.Graph, Models",
+              "Caption": null,
+              "Axis": [
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 3,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                },
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 0,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                }
+              ],
+              "LegendPosition": 0,
+              "LegendOrientation": 0,
+              "AnnotationLocation": 0,
+              "DisabledSeries": [],
+              "LegendOutsideGraph": false,
+              "Name": "Floodwater depth",
+              "ResourceName": null,
+              "Children": [
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 0,
+                  "ColourArgb": -16777216,
+                  "FactorToVaryColours": null,
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": null,
+                  "Marker": 11,
+                  "MarkerSize": 0,
+                  "Line": 0,
+                  "LineThickness": 0,
+                  "TableName": "Report",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Floodwater.Depth",
+                  "X2FieldName": "",
+                  "Y2FieldName": "",
+                  "ShowInLegend": true,
+                  "IncludeSeriesNameInLegend": false,
+                  "Cumulative": false,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "APSIM NG",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 0,
+                  "ColourArgb": -16777216,
+                  "FactorToVaryColours": null,
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": null,
+                  "Marker": 0,
+                  "MarkerSize": 0,
+                  "Line": 4,
+                  "LineThickness": 0,
+                  "TableName": "Classic",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Floodwater.Depth",
+                  "X2FieldName": "",
+                  "Y2FieldName": "",
+                  "ShowInLegend": true,
+                  "IncludeSeriesNameInLegend": false,
+                  "Cumulative": false,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "APSIM Classic",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                }
+              ],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Graph, Models",
+              "Caption": null,
+              "Axis": [
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 3,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                },
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 0,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                }
+              ],
+              "LegendPosition": 0,
+              "LegendOrientation": 0,
+              "AnnotationLocation": 0,
+              "DisabledSeries": [],
+              "LegendOutsideGraph": false,
+              "Name": "Floodwater urea",
+              "ResourceName": null,
+              "Children": [
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 0,
+                  "ColourArgb": -16777216,
+                  "FactorToVaryColours": null,
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": null,
+                  "Marker": 11,
+                  "MarkerSize": 0,
+                  "Line": 0,
+                  "LineThickness": 0,
+                  "TableName": "Report",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Floodwater.Urea",
+                  "X2FieldName": "",
+                  "Y2FieldName": "",
+                  "ShowInLegend": true,
+                  "IncludeSeriesNameInLegend": false,
+                  "Cumulative": false,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "APSIM NG",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 0,
+                  "ColourArgb": -16777216,
+                  "FactorToVaryColours": null,
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": null,
+                  "Marker": 0,
+                  "MarkerSize": 0,
+                  "Line": 4,
+                  "LineThickness": 0,
+                  "TableName": "Classic",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Floodwater.Urea",
+                  "X2FieldName": "",
+                  "Y2FieldName": "",
+                  "ShowInLegend": true,
+                  "IncludeSeriesNameInLegend": false,
+                  "Cumulative": false,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "APSIM Classic",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                }
+              ],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Graph, Models",
+              "Caption": null,
+              "Axis": [
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 3,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                },
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 0,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                }
+              ],
+              "LegendPosition": 0,
+              "LegendOrientation": 0,
+              "AnnotationLocation": 0,
+              "DisabledSeries": [],
+              "LegendOutsideGraph": false,
+              "Name": "Floodwater ammonium",
+              "ResourceName": null,
+              "Children": [
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 0,
+                  "ColourArgb": -16777216,
+                  "FactorToVaryColours": null,
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": null,
+                  "Marker": 11,
+                  "MarkerSize": 0,
+                  "Line": 0,
+                  "LineThickness": 0,
+                  "TableName": "Report",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Floodwater.NH4",
+                  "X2FieldName": "",
+                  "Y2FieldName": "",
+                  "ShowInLegend": true,
+                  "IncludeSeriesNameInLegend": false,
+                  "Cumulative": false,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "APSIM NG",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 0,
+                  "ColourArgb": -16777216,
+                  "FactorToVaryColours": null,
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": null,
+                  "Marker": 0,
+                  "MarkerSize": 0,
+                  "Line": 4,
+                  "LineThickness": 0,
+                  "TableName": "Classic",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Floodwater.NH4",
+                  "X2FieldName": "",
+                  "Y2FieldName": "",
+                  "ShowInLegend": true,
+                  "IncludeSeriesNameInLegend": false,
+                  "Cumulative": false,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "APSIM Classic",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                }
+              ],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Graph, Models",
+              "Caption": null,
+              "Axis": [
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 3,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                },
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 0,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                }
+              ],
+              "LegendPosition": 0,
+              "LegendOrientation": 0,
+              "AnnotationLocation": 0,
+              "DisabledSeries": [],
+              "LegendOutsideGraph": false,
+              "Name": "Cumulative ammonia volatilisation",
+              "ResourceName": null,
+              "Children": [
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 0,
+                  "ColourArgb": -16777216,
+                  "FactorToVaryColours": null,
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": null,
+                  "Marker": 11,
+                  "MarkerSize": 0,
+                  "Line": 0,
+                  "LineThickness": 0,
+                  "TableName": "Report",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Floodwater.CumulativeNH3Loss",
+                  "X2FieldName": "",
+                  "Y2FieldName": "",
+                  "ShowInLegend": true,
+                  "IncludeSeriesNameInLegend": false,
+                  "Cumulative": false,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "APSIM NG",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 0,
+                  "ColourArgb": -16777216,
+                  "FactorToVaryColours": null,
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": null,
+                  "Marker": 0,
+                  "MarkerSize": 0,
+                  "Line": 4,
+                  "LineThickness": 0,
+                  "TableName": "Classic",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Floodwater.CumulativeNH3Loss",
+                  "X2FieldName": "",
+                  "Y2FieldName": "",
+                  "ShowInLegend": true,
+                  "IncludeSeriesNameInLegend": false,
+                  "Cumulative": false,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "APSIM Classic",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                }
+              ],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Graph, Models",
+              "Caption": null,
+              "Axis": [
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 3,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                },
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 0,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                }
+              ],
+              "LegendPosition": 0,
+              "LegendOrientation": 0,
+              "AnnotationLocation": 0,
+              "DisabledSeries": [],
+              "LegendOutsideGraph": false,
+              "Name": "Algal activity",
+              "ResourceName": null,
+              "Children": [
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 0,
+                  "ColourArgb": -16777216,
+                  "FactorToVaryColours": null,
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": null,
+                  "Marker": 11,
+                  "MarkerSize": 0,
+                  "Line": 0,
+                  "LineThickness": 0,
+                  "TableName": "Report",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Floodwater.AlgalActivity",
+                  "X2FieldName": "",
+                  "Y2FieldName": "",
+                  "ShowInLegend": true,
+                  "IncludeSeriesNameInLegend": false,
+                  "Cumulative": false,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "APSIM NG",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 0,
+                  "ColourArgb": -16777216,
+                  "FactorToVaryColours": null,
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": null,
+                  "Marker": 0,
+                  "MarkerSize": 0,
+                  "Line": 4,
+                  "LineThickness": 0,
+                  "TableName": "Classic",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Floodwater.AlgalActivity",
+                  "X2FieldName": "",
+                  "Y2FieldName": "",
+                  "ShowInLegend": true,
+                  "IncludeSeriesNameInLegend": false,
+                  "Cumulative": false,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "APSIM Classic",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                }
+              ],
+              "Enabled": true,
+              "ReadOnly": false
+            },
+            {
+              "$type": "Models.Graph, Models",
+              "Caption": null,
+              "Axis": [
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 3,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                },
+                {
+                  "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+                  "Title": null,
+                  "Position": 0,
+                  "Inverted": false,
+                  "CrossesAtZero": false,
+                  "Minimum": null,
+                  "Maximum": null,
+                  "Interval": null
+                }
+              ],
+              "LegendPosition": 0,
+              "LegendOrientation": 0,
+              "AnnotationLocation": 0,
+              "DisabledSeries": [],
+              "LegendOutsideGraph": false,
+              "Name": "Maximum floodwater temperature",
+              "ResourceName": null,
+              "Children": [
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 0,
+                  "ColourArgb": -16777216,
+                  "FactorToVaryColours": null,
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": null,
+                  "Marker": 11,
+                  "MarkerSize": 0,
+                  "Line": 0,
+                  "LineThickness": 0,
+                  "TableName": "Report",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Floodwater.MaxT",
+                  "X2FieldName": "",
+                  "Y2FieldName": "",
+                  "ShowInLegend": true,
+                  "IncludeSeriesNameInLegend": false,
+                  "Cumulative": false,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "APSIM NG",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Series, Models",
+                  "Type": 1,
+                  "XAxis": 3,
+                  "YAxis": 0,
+                  "ColourArgb": -16777216,
+                  "FactorToVaryColours": null,
+                  "FactorToVaryMarkers": null,
+                  "FactorToVaryLines": null,
+                  "Marker": 0,
+                  "MarkerSize": 0,
+                  "Line": 4,
+                  "LineThickness": 0,
+                  "TableName": "Classic",
+                  "XFieldName": "Clock.Today",
+                  "YFieldName": "Floodwater.MaxT",
+                  "X2FieldName": "",
+                  "Y2FieldName": "",
+                  "ShowInLegend": true,
+                  "IncludeSeriesNameInLegend": false,
+                  "Cumulative": false,
+                  "CumulativeX": false,
+                  "Filter": null,
+                  "Name": "APSIM Classic",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                }
+              ],
+              "Enabled": true,
+              "ReadOnly": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

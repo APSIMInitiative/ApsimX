@@ -60,6 +60,16 @@ namespace Models.Surface
         [Link(Type = LinkType.Child)]
         private OrganicPool surfaceResidue = null;
 
+        /// <summary>The optional floodwater model.</summary>
+        [Link(IsOptional = true)]
+        private Floodwater floodwater = null;
+
+        /// <summary>Did today's residue decomposition happen in the floodwater?</summary>
+        private bool decomposedInFloodwater;
+
+        /// <summary>Fraction of today's potential decomposition that happened in the floodwater.</summary>
+        private double floodwaterFractionDecomposed;
+
         /// <summary>The surf om</summary>
         public List<SurfOrganicMatterType> SurfOM = new List<SurfOrganicMatterType>();
 
@@ -513,6 +523,19 @@ namespace Models.Surface
             double totalC = potentialDecomposition.Pool.Select(p => p.FOM.C).Sum();
             double totalN = potentialDecomposition.Pool.Select(p => p.FOM.N).Sum();
 
+            // While the field is flooded the residues decompose in the floodwater, using floodwater mineral N (APSIM Classic Pond).
+            if (floodwater != null && floodwater.Active)
+            {
+                if (!decomposedInFloodwater)
+                {
+                    decomposedInFloodwater = true;
+                    floodwaterFractionDecomposed = floodwater.DecomposeResidues(totalC, totalN);
+                    IncorporatedC += totalC * floodwaterFractionDecomposed;
+                    IncorporatedN += totalN * floodwaterFractionDecomposed;
+                }
+                return;
+            }
+
             for (int i = 0; i < surfaceResidue.C.Count; i++)
             {
                 double amountCToSoil = totalC * (surfaceResidue.LayerFraction[i] / totalLayerFraction);
@@ -629,6 +652,7 @@ namespace Models.Surface
         private void OnDoDailyInitialisation(object sender, EventArgs e)
         {
             calculatedPotentialDecomposition = false;
+            decomposedInFloodwater = false;
             Incorporated = null;
             IncorporatedC = 0;
             IncorporatedN = 0;
@@ -702,6 +726,8 @@ namespace Models.Surface
                 FinalResidueC += surfaceResidue.C[i];
 
             FractionDecomposed = 1.0 - MathUtilities.Divide(FinalResidueC, InitialResidueC, 0);
+            if (decomposedInFloodwater)
+                FractionDecomposed = floodwaterFractionDecomposed;
 
             DecomposeSurfom(potentialDecomposition, FractionDecomposed);
 
@@ -906,6 +932,9 @@ namespace Models.Surface
         /// <returns></returns>
         private double MoistureFactor()
         {
+            // Residues under floodwater (APSIM Classic SurfaceOM).
+            if (floodwater != null && floodwater.Active)
+                return 0.5;
             return MathUtilities.Bound(1.0 - MathUtilities.Divide(cumeos, maxCumulativeEOS, 0.0), 0.0, 1.0);
         }
 

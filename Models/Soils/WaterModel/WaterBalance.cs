@@ -93,6 +93,9 @@ namespace Models.WaterModel
         [Link(Type = LinkType.Child, ByName = true)]
         private WaterTableModel waterTableModel = null;
 
+        /// <summary>Depth of floodwater stored on the soil surface (mm). Always zero while MaxPond is zero.</summary>
+        private double pondDepth;
+
         /// <summary>Solute models.</summary>
         private List<Solute> solutes = new();
 
@@ -430,8 +433,23 @@ namespace Models.WaterModel
         [JsonIgnore]
         public double PrecipitationInterception { get; set; }
 
-        /// <summary>Pond.</summary>
-        public double Pond { get { return 0; } }
+        /// <summary>Depth of floodwater on the soil surface (mm). Floodwater is only stored while MaxPond > 0.</summary>
+        public double Pond { get { return pondDepth; } }
+
+        /// <summary>
+        /// Bund height: maximum depth of floodwater stored on the soil surface (mm) (APSIM Classic SoilWat max_pond). Water that cannot
+        /// infiltrate is stored on the surface up to this depth; water above it runs off. Set by a manager (e.g. for flooded rice), not
+        /// in the user interface. 0 (the default) = no floodwater, as in the original soil water model.
+        /// </summary>
+        [JsonIgnore]
+        [Units("mm")]
+        public double MaxPond { get; set; }
+
+
+        /// <summary>Evaporation from the floodwater (mm).</summary>
+        [JsonIgnore]
+        [Units("mm")]
+        public double PondEvaporation { get { return evaporationModel.PondEvaporation; } }
 
         /// <summary>Plant available water SW-LL15 (mm/mm).</summary>
         [Units("mm/mm")]
@@ -503,6 +521,18 @@ namespace Models.WaterModel
             // Calculate infiltration.
             Infiltration = PotentialInfiltration - Runoff;
 
+            bool floodwater = MaxPond > 0 || pondDepth > 0;
+            if (floodwater)
+            {
+                // Floodwater (APSIM Classic SoilWat): yesterday's floodwater plus today's potential runoff is stored on the
+                // surface up to the bund height; water above the bund runs off; the stored water infiltrates into layer 1.
+                double pond = pondDepth + Runoff;
+                Runoff = Math.Max(pond - MaxPond, 0.0);
+                pond = Math.Min(pond, MaxPond);
+                Infiltration = Infiltration + pond;
+                pondDepth = 0;
+            }
+
             Water[0] = Water[0] + Infiltration + Runon;
 
             // Allow irrigation to infiltrate.
@@ -539,11 +569,19 @@ namespace Models.WaterModel
             // Now reduce the infiltration amount by what backed up.
             Infiltration = Infiltration - saturatedFlow.backedUpSurface;
 
-            // Turn the proportion of the infiltration that backed up into runoff.
-            Runoff = Runoff + saturatedFlow.backedUpSurface;
+            if (floodwater)
+            {
+                // Floodwater (APSIM Classic SoilWat): the water that backed up to the surface is stored as floodwater up to the
+                // bund height; the rest runs off.
+                pondDepth = Math.Min(saturatedFlow.backedUpSurface, MaxPond);
+                Runoff = Runoff + saturatedFlow.backedUpSurface - pondDepth;
+            }
+            else
+            {
+                // Turn the proportion of the infiltration that backed up into runoff.
+                Runoff = Runoff + saturatedFlow.backedUpSurface;
+            }
 
-            // Should go to pond if one exists.
-            //  pond = Math.Min(Runoff, max_pond);
             MoveDown(Water, Flux);
 
             Dictionary<string, (double[] values, double[] down)> soluteDown = new();
@@ -556,7 +594,10 @@ namespace Models.WaterModel
             }
 
             // Calculate evaporation and remove from top layer.
-            evaporationModel.Calculate(Water);
+            if (floodwater)
+                pondDepth = evaporationModel.Calculate(Water, pondDepth);
+            else
+                evaporationModel.Calculate(Water);
             double es = evaporationModel.Es;
             Water[0] = Water[0] - es;
 
@@ -849,6 +890,7 @@ namespace Models.WaterModel
             SW = water.InitialValues.Clone() as double[];
             Runon = 0;
             Runoff = 0;
+            pondDepth = 0;
             PotentialInfiltration = 0;
             Flux = null;
             Flow = null;

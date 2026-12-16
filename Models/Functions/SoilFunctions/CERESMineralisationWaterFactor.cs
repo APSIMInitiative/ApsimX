@@ -3,6 +3,7 @@ using APSIM.Core;
 using APSIM.Numerics;
 using APSIM.Shared.Utilities;
 using Models.Core;
+using Models.Soils.Nutrients;
 using Models.Soils;
 
 namespace Models.Functions
@@ -25,6 +26,9 @@ namespace Models.Functions
         [Link]
         IPhysical physical = null;
 
+        [Link(IsOptional = true)]
+        Floodwater floodwater = null;
+
         /// <summary>Boolean to indicate sandy soil</summary>
         private bool isSand = false;
 
@@ -41,10 +45,12 @@ namespace Models.Functions
                     isSand = true;
         }
 
-        /// <summary>Gets the value.</summary>
+        /// <summary>Gets the value. In anaerobic (flooded and saturated) soil layers the water factor is 1 (APSIM Classic SoilN).</summary>
         /// <param name="arrayIndex">The index to return.</param>
         public double Value(int arrayIndex = -1)
         {
+            if (floodwater != null && floodwater.IsAnaerobic(arrayIndex))
+                return 1.0;
             if (wf == null)
                 return 0;
             else
