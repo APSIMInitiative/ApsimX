@@ -2087,24 +2087,16 @@
                   "ReadOnly": false
                 },
                 {
-                  "$type": "Models.Functions.DivideFunction, Models",
+                  "$type": "Models.Functions.ExpressionFunction, Models",
+                  "Units": null,
+                  "Expression": "1 - 0.15*(1 - [Leaf].Photosynthesis.FCO2/(([IWeather].CO2 - [Leaf].CO2internal)/(350 - [Leaf].CO2internal)))",
                   "Name": "StomatalConductanceCO2Modifier",
                   "ResourceName": null,
                   "Children": [
                     {
-                      "$type": "Models.Functions.VariableReference, Models",
-                      "VariableName": "[Leaf].Photosynthesis.FCO2",
-                      "Name": "FCO2",
-                      "ResourceName": null,
-                      "Children": [],
-                      "Enabled": true,
-                      "ReadOnly": false
-                    },
-                    {
-                      "$type": "Models.Functions.ExpressionFunction, Models",
-                      "Units": null,
-                      "Expression": "([IWeather].CO2 - [Leaf].CO2internal)/(350 - [Leaf].CO2internal)",
-                      "Name": "RelativeCO2Gradient",
+                      "$type": "Models.Memo, Models",
+                      "Text": "CO2 effect on Pinus stomatal conductance. The generic C3 form, FCO2 x (350 - Gamma)/(CO2 - Gamma), holds ci/ca constant while assimilation rises only by the canopy RUE factor (+12%), and cuts gs by about 30% for +200 ppm. Pine leaf photosynthesis rises 25-60% (Ellsworth 1999, PCE 22:461; Greenep et al. 2003, Tree Physiol 23:569), so pine gs barely changes. Here the generic reduction is scaled by 0.15, giving about -5% for +200 ppm (ratio 0.95 at 575 vs 375 ppm), the conifer mean of two meta-analyses: Medlyn et al. 2001 (New Phytol 149:247), conifers 0.92 (95% CI 0.81-1.03) for a CO2 doubling; Klein & Ramon 2019 (Funct Ecol 33:1411), gymnosperms -2.2% per 100 ppm. P. radiata showed no change in conductance or water use (Conroy et al. 1988, PCE 11:91; Greenep et al. 2003). At Duke FACE (P. taeda) gs fell 15% only indirectly, through leaf hydraulics and +17% leaf area, leaving canopy transpiration unchanged (Tor-ngern et al. 2015, New Phytol 205:518; Ward et al. 2013, Tree Physiol 33:135); a scale of 0.5 reproduces that leaf value and is the upper bound on the CO2 benefit. Still 1 at 350 ppm, so validation runs without CO2 in the met file are unaffected.",
+                      "Name": "Memo",
                       "ResourceName": null,
                       "Children": [],
                       "Enabled": true,
