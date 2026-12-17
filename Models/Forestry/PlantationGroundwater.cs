@@ -7,6 +7,7 @@ using Models.PMF.Organs;
 using Models.Soils;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -107,18 +108,31 @@ namespace Models.Forestry
         {
             cumRain = new SortedList<DateTime, double>();
             string path = PathUtilities.GetAbsolutePath(Weather.FileName, Path.GetDirectoryName(Simulation.FileName));
-            int iy = -1, id = -1, ir = -1; double total = 0; bool units = false;
-            foreach (string raw in File.ReadLines(path))
+            // Read through APSIM's shared reader so every weather format the Weather model accepts works here too
+            // (text .met, csv and binary .bin), with dates resolved from year/day, year/month/day or date columns.
+            var file = new ApsimTextFile();
+            DataTable data;
+            try
             {
-                string line = raw.Split('!')[0].Trim();
-                if (line.Length == 0 || line.StartsWith("[") || line.Contains("=")) continue;
-                var f = line.Split(new[] { ' ', '\t', ',' }, StringSplitOptions.RemoveEmptyEntries);
-                if (iy < 0) { var h = f.Select(x => x.ToLower()).ToList(); if (h.Contains("year") && h.Contains("rain")) { iy = h.IndexOf("year"); id = h.IndexOf("day"); ir = h.IndexOf("rain"); units = true; } continue; }
-                if (units) { units = false; if (f[0].StartsWith("(")) continue; }
-                if (!int.TryParse(f[iy], out int y) || !int.TryParse(f[id], out int doy)) continue;
-                total += double.Parse(f[ir], CultureInfo.InvariantCulture);
-                cumRain[new DateTime(y, 1, 1).AddDays(doy - 1)] = total;
+                file.Open(path);
+                data = file.ToTable();
             }
+            finally
+            {
+                file.Close();
+            }
+            int ir = data.Columns.IndexOf("rain");
+            if (ir < 0)
+                throw new Exception($"{Name}: no rain column in weather file {path}");
+            double total = 0;
+            for (int row = 0; row < data.Rows.Count; row++)
+            {
+                if (data.Rows[row][ir] is DBNull) continue;
+                total += Convert.ToDouble(data.Rows[row][ir], CultureInfo.InvariantCulture);
+                cumRain[file.GetDateFromValues(data, row).Date] = total;
+            }
+            if (cumRain.Count == 0)
+                throw new Exception($"{Name}: no rainfall read from weather file {path}");
             double days = (cumRain.Keys[cumRain.Count - 1] - cumRain.Keys[0]).TotalDays + 1;
             meanAnnualRain = total / days * 365.25;
         }
