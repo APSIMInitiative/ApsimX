@@ -303,7 +303,7 @@ namespace Models
                         string value = StringUtilities.SplitOffAfterDelimiter(ref variableName, "=").Trim();
                         variableName = variableName.Trim();
                         var ivariable = Structure.GetObject(variableName);
-                        if (ivariable.Writable)
+                        if (ivariable != null && ivariable.Writable)
                             ivariable.Value = value;
                         else
                             throw new Exception($"{variableName} is not writable to by Operations.");
