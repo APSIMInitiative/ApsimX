@@ -7,6 +7,9 @@ files and uses APSIM.Workflow to submit an Azure Batch task for each file.
 > [!IMPORTANT]
 > This project is not intended for general use and is only intended for use by the APSIM Build system (GitHub Action Workflow)
 
+For password-protected validation inputs, see
+[Protected validation datasets](ProtectedValidationDatasets.md).
+
 ## Reading validation databases from a later Batch run
 
 Each validation job records `output_container_uri`, `pull_request_number` and

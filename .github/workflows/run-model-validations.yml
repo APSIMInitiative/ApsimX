@@ -61,6 +61,7 @@ jobs:
           RICE_PASSWORD: ${{ secrets.RICE_PASSWORD }}
           THINZAR_RYEGRASS_PASSWORD: ${{ secrets.THINZAR_RYEGRASS_PASSWORD }}
           UOM_WINTER_SPRING_PASSWORD: ${{ secrets.UOM_WINTER_SPRING_PASSWORD }}
+          LINCOLN_2021_PASSWORD: ${{ secrets.LINCOLN_2021_PASSWORD }}
         run: ./.github/workflows/scripts/create-azure-jobs.sh 
 
       - name: Print workflow submit success summary markdown
