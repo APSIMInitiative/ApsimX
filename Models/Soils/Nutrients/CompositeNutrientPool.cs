@@ -8,7 +8,6 @@ namespace Models.Soils.Nutrients
     [Serializable]
     public class CompositeNutrientPool : IOrganicPool
     {
-        [field: NonSerialized]
         private readonly IEnumerable<IOrganicPool> nutrientPools;
         private readonly double[] c;
         private readonly double[] n;
@@ -25,6 +24,13 @@ namespace Models.Soils.Nutrients
             p = new double[numberLayers];
         }
 
+        /// <summary>
+        /// "Dummy" property to assist with detection of possible recursion in VariableGroup.StoreValue
+        /// </summary>
+        public IOrganicPool firstPool
+        {
+            get { return nutrientPools.First(); }
+        }
         /// <summary>Amount of carbon (kg/ha).</summary>
         public IReadOnlyList<double> C => c;
 
