@@ -15,7 +15,7 @@ namespace Models.Functions
     /// Partial (top &amp; bottom) layers are respected 
     /// </summary>
     [Serializable]
-    [Description("Return child function value aggregated to a specified depth.")]
+    [Description("Return child function value aggregated over a specified slice in depth.")]
     [ViewName("UserInterface.Views.PropertyView")]
     [PresenterName("UserInterface.Presenters.PropertyPresenter")]
     public class SoilVarAggregateToDepthFunction : Model, IFunction
@@ -29,12 +29,12 @@ namespace Models.Functions
 
         /// <summary>The depth of the bottom of the slice</summary>
         [Units("mm")]
-        [Description("Depth of the bottom of profile slice to aggregate")]
+        [Description("Depth of the top of profile slice to aggregate (mm)")]
         public double TopDepth { get; set; }
 
         /// <summary>The depth of the bottom of the slice</summary>
         [Units("mm")]
-        [Description("Depth of the bottom of profile slice to aggregate")]
+        [Description("Depth of the bottom of profile slice to aggregate (mm)")]
         public double BottomDepth { get; set; }
 
         /// <summary>Method used to aggregate sub daily values</summary>
