@@ -8,6 +8,7 @@ namespace Models.Soils.Nutrients
     [Serializable]
     public class CompositeNutrientPool : IOrganicPool
     {
+        [field: NonSerialized]
         private readonly IEnumerable<IOrganicPool> nutrientPools;
         private readonly double[] c;
         private readonly double[] n;
@@ -59,7 +60,7 @@ namespace Models.Soils.Nutrients
         /// <param name="p">Amount of phosphorus (kg/ha)</param>
         public void Add(int index, double c, double n, double p)
         {
-            throw new InvalidOperationException("Cannot add to a composition nutrient pool");
+            throw new InvalidOperationException("Cannot add to a composite nutrient pool");
         }
     }
 }
