@@ -63356,8 +63356,8 @@
                               "Inverted": false,
                               "CrossesAtZero": false,
                               "LabelOnOneLine": false,
-                              "Minimum": -44.78836820875502,
-                              "Maximum": 681.1366000309822,
+                              "Minimum": 0.0,
+                              "Maximum": "NaN",
                               "Interval": null
                             }
                           ],
@@ -63572,8 +63572,8 @@
                               "Inverted": false,
                               "CrossesAtZero": false,
                               "LabelOnOneLine": false,
-                              "Minimum": -132.35057386535397,
-                              "Maximum": 2301.348587281711,
+                              "Minimum": "NaN",
+                              "Maximum": "NaN",
                               "Interval": null
                             }
                           ],
