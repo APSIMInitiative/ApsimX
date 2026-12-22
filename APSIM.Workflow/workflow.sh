@@ -52,6 +52,10 @@ function run_setup {
   7zz x $uom_winter_spring/Observed.zip -o$uom_winter_spring -p"$UOM_WINTER_SPRING_PASSWORD"
   unset UOM_WINTER_SPRING_PASSWORD
 
+  lincoln_2021_wheat=./ApsimX/Tests/Validation/Wheat/data/
+  7zz x $lincoln_2021_wheat/Lincoln2021.7z -o$lincoln_2021_wheat -p"$LINCOLN_2021_PASSWORD"
+  unset LINCOLN_2021_PASSWORD
+
 }
 
 function run_validation {
