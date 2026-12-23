@@ -551,13 +551,92 @@
               "ReadOnly": false
             },
             {
-              "$type": "Models.PMF.Phen.GerminatingPhase, Models",
+              "$type": "Models.PMF.Phen.GerminatingPhaseHydroThermal, Models",
               "Start": "Sowing",
               "End": "Germination",
               "IsEmerged": false,
               "Name": "Germinating",
               "ResourceName": null,
               "Children": [
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 0.73,
+                  "Units": "d",
+                  "Name": "DaysToGerminationAtOptimum",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.WangEngelTempFunction, Models",
+                  "MinTemp": -4.5,
+                  "OptTemp": 27.5,
+                  "MaxTemp": 38.3,
+                  "RefTemp": 27.5,
+                  "Beta": 1.0,
+                  "MaximumTemperatureWeighting": 0.5,
+                  "Units": null,
+                  "Name": "WangEngelTempFunction",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.GerminatingWaterPotentialResponse, Models",
+                  "Curvature": 1.81,
+                  "Name": "GerminatingWaterPotentialResponse",
+                  "ResourceName": null,
+                  "Children": [
+                    {
+                      "$type": "Models.Functions.LinearInterpolationFunction, Models",
+                      "Name": "BaseWaterPotential",
+                      "ResourceName": null,
+                      "Children": [
+                        {
+                          "$type": "Models.Functions.XYPairs, Models",
+                          "X": [
+                            0.0,
+                            30.0
+                          ],
+                          "Y": [
+                            -4.61,
+                            -1.22
+                          ],
+                          "Name": "XYPairs",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        },
+                        {
+                          "$type": "Models.Functions.VariableReference, Models",
+                          "VariableName": "[Phenology].Germinating.SoilTemperatureSeed",
+                          "Name": "XValue",
+                          "ResourceName": null,
+                          "Children": [],
+                          "Enabled": true,
+                          "ReadOnly": false
+                        }
+                      ],
+                      "Enabled": true,
+                      "ReadOnly": false
+                    }
+                  ],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
+                {
+                  "$type": "Models.Functions.Constant, Models",
+                  "FixedValue": 0.0,
+                  "Units": "d",
+                  "Name": "DormancyPhase",
+                  "ResourceName": null,
+                  "Children": [],
+                  "Enabled": true,
+                  "ReadOnly": false
+                },
                 {
                   "$type": "Models.Functions.Constant, Models",
                   "FixedValue": 0.0,
