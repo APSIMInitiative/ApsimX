@@ -169,18 +169,31 @@ namespace Models.Soils.Arbitrator
 
         private void ModifySoilState(SoilState initialSoilState, SoilState modifiedState, Estimate estimate, double fraction)
         {
-            foreach (CropUptakes cropUptake in estimate.Values)
-                foreach (ZoneWaterAndN cropUptakeZone in cropUptake.Zones)
-                    foreach (var (initialZone, modifiedZone) in initialSoilState.Zones.Zip(modifiedState.Zones))
+            foreach (var (initialZone, modifiedZone) in initialSoilState.Zones.Zip(modifiedState.Zones))
+            {
+                Array.Copy(initialZone.Water, modifiedZone.Water, initialZone.Water.Length);
+                Array.Copy(initialZone.NO3N, modifiedZone.NO3N, initialZone.NO3N.Length);
+                Array.Copy(initialZone.NH4N, modifiedZone.NH4N, initialZone.NH4N.Length);
+
+                foreach (CropUptakes cropUptake in estimate.Values)
+                    foreach (ZoneWaterAndN cropUptakeZone in cropUptake.Zones)
                         if (cropUptakeZone.Zone.Name == initialZone.Zone.Name)
                         {
                             for (int i = 0; i < initialZone.Water.Length; i++)
                             {
-                                modifiedZone.Water[i] = Math.Max(0, initialZone.Water[i] - cropUptakeZone.Water[i] * fraction);
-                                modifiedZone.NO3N[i] = Math.Max(0, initialZone.NO3N[i] - cropUptakeZone.NO3N[i] * fraction);
-                                modifiedZone.NH4N[i] = Math.Max(0, initialZone.NH4N[i] - cropUptakeZone.NH4N[i] * fraction);
+                                modifiedZone.Water[i] -= cropUptakeZone.Water[i] * fraction;
+                                modifiedZone.NO3N[i] -= cropUptakeZone.NO3N[i] * fraction;
+                                modifiedZone.NH4N[i] -= cropUptakeZone.NH4N[i] * fraction;
                             }
                         }
+
+                for (int i = 0; i < initialZone.Water.Length; i++)
+                {
+                    modifiedZone.Water[i] = Math.Max(0, modifiedZone.Water[i]);
+                    modifiedZone.NO3N[i] = Math.Max(0, modifiedZone.NO3N[i]);
+                    modifiedZone.NH4N[i] = Math.Max(0, modifiedZone.NH4N[i]);
+                }
+            }
         }
 
         /// <summary>
