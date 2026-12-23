@@ -163,6 +163,7 @@ public class Azure
         envVars.Add("RICE_PASSWORD", Environment.GetEnvironmentVariable("RICE_PASSWORD"));
         envVars.Add("THINZAR_RYEGRASS_PASSWORD", Environment.GetEnvironmentVariable("THINZAR_RYEGRASS_PASSWORD"));
         envVars.Add("UOM_WINTER_SPRING_PASSWORD", Environment.GetEnvironmentVariable("UOM_WINTER_SPRING_PASSWORD"));
+        envVars.Add("LINCOLN_2021_PASSWORD", Environment.GetEnvironmentVariable("LINCOLN_2021_PASSWORD"));
 
         // Get a time formatted like 2026.9.30-14:30
         string now = DateTime.UtcNow.ToString("yyyy.M.d-HH:mm", CultureInfo.InvariantCulture);
