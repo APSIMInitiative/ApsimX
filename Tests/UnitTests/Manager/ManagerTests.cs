@@ -610,6 +610,49 @@ namespace UnitTests.ManagerTests
             JObject irrigationManager = toolbox.Descendants().OfType<JObject>()
                 .Single(model => (string)model["Name"] == "AutomaticIrrigation");
             string code = string.Join("\n", irrigationManager["CodeArray"].Values<string>());
+            AssertAutomaticIrrigation(code, soilWater, trigger, target, maximum, allocation, expectedAmount);
+        }
+
+        [Test]
+        public void AutomaticIrrigationExampleScriptsUsePawcDeficit()
+        {
+            string binDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            string examplesDirectory = Path.GetFullPath(Path.Combine(binDirectory, "..", "..", "..", "Examples"));
+            var scripts = new Dictionary<string, string>();
+            foreach (string file in Directory.EnumerateFiles(examplesDirectory, "*.apsimx", SearchOption.AllDirectories))
+            {
+                string json = File.ReadAllText(file);
+                if (!json.Contains("triggerDeficit") || !json.Contains("targetDeficit"))
+                    continue;
+
+                foreach (JObject model in JObject.Parse(json).Descendants().OfType<JObject>())
+                {
+                    string code = (string)model["Code"];
+                    if (code == null && model["CodeArray"] is JArray codeArray)
+                        code = string.Join("\n", codeArray.Values<string>());
+                    if (code != null && code.Contains("public double triggerDeficit") &&
+                        code.Contains("public double targetDeficit") && code.Contains("public double depthPAWC"))
+                        scripts.TryAdd(code, file);
+                }
+            }
+
+            Assert.That(scripts, Is.Not.Empty);
+            foreach (var script in scripts)
+            {
+                Assert.DoesNotThrow(() =>
+                {
+                    AssertAutomaticIrrigation(script.Key, 176, 25, 20, 1000, 1000, 0);
+                    AssertAutomaticIrrigation(script.Key, 150, 25, 20, 1000, 1000, 30);
+                    AssertAutomaticIrrigation(script.Key, 150, 25, 60, 1000, 1000, 0);
+                    AssertAutomaticIrrigation(script.Key, 150, 25, 20, 10, 1000, 10);
+                    AssertAutomaticIrrigation(script.Key, 150, 25, 20, 1000, 12, 12);
+                }, script.Value);
+            }
+        }
+
+        private void AssertAutomaticIrrigation(string code, double soilWater, double trigger, double target,
+                                               double maximum, double allocation, double expectedAmount)
+        {
             IModel script = createManager(code).Script;
             Type scriptType = script.GetType();
 
@@ -639,10 +682,20 @@ namespace UnitTests.ManagerTests
 
             SetField("soilPhysical", physical.Object);
             SetField("waterBalance", water.Object);
-            SetField("existingCrop", crop.Object);
+            FieldInfo cropField = scriptType.GetField("existingCrop", BindingFlags.Instance | BindingFlags.NonPublic)
+                                  ?? scriptType.GetField("PlantainForage", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (cropField.FieldType == typeof(IPlant))
+                cropField.SetValue(script, crop.Object);
+            else
+            {
+                var plant = new Models.PMF.Plant();
+                typeof(Models.PMF.Plant).GetProperty("IsAlive").SetValue(plant, true);
+                cropField.SetValue(script, plant);
+            }
             SetField("Clock", clock);
             SetField("Irrigation", irrigation);
-            SetProperty("allowIrrigation", true);
+            Type allowIrrigationType = scriptType.GetProperty("allowIrrigation").PropertyType;
+            SetProperty("allowIrrigation", allowIrrigationType.IsEnum ? Enum.Parse(allowIrrigationType, "yes") : true);
             SetProperty("seasonStart", "1-Jan");
             SetProperty("seasonEnd", "31-Dec");
             SetProperty("depthPAWC", 1000.0);
