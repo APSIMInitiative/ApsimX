@@ -27,7 +27,7 @@ namespace Models.Soils.Nutrients
         /// <summary>
         /// "Dummy" property to assist with detection of possible recursion in VariableGroup.StoreValue
         /// </summary>
-        public IOrganicPool firstPool
+        public IOrganicPool FirstPool
         {
             get { return nutrientPools.First(); }
         }
