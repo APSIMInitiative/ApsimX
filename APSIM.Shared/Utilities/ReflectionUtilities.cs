@@ -686,6 +686,21 @@
             return sourceObj.DeepClone();
         }
 
+        private static readonly MethodInfo CloneMethod = typeof(object).GetMethod(
+            "MemberwiseClone",
+            BindingFlags.NonPublic | BindingFlags.Instance)!;
+
+        /// <summary>
+        /// Create a shallow copy of an object
+        /// </summary>
+        /// <param name="source">The object to be cloned</param>
+        /// <returns></returns>
+        public static object ShallowClone(object source)
+        {
+            if (source is null) return null;
+            return CloneMethod.Invoke(source, null)!;
+        }
+
         /// <summary>
         /// Custom SerializationBinder that records the assemblies seen during serialisation
         /// and reuses them during deserialisation.
