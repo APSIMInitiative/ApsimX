@@ -15,6 +15,10 @@ using APSIM.Documentation.Models;
 using APSIM.Core;
 using System.Linq;
 using System.CodeDom;
+using Models.Interfaces;
+using Models.Soils;
+using Moq;
+using Newtonsoft.Json.Linq;
 
 namespace UnitTests.ManagerTests
 {
@@ -589,12 +593,136 @@ namespace UnitTests.ManagerTests
         [Test]
         public void TestManagementToolboxDoesNotThrowExceptions()
         {
+            Assert.DoesNotThrow(() => {Node node = FileFormat.ReadFromFile<Simulations>(ManagementToolboxPath());});
+        }
+
+        [TestCase(176, 25, 20, 1000, 1000, 0)]
+        [TestCase(175, 25, 20, 1000, 1000, 5)]
+        [TestCase(150, 25, 20, 1000, 1000, 30)]
+        [TestCase(150, 25, 60, 1000, 1000, 0)]
+        [TestCase(150, 25, 20, 10, 1000, 10)]
+        [TestCase(150, 25, 20, 1000, 12, 12)]
+        [TestCase(210, 0, 0, 1000, 1000, 0)]
+        public void AutomaticIrrigationUsesPawcDeficit(double soilWater, double trigger, double target,
+                                                        double maximum, double allocation, double expectedAmount)
+        {
+            JObject toolbox = JObject.Parse(File.ReadAllText(ManagementToolboxPath()));
+            JObject irrigationManager = toolbox.Descendants().OfType<JObject>()
+                .Single(model => (string)model["Name"] == "AutomaticIrrigation");
+            string code = string.Join("\n", irrigationManager["CodeArray"].Values<string>());
+            AssertAutomaticIrrigation(code, soilWater, trigger, target, maximum, allocation, expectedAmount);
+        }
+
+        [Test]
+        public void AutomaticIrrigationExampleScriptsUsePawcDeficit()
+        {
             string binDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-            // The toolbox files are located in ApsimNG/Resources/Toolboxes relative to the bin directory.
-            string toolboxFileDirectory = Path.GetFullPath(Path.Combine(binDirectory, "..", "..", "..", "ApsimNG", "Resources", "Toolboxes"));
-            IEnumerable<string> toolboxFileNames = Directory.GetFiles(toolboxFileDirectory, "*.apsimx", SearchOption.AllDirectories);
-            string managementToolboxFilePath = toolboxFileNames.FirstOrDefault(f => f.Contains("ManagementToolbox.apsimx"));
-            Assert.DoesNotThrow(() => {Node node = FileFormat.ReadFromFile<Simulations>(managementToolboxFilePath);});
+            string examplesDirectory = Path.GetFullPath(Path.Combine(binDirectory, "..", "..", "..", "Examples"));
+            var scripts = new Dictionary<string, string>();
+            foreach (string file in Directory.EnumerateFiles(examplesDirectory, "*.apsimx", SearchOption.AllDirectories))
+            {
+                string json = File.ReadAllText(file);
+                if (!json.Contains("triggerDeficit") || !json.Contains("targetDeficit"))
+                    continue;
+
+                foreach (JObject model in JObject.Parse(json).Descendants().OfType<JObject>())
+                {
+                    string code = (string)model["Code"];
+                    if (code == null && model["CodeArray"] is JArray codeArray)
+                        code = string.Join("\n", codeArray.Values<string>());
+                    if (code != null && code.Contains("public double triggerDeficit") &&
+                        code.Contains("public double targetDeficit") && code.Contains("public double depthPAWC"))
+                        scripts.TryAdd(code, file);
+                }
+            }
+
+            Assert.That(scripts, Is.Not.Empty);
+            foreach (var script in scripts)
+            {
+                Assert.DoesNotThrow(() =>
+                {
+                    AssertAutomaticIrrigation(script.Key, 176, 25, 20, 1000, 1000, 0);
+                    AssertAutomaticIrrigation(script.Key, 150, 25, 20, 1000, 1000, 30);
+                    AssertAutomaticIrrigation(script.Key, 150, 25, 60, 1000, 1000, 0);
+                    AssertAutomaticIrrigation(script.Key, 150, 25, 20, 10, 1000, 10);
+                    AssertAutomaticIrrigation(script.Key, 150, 25, 20, 1000, 12, 12);
+                }, script.Value);
+            }
+        }
+
+        private void AssertAutomaticIrrigation(string code, double soilWater, double trigger, double target,
+                                               double maximum, double allocation, double expectedAmount)
+        {
+            IModel script = createManager(code).Script;
+            Type scriptType = script.GetType();
+
+            var physical = new Mock<IPhysical>();
+            physical.SetupGet(p => p.Thickness).Returns(new double[] { 500, 1000 });
+            physical.SetupGet(p => p.DULmm).Returns(new double[] { 100, 200 });
+            physical.SetupGet(p => p.LL15mm).Returns(new double[] { 50, 100 });
+            var water = new Mock<ISoilWater>();
+            water.SetupGet(w => w.SWmm).Returns(new double[] { soilWater / 2, soilWater });
+            var crop = new Mock<IPlant>();
+            crop.SetupGet(p => p.IsAlive).Returns(true);
+            var clock = new Clock();
+            typeof(Clock).GetProperty("Today").SetValue(clock, new DateTime(2020, 1, 15));
+            var irrigation = new Irrigation();
+            typeof(Irrigation).GetField("summary", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(irrigation, new MockSummary());
+            typeof(Irrigation).GetField("soilPhysical", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(irrigation, physical.Object);
+            irrigation.Irrigated += (sender, args) => { };
+
+            void SetField(string name, object value) =>
+                scriptType.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(script, value);
+            void SetProperty(string name, object value) => scriptType.GetProperty(name).SetValue(script, value);
+            void Invoke(string name) =>
+                scriptType.GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(script, new object[] { this, EventArgs.Empty });
+
+            SetField("soilPhysical", physical.Object);
+            SetField("waterBalance", water.Object);
+            FieldInfo cropField = scriptType.GetField("existingCrop", BindingFlags.Instance | BindingFlags.NonPublic)
+                                  ?? scriptType.GetField("PlantainForage", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (cropField.FieldType == typeof(IPlant))
+                cropField.SetValue(script, crop.Object);
+            else
+            {
+                var plant = new Models.PMF.Plant();
+                typeof(Models.PMF.Plant).GetProperty("IsAlive").SetValue(plant, true);
+                cropField.SetValue(script, plant);
+            }
+            SetField("Clock", clock);
+            SetField("Irrigation", irrigation);
+            Type allowIrrigationType = scriptType.GetProperty("allowIrrigation").PropertyType;
+            SetProperty("allowIrrigation", allowIrrigationType.IsEnum ? Enum.Parse(allowIrrigationType, "yes") : true);
+            SetProperty("seasonStart", "1-Jan");
+            SetProperty("seasonEnd", "31-Dec");
+            SetProperty("depthPAWC", 1000.0);
+            SetProperty("triggerDeficit", trigger);
+            SetProperty("targetDeficit", target);
+            SetProperty("returndays", 1.0);
+            SetProperty("maximumAmount", maximum);
+            SetProperty("seasonsAllocation", allocation);
+
+            Invoke("OnStartOfSimulation");
+            Invoke("OnStartOfSimulation");
+            Invoke("OnStartOfDay");
+
+            Assert.That((double)scriptType.GetProperty("TopSWdeficit").GetValue(script),
+                        Is.EqualTo(Math.Max(0, 200 - soilWater)).Within(1e-10));
+            Assert.That(irrigation.IrrigationApplied, Is.EqualTo(expectedAmount).Within(1e-10));
+            Assert.That((double)scriptType.GetProperty("SeasonAppliedAmount").GetValue(script),
+                        Is.EqualTo(expectedAmount).Within(1e-10));
+            Assert.That((double)scriptType.GetProperty("DaysSinceIrrigation").GetValue(script),
+                        Is.EqualTo(expectedAmount > 0 ? 0 : 1));
+        }
+
+        private static string ManagementToolboxPath()
+        {
+            string binDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            return Path.GetFullPath(Path.Combine(binDirectory, "..", "..", "..", "ApsimNG", "Resources",
+                                                 "Toolboxes", "ManagementToolbox.apsimx"));
         }
     }
 }
