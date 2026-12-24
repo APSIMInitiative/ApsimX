@@ -687,6 +687,16 @@
         }
 
         /// <summary>
+        /// Create a shallow copy of an object
+        /// </summary>
+        /// <param name="sourceObj">The object to be cloned</param>
+        /// <returns></returns>
+        public static object ShallowClone(object sourceObj)
+        {
+            return sourceObj.ShallowClone();
+        }
+
+        /// <summary>
         /// Custom SerializationBinder that records the assemblies seen during serialisation
         /// and reuses them during deserialisation.
         /// This is useful when working with assemblies from a non-default AssemblyLoadContext,
