@@ -4,6 +4,7 @@ using APSIM.Core;
 using APSIM.Numerics;
 using APSIM.Shared.Utilities;
 using Models.Core;
+using Models.Soils.Nutrients;
 using System.Linq;
 using Models.Functions;
 using Models.Soils;
@@ -105,7 +106,8 @@ public class FertiliserPool : Model
         Apply(amountToAdd, depthTop, depthBottom, cumThickness, solutesToApply,
               summary: doOutput ? summary : null,
               fertiliser: fertiliser,
-              fertiliserTypeName: FertiliserTypeName);
+              fertiliserTypeName: FertiliserTypeName,
+              floodwater: fertiliser.Floodwater);
 
         // Increment age of pool
         Age++;
@@ -124,12 +126,17 @@ public class FertiliserPool : Model
     /// <param name="summary">Instance of summary model</param>
     /// <param name="fertiliser">Instance of fertiliser model</param>
     /// <param name="fertiliserTypeName">Type of fertiliser to apply</param>
+    /// <param name="floodwater">The floodwater model (optional).</param>
     internal static void Apply(double amountToAdd, double depthTop, double depthBottom, double[] cumThickness,
                                IEnumerable<(ISolute solute, double fraction)> solutesToApply,
                                ISummary summary,
                                Fertiliser fertiliser,
-                               string fertiliserTypeName)
+                               string fertiliserTypeName,
+                               Floodwater floodwater = null)
     {
+        // Fertiliser applied at the surface of a flooded field goes into the floodwater (APSIM Classic Fertiliser and Pond).
+        bool toFloodwater = floodwater != null && floodwater.FertiliserGoesToFloodwater(depthTop, depthBottom);
+
         // If only one depth specified then calculate the depth top and bottom to be a whole layer.
         if (depthBottom == depthTop || depthBottom == -1)
         {
@@ -162,12 +169,19 @@ public class FertiliserPool : Model
                 {
                     // Move all solutes
                     foreach (var soluteToApply in solutesToApply)
-                        soluteToApply.solute.AddToLayer(amount: soluteToApply.fraction * amountForLayer, layerIndex);
+                    {
+                        double soluteAmount = soluteToApply.fraction * amountForLayer;
+                        if (!(toFloodwater && floodwater.AddFertiliser(soluteToApply.solute.Name, soluteAmount)))
+                            soluteToApply.solute.AddToLayer(amount: soluteAmount, layerIndex);
+                    }
 
                     amountApplied += amountForLayer;
 
                     // Optionally write message to summary file.
-                    summary?.WriteMessage(fertiliser, $"{amountForLayer:F1} kg/ha of {fertiliserTypeName} added at depth {cumThickness[layerIndex]:F0} layer {layerIndex + 1}", MessageType.Diagnostic);
+                    if (toFloodwater)
+                        summary?.WriteMessage(fertiliser, $"{amountForLayer:F1} kg/ha of {fertiliserTypeName} added to the floodwater (urea, NH4 and NO3; other components to layer {layerIndex + 1})", MessageType.Diagnostic);
+                    else
+                        summary?.WriteMessage(fertiliser, $"{amountForLayer:F1} kg/ha of {fertiliserTypeName} added at depth {cumThickness[layerIndex]:F0} layer {layerIndex + 1}", MessageType.Diagnostic);
                 }
             }
             topOfLayer = cumThickness[layerIndex];

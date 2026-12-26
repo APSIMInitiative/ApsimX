@@ -93,6 +93,10 @@ namespace Models.WaterModel
         [JsonIgnore]
         public double Es { get; private set; }
 
+        /// <summary>Evaporation from floodwater on the soil surface (mm).</summary>
+        [JsonIgnore]
+        public double PondEvaporation { get; private set; }
+
         /// <summary>CONA that was used.</summary>
         public double CONA
         {
@@ -176,11 +180,36 @@ namespace Models.WaterModel
             UYesterday = U;
         }
 
+        /// <summary>
+        /// Calculate floodwater and soil evaporation when floodwater can be stored on the soil surface (Pond model present).
+        /// As in APSIM Classic SoilWat, surface residues do not reduce the potential evaporation of floodwater, and the floodwater
+        /// evaporates at the potential soil evaporation rate (Eos). Unlike Classic, only the part of Eos not used by the floodwater
+        /// is available for soil evaporation (Classic evaporated both at the full rate).
+        /// </summary>
+        /// <param name="swmm">Soil water (mm).</param>
+        /// <param name="pondDepth">Floodwater depth before evaporation (mm).</param>
+        /// <returns>Floodwater depth after evaporation (mm).</returns>
+        public double Calculate(double[] swmm, double pondDepth)
+        {
+            if (clock.Today.Day == summerStartDate.Day && clock.Today.Month == summerStartDate.Month)
+                isInSummer = true;
+            else if (clock.Today.Day == winterStartDate.Day && clock.Today.Month == winterStartDate.Month)
+                isInSummer = false;
+
+            CalcEoReducedDueToShading(ignoreResidues: pondDepth > 0);
+            PondEvaporation = Math.Min(pondDepth, Eos);
+            Eos -= PondEvaporation;
+            CalcEs(swmm);
+            UYesterday = U;
+            return pondDepth - PondEvaporation;
+        }
+
         /// <summary>Return true if simulation is in summer.</summary>
         private bool IsSummer => isInSummer;
 
         /// <summary>Calculate potential soil evap after modification for crop cover and residue weight.</summary>
-        public void CalcEoReducedDueToShading()
+        /// <param name="ignoreResidues">Ignore the effect of surface residues (floodwater above the residues).</param>
+        public void CalcEoReducedDueToShading(bool ignoreResidues = false)
         {
             const double canopy_eos_coef = 1.7;
             const double A_to_evap_fact = 0.44;
@@ -209,7 +238,9 @@ namespace Models.WaterModel
             // BUT taking into account that residue can be a mix of
             // residues from various crop types <dms june 95>
 
-            if (surfaceOrganicMatter.Cover >= 1.0)
+            if (ignoreResidues)
+                eos_residue_fract = 1.0;
+            else if (surfaceOrganicMatter.Cover >= 1.0)
             {
                 // We test for 100% to avoid log function failure.
                 // The algorithm applied here approaches 0 as cover approaches
