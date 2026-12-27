@@ -535,7 +535,7 @@ public class Node : IStructure
         head.Compiler = compiler;
         head.FileName = fileName;
         if (head.FileName == null)
-            head.FileName = Path.GetTempFileName().Replace(".tmp", ".apsimx");
+            head.FileName = Path.Combine(Path.GetTempPath(), $"tmp{Guid.NewGuid():N}.apsimx");
         model.Node = head;
         ResolvesDependencies(head);
 
