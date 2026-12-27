@@ -321,17 +321,16 @@ public class ScriptCompiler
         sourceName = Path.GetFileNameWithoutExtension(assemblyFileNameToCreate) + ".cs";
 
         System.Text.Encoding encoding = System.Text.Encoding.UTF8;
-        byte[] buffer = encoding.GetBytes(code);
-        string fileName = Path.Combine(Path.GetTempPath() + sourceName);
-        using (FileStream file = new FileStream(fileName, FileMode.Create, FileAccess.Write))
-            file.Write(buffer, 0, buffer.Length);
+        string fileName = Path.Combine(Path.GetTempPath(), sourceName);
 
-        string readText = File.ReadAllText(fileName);
+        // The source file is only needed on disk when a debugger has to step into the script.
+        if (System.Diagnostics.Debugger.IsAttached)
+            File.WriteAllBytes(fileName, encoding.GetBytes(code));
 
         SyntaxTree syntaxTree;
         if (embedded) {
             syntaxTree = CSharpSyntaxTree.ParseText(
-                            readText,
+                            code,
                             new CSharpParseOptions(),
                             encoding: encoding
                         );
@@ -339,7 +338,7 @@ public class ScriptCompiler
         else
         {
             syntaxTree = CSharpSyntaxTree.ParseText(
-                            readText,
+                            code,
                             new CSharpParseOptions(),
                             encoding: encoding,
                             path: fileName
@@ -377,7 +376,7 @@ public class ScriptCompiler
     /// <summary>Cleanup old files.</summary>
     private void Cleanup()
     {
-        string[] extensionsToCleanUp = new[] { ".dll", ".xml" };
+        string[] extensionsToCleanUp = new[] { ".cs", ".dll", ".xml" };
         var filesToCleanup = Directory.GetFiles(Path.GetTempPath(), "APSIM*.*")
                                       .Where(f => extensionsToCleanUp.Contains(Path.GetExtension(f)))
                                       .Where(f => (DateTime.Now - File.GetLastAccessTime(f)).Hours > 1);

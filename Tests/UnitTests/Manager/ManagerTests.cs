@@ -96,6 +96,41 @@ namespace UnitTests.ManagerTests
 
 
         /// <summary>
+        /// Ensure that compiling a manager script doesn't leave files in the temp folder,
+        /// whether or not the script compiles. Reproduces issue #11812.
+        /// </summary>
+        [TestCase(basicCode, true)]
+        [TestCase("public class Script : Model { this is not valid }", false)]
+        public void CompilingScriptLeavesNoTempFiles(string code, bool compiles)
+        {
+            Assume.That(System.Diagnostics.Debugger.IsAttached, Is.False, "The script source is kept on disk for the debugger.");
+
+            // Path.GetTempPath() uses TMP on Windows and TMPDIR on Linux and macOS.
+            string originalTmp = Environment.GetEnvironmentVariable("TMP");
+            string originalTmpDir = Environment.GetEnvironmentVariable("TMPDIR");
+            string tempDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+            Directory.CreateDirectory(tempDirectory);
+            try
+            {
+                Environment.SetEnvironmentVariable("TMP", tempDirectory);
+                Environment.SetEnvironmentVariable("TMPDIR", tempDirectory);
+
+                Manager manager = new Manager() { Code = code };
+                Node node = Node.Create(new Simulations() { Children = [manager] }, errorHandler: _ => { });
+
+                Assert.That(manager.Script != null, Is.EqualTo(compiles));
+                Assert.That(Path.GetDirectoryName(node.FileName), Is.EqualTo(tempDirectory));
+                Assert.That(Directory.GetFiles(tempDirectory), Is.Empty);
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("TMP", originalTmp);
+                Environment.SetEnvironmentVariable("TMPDIR", originalTmpDir);
+                Directory.Delete(tempDirectory, true);
+            }
+        }
+
+        /// <summary>
         /// This test reproduces a bug in which a simulation could run without
         /// error despite a manager script containing a syntax error.
         /// </summary>
