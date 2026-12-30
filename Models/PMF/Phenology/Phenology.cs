@@ -475,6 +475,10 @@ namespace Models.PMF.Phen
         /// <returns></returns>
         public bool PhaseBetweenStages(string startStage, string endStage, IPhase checkPhase)
         {
+            if (checkPhase is GotoPhase)
+            {
+                return false;
+            }
             if ((stageDict[checkPhase.Start] >= stageDict[startStage]) && (stageDict[checkPhase.End] <= stageDict[endStage]))
             {
                 return true;
