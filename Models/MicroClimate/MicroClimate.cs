@@ -403,12 +403,9 @@ namespace Models
                     }
                 }
 
-                if (canopyType == "TreeRow")
-                    DoTreeRowCropShortWaveRadiation(ref tallest, ref shortest);
-                if (canopyType == "CropRow")
-                    DoStripCropShortWaveRadiation(ref tallest, ref shortest);
-                if (canopyType == "VineRow")
-                    DoVineStripShortWaveRadiation(ref tallest, ref shortest);
+                // Any other canopy type (e.g. "") does no short-wave partitioning, as before.
+                if (canopyType == "TreeRow" || canopyType == "CropRow" || canopyType == "VineRow")
+                    DoReconciledRowShortWaveRadiation(tallest, shortest, canopyType);
             }
 
             // Light distribution is now complete so calculate remaining micromet equations
@@ -429,287 +426,269 @@ namespace Models
         }
 
         /// <summary>
-        /// This model is for tree crops where there is no vertical overlap of the shortest and tallest canopy but the tallest canopy can overlap the shortest horzontally
+        /// Short-wave radiation partitioning for two-zone row systems (TreeRow, CropRow and VineRow). It replaces the
+        /// former DoTreeRowCropShortWaveRadiation, DoStripCropShortWaveRadiation and DoVineStripShortWaveRadiation
+        /// methods (the "legacy" methods in the comments below) and reproduces their outputs bit for bit.
         /// </summary>
-        /// <param name="treeZone"></param>
-        /// <param name="alleyZone"></param>
-        private void DoTreeRowCropShortWaveRadiation(ref MicroClimateZone treeZone, ref MicroClimateZone alleyZone)
+        /// <remarks>
+        /// <para>
+        /// Stages: (1) clear outputs and check zones, (2) TreeRow area conventions, (3) empty canopies,
+        /// (4) interception kernel, (5) allocation to canopy layers and soil.
+        /// </para>
+        /// <para>
+        /// Every kernel returns the same contract, in MJ per m2 of each zone (TreeRow tree-zone interception: per m2 of
+        /// simulation area): radiation intercepted in the tall zone, reaching the tall zone's soil, and either
+        /// intercepted in and reaching the soil of the short zone, or (TreeRow) incident on the short zone's canopy.
+        /// The kernels keep the legacy operation order, so results are identical in every bit, not just to rounding:
+        /// small rounding differences can be amplified by feedbacks in long simulations (e.g. grazing).
+        /// CropRow: closed-form two-layer strip solution. VineRow: blend of a homogeneous and a compressed hedgerow,
+        /// with a second geometry (Ht - Hs) for transmission. TreeRow: sequential budget over the simulation area.
+        /// </para>
+        /// <para>
+        /// The kernels, the K and LAI inputs, the layer allocation rule, the energy balance check and the TreeRow area
+        /// conventions differ by canopy type because the legacy methods differ. Unifying them changes outputs and
+        /// needs scientific decisions (LAI basis, gap mixing, layer allocation, energy balance).
+        /// </para>
+        /// </remarks>
+        /// <param name="tall">The zone containing the tallest canopy.</param>
+        /// <param name="shortZone">The other zone. A zero-width placeholder when the simulation has only one zone.</param>
+        /// <param name="canopyType">The zone canopy type (TreeRow, CropRow or VineRow).</param>
+        private void DoReconciledRowShortWaveRadiation(MicroClimateZone tall, MicroClimateZone shortZone, string canopyType)
         {
-            double TreeCanopyHeight = treeZone.DeltaZ.Sum();
-            double TreeZoneWidth = (treeZone.Zone as Zones.RectangularZone).Width;
-            double AlleyZoneWidth = (alleyZone.Zone as Zones.RectangularZone).Width;
-            double SimulationWidth = TreeZoneWidth + AlleyZoneWidth;
-            double TreeZoneLength = (treeZone.Zone as Zones.RectangularZone).Length;
-            double AlleyZoneLength = (alleyZone.Zone as Zones.RectangularZone).Length;
+            bool treeRow = canopyType == "TreeRow";
+            bool cropRow = canopyType == "CropRow";
+            bool vineRow = canopyType == "VineRow";
+            if (!treeRow && !cropRow && !vineRow)
+                throw new Exception($"Unknown row canopy type '{canopyType}' in microclimate.");
+            double radn = weather.Radn;
 
-            if (TreeZoneLength != AlleyZoneLength)
-                throw new Exception("tree zone radiation interception requires zone and alley lengths to be the same.");
+            // ---- Stage 1: clear outputs and check zones ----
+            foreach (MicroClimateZone zone in new[] { tall, shortZone })
+                foreach (MicroClimateCanopy c in zone.Canopies)
+                    if (c.Rs != null)
+                        Array.Clear(c.Rs, 0, c.Rs.Length);
 
-            double TreeZoneArea = (treeZone.Zone as Zones.RectangularZone).Area * 10000;
-            treeZone.AreaM2 = TreeZoneArea;
-            double AlleyZoneArea = (alleyZone.Zone as Zones.RectangularZone).Area * 10000;
-            alleyZone.AreaM2 = AlleyZoneArea;
-            double SimulationArea = TreeZoneArea + AlleyZoneArea;
+            RectangularZone tallRect = tall.Zone as RectangularZone;
+            RectangularZone shortRect = shortZone.Zone as RectangularZone;
+            if (tallRect == null || shortRect == null)
+                throw new Exception("Row canopy radiation models require rectangular zones.");
+            double Wt = tallRect.Width;                 // tall zone width (m)
+            double Ws = shortRect.Width;                // short zone width (m); 0 for the single-zone placeholder
+            double Ht = tall.DeltaZ.Sum();              // top of the tall canopy (m), from the layer structure
+            double Hs = shortZone.DeltaZ.Sum();         // top of the short canopy (m)
 
-            treeZone.IncomingRs = TreeZoneArea * weather.Radn; //Overwrite base value with area adjusted value
-            alleyZone.IncomingRs = AlleyZoneArea * weather.Radn; //Overwrite base value with area adjusted value
-
-            if (treeZone.DeltaZ.Sum() > 0 || alleyZone.DeltaZ.Sum() > 0)               // Don't perform calculations if both layers are empty
+            // ---- Stage 2: TreeRow area conventions (used by CalculateEnergyTerms and SetCanopyEnergyTerms) ----
+            double tallAreaM2 = 0.0, shortAreaM2 = 0.0, simulationAreaM2 = 0.0;
+            if (treeRow)
             {
+                if (tallRect.Length != shortRect.Length)
+                    throw new Exception("Tree row radiation interception requires the tree and alley zone lengths to be the same.");
+                tallAreaM2 = tallRect.Area * 10000;     // ha to m2
+                tall.AreaM2 = tallAreaM2;
+                shortAreaM2 = shortRect.Area * 10000;
+                shortZone.AreaM2 = shortAreaM2;
+                simulationAreaM2 = tallAreaM2 + shortAreaM2;
+                tall.IncomingRs = tallAreaM2 * radn;    // MJ, not MJ/m2 (legacy convention)
+                shortZone.IncomingRs = shortAreaM2 * radn;
+            }
 
+            // ---- Stage 3: empty canopies: all radiation reaches the soil (TreeRow: through any alley layers) ----
+            // A single zone needs no special case: it arrives with a zero-width placeholder short zone, and each
+            // kernel follows the legacy algebra (finite for the tall zone in TreeRow and in VineRow with a crown
+            // narrower than the zone, NaN in CropRow). The caller discards the placeholder's outputs.
+            if (treeRow ? !(Ht > 0 || Hs > 0) : !(Ht > 0))
+            {
+                tall.SurfaceRs = radn;
+                if (treeRow)
+                    CalculateLayeredShortWaveRadiation(shortZone, radn);
+                else
+                    shortZone.SurfaceRs = radn;
+                return;
+            }
 
+            // ---- Stage 4: interception kernel. Results in MJ per m2 of each zone ----
+            double tallInterceptedRs;           // intercepted in the tall zone (TreeRow: per m2 of simulation)
+            double tallSoilRs;                  // reaching the tall zone's soil
+            double shortInterceptedRs = 0.0;    // intercepted in the short zone (CropRow, VineRow)
+            double shortSoilRs = 0.0;           // reaching the short zone's soil (CropRow, VineRow)
+            double shortIncidentRs = 0.0;       // incident on the short zone's canopy (TreeRow)
+
+            if (cropRow)
+            {
+                // Two strips, each canopy filling its strip from the ground; the tall strip is split at the short
+                // canopy's height into a top layer and a bottom layer. K from each strip's first canopy.
+                double Ft = Wt / (Wt + Ws);                                  // fraction of space in the tall strip
+                double Fs = Ws / (Wt + Ws);                                  // fraction of space in the short strip
+                double LAIt = tall.LAItotsum.Sum();
+                double LAIs = shortZone.LAItotsum.Sum();
+                double Kt = tall.Canopies.Count > 0 ? tall.Canopies[0].Ktot : 0.0;
+                double Ks = shortZone.Canopies.Count > 0 ? shortZone.Canopies[0].Ktot : 0.0;
+                double Httop = Ht - Hs;                                      // depth of the top layer (m)
+                double LAIttop = Httop / Ht * LAIt;                          // uniform leaf area density with height
+                double LAItbot = LAIt - LAIttop;
+                double LAIttophomo = Ft * LAIttop;                           // top layer spread over all ground
+                double Ftblack = ViewFactor(Httop, Wt);
+                double Fsblack = ViewFactor(Httop, Ws);
+                double Tt = Ft * (Ftblack * Math.Exp(-Kt * LAIttop)
+                          + Ft * (1 - Ftblack) * Math.Exp(-Kt * LAIttophomo))
+                          + Fs * Ft * (1 - Fsblack) * Math.Exp(-Kt * LAIttophomo);   // to the bottom of the top layer, tall strip
+                double Ts = Fs * (Fsblack + Fs * (1 - Fsblack) * Math.Exp(-Kt * LAIttophomo))
+                          + Ft * Fs * ((1 - Ftblack) * Math.Exp(-Kt * LAIttophomo));  // to the bottom of the top layer, short strip
+                double Intttop = 1 - Tt - Ts;
+                double Inttbot = (Tt * (1 - Math.Exp(-Kt * LAItbot)));
+                double Soilt = (Tt * (Math.Exp(-Kt * LAItbot)));
+                double Ints = Ts * (1 - Math.Exp(-Ks * LAIs));
+                double Soils = Ts * (Math.Exp(-Ks * LAIs));
+                double energyBalance = Intttop + Inttbot + Soilt + Ints + Soils;
+                if (Math.Abs(1 - energyBalance) > 0.001)
+                    throw (new Exception("Energy Balance not maintained in strip crop light interception model"));
+                tallInterceptedRs = radn * (Intttop + Inttbot) / Ft;
+                tallSoilRs = radn * Soilt / Ft;
+                shortInterceptedRs = radn * Ints / Fs;
+                shortSoilRs = radn * Soils / Fs;
+            }
+            else if (vineRow)
+            {
+                // Hedgerow of width CWt and depth CDt; LAI rescaled from zone ground to the crown footprint and the
+                // open inter-row. Interception blends a homogeneous and a compressed row, weighted by view factors
+                // on the crown depth; transmission uses the height above the inter-row canopy (trunk, cordon and post
+                // shading). Not energy conserving and not checked.
+                double CDt = tall.Canopies[0].Canopy.Depth / 1000;                  // crown depth (m)
+                double CWt = Math.Max(tall.Canopies[0].Canopy.Width, 10) / 1000;    // crown width (m), at least 10 mm
+                double WaOp = Ws + Wt - CWt;                                         // open inter-row (m)
+                double Ft = CWt / (Wt + Ws);                                         // crown fraction of the ground
+                double Fs = WaOp / (Wt + Ws);                                        // open fraction of the ground
+                double LAIt = tall.LAItotsum.Sum() * Wt / CWt;
+                double LAIs = shortZone.LAItotsum.Sum() * Ws / WaOp;
+                double Kt = 0;
+                if (tall.Canopies.Count > 0 & LAIt > 0)
+                    Kt = tall.Canopies[0].Ktot;
+                double Ka = 0;
+                if (shortZone.Canopies.Count > 0 & LAIs > 0)
+                    Ka = shortZone.Canopies[0].Ktot;
+                double Httop = Ht - Hs;
+                double LAIthomo = Ft * LAIt;
+                double fhomo = 1 - Math.Exp(-Kt * LAIthomo);
+                double fcompr = (1 - Math.Exp(-Kt * LAIt)) * CWt / WaOp;
+                double IPblackt = ViewFactor(CDt, WaOp);
+                double IRblackt = ViewFactor(CDt, CWt);
+                double SPt = IPblackt + (1 - IPblackt) * Math.Exp(-Kt * LAIthomo);
+                double SRt = IRblackt * Math.Exp(-Kt * LAIt) + (1 - IRblackt) * Math.Exp(-Kt * LAIthomo);
+                double W = 0;
+                if (tall.Canopies.Count > 0 & LAIt > 0 & Kt > 0)
+                    W = (SPt - SRt) / (1 - Math.Exp(-Kt * LAIt));
+                double ftop = fhomo * (1 - W) + fcompr * W;
+                double IPblackb = ViewFactor(Httop, WaOp);
+                double IRblackb = ViewFactor(Httop, CWt);
+                double SPb = IPblackb + (1 - IPblackb) * Math.Exp(-Kt * LAIthomo);
+                double SRb = IRblackb * Math.Exp(-Kt * LAIt) + (1 - IRblackb) * Math.Exp(-Kt * LAIthomo);
+                double Soilt = SRb * Ft;
+                double Intttop = ftop;
+                double Ints = SPb * (1 - Math.Exp(-Ka * LAIs)) * Fs;
+                double Soils = SPb * (Math.Exp(-Ka * LAIs)) * Fs;
+                Ft = (Wt) / (Wt + Ws);                                               // back to zone ground fractions
+                Fs = (Ws) / (Wt + Ws);
+                tallInterceptedRs = radn * Intttop / Ft;
+                tallSoilRs = radn * Soilt / Ft;
+                shortInterceptedRs = radn * Ints / Fs;
+                shortSoilRs = radn * Soils / Fs;
+            }
+            else
+            {
+                // Sequential budget in MJ over the simulation area: crown top, crown sides (radiation entering the
+                // gap that meets the crown walls, at full crown LAI), tree-zone soil (shaded by the alley crop), and
+                // the remainder to the alley. The tree is the canopy with a clear trunk (Depth < Height).
                 double TreeCanopyDepth = 0;
                 double TreeCanopyWidth = 0;
-                foreach (MicroClimateCanopy c in treeZone.Canopies)
+                foreach (MicroClimateCanopy c in tall.Canopies)
                     if (c.Canopy.Depth < c.Canopy.Height)
                     {
                         if (TreeCanopyDepth > 0.0)
                             throw new Exception("Can't have two tree canopies");
-                        else
-                        {
-                            TreeCanopyDepth = c.Canopy.Depth / 1000;
-                            TreeCanopyWidth = c.Canopy.Width / 1000;
-                        }
+                        TreeCanopyDepth = c.Canopy.Depth / 1000;
+                        TreeCanopyWidth = c.Canopy.Width / 1000;
                     }
-                if (AlleyZoneArea > 0)
-                    TreeCanopyWidth = Math.Min(TreeCanopyWidth, TreeZoneWidth + AlleyZoneWidth);
-                double TreeCanopyArea = TreeCanopyWidth * Math.Min(TreeCanopyWidth, TreeZoneLength); //Cap width of the canopy in the length dirrection to the inter row spacing (which sets Tree zone length) so the canopy widght can't exceed the inter row spacing
-                double TreeCanopyBaseHeight = TreeCanopyHeight - TreeCanopyDepth;
-                treeZone.SimulationAreaM2 = SimulationArea;
-                alleyZone.SimulationAreaM2 = SimulationArea;
-                double AlleyCropCanopyHeight = alleyZone.DeltaZ.Sum();
-                if ((AlleyCropCanopyHeight > TreeCanopyBaseHeight) & (treeZone.DeltaZ.Length > 1))
+                if (shortAreaM2 > 0)
+                    TreeCanopyWidth = Math.Min(TreeCanopyWidth, Wt + Ws);           // not capped for a single zone
+                double TreeCanopyArea = TreeCanopyWidth * Math.Min(TreeCanopyWidth, tallRect.Length);   // one crown per zone length
+                double TreeCanopyBaseHeight = Ht - TreeCanopyDepth;
+                tall.SimulationAreaM2 = simulationAreaM2;
+                shortZone.SimulationAreaM2 = simulationAreaM2;
+                if ((Hs > TreeCanopyBaseHeight) & (tall.DeltaZ.Length > 1))
                     throw (new Exception("Height of the alley canopy must not exceed the base height of the tree canopy"));
-                double TreeZoneCanopyOverlap = Math.Min(TreeCanopyWidth - TreeZoneWidth, AlleyZoneWidth);
-                double TreeCanopyGap = AlleyZoneWidth - TreeZoneCanopyOverlap;
-                double TreeCanopyLAI = treeZone.LAItotsum.Sum(); // LAI of trees in M2 of leaf area per m2 canopy area.  I.E. the area doesn't count the gaps between canopy rows
-                double CropCanopyLAI = alleyZone.LAItotsum.Sum();
-                double Kt = treeZone.layerKtot[treeZone.layerKtot.Length - 1];
-                double Ka = 0;
-                if (alleyZone.layerKtot.Length != 0)
-                    Ka = alleyZone.layerKtot[0];                           // Extinction Coefficient of alley crop
-
+                double SimulationWidth = Wt + Ws;
+                double TreeZoneCanopyOverlap = Math.Min(TreeCanopyWidth - Wt, Ws);
+                double TreeCanopyGap = Ws - TreeZoneCanopyOverlap;
+                double TreeCanopyLAI = tall.LAItotsum.Sum();                         // all tree-zone canopies
+                double Kt = tall.layerKtot[tall.layerKtot.Length - 1];               // K of the tree zone's top layer
                 double FpassingTreeBB = 0;
                 if (TreeCanopyGap > 0)
-                    FpassingTreeBB = (Math.Sqrt(Math.Pow(TreeCanopyDepth, 2) + Math.Pow(TreeCanopyGap, 2)) - TreeCanopyDepth) / TreeCanopyGap;  //Fraction of radiation making it to the base of the tree canopy gap relative to the radiation incident to the area of the gap at the top of the tree canopy.  I.E the amount of radiation the side of the tree canopy intercepts .
-                double FtransTree = Math.Exp(-Kt * TreeCanopyLAI);// Fraction of radiation transmitted through the tree canopy.  I.E the proportion of radiation not passing through the canopy.  Excludes the radiation passing through gaps
-                double FpassingCropBB = (Math.Sqrt(Math.Pow(AlleyCropCanopyHeight, 2) + Math.Pow(TreeZoneWidth, 2)) - AlleyCropCanopyHeight) / TreeZoneWidth;  //Fraction of radiation making it to the base of the row relative to the amount incident to the area of the row at the top of the crop canopy.   I.E the amount of radiation the side of the crop canopy intercepts .
-                double FTransCrop = Math.Exp(-Ka * CropCanopyLAI); // Fraction of radiation transmitted through the alley canopy
-                double FradCrop = 1 - FTransCrop; //Fraction of radiation reaching the alley surface that is intercepted by the understory crop
-
-                //First tree canopy intercepts radiation
-                double IncidentRadn = Math.Max(SimulationArea, TreeCanopyArea) * weather.Radn;
-                double TreeCanopyTopRadInt = IncidentRadn * Math.Min(1,TreeCanopyArea / SimulationArea) * (1 - FtransTree); //Radiation that strikes the top of the tree canpy and is intercepted
-                double TreeCanopySideRadInt = IncidentRadn * TreeCanopyGap / SimulationWidth * (1-FpassingTreeBB) * (1 - FtransTree); //Radiation that is in the gap at the top of the canopy but is intercepted by the sides of the canopy in the gap.
-                double TreeCanopyRadInt = TreeCanopyTopRadInt + TreeCanopySideRadInt; //Radiation (MJ) intercepted by the tree canopy
-                for (int j = 0; j <= treeZone.Canopies.Count - 1; j++)
-                {
-                    treeZone.Canopies[j].Rs[1] = TreeCanopyRadInt/ SimulationArea * treeZone.Canopies[j].Ftot[1]; //Normalise back to m2 so it gells with the rest of micro climate
-                }
+                    FpassingTreeBB = ViewFactor(TreeCanopyDepth, TreeCanopyGap);
+                double FtransTree = Math.Exp(-Kt * TreeCanopyLAI);
+                double FpassingCropBB = ViewFactor(Hs, Wt);
+                double IncidentRadn = Math.Max(simulationAreaM2, TreeCanopyArea) * radn;
+                double TreeCanopyTopRadInt = IncidentRadn * Math.Min(1, TreeCanopyArea / simulationAreaM2) * (1 - FtransTree);
+                double TreeCanopySideRadInt = IncidentRadn * TreeCanopyGap / SimulationWidth * (1 - FpassingTreeBB) * (1 - FtransTree);
+                double TreeCanopyRadInt = TreeCanopyTopRadInt + TreeCanopySideRadInt;   // MJ
                 double RadnRemaining = IncidentRadn - TreeCanopyRadInt;
-
-                //Then we partition transmitted radiation between the row and alley understory
-                //Understory soil in row zone gets its share based on relative area
-                double RowZoneUnderStorySoilRad = RadnRemaining * TreeZoneWidth/Math.Max(SimulationWidth,TreeCanopyWidth)*FpassingCropBB;
-                treeZone.SurfaceRs = RowZoneUnderStorySoilRad/TreeZoneArea;
+                double RowZoneUnderStorySoilRad = RadnRemaining * Wt / Math.Max(SimulationWidth, TreeCanopyWidth) * FpassingCropBB;
                 RadnRemaining -= RowZoneUnderStorySoilRad;
+                tallInterceptedRs = TreeCanopyRadInt / simulationAreaM2;
+                tallSoilRs = RowZoneUnderStorySoilRad / tallAreaM2;
+                shortIncidentRs = RadnRemaining / shortAreaM2;
+            }
 
-                //Then do top down radiation partitioning in the alley with the remaining radiation
-                CalculateLayeredShortWaveRadiation(alleyZone, RadnRemaining/AlleyZoneArea);
-
+            // ---- Stage 5: allocation to layers and soil ----
+            tall.SurfaceRs = tallSoilRs;
+            if (cropRow)
+            {
+                // Everything to layer 0 of the first canopy in each strip.
+                if (tall.Canopies.Count > 0)
+                    tall.Canopies[0].Rs[0] = tallInterceptedRs;
+                if (shortZone.Canopies.Count > 0 && shortZone.Canopies[0].Rs != null && shortZone.Canopies[0].Rs.Length > 0)
+                    shortZone.Canopies[0].Rs[0] = shortInterceptedRs;
+                shortZone.SurfaceRs = shortSoilRs;
+            }
+            else if (vineRow)
+            {
+                // Everything to the top layer, shared across canopies by LAI x K.
+                AllocateToTopLayer(tall, tallInterceptedRs);
+                AllocateToTopLayer(shortZone, shortInterceptedRs);
+                shortZone.SurfaceRs = shortSoilRs;
             }
             else
             {
-                treeZone.SurfaceRs = weather.Radn;
-                CalculateLayeredShortWaveRadiation(alleyZone, weather.Radn);
-            }
-        }
-
-        /// <summary>
-        /// This model is for strip crops where there is verticle overlap of the shortest and tallest crops canopy but no horizontal overlap
-        /// </summary>
-        /// <param name="tallest"></param>
-        /// <param name="shortest"></param>
-        private void DoStripCropShortWaveRadiation(ref MicroClimateZone tallest, ref MicroClimateZone shortest)
-        {
-            if (tallest.DeltaZ.Sum() > 0)  // Don't perform calculations if layers are empty
-            {
-                double Ht = tallest.DeltaZ.Sum();                // Height of tallest strip
-                double Hs = shortest.DeltaZ.Sum();               // Height of shortest strip
-                double Wt = (tallest.Zone as Zones.RectangularZone).Width;    // Width of tallest strip
-                double Ws = (shortest.Zone as Zones.RectangularZone).Width;   // Width of shortest strip
-                double Ft = Wt / (Wt + Ws);                                   // Fraction of space in tallest strip
-                double Fs = Ws / (Wt + Ws);                                   // Fraction of space in the shortest strip
-                double LAIt = tallest.LAItotsum.Sum();           // LAI of tallest strip
-                double LAIs = shortest.LAItotsum.Sum();          // LAI of shortest strip
-                if (LAIs > 0)
-                { }
-                double Kt = 0;                                                // Extinction Coefficient of the tallest strip
-                if (tallest.Canopies.Count > 0)                                 // If it exists...
-                    Kt = tallest.Canopies[0].Ktot;
-                double Ks = 0;                                                // Extinction Coefficient of the shortest strip
-                if (shortest.Canopies.Count > 0)                                // If it exists...
-                    Ks = shortest.Canopies[0].Ktot;
-                double Httop = Ht - Hs;                                       // Height of the top layer in tallest strip (ie distance from top of shortest to top of tallest)
-                double LAIttop = Httop / Ht * LAIt;                           // LAI of the top layer of the tallest strip (ie LAI in tallest strip above height of shortest strip)
-                double LAItbot = LAIt - LAIttop;                              // LAI of the bottom layer of the tallest strip (ie LAI in tallest strip below height of the shortest strip)
-                double LAIttophomo = Ft * LAIttop;                            // LAI of top layer of tallest strip if spread homogeneously across all of the space
-                double Ftblack = (Math.Sqrt(Math.Pow(Httop, 2) + Math.Pow(Wt, 2)) - Httop) / Wt;  // View factor for top layer of tallest strip
-                double Fsblack = (Math.Sqrt(Math.Pow(Httop, 2) + Math.Pow(Ws, 2)) - Httop) / Ws;  // View factor for top layer of shortest strip
-                double Tt = Ft * (Ftblack * Math.Exp(-Kt * LAIttop)
-                          + Ft * (1 - Ftblack) * Math.Exp(-Kt * LAIttophomo))
-                          + Fs * Ft * (1 - Fsblack) * Math.Exp(-Kt * LAIttophomo);  //  Transmission of light to bottom of top layer in tallest strip
-                double Ts = Fs * (Fsblack + Fs * (1 - Fsblack) * Math.Exp(-Kt * LAIttophomo))
-                          + Ft * Fs * ((1 - Ftblack) * Math.Exp(-Kt * LAIttophomo));           //  Transmission of light to bottom of top layer in shortest strip
-                double Intttop = 1 - Tt - Ts;                                 // Interception by the top layer of the tallest strip (ie light intercepted in tallest strip above height of shortest strip)
-                double Inttbot = (Tt * (1 - Math.Exp(-Kt * LAItbot)));        // Interception by the bottom layer of the tallest strip
-                double Soilt = (Tt * (Math.Exp(-Kt * LAItbot)));              // Transmission to the soil below tallest strip
-                double Ints = Ts * (1 - Math.Exp(-Ks * LAIs));                // Interception by the shortest strip
-                double Soils = Ts * (Math.Exp(-Ks * LAIs));                   // Transmission to the soil below shortest strip
-                double EnergyBalanceCheck = Intttop + Inttbot + Soilt + Ints + Soils;  // Sum of all light fractions (should equal 1)
-                if (Math.Abs(1 - EnergyBalanceCheck) > 0.001)
-                    throw (new Exception("Energy Balance not maintained in strip crop light interception model"));
-
-                if (tallest.Canopies.Count > 0)
-                    tallest.Canopies[0].Rs[0] = weather.Radn * (Intttop + Inttbot) / Ft;
-                tallest.SurfaceRs = weather.Radn * Soilt / Ft;
-                //CalculateLayeredShortWaveRadiation(tallest, weather.Radn * (Intttop + Inttbot) / Ft);
-
-                if (shortest.Canopies.Count > 0 && shortest.Canopies[0].Rs != null)
-                    if (shortest.Canopies[0].Rs.Length > 0)
-                        shortest.Canopies[0].Rs[0] = weather.Radn * Ints / Fs;
-                shortest.SurfaceRs = weather.Radn * Soils / Fs;
-                //CalculateLayeredShortWaveRadiation(shortest, weather.Radn * Ints / Fs);
-            }
-            else
-            {
-                //tallest.Canopies[0].Rs[0] =0;
-                tallest.SurfaceRs = weather.Radn;
-                //shortest.Canopies[0].Rs[0] = 0;
-                shortest.SurfaceRs = weather.Radn;
+                // Tree-zone interception to layer 1, split by Ftot[1], per m2 of simulation area (SetCanopyEnergyTerms
+                // multiplies by SimulationAreaM2). The alley is a layered canopy.
+                for (int j = 0; j <= tall.Canopies.Count - 1; j++)
+                    tall.Canopies[j].Rs[1] = tallInterceptedRs * tall.Canopies[j].Ftot[1];
+                CalculateLayeredShortWaveRadiation(shortZone, shortIncidentRs);
             }
 
-
-        }
-
-        /// <summary>
-        /// This model is for strip crops where there is no verticle overlap of the shortest and tallest crops canopy but no horizontal overlap
-        /// </summary>
-        /// <param name="vine"></param>
-        /// <param name="alley"></param>
-        private void DoVineStripShortWaveRadiation(ref MicroClimateZone vine, ref MicroClimateZone alley)
-        {
-            if (vine.DeltaZ.Sum() > 0)  // Don't perform calculations if layers are empty
+            // 2-D view factor (crossed strings): the fraction of radiation entering the top of a gap of the given
+            // width that reaches the bottom of opaque walls of the given height. Same expression and operation order as
+            // the legacy methods, unguarded: a zero width gives NaN, as in legacy.
+            static double ViewFactor(double height, double width)
             {
-                double Ht = vine.DeltaZ.Sum();                // Height of tree canopy
+                return (Math.Sqrt(Math.Pow(height, 2) + Math.Pow(width, 2)) - height) / width;
+            }
 
-                double CDt = vine.Canopies[0].Canopy.Depth / 1000;         // Depth of tree canopy
-                double CBHt = Ht - CDt;                                    // Base hight of the tree canopy
-                double Ha = alley.DeltaZ.Sum();               // Height of alley canopy
-                //if ((Ha > CBHt) & (vine.DeltaZ.Length > 1))
-                //    throw (new Exception("Height of the alley canopy must not exceed the base height of the tree canopy"));
-
-                double Wt = (vine.Zone as Zones.RectangularZone).Width;    // Width of tree zone
-                double Wa = (alley.Zone as Zones.RectangularZone).Width;   // Width of alley zone
-                double CWt = Math.Max(vine.Canopies[0].Canopy.Width,10) / 1000;         // Width of the tree canopy
-
-                double WaOp = Wa + Wt - CWt;                               // Width of the open alley zone between tree canopies
-                double Ft = CWt / (Wt + Wa);                              // Fraction of space in tree canopy
-                double Fs = WaOp / (Wt + Wa);                             // Fraction of open space in the alley row
-
-
-                double LAIt = vine.LAItotsum.Sum() * Wt / CWt;  // adjusting the LAI of tallest strip based on new width
-                double LAIs = alley.LAItotsum.Sum() * Wa / WaOp; // adjusting the LAI of shortest strip based on new width
-
-                double Kt = 0;                                               // Extinction Coefficient of the tallest strip
-                if (vine.Canopies.Count > 0 & LAIt > 0)                                 // If it exists...
-                    Kt = vine.Canopies[0].Ktot;
-                double Ka = 0;                                                // Extinction Coefficient of the shortest strip
-                if (alley.Canopies.Count > 0 & LAIs > 0)                                 // If it exists...
-                    Ka = alley.Canopies[0].Ktot;
-
-                double Httop = Ht - Ha;                                       // distance from top of shortest to top of tallest
-                double LAIthomo = Ft * LAIt;                                // LAI of top layer of tallest strip if spread homogeneously across all of the space
-
-                double fhomo = 1 - Math.Exp(-Kt * LAIthomo);
-                double fcompr = (1 - Math.Exp(-Kt * LAIt)) * CWt / WaOp;
-
-                double IPblackt = (Math.Sqrt(Math.Pow(CDt, 2) + Math.Pow(WaOp, 2)) - CDt) / WaOp;
-
-                double IRblackt = (Math.Sqrt(Math.Pow(CDt, 2) + Math.Pow(CWt, 2)) - CDt) / CWt;  // View factor for top layer of tallest strip
-
-                double SPt = IPblackt + (1 - IPblackt) * Math.Exp(-Kt * LAIthomo);
-                double SRt = IRblackt * Math.Exp(-Kt * LAIt) +
-                            (1 - IRblackt) * Math.Exp(-Kt * LAIthomo);   // Transmission of light to bottom of top layer in tallest strip
-                double W = 0;
-                if (vine.Canopies.Count > 0 & LAIt > 0 & Kt > 0)                                 // If it exists...
-                    W = (SPt - SRt) / (1 - Math.Exp(-Kt * LAIt));
-
-                double ftop = fhomo * (1 - W) + fcompr * W;              // light interception by the vine row
-
-                //use different height and LAI distribution for calculating the light penetrate to the interrow
-                //this is for accounting the effect of trunk, cordon, and post that shading on the interrow
-
-                double IPblackb = (Math.Sqrt(Math.Pow(Httop, 2) + Math.Pow(WaOp, 2)) - Httop) / WaOp; //bottom part
-
-                double IRblackb = (Math.Sqrt(Math.Pow(Httop, 2) + Math.Pow(CWt, 2)) - Httop) / CWt;  // View factor for top layer of tallest strip
-
-                double SPb = IPblackb + (1 - IPblackb) * Math.Exp(-Kt * LAIthomo);
-                double SRb = IRblackb * Math.Exp(-Kt * LAIt) +
-                            (1 - IRblackb) * Math.Exp(-Kt * LAIthomo);  //  Transmission of light to bottom of top layer in tallest strip
-                //double Wb = (SPt - SRt) / (1 - Math.Exp(-Kt * LAIt));
-
-                //double fb = fhomo * (1 - W) + fcompr * W;  //light interception by the vine row
-
-                double Soilt = SRb * Ft;                   // Transmission to the soil below tallest strip
-
-                double Intttop = ftop;   // Interception by the top layer of the tallest strip (ie light intercepted in tallest strip above height of shortest strip)
-
-                double Ints = SPb * (1 - Math.Exp(-Ka * LAIs)) * Fs;               // Interception by the shortest strip
-                double Soils = SPb * (Math.Exp(-Ka * LAIs)) * Fs;                  // Transmission to the soil below shortest strip
-
-                Ft = (Wt) / (Wt + Wa);  // Scaling back to zone ground area works
-                Fs = (Wa) / (Wt + Wa);  // Scaling back to zone ground area works
-
-                // Perform Top-Down Light Balance for tree zone
-                // ==============================
+            // Legacy VineRow layer loop: Rint = Rin then Rin -= Rint, so for finite input everything lands in the top
+            // layer, shared across canopies by LAI x K. Non-finite input throws or propagates exactly as legacy.
+            static void AllocateToTopLayer(MicroClimateZone zone, double intercepted)
+            {
                 double Rint = 0;
-                double Rin = weather.Radn * Intttop / Ft;
-                for (int i = vine.numLayers - 1; i >= 0; i += -1)
+                double Rin = intercepted;
+                for (int i = zone.numLayers - 1; i >= 0; i += -1)
                 {
                     if (double.IsNaN(Rint))
                         throw new Exception("Bad Radiation Value in Light partitioning");
                     Rint = Rin;
-                    for (int j = 0; j <= vine.Canopies.Count - 1; j++)
-                        vine.Canopies[j].Rs[i] = Rint * MathUtilities.Divide(vine.Canopies[j].Ftot[i] * vine.Canopies[j].Ktot, vine.layerKtot[i], 0.0);
+                    for (int j = 0; j <= zone.Canopies.Count - 1; j++)
+                        zone.Canopies[j].Rs[i] = Rint * MathUtilities.Divide(zone.Canopies[j].Ftot[i] * zone.Canopies[j].Ktot, zone.layerKtot[i], 0.0);
                     Rin -= Rint;
                 }
-                vine.SurfaceRs = weather.Radn * Soilt / Ft;
-
-                // Perform Top-Down Light Balance for alley zone
-                // ==============================
-                Rint = 0;
-                Rin = weather.Radn * Ints / Fs;
-                for (int i = alley.numLayers - 1; i >= 0; i += -1)
-                {
-                    if (double.IsNaN(Rint))
-                        throw new Exception("Bad Radiation Value in Light partitioning");
-                    Rint = Rin;
-                    for (int j = 0; j <= alley.Canopies.Count - 1; j++)
-                        alley.Canopies[j].Rs[i] = Rint * MathUtilities.Divide(alley.Canopies[j].Ftot[i] * alley.Canopies[j].Ktot, alley.layerKtot[i], 0.0);
-                    Rin -= Rint;
-                }
-                alley.SurfaceRs = weather.Radn * Soils / Fs;
-
             }
-            else
-            {
-                //tallest.Canopies[0].Rs[0] =0;
-                vine.SurfaceRs = weather.Radn;
-                //shortest.Canopies[0].Rs[0] = 0;
-                alley.SurfaceRs = weather.Radn;
-            }
-
         }
 
         /// <summary>
