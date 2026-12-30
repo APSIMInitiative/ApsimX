@@ -258,7 +258,7 @@ namespace Models.CLEM.Resources
         /// Gets the relative size based on highest base weight achieved (highest base weight / standard reference weight).
         /// </summary>
         [FilterByProperty]
-        public double RelativeSizeByHighWeight { get { return EmptyBodyMassHighest * 1.09 / StandardReferenceWeight; } }
+        public double RelativeSizeByHighWeight { get { return EmptyBodyMassHighest / (StandardReferenceWeight * ruminant.Parameters.General.SRWLiveToEBMConversionFactor); } }
 
         /// <summary>
         /// Gets the relative condition (base weight (8% gutfill) / normalised weight).
@@ -266,8 +266,13 @@ namespace Models.CLEM.Resources
         /// <remarks>
         /// Excludes conceptus weight in pregnant females, and any wool.
         /// </remarks>
+        /// <remarks>
+        /// This equation initiallty used a EMB to Live weight modifier of 1.09 based on Freer 8% gut fill assumption.
+        /// This has been updated to use the individuals current gutfill level (EBMToLiveWeight()) which is initially
+        /// assumed 4% (fasting) until consumption occurs.
+        /// </remarks>
         [FilterByProperty]
-        public double RelativeCondition { get { return EmptyBodyMass * 1.09 / NormalisedForAge; } }  // relative to Freer 8% gut fill assumption
+        public double RelativeCondition { get { return EmptyBodyMass * EBMToLiveWeight() / NormalisedForAge; } }
 
         /// <summary>
         /// Gets a value indicating whether the individual is still growing (Z less than or equal to 0.9).
@@ -380,11 +385,13 @@ namespace Models.CLEM.Resources
         /// <param name="weight">Initial base weight.</param>
         public void SetInitialBaseWeight(double weight)
         {
-            Adjust(weight / EBMToLiveWeight()); // / (ruminant.Parameters.General?.EBW2LW_CG18 ?? 1.09));
+            Adjust(weight / EBMToLiveWeight());
         }
 
-        /// <summary>Provides the ratio of empty body mass to live weight using the current gut fill value.</summary>
-        /// <returns>EBM to Live weight ration.</returns>
+        /// <summary>
+        /// Calculate the ratio of empty body mass to live weight from current gut fill
+        /// </summary>
+        /// <returns>EBM to Live weight multiplier</returns>
         private double EBMToLiveWeight()
         {
             // avoid divide by zero handled in the setting of GutFill.

@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
-using Topten.RichTextKit.Utils;
 
 namespace Models.CLEM.Resources
 {
@@ -97,10 +96,10 @@ namespace Models.CLEM.Resources
         /// Provides adjust intake consumed based on the quality of all feed provided.
         /// </summary>
         /// <param name="isLactating">A value indicating whether the ruminant is lactating.</param>
-        /// <param name="ind">The ruminant individual.</param>
-        public void AdjustIntakeBasedOnFeedQuality(bool isLactating, Ruminant ind)
+        /// <param name="parameters">Ruminant parameters</param>
+        public void AdjustIntakeBasedOnFeedQuality(bool isLactating, RuminantParameters parameters)
         {
-            if (ind.Parameters.GrowPF_CI.IgnoreFeedQualityIntakeAdjustment)
+            if (parameters.GrowPF_CI.IgnoreFeedQualityIntakeAdjustment)
                 return;
 
             // ========================================================================================================================
@@ -124,11 +123,11 @@ namespace Models.CLEM.Resources
                 // FS relative availability of the feed
                 double FS = 0;
                 double RS = 0;
-                double RQ = Math.Min(1.0, 1 - ind.Parameters.GrowPF_CI.DigestibilitySlope_CR3 * (ind.Parameters.GrowPF_CI.DigestibilityPeak_CR1 - (item.Value.Details.DryMatterDigestibility/100.0)));
+                double RQ = Math.Min(1.0, 1 - parameters.GrowPF_CI.DigestibilitySlope_CR3 * (parameters.GrowPF_CI.DigestibilityPeak_CR1 - (item.Value.Details.DryMatterDigestibility/100.0)));
 
                 double offered_adj = (item.Value.Details.Amount/solidIntake)/RQ;
                 double unsatisfied_adj = Math.Max(0, 1-sumFs);
-                double quality_adj = (isLactating? ind.Parameters.GrowPF_CI.QualityIntakeSubsititutionFactorLactating_CR20:ind.Parameters.GrowPF_CI.QualityIntakeSubsititutionFactorNonLactating_CR11)/item.Value.Details.MEContent;
+                double quality_adj = (isLactating? parameters.GrowPF_CI.QualityIntakeSubsititutionFactorLactating_CR20:parameters.GrowPF_CI.QualityIntakeSubsititutionFactorNonLactating_CR11)/item.Value.Details.MEContent;
 
                 // Added to remove heavy reduction on concentrates when the only item in the intake pool. but leave the RQ quality reduction.
                 if (feedTypeStoreDict.Count == 1)
@@ -172,11 +171,14 @@ namespace Models.CLEM.Resources
         public void UpdateGutFill()
         {
             if (SolidsDaily.Expected == 0 || feedTypeStoreDict.Count <= 0)
+            {
+                GutFill = 0.04;
                 return;
+            }
 
             double proportionAttained = (SolidsDaily.Actual + SolidsDaily.Unneeded) / SolidsDaily.Expected;
             double shortfallModifier = proportionAttained + (1 - proportionAttained) * 0.5;
-            GutFill = feedTypeStoreDict.Sum(a => a.Value.Details.GutFill * a.Value.Details.Amount) / feedTypeStoreDict.Sum(a => a.Value.Details.Amount) * shortfallModifier;
+            GutFill = Math.Min(1.0, feedTypeStoreDict.Sum(a => a.Value.Details.GutFill * a.Value.Details.Amount) / feedTypeStoreDict.Sum(a => a.Value.Details.Amount) * shortfallModifier);
         }
 
         /// <summary>
